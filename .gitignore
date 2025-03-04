@@ -1,13 +1,11 @@
 node_modules
 ./node_modules
 ./dist
+.next/
 dist
 dist.zip
 .DS_Store
 
-# local env files
-.env.local
-.env.*.local
 
 # Log files
 npm-debug.log*
