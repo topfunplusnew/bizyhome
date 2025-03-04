@@ -268,6 +268,11 @@ class APIClient {
     const url = `${BIZYAIR_SERVER_ADDRESS}/bizy_models/versions/${versionId}/fork`;
     return this.doPost(url);
   }
+  //删除模型版本
+  async unforkModelVersion(versionId: number): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/bizy_models/versions/${versionId}/fork`;
+    return this.doDelete(url);
+  }
 
   // 更新模型
   async updateModel(modelId: number, name: string, type: string, versions: any[]): Promise<ApiResponse<{ data: any }>> {

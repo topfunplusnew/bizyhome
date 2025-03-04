@@ -25,7 +25,7 @@ export default async function HomePage() {
     }),
    });
   const data = await response.json();
-  console.log(data.data.data)
+  console.log(data.data)
 
   const response2 = await fetch(`http://localhost:3000/api/community/models/${18856}`, {
     method: 'GET',
@@ -34,7 +34,7 @@ export default async function HomePage() {
    });
   //  console.log(response2)
   const data2 = await response2.json();
-  console.log(data2.data.data)
+  console.log(data2.data)
 
   const response3 = await fetch(`http://localhost:3000/api/community/base_model_types`, {
     method: 'GET',
