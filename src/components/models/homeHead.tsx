@@ -10,6 +10,9 @@ import logo from '@/assets/images/logo.png';
 import { Button } from "@/components/ui/button"
 import Cookies from 'js-cookie'
 
+import mdiLightBell from '@/assets/images/mdi-light--bell.svg';
+import logIn from '@/assets/images/ic--twotone-log-in.svg';
+
 export default function HomeFoot() {
   const router = useRouter();
 
@@ -24,7 +27,7 @@ export default function HomeFoot() {
         // setKey(event.data[0]['secretKey'])
         console.log(event.data[0]['secretKey'])
         Cookies.set('auth_token', event.data[0]['secretKey'], {
-          expires: 7,
+          expires: 30,
         })
         if (popup) {
           popup.close()
@@ -34,7 +37,8 @@ export default function HomeFoot() {
   }
 
   return (
-    <div className="h-16 px-5 flex w-full justify-between items-center border-b border-gray-800">
+    <div className="h-16 px-6 mt-4 flex w-[1200px] mx-auto justify-between items-center border border-gray-700 rounded-[40px]">
+      {/* <div className="w-[1200px] h-[72px] px-2 py-3 bg-slate-950/20 rounded-[40px] border border-slate-700 justify-between items-center inline-flex"></div> */}
       <h1>
         <Image aria-hidden src={logo} alt="" width={96} height={28} />
       </h1>
@@ -51,8 +55,11 @@ export default function HomeFoot() {
         <li className="cursor-pointer">文档</li>
       </ul>
       <div className="flex items-center gap-8">
-        <span><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M10 21h4c0 1.1-.9 2-2 2s-2-.9-2-2m11-2v1H3v-1l2-2v-6c0-3.1 2-5.8 5-6.7V4c0-1.1.9-2 2-2s2 .9 2 2v.3c3 .9 5 3.6 5 6.7v6zm-4-8c0-2.8-2.2-5-5-5s-5 2.2-5 5v7h10z" /></svg></span>
-        <Button onClick={openOAuthPopup}>login</Button>
+        <Image src={mdiLightBell} alt="" width={16} height={16} />
+        <div className="h-12 px-8 py-2 rounded-[30px] border border-slate-800 justify-center items-center gap-2 inline-flex">
+          <div className="text-slate-300 text-sm leading-tight">立即登录</div>
+          <Image src={logIn} alt="" width={16} height={16} />
+      </div> 
       </div>
     </div>
   );

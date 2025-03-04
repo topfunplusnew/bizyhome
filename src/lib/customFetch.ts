@@ -1,43 +1,41 @@
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { cookies } from 'next/headers'
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+const host = 'http://localhost:3000/api';
+interface Options {
+  method?: string;
+  param?: any;
+  body?: any;
+  headers?: any;
 }
 
-// src/lib/utils.ts
+export async function customFetch(url: string, options?: Options): Promise<any> {
 
-/**
- * 检查字符串是否有效
- * @param value - 需要检查的字符串
- * @param minLength - 字符串的最小长度（可选，默认为 1）
- * @param maxLength - 字符串的最大长度（可选）
- * @returns 如果字符串有效，返回 true；否则返回 false
- */
-export function isStringValid(
-  value: string | null | undefined,
-  minLength: number = 1,
-  maxLength?: number
-): boolean {
-  // 检查是否为 null 或 undefined
-  if (value == null) {
-    return false;
+  const cookieStore = await cookies()
+  options = options || {};
+  options.method = options.method || 'GET';
+  if (options.param) {
+    url += `?${new URLSearchParams(options.param).toString()}`;
+    delete options.param;
   }
-
-  // 检查是否为字符串类型
-  if (typeof value !== "string") {
-    return false;
+  if (options.body) {
+    options.body = JSON.stringify(options.body);
   }
-
-  // 检查是否为空字符串
-  if (value.trim().length < minLength) {
-    return false;
+  if (options.headers) {
+    options.headers = new Headers({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${cookieStore.get('auth_token')?.value}`,
+      ...options.headers
+    })
   }
-
-  // 检查是否超过最大长度
-  if (maxLength !== undefined && value.length > maxLength) {
-    return false;
+  try {
+    const response = await fetch(`${host}${url}`, options);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Fetch error:', error);
+    throw error;
   }
-
-  return true;
 }
