@@ -15,7 +15,6 @@ import HomeCourse1 from "./course1";
 import HomeCourse2 from "./course2";
 import HomeCourse3 from "./course3";
 
-import { SplashCursor } from "@/components/ui/splash-cursor"
 
 
 export default function HomePage() {
@@ -23,7 +22,6 @@ export default function HomePage() {
   return (
     <div>
       <HomeHead />
-      <SplashCursor />
       <div className="w-full overflow-hidden bg-[url('~@/assets/images/mask-bg.webp')] bg-cover bg-center">
         <p className="h-[108px] text-center text-violet-600 text-[80px] mt-[106px]">
           BizyAir

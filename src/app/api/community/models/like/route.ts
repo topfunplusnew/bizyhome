@@ -3,7 +3,7 @@ import { apiClient } from '@/lib/apiClient'
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { modelVersionId: string } }
+  { params }: any
 ) {
   try {
     // 1. 参数提取和验证

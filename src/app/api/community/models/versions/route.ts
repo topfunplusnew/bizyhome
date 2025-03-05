@@ -5,7 +5,7 @@
     
     export async function GET(
       req: NextRequest,
-      { params }: { params: { modelVersionId: string; sign: string } }
+      { params }: any
     ) {
       const startTime = Date.now()
       const traceId = crypto.randomUUID()

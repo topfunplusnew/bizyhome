@@ -1,19 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { apiClient } from '@/lib/apiClient'
-import { isStringValid } from '@/lib/utils' 
-
+import { isStringValid } from '@/lib/utils'
 
 export async function GET(
   req: NextRequest,
-  context: { params: { modelId: string } }
+  { params }: any // 更清晰的解构
 ) {
   try {
-    const url = new URL(req.url)
-    const { modelId } = await context.params;
-    // const modelId = params?.modelId as string;
-    const source = url.searchParams.get('source') as string || 'publicity'
-    const { data, error } = await apiClient.getModelDetail(modelId, source)
-    
+    // 1. 验证路由参数
+    if (!isStringValid(params.modelId)) {
+      return NextResponse.json(
+        { code: 4000, message: 'Invalid model ID' },
+        { status: 400 }
+      )
+    }
+
+    // 2. 获取查询参数
+    const source = req.nextUrl.searchParams.get('source') ?? 'publicity'
+    if (!['publicity', 'otherSource'].includes(source)) { // 示例校验逻辑
+      return NextResponse.json(
+        { code: 4001, message: 'Invalid source parameter' },
+        { status: 400 }
+      )
+    }
+
+    // 3. 调用 API
+    const { data, error } = await apiClient.getModelDetail(params.modelId, source)
+
     if (error || !data) {
       return NextResponse.json(
         { code: 4040, message: 'Model not found' },
@@ -23,17 +36,19 @@ export async function GET(
 
     return NextResponse.json({ code: 0, data })
   } catch (err) {
+    console.error(`[MODEL_GET_ERROR] ${err}`)
     return NextResponse.json(
-      { code: 5000, message: `Internal server error:${err}` },
+      { code: 5000, message: 'Internal server error' }, // 避免暴露服务器细节
       { status: 500 }
     )
   }
 }
 
 
+
 export async function DELETE(
   req: NextRequest,
-  context: { params?: Record<string, string | undefined> }
+  context: any
 ) {
   try {
     // const url = new URL(req.url)
@@ -61,7 +76,7 @@ export async function DELETE(
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { model_id: string } }
+  { params }: any
 ) {
   const traceId = crypto.randomUUID();
 

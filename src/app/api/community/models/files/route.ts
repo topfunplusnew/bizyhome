@@ -3,7 +3,7 @@ import { apiClient } from '@/lib/apiClient';
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { shareId: string } }
+  { params }: any
 ) {
   const startTime = Date.now();
   const traceId = crypto.randomUUID();

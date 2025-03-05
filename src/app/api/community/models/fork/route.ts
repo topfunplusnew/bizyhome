@@ -3,7 +3,7 @@ import { apiClient } from '@/lib/apiClient'
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { modelVersionId: string } }
+  { params }: any
 ) {
   try {
     // 1. 参数提取和验证
@@ -42,7 +42,7 @@ export async function DELETE(
 }
 export async function POST(
   req: NextRequest,
-  { params }: { params: { model_version_id: string } }
+  { params }: any
 ) {
   const startTime = Date.now();
   const traceId = crypto.randomUUID();

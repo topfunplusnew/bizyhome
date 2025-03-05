@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
 import logo from '@/assets/images/logo.png';
-import { useEffect, useState } from 'react'; // 引入 useEffect 和 useState
+import { useEffect, useState } from 'react';
 
 import Cookies from 'js-cookie';
 
@@ -14,7 +14,6 @@ export default function HomeFoot() {
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState(false); // 用于存储认证状态
 
-  // 在 useEffect 中检查认证状态
   useEffect(() => {
     const authToken = Cookies.get('auth_token');
     setIsAuthenticated(!!authToken);
