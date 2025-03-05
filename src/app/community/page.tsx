@@ -1,6 +1,7 @@
 import HomeHead from "@/components/models/homeHead";
 import HomeFoot from "@/components/models/homeFoot";
 import { customFetch } from "@/lib/customFetch";
+import Image from "next/image";
 
 export default async function HomePage() {
 
@@ -30,7 +31,7 @@ export default async function HomePage() {
       <div  className="w-full min-h-[calc(100vh-500px)] flex justify-center items-center flex-wrap">
         {res.data.data.list.map((item: any) => (
           <div key={item.id} className="w-1/4 h-1/4 bg-gray-200 m-2 p-2">
-            <img src={item.versions[0].cover_urls} alt={item.name} />
+            <Image src={item.versions[0].cover_urls} alt={item.name} />
             <div>{item.name}</div>
           </div>
         ))}

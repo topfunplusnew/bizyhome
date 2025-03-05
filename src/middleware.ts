@@ -1,21 +1,21 @@
 // middleware.ts
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import jwt from "jsonwebtoken";
+// import jwt from "jsonwebtoken";
 
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
+// const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 const RATE_LIMIT = new Map<string, number>();
 
 // 验证 JWT 令牌
-function verifyToken(token: string): boolean {
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    return !!decoded;
-  } catch (error) {
-    console.error("Token verification failed:", error);
-    return false;
-  }
-}
+// function verifyToken(token: string): boolean {
+//   try {
+//     const decoded = jwt.verify(token, JWT_SECRET);
+//     return !!decoded;
+//   } catch (error) {
+//     console.error("Token verification failed:", error);
+//     return false;
+//   }
+// }
 
 export async function middleware(request: NextRequest) {
   // 获取客户端 IP 地址

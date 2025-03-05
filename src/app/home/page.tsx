@@ -24,7 +24,7 @@ export default function HomePage() {
     <div>
       <HomeHead />
       <SplashCursor />
-      <div className="w-full overflow-hidden bg-[url('@/assets/images/mask-bg.webp')] bg-cover bg-center">
+      <div className="w-full overflow-hidden bg-[url('~@/assets/images/mask-bg.webp')] bg-cover bg-center">
         <p className="h-[108px] text-center text-violet-600 text-[80px] mt-[106px]">
           BizyAir
         </p>
@@ -80,7 +80,7 @@ export default function HomePage() {
 
       <div
         className={
-          `w-full h-[682px] bg-[url('@/assets/images/mask-bg.webp')] bg-cover bg-center flex justify-center mt-24 `
+          `w-full h-[682px] bg-[url('~@/assets/images/mask-bg.webp')] bg-cover bg-center flex justify-center mt-24 `
         }>
         <div className="w-[1360px] flex justify-between items-center gap-10">
           <HomeIntroduceLeft />
@@ -95,7 +95,7 @@ export default function HomePage() {
         <HomeAdvantage3 />
       </div>
 
-      <div className="w-full overflow-hidden pb-10 bg-[url('@/assets/images/mask-bg.webp')] bg-cover bg-center mt-24">
+      <div className="w-full overflow-hidden pb-10 bg-[url('~@/assets/images/mask-bg.webp')] bg-cover bg-center mt-24">
         <p className="mt-24 text-slate-100 text-5xl font-semibold text-center">场景示例</p>
         <div className="mt-12">
           <HomeExample />

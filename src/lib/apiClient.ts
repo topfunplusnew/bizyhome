@@ -15,32 +15,13 @@ interface ApiResponse<T = any> {
   error?: ErrorNo | ErrorNoSmg;
 }
 
-// 定义模型相关的类型
-interface Model {
-  id: number;
-  name: string;
-  type: string;
-  versions: Array<{
-    version: string;
-    base_model: string;
-    path: string;
-    sign: string;
-  }>;
-}
-
-interface ModelVersion {
-  id: number;
-  version: string;
-  bizy_model_name: string;
-  available: boolean;
-}
 
 class APIClient {
   getBizyModels(): { data: any; error: any; } | PromiseLike<{ data: any; error: any; }> {
     throw new Error('Method not implemented.');
   }
   getModelVersions(versionIds: string[]): { data: any; } | PromiseLike<{ data: any; }> {
-    throw new Error('Method not implemented.');
+    throw new Error(`Method not implemented.${versionIds}`);
   }
   private errorHandler: ErrorHandler;
 

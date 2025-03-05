@@ -23,7 +23,7 @@ export async function POST(
       requestBody = await req.json()
     } catch (e) {
       return NextResponse.json(
-        { code: 4002, message: '请求体格式错误' },
+        { code: 4002, message: `请求体格式错误${e}` },
         { status: 400 }
       )
     }

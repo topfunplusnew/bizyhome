@@ -5,12 +5,12 @@ import { isStringValid } from '@/lib/utils'
 
 export async function GET(
   req: NextRequest,
-  context: { params?: Record<string, string | undefined> }
+  context: { params: { modelId: string } }
 ) {
   try {
     const url = new URL(req.url)
-    const params = await context.params;
-    const modelId = params?.modelId as string;
+    const { modelId } = await context.params;
+    // const modelId = params?.modelId as string;
     const source = url.searchParams.get('source') as string || 'publicity'
     const { data, error } = await apiClient.getModelDetail(modelId, source)
     
@@ -24,7 +24,7 @@ export async function GET(
     return NextResponse.json({ code: 0, data })
   } catch (err) {
     return NextResponse.json(
-      { code: 5000, message: 'Internal server error' },
+      { code: 5000, message: `Internal server error:${err}` },
       { status: 500 }
     )
   }
@@ -36,10 +36,10 @@ export async function DELETE(
   context: { params?: Record<string, string | undefined> }
 ) {
   try {
-    const url = new URL(req.url)
+    // const url = new URL(req.url)
     const params = await context.params;
     const modelId = params?.modelId as string;
-    const source = url.searchParams.get('source') as string || 'publicity'
+    // const source = url.searchParams.get('source') as string || 'publicity'
     const { data, error } = await apiClient.deleteBizyModel(Number(modelId))
     
     if (error || !data) {
@@ -52,7 +52,7 @@ export async function DELETE(
     return NextResponse.json({ code: 0, data })
   } catch (err) {
     return NextResponse.json(
-      { code: 5000, message: 'Internal server error' },
+      { code: 5000, message: `Internal server error:${err}` },
       { status: 500 }
     )
   }
@@ -144,7 +144,7 @@ export async function PUT(
     }
 
     // 6. 调用 API 更新模型
-    const { data, error } = await apiClient.updateModel(
+    const { error } = await apiClient.updateModel(
       Number(model_id),
       jsonData.name,
       jsonData.type,

@@ -76,7 +76,7 @@ export async function GET() {
     return NextResponse.json({ code: 0, data })
   } catch (err) {
     return NextResponse.json(
-      { code: 5000, message: 'Internal server error' },
+      { code: 5000, message: `Internal server error:${err}` },
       { status: 500 }
     )
   }
@@ -106,6 +106,7 @@ function startSyncCheck(modelId: string, versionIds: string[], clientId: string)
     } catch (error) {
       clearInterval(interval)
       syncIntervals.delete(modelId)
+      console.error('Sync check error:', error)
     }
   }, 5000)
 

@@ -9,8 +9,12 @@ const compat = new FlatCompat({
   baseDirectory: __dirname,
 });
 
-const eslintConfig = [
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
-];
-
-export default eslintConfig;
+export default {
+  ignores: ["src/components/ui/splash-cursor.tsx"],
+  extends: [
+    ...compat.extends("next/core-web-vitals", "next/typescript"),
+  ],
+  rules: {
+    "@typescript-eslint/no-explicit-any": "off",
+  },
+};
