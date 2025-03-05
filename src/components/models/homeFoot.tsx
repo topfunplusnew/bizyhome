@@ -38,13 +38,21 @@ export default function HomeFoot() {
           </li>
           <li>
             <p className="text-xs">法律</p>
-            <p className="text-slate-400 text-sm mt-4">用户协议</p>
-            <p className="text-slate-400 text-sm mt-4">隐私政策</p>
-            <p className="text-slate-400 text-sm mt-4">隐私政策</p>
+            <p className="text-slate-400 text-sm mt-4">
+              <a className="text-slate-400" href="https://docs.siliconflow.cn/cn/legals/terms-of-service" target="_blank">用户协议</a>
+            </p>
+            <p className="text-slate-400 text-sm mt-4">
+              <a className="text-slate-400" href="https://docs.siliconflow.cn/cn/legals/privacy-policy" target="_blank">隐私政策</a>
+            </p>
+            <p className="text-slate-400 text-sm mt-4">
+              <a className="text-slate-400" href="mailto:jubao@siliconflow.cn" target="_blank">举报通道</a>
+            </p>
           </li>
           <li>
             <p className="text-xs">联系我们</p>
-            <p className="text-slate-400 text-sm mt-4">contact@siliconflow.cn</p>
+            <p className="text-slate-400 text-sm mt-4">
+              <a className="text-slate-400" href="mailto:contact@siliconflow.cn" target="_blank">contact@siliconflow.cn</a>
+            </p>
             <p className="text-slate-400 text-sm mt-4">建议反馈</p>
           </li>
         </ul>
@@ -57,7 +65,9 @@ export default function HomeFoot() {
         <p className="text-slate-500 text-sm">© 北京硅基流动科技有限公司 2025 版权所有</p>
         <p className="text-slate-500 text-sm flex items-center gap-1">
           <Image src={footIcon} alt="" width={16} height={16} />
-          京公网安备11010802044458  京ICP备2024051511号-1  增值电信业务经营许可证:京B2-20242084
+          <a className="text-slate-500" href="https://beian.mps.gov.cn/#/query/webSearch?code=11010802044458" target="_blank" rel="noopener noreferrer">京公网安备11010802044458</a>  
+          京ICP备2024051511号-1  
+          增值电信业务经营许可证:京B2-20242084
         </p>
       </div>
     </div>

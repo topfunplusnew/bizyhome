@@ -2,64 +2,63 @@
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
 import logo from '@/assets/images/logo.png';
-// import {
-//   Popover,
-//   PopoverContent,
-//   PopoverTrigger,
-// } from "@/components/ui/popover"
-import { Button } from "@/components/ui/button"
-import Cookies from 'js-cookie'
+import { useEffect, useState } from 'react'; // 引入 useEffect 和 useState
+
+import Cookies from 'js-cookie';
 
 import mdiLightBell from '@/assets/images/mdi-light--bell.svg';
 import logIn from '@/assets/images/ic--twotone-log-in.svg';
+import avatar from '@/assets/images/avatar.svg';
 
 export default function HomeFoot() {
   const router = useRouter();
+  const [isAuthenticated, setIsAuthenticated] = useState(false); // 用于存储认证状态
 
-  // const openOAuthPopup = async (setKey: (key: string) => void) => {
+  // 在 useEffect 中检查认证状态
+  useEffect(() => {
+    const authToken = Cookies.get('auth_token');
+    setIsAuthenticated(!!authToken);
+  }, []);
+
   const openOAuthPopup = async () => {
-    const clientId = 'SFaJLLq0y6CAMoyDm81aMu'
-    const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn'
-    const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}`
-    const popup = window.open(authUrl, 'oauthPopup', 'width=600,height=600')
+    const clientId = 'SFaJLLq0y6CAMoyDm81aMu';
+    const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
+    const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}`;
+    const popup = window.open(authUrl, 'oauthPopup', 'width=600,height=600');
     window.addEventListener('message', event => {
       if (event.data.length > 0 && event.data[0]['secretKey'] !== undefined) {
-        // setKey(event.data[0]['secretKey'])
-        console.log(event.data[0]['secretKey'])
         Cookies.set('auth_token', event.data[0]['secretKey'], {
           expires: 30,
-        })
+        });
+        setIsAuthenticated(true); // 更新认证状态
         if (popup) {
-          popup.close()
+          popup.close();
         }
       }
-    })
-  }
+    });
+  };
 
   return (
     <div className="h-16 px-6 mt-4 flex w-[1200px] mx-auto justify-between items-center border border-gray-700 rounded-[40px]">
-      {/* <div className="w-[1200px] h-[72px] px-2 py-3 bg-slate-950/20 rounded-[40px] border border-slate-700 justify-between items-center inline-flex"></div> */}
       <h1>
         <Image aria-hidden src={logo} alt="" width={96} height={28} />
       </h1>
       <ul className="flex gap-8">
         <li className="cursor-pointer" onClick={() => router.push('/')}>首页</li>
-        <li className="cursor-pointer" onClick={() => router.push('/community')}>
-          社区
-          {/* <Popover>
-            <PopoverTrigger>社区</PopoverTrigger>
-            <PopoverContent>Place content for the popover here.</PopoverContent>
-          </Popover> */}
-        </li>
+        <li className="cursor-pointer" onClick={() => router.push('/community')}>社区</li>
         <li className="cursor-pointer">价格</li>
         <li className="cursor-pointer">文档</li>
       </ul>
       <div className="flex items-center gap-8">
         <Image src={mdiLightBell} alt="" width={16} height={16} />
-        <div className="h-12 px-8 py-2 rounded-[30px] border border-slate-800 justify-center items-center gap-2 inline-flex">
-          <div className="text-slate-300 text-sm leading-tight">立即登录</div>
-          <Image src={logIn} alt="" width={16} height={16} />
-      </div> 
+        {isAuthenticated ? (
+          <Image className="cursor-pointer" src={avatar} alt="" width={32} height={32} />
+        ) : (
+          <div onClick={openOAuthPopup} className="h-12 px-8 py-2 rounded-[30px] border border-slate-800 justify-center items-center gap-2 inline-flex">
+            <div className="text-slate-300 text-sm leading-tight">立即登录</div>
+            <Image src={logIn} alt="" width={16} height={16} />
+          </div>
+        )}
       </div>
     </div>
   );
