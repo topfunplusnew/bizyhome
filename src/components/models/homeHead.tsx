@@ -10,14 +10,19 @@ import mdiLightBell from '@/assets/images/mdi-light--bell.svg';
 import logIn from '@/assets/images/ic--twotone-log-in.svg';
 import avatar from '@/assets/images/avatar.svg';
 
-export default function HomeFoot() {
+
+import { SplashCursor } from "./splash-cursor"
+
+export default function HomeHead() {
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState(false); // 用于存储认证状态
+  const [isShowCurser, setIsShowCurser] = useState(false);
 
   useEffect(() => {
     const authToken = Cookies.get('auth_token');
     setIsAuthenticated(!!authToken);
   }, []);
+
 
   const openOAuthPopup = async () => {
     const clientId = 'SFaJLLq0y6CAMoyDm81aMu';
@@ -39,7 +44,10 @@ export default function HomeFoot() {
 
   return (
     <div className="h-16 px-6 mt-4 flex w-[1200px] mx-auto justify-between items-center border border-gray-700 rounded-[40px]">
-      <h1>
+      {
+        isShowCurser ? <SplashCursor /> : null
+      }
+      <h1 onClick={() => setIsShowCurser(!isShowCurser)}>
         <Image aria-hidden src={logo} alt="" width={96} height={28} />
       </h1>
       <ul className="flex gap-8">

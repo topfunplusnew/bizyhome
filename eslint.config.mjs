@@ -10,7 +10,10 @@ const compat = new FlatCompat({
 });
 
 export default {
-  ignores: ["src/components/ui/splash-cursor.tsx"],
+  ignores: [
+    "src/components/ui/splash-cursor.tsx", 
+    "src/app/api/community/models/[modelId]/route.ts"
+  ],
   extends: [
     ...compat.extends("next/core-web-vitals", "next/typescript"),
   ],
