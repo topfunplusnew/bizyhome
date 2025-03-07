@@ -9,18 +9,30 @@ import Cookies from 'js-cookie';
 import mdiLightBell from '@/assets/images/mdi-light--bell.svg';
 import logIn from '@/assets/images/ic--twotone-log-in.svg';
 import avatar from '@/assets/images/avatar.svg';
+import { usePathname } from 'next/navigation';
 
 
 import { SplashCursor } from "./splash-cursor"
 
+declare global {
+  interface Window {
+    clarity: any;
+  }
+}
+
 export default function HomeHead() {
   const router = useRouter();
+  const pathname = usePathname();
   const [isAuthenticated, setIsAuthenticated] = useState(false); // 用于存储认证状态
   const [isShowCurser, setIsShowCurser] = useState(false);
 
   useEffect(() => {
     const authToken = Cookies.get('auth_token');
     setIsAuthenticated(!!authToken);
+    console.log(pathname);
+    if (window.clarity && window.clarity.event) {
+      window.clarity.event("page_load", { page: pathname });
+    }
   }, []);
 
 
@@ -53,7 +65,7 @@ export default function HomeHead() {
       <ul className="flex gap-8">
         <li className="cursor-pointer" onClick={() => router.push('/')}>首页</li>
         <li className="cursor-pointer" onClick={() => router.push('/community')}>社区</li>
-        <li className="cursor-pointer">价格</li>
+        <li className="cursor-pointer" onClick={() => router.push('/price')}>价格</li>
         <li className="cursor-pointer">文档</li>
       </ul>
       <div className="flex items-center gap-8">
