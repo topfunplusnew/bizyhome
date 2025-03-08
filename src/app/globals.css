@@ -119,3 +119,9 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+  .custom-bg {
+    @apply bg-[url('@/assets/images/mask-bg.webp')];
+  }
+}

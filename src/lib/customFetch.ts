@@ -23,7 +23,7 @@ export async function customFetch(url: string, options?: Options): Promise<any> 
   if (options.headers) {
     options.headers = new Headers({
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${cookieStore.get('auth_token')?.value}`,
+      'authorization': `Bearer ${cookieStore.get('auth_token')?.value}`,
       ...options.headers
     })
   }

@@ -35,9 +35,8 @@ class APIClient {
       const apiKey = this.getApiKey(); // 假设 getApiKey 是一个获取 API 密钥的方法
       const auth = `Bearer ${apiKey}`;
       const headers: Record<string, string> = {
-        accept: "application/json",
         "content-type": "application/json",
-        authorization: auth,
+        "authorization": auth,
         "x-bizyair-client-version": CLIENT_VERSION,
       };
 
@@ -136,13 +135,14 @@ class APIClient {
   private handleError(error: unknown): ApiResponse {
     if (axios.isAxiosError(error)) {
       const err = error as AxiosError;
+      console.log('err--------------------->', err.response?.data as any)
       return {
         success: false,
         error: new ErrorNoSmg(
           err.response?.status || 500,
-          (err.response?.data as any).code || "UNKNOWN_ERROR",
+          ((err.response?.data as any) && (err.response?.data as any).code) || "UNKNOWN_ERROR",
           null,
-          (err.response?.data as any).message || err.message
+          ((err.response?.data as any) && (err.response?.data as any).message) || err.message
         ),
       };
     } else if (error instanceof Error) {

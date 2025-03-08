@@ -24,7 +24,7 @@ export async function POST(request: Request) {
         { status: 400 }
       )
     }
-
+    console.log('API Request:', request.headers.get('authorization'))
     // 解析请求体
     const body = await request.json()
     const {
