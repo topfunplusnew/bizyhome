@@ -11,4 +11,4 @@ docker build -t ${image} .
 docker push ${image}
 
 docker rm -f bizyair
-docker run -d -p --name bizyair 3000:3000 ${image}
+docker run -d --name bizyair -p 3000:3000 ${image}
