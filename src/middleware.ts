@@ -24,7 +24,7 @@ export async function middleware(request: NextRequest) {
   // 速率限制
   if (RATE_LIMIT.has(ip)) {
     const count = RATE_LIMIT.get(ip)!;
-    if (count > 100) {
+    if (count > 10000) {
       return new NextResponse("Too Many Requests", { status: 429 });
     }
     RATE_LIMIT.set(ip, count + 1);
