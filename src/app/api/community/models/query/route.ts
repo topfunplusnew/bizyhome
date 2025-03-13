@@ -1,5 +1,6 @@
 import { apiClient } from '@/lib/apiClient'
 import { NextResponse } from 'next/server'
+import { cookies } from 'next/headers'
 
 // 错误码定义
 const ERRNO = {
@@ -7,8 +8,11 @@ const ERRNO = {
 }
 
 export async function POST(request: Request) {
-  console.log('API Request:', request.headers.get('authorization'))
-  
+  const cookieStore = await cookies()
+  console.log('API Request:', request.headers.get("Cookie"))
+  console.log('API Request:', request.headers.get("cookie"))
+  console.log('API Request:', cookieStore.get('auth_token'))
+  console.log('API Request:', cookieStore.get('auth_token')?.value)
   try {
     // 解析查询参数
     const url = new URL(request.url)
@@ -24,7 +28,6 @@ export async function POST(request: Request) {
         { status: 400 }
       )
     }
-    console.log('API Request:', request.headers.get('authorization'))
     // 解析请求体
     const body = await request.json()
     const {

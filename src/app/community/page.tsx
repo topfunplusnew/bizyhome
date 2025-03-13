@@ -30,10 +30,11 @@ export default async function HomePage() {
       <HomeHead />
       <div  className="w-full min-h-[calc(100vh-500px)] flex justify-center items-center flex-wrap">
         {res.data.data.list.map((item: any) => (
-          <div key={item.id} className="w-1/4 h-1/4 bg-gray-200 m-2 p-2">
+          <div key={item.id} className="w-1/4 h-1/4 m-2 p-2">
             
+
             {
-              item.versions[0].cover_urls 
+              item.versions[0].cover_urls != undefined
                 ?
                 <Image src={item.versions[0].cover_urls} alt={item.name} />
                 :

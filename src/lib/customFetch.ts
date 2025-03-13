@@ -6,6 +6,7 @@ interface Options {
   param?: any;
   body?: any;
   headers?: any;
+  credentials?: RequestCredentials;
 }
 
 export async function customFetch(url: string, options?: Options): Promise<any> {
@@ -20,12 +21,14 @@ export async function customFetch(url: string, options?: Options): Promise<any> 
   if (options.body) {
     options.body = JSON.stringify(options.body);
   }
+  options.credentials = 'include'
   if (options.headers) {
-    options.headers = new Headers({
+    options.headers = {
       'Content-Type': 'application/json',
       'authorization': `Bearer ${cookieStore.get('auth_token')?.value}`,
+      "cookies": cookieStore.get('auth_token')?.value,
       ...options.headers
-    })
+    }
   }
   try {
     const response = await fetch(`${host}${url}`, options);

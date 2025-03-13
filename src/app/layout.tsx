@@ -16,8 +16,8 @@ import ClarityInit from '@/components/models/ClarityInit';
 // });
 
 export const metadata: Metadata = {
-  title: "BizyAir",
-  description: "打破硬件束缚，将云端 GPU 资源与本地 ComfyUI 无缝连接，解决本地算力不足问题 内置众多精选模型与节点，无需复杂配置，开箱即用 更支持上传自定义模型和节点，满足多样化需求",
+  title: "BizyAir：本地与云算力整合，AI设计的智能工作台",
+  description: "BizyAir 智能工作台是基于本地设备与云计算资源整合的技术服务平台，通过 AI 技术为用户提供智能化的图像、视频效率工具。主要功能包括：1. 跨平台工作流使用 2. 云计算资源动态分配管理 3. 自动化任务处理解决方案  4. 平台提供智能设计模板库，用户可在线调用标准化素材进行创作。本平台不涉及UGC内容、不提供社交功能、不涉及新闻信息发布，专注为个人用户提供效率提升工具",
 };
 {/* <script type="text/javascript">
     (function(c,l,a,r,i,t,y){

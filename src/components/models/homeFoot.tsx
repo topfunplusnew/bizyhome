@@ -33,8 +33,12 @@ export default function HomeFoot() {
           </li>
           <li>
             <p className="text-xs">下载</p>
-            <p className="text-slate-400 text-sm mt-4">BizyAir</p>
-            <p className="text-slate-400 text-sm mt-4">BizyLink</p>
+            <p className="text-slate-400 text-sm mt-4">
+              <a className="text-slate-400" href="https://github.com/siliconflow/BizyAir/" target="_blank" rel="noopener noreferrer">BizyAir</a>
+            </p>
+            <p className="text-slate-400 text-sm mt-4">
+              <a className="text-slate-400" href="https://bizy-air.oss-cn-beijing.aliyuncs.com/bizylink/update-win/BizyLink%20Setup%200.0.9.exe" target="_blank" rel="noopener noreferrer">BizyLink</a>
+            </p>
           </li>
           <li>
             <p className="text-xs">法律</p>
