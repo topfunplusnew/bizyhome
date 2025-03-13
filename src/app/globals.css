@@ -120,8 +120,7 @@
   }
 }
 
-@layer components {
-  .custom-bg {
-    /* @apply bg-[url('@/assets/images/mask-bg.webp')]; */
-  }
+
+.mask-bg {
+  background-image: url('../assets/images/mask-bg.webp');
 }
