@@ -6,9 +6,9 @@ import { useEffect, useState } from 'react';
 
 import Cookies from 'js-cookie';
 
-import mdiLightBell from '@/assets/images/mdi-light--bell.svg';
-import logIn from '@/assets/images/ic--twotone-log-in.svg';
-import avatar from '@/assets/images/avatar.svg';
+// import mdiLightBell from '@/assets/images/mdi-light--bell.svg';
+// import logIn from '@/assets/images/ic--twotone-log-in.svg';
+// import avatar from '@/assets/images/avatar.svg';
 import { usePathname } from 'next/navigation';
 
 
@@ -36,9 +36,9 @@ export default function HomeHead() {
     }
   }, []);
 
-  const showInfo = () => {
-    setisOpenUserInfo(true)
-  };
+  // const showInfo = () => {
+  //   setisOpenUserInfo(true)
+  // };
 
   const perceptionTest = (bool: boolean) => {
     const authToken = Cookies.get('auth_token');
@@ -46,24 +46,24 @@ export default function HomeHead() {
     setisOpenUserInfo(bool)
   }
 
-  const openOAuthPopup = async () => {
-    const clientId = 'SFaJLLq0y6CAMoyDm81aMu';
-    const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
-    const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}`;
-    const popup = window.open(authUrl, 'oauthPopup', 'width=600,height=600');
-    window.addEventListener('message', event => {
-      if (event.data.length > 0 && event.data[0]['secretKey'] !== undefined) {
-        Cookies.set('auth_token', event.data[0]['secretKey'], {
-          expires: 30,
-          Secure: false
-        });
-        setIsAuthenticated(true); // 更新认证状态
-        if (popup) {
-          popup.close();
-        }
-      }
-    });
-  };
+  // const openOAuthPopup = async () => {
+  //   const clientId = 'SFaJLLq0y6CAMoyDm81aMu';
+  //   const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
+  //   const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}`;
+  //   const popup = window.open(authUrl, 'oauthPopup', 'width=600,height=600');
+  //   window.addEventListener('message', event => {
+  //     if (event.data.length > 0 && event.data[0]['secretKey'] !== undefined) {
+  //       Cookies.set('auth_token', event.data[0]['secretKey'], {
+  //         expires: 30,
+  //         Secure: false
+  //       });
+  //       setIsAuthenticated(true); // 更新认证状态
+  //       if (popup) {
+  //         popup.close();
+  //       }
+  //     }
+  //   });
+  // };
 
   return (
     <div className="h-16 px-6 mt-4 flex w-[1200px] mx-auto justify-between items-center border border-gray-700 rounded-[40px]">
@@ -76,7 +76,7 @@ export default function HomeHead() {
       <ul className="flex gap-8">
         <li className="cursor-pointer" onClick={() => router.push('/')}>首页</li>
         {/* <li className="cursor-pointer" onClick={() => router.push('/community')}>社区</li> */}
-        <li className="cursor-pointer" onClick={() => router.push('https://pricing.bizyair.cn')}>价格</li>
+        <li className="cursor-pointer" onClick={() => router.push('https://price.bizyair.cn')}>价格</li>
         <li className="cursor-pointer" onClick={() => router.push('https://docs.bizyair.cn')}>文档</li>
       </ul>
       <div></div>
