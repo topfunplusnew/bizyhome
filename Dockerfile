@@ -7,8 +7,8 @@ WORKDIR /app
 # 复制 package.json 和 package-lock.json
 COPY package*.json ./
 
-# 仅安装生产依赖，减少 `node_modules` 体积
-RUN npm install --omit=dev
+# 安装依赖
+RUN npm install
 
 # 复制应用程序代码
 COPY . .
@@ -22,22 +22,17 @@ FROM swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/node:22-alpine3.20
 # 设置工作目录
 WORKDIR /app
 
-# 仅复制必要的构建产物，避免不必要的文件占用空间
+# 从构建阶段复制构建好的应用
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
-COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/node_modules ./node_modules
 
-# 仅安装生产依赖
-RUN npm install --omit=dev
-
-# 安装 `pm2`
+# 全局安装 PM2
 RUN npm install -g pm2
-
-# 设置环境变量，优化 Next.js 运行
-ENV NODE_ENV=production
 
 # 暴露端口
 EXPOSE 3000
 
-# 使用 `pm2` 运行 Next.js
+# 使用 PM2 运行应用
 CMD ["pm2-runtime", "start", "npm", "--", "start"]
