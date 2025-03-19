@@ -23,9 +23,20 @@ fi
 echo "Build Type: $BUILD_TYPE"
 echo "Image Tag: $image"
 
+# 检查package.json中是否包含postcss-pxtorem
+if grep -q "postcss-pxtorem" package.json; then
+    echo "postcss-pxtorem found in package.json"
+else
+    echo "WARNING: postcss-pxtorem not found in package.json, adding it now"
+    npm install postcss-pxtorem --save-dev
+fi
 
+# 检查postcss配置
+echo "PostCSS Config:"
+cat postcss.config.mjs
 
-
+# 构建Docker镜像
+echo "Starting Docker build with detailed output..."
 DOCKER_BUILDKIT=1 docker build --progress=plain --no-cache -t ${image} --build-arg BUILD_TYPE=${BUILD_TYPE} .
 
 # 仅当构建成功时才进行推送和运行
