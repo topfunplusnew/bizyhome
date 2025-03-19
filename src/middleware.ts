@@ -32,6 +32,40 @@ export async function middleware(request: NextRequest) {
     RATE_LIMIT.set(ip, 1);
   }
 
+  // 检测移动设备
+  const userAgent = request.headers.get('user-agent') || '';
+  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+  
+  const url = request.nextUrl.clone();
+  const pathname = url.pathname;
+  
+  // 移除路径中的/pc或/wap，如果是直接访问这些路径
+  if ((pathname.startsWith('/pc/') && pathname !== '/pc/' && pathname !== '/pc') || 
+      (pathname.startsWith('/wap/') && pathname !== '/wap/' && pathname !== '/wap')) {
+    // 只有对具体页面才进行重定向，例如/pc/home -> /home
+    const newPath = pathname.replace(/^\/(pc|wap)/, '');
+    if (newPath && newPath !== '/') {
+      url.pathname = newPath;
+      return NextResponse.redirect(url);
+    }
+  }
+  
+  // 处理常规路径访问
+  if (
+    !pathname.startsWith('/_next') && 
+    !pathname.startsWith('/api') && 
+    !pathname.includes('.')
+  ) {
+    // 根据设备类型内部重写URL，但不改变地址栏
+    const internalUrl = request.nextUrl.clone();
+    if (isMobile) {
+      internalUrl.pathname = `/wap${pathname === '/' ? '' : pathname}`;
+    } else {
+      internalUrl.pathname = `/pc${pathname === '/' ? '' : pathname}`;
+    }
+    return NextResponse.rewrite(internalUrl);
+  }
+
   // API 鉴权
   // if (request.nextUrl.pathname.startsWith("/api/v1")) {
   //   const authHeader = request.headers.get("Authorization");
@@ -52,3 +86,14 @@ export async function middleware(request: NextRequest) {
 setInterval(() => {
   RATE_LIMIT.clear();
 }, 60 * 1000);
+
+export const config = {
+  matcher: [
+    /*
+     * 匹配所有路径，但排除:
+     * - api路由 (/api/*)
+     * - 静态文件 (如 /static/*)
+     */
+    '/((?!_next/static|_next/image|favicon.ico).*)',
+  ],
+};

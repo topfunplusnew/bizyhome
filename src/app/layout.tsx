@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 // import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import "../assets/css/alick.css"
+import "../assets/css/pc/alick.css"
 
-import ClarityInit from '@/components/models/ClarityInit';
+import ClarityInit from '@/components/pc/models/ClarityInit';
 
 // const geistSans = Geist({
 //   variable: "--font-geist-sans",
@@ -33,12 +33,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark bg-black">
+    <html lang="en" className="dark bg-black overflow-x-hidden">
       {/* <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       > */}
       <body
-        className={`antialiased`}
+        className={`antialiased overflow-x-hidden`}
       >
         <ClarityInit />
         {children}

@@ -1,4 +1,6 @@
-import { clsx, type ClassValue } from "clsx"
+'use client';
+
+import { type ClassValue, clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
 
 export function cn(...inputs: ClassValue[]) {
@@ -40,4 +42,16 @@ export function isStringValid(
   }
 
   return true;
+}
+
+export function getPlatform() {
+  if (typeof window !== 'undefined') {
+    // 客户端检测设备类型
+    const userAgent = window.navigator.userAgent;
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+    return isMobile ? 'wap' : 'pc';
+  }
+  
+  // 服务端使用环境变量
+  return process.env.NEXT_PUBLIC_PLATFORM || 'pc';
 }

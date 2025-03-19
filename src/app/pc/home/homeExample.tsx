@@ -5,7 +5,7 @@ import { Autoplay } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/navigation";
-import { Compare } from "@/components/models/compare";
+import { Compare } from "@/components/pc/models/compare";
 import exampleImage1 from "@/assets/images/exampleImage1.png";
 import exampleImage1Hover from "@/assets/images/exampleImage1-hover.png";
 import exampleImage2 from "@/assets/images/exampleImage2.png";
