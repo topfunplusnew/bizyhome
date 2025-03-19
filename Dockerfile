@@ -6,6 +6,8 @@ ARG BUILD_TYPE=all
 
 # 设置环境变量
 ENV BUILD_TYPE=${BUILD_TYPE}
+ENV NODE_ENV=production
+ENV CI=true
 
 # 设置工作目录
 WORKDIR /app
@@ -19,17 +21,25 @@ RUN npm install
 # 复制应用程序代码
 COPY . .
 
+# 显示环境和目录信息以帮助调试
+RUN echo "Current directory:" && ls -la
+RUN echo "Node version:" && node -v
+RUN echo "NPM version:" && npm -v
+RUN echo "Environment:" && env
+
 # 根据BUILD_TYPE参数构建不同版本
 RUN echo "Building ${BUILD_TYPE} version of application..."
 RUN if [ "$BUILD_TYPE" = "pc" ]; then \
         echo "Building PC version only" && \
-        NEXT_PUBLIC_PLATFORM=pc npm run build; \
+        export NEXT_PUBLIC_PLATFORM=pc && \
+        npm run build --verbose; \
     elif [ "$BUILD_TYPE" = "wap" ]; then \
         echo "Building WAP version only" && \
-        NEXT_PUBLIC_PLATFORM=wap npm run build; \
+        export NEXT_PUBLIC_PLATFORM=wap && \
+        npm run build --verbose; \
     else \
         echo "Building complete version" && \
-        npm run build; \
+        npm run build --verbose; \
     fi
 
 # 第二阶段：运行阶段
@@ -38,6 +48,7 @@ FROM swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/node:22-alpine3.20
 # 接收构建参数
 ARG BUILD_TYPE=all
 ENV BUILD_TYPE=${BUILD_TYPE}
+ENV NODE_ENV=production
 
 # 设置工作目录
 WORKDIR /app
