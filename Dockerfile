@@ -23,10 +23,10 @@ COPY . .
 RUN echo "Building ${BUILD_TYPE} version of application..."
 RUN if [ "$BUILD_TYPE" = "pc" ]; then \
         echo "Building PC version only" && \
-        npm run build:pc || npm run build; \
+        NEXT_PUBLIC_PLATFORM=pc npm run build; \
     elif [ "$BUILD_TYPE" = "wap" ]; then \
         echo "Building WAP version only" && \
-        npm run build:wap || npm run build; \
+        NEXT_PUBLIC_PLATFORM=wap npm run build; \
     else \
         echo "Building complete version" && \
         npm run build; \
