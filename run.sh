@@ -27,11 +27,18 @@ echo "Image Tag: $image"
 docker build -t ${image} --build-arg BUILD_TYPE=${BUILD_TYPE} .
 docker push ${image}
 
-# 运行容器（使用与构建类型相对应的容器名）
+# 根据BUILD_TYPE设置主机端口
+HOST_PORT=3000
+if [ "$BUILD_TYPE" = "wap" ]; then
+    HOST_PORT=3001
+fi
+
+# 运行容器（使用与构建类型相对应的容器名和端口）
 container_name="bizyair"
 if [ "$BUILD_TYPE" != "all" ]; then
     container_name="${container_name}-${BUILD_TYPE}"
 fi
 
+echo "Starting container on host port: $HOST_PORT"
 docker rm -f ${container_name} 2>/dev/null || true
-docker run -d --name ${container_name} -p 3000:3000 ${image}
+docker run -d --name ${container_name} -p ${HOST_PORT}:3000 ${image}
