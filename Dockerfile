@@ -63,7 +63,7 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/postcss.config.mjs ./postcss.config.mjs
 
 # 全局安装 PM2
-RUN npm install -g pm2
+RUN npm install -g pm2 postcss-pxtorem
 
 # 暴露端口
 EXPOSE 3000
