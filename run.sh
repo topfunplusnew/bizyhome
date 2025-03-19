@@ -23,14 +23,9 @@ fi
 echo "Build Type: $BUILD_TYPE"
 echo "Image Tag: $image"
 
-# 输出调试信息
-echo "Current directory: $(pwd)"
-echo "Docker version: $(docker --version)"
-echo "Files in directory:"
-ls -la
 
-# 使用更详细的构建选项和更高级的构建命令
-echo "Starting Docker build with detailed output..."
+
+
 DOCKER_BUILDKIT=1 docker build --progress=plain --no-cache -t ${image} --build-arg BUILD_TYPE=${BUILD_TYPE} .
 
 # 仅当构建成功时才进行推送和运行
