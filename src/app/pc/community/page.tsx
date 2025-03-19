@@ -1,5 +1,5 @@
-import HomeHead from "@/components/models/homeHead";
-import HomeFoot from "@/components/models/homeFoot";
+import HomeHead from "@/components/pc/models/homeHead";
+import HomeFoot from "@/components/pc/models/homeFoot";
 import { customFetch } from "@/lib/customFetch";
 import Image from "next/image";
 
