@@ -31,16 +31,49 @@ else
     npm install postcss-pxtorem --save-dev
 fi
 
-# 检查postcss配置
-echo "PostCSS Config:"
-cat postcss.config.mjs
+# 特别处理WAP模式的构建
+if [ "$BUILD_TYPE" = "wap" ]; then
+    # 备份原始配置
+    if [ -f postcss.config.mjs ]; then
+        cp postcss.config.mjs postcss.config.mjs.bak
+        
+        # 修改配置文件，强制启用postcss-pxtorem
+        cat > postcss.config.mjs << EOF
+/** @type {import('postcss-load-config').Config} */
+const config = {
+  plugins: {
+    tailwindcss: {},
+    'postcss-pxtorem': {
+      rootValue: 37.5,
+      propList: ['*'],
+      selectorBlackList: [/^\.pc-/, /^:root$/],
+      minPixelValue: 2,
+      mediaQuery: false
+    }
+  },
+};
+
+console.log("Using fixed WAP configuration with pxtorem always enabled");
+export default config;
+EOF
+        echo "Created fixed postcss configuration for WAP build"
+    fi
+fi
 
 # 构建Docker镜像
 echo "Starting Docker build with detailed output..."
 DOCKER_BUILDKIT=1 docker build --progress=plain --no-cache -t ${image} --build-arg BUILD_TYPE=${BUILD_TYPE} .
 
 # 仅当构建成功时才进行推送和运行
-if [ $? -eq 0 ]; then
+BUILD_RESULT=$?
+
+# 如果是WAP模式且备份了配置文件，恢复原始配置
+if [ "$BUILD_TYPE" = "wap" ] && [ -f postcss.config.mjs.bak ]; then
+    mv postcss.config.mjs.bak postcss.config.mjs
+    echo "Restored original postcss configuration"
+fi
+
+if [ $BUILD_RESULT -eq 0 ]; then
     echo "Build successful, pushing image..."
     docker push ${image}
 
