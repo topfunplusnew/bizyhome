@@ -22,7 +22,7 @@ export default function MobileExamples() {
               secondImage={exampleImage1Hover.src}
               firstImageClassName="object-cover object-left-top"
               secondImageClassname="object-cover object-left-top"
-              className="h-[180px] w-[180px]"
+              className="h-[720px] w-[720px]"
               slideMode="hover"
             />
           </div>
@@ -40,7 +40,7 @@ export default function MobileExamples() {
               secondImage={exampleImage2Hover.src}
               firstImageClassName="object-cover object-left-top"
               secondImageClassname="object-cover object-left-top"
-              className="h-[180px] w-[180px]"
+              className="h-[720px] w-[720px]"
               slideMode="hover"
             />
           </div>
@@ -58,7 +58,7 @@ export default function MobileExamples() {
               secondImage={exampleImage3Hover.src}
               firstImageClassName="object-cover object-left-top"
               secondImageClassname="object-cover object-left-top"
-              className="h-[180px] w-[180px]"
+              className="h-[720px] w-[720px]"
               slideMode="hover"
             />
           </div>

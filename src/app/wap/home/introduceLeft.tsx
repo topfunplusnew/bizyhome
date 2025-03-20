@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import modelIcon from '@/assets/images/model-icon.svg';
+import advantagePic1 from '@/assets/images/advantage-pic1.png';
 
 import { useInView } from "react-intersection-observer";
 
@@ -33,35 +34,7 @@ export default function CustomSwiper() {
           </div>
         </div>
         
-        <div className="w-full flex flex-wrap justify-center gap-2 pt-2">
-          <div className="px-3 py-1 rounded-full border border-violet-600">
-            <div className="text-center text-slate-200 text-xs">BizyAir SiliconCloud API</div>
-          </div>
-          <div className="px-3 py-1 rounded-full border border-violet-600">
-            <div className="text-center text-slate-200 text-xs">Joy Caption</div>
-          </div>
-          <div className="px-3 py-1 rounded-full border border-violet-600">
-            <div className="text-center text-slate-200 text-xs">FLUX Redux</div>
-          </div>
-          <div className="px-3 py-1 rounded-full border border-violet-600">
-            <div className="text-center text-slate-200 text-xs">FLUX PuLID</div>
-          </div>
-          <div className="px-3 py-1 rounded-full border border-violet-600">
-            <div className="text-center text-slate-200 text-xs">SD3.5 ControlNet</div>
-          </div>
-          <div className="px-3 py-1 rounded-full border border-violet-600">
-            <div className="text-center text-slate-200 text-xs">SDXL InstantID</div>
-          </div>
-          <div className="px-3 py-1 rounded-full border border-violet-600">
-            <div className="text-center text-slate-200 text-xs">PixelWave Flux</div>
-          </div>
-          <div className="px-3 py-1 rounded-full border border-violet-600">
-            <div className="text-center text-slate-200 text-xs">FLUX Fill</div>
-          </div>
-          <div className="px-3 py-1 rounded-full border border-violet-600">
-            <div className="text-center text-slate-200 text-xs">Kolors</div>
-          </div>
-        </div>
+        <Image className="w-full h-44" src={advantagePic1} alt="" />
       </div>
     </div>
   );

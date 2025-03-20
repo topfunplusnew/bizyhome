@@ -70,7 +70,7 @@ export default function HomePage() {
         </div>
         
         {/* 使用原有组件，添加移动端样式 */}
-        <div className="scale-90 mx-auto">
+        <div className="scale-99 mx-auto">
           <HomeBizyair />
         </div>
       </div>
@@ -133,7 +133,7 @@ export default function HomePage() {
             <p className="text-slate-400 text-lg">好友间的插件也可以<span className="text-[#bd9cf6]">分享和克隆</span></p>
           </div>
         </div>
-        <div className="scale-90 mx-auto mt-2">
+        <div className="scale-100 mx-auto mt-2">
           <HomeBizyLink />
         </div>
       </div>
@@ -152,15 +152,13 @@ export default function HomePage() {
       <div className="mt-10 px-4">
         <p className="text-slate-100 text-2xl font-semibold text-center">BizyAir优势</p>
         <div className="mt-6 flex flex-col gap-4">
-          <div>
+          
             <HomeAdvantage1 />
-          </div>
-          <div>
+            
             <HomeAdvantage2 />
-          </div>
-          <div>
+            
             <HomeAdvantage3 />
-          </div>
+            
         </div>
       </div>
 
