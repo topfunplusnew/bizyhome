@@ -44,6 +44,9 @@ const nextConfig: NextConfig = {
   env: {
     APP_VERSION: process.env.npm_package_version,
     BUILD_TIME: new Date().toISOString()
+  },
+  devServer: {
+    host: '0.0.0.0'
   }
 }
 

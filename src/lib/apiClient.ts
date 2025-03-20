@@ -350,6 +350,12 @@ class APIClient {
     const url = `${BIZYAIR_SERVER_ADDRESS}/dict`;
     return this.doGet(url);
   }
+
+  // 购买产品
+  async getproduct(data: any): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/pay/product/`;
+    return this.doPost(url, data);
+  }
 }
 
 // 导出单例实例
