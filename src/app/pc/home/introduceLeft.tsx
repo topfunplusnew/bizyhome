@@ -22,13 +22,13 @@ export default function CustomSwiper() {
       }>
       <div className="h-[490px] flex-1 px-6 py-4 bg-slate-800 rounded-lg shadow-[0px_12px_32px_-12px_rgba(31,38,76,0.04)] shadow-[0px_8px_24px_0px_rgba(31,38,76,0.04)] shadow-[0px_0px_1px_0px_rgba(31,38,76,0.16)] flex-col justify-start items-start gap-6 inline-flex rotate-block-left">
         <div className="self-stretch h-16 justify-start items-center gap-4 inline-flex">
-          <div className="grow shrink basis-0 text-slate-100 text-[32px] font-semibold">丰富的功能与模型支持</div>
+          <div className="grow shrink basis-0 text-slate-300 text-[32px] font-semibold">丰富的功能与模型支持</div>
           <div className="w-16 h-16 relative">
             <Image src={modelIcon} alt="" />
           </div>
         </div>
         <div className="self-stretch grow shrink basis-0 flex-col justify-start items-start gap-6 flex">
-          <div className="self-stretch text-slate-200 text-base leading-7">在功能和模型支持方面，BizyAir 表现得极为出色。它支持 sd3.5、sdxl、controlnet、flux 等多种主流模型和节点，用户无需手动搭建复杂的工作流程，就能轻松实现多种创意效果。</div>
+          <div className="self-stretch text-slate-400 text-base leading-7">在功能和模型支持方面，BizyAir 表现得极为出色。它支持 sd3.5、sdxl、controlnet、flux 等多种主流模型和节点，用户无需手动搭建复杂的工作流程，就能轻松实现多种创意效果。</div>
         </div>
         <div className="w-[594px] h-[249px] relative">
           <div className="h-10 px-4 py-2 left-[61.50px] top-[209px] absolute rounded-[22px] border border-violet-600 justify-start items-start gap-2.5 inline-flex">

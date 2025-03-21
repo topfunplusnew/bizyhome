@@ -15,10 +15,10 @@
     transform: translateX(0) rotate(0deg);
 }
 .rotate-box-false .rotate-block{
-    transform: translateX(100%) rotate(90deg);
+    transform: translateX(100%);
 }
 .rotate-box-false .rotate-block-left{
-    transform: translateX(-100%) rotate(-90deg);    
+    transform: translateX(-100%);
 }
 
 
@@ -39,7 +39,7 @@
 }
 .scale-box-false .scale-block{
     opacity: 0.1;
-    transform: translate(-25%, -25%) scale(5);
+    transform: translate(-5%, -5%) scale(1.5);
 }
 
 .ellipsis-2{

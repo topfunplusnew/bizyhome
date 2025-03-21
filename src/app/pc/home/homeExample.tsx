@@ -44,8 +44,8 @@ export default function CustomSwiper() {
             />
           </div>
           <div>
-            <p className='leading-[64px] text-[32px]'>抠图</p>
-            <p className="ellipsis-8">BizyAir能够自动精准的识别场景中的各类物品，无论是处于前景的细小物件，还是画面中的人物主体，都能迅速且准确地分辨出来。在处理人物写真图像时，人物的每一根头发丝都能被完整且细致地抠取出来，边缘过渡自然，没有丝毫的毛躁与瑕疵。</p>
+            <p className='leading-[64px] text-slate-300 text-[32px] font-semibold'>抠图</p>
+            <p className="ellipsis-8 text-slate-400">BizyAir能够自动精准的识别场景中的各类物品，无论是处于前景的细小物件，还是画面中的人物主体，都能迅速且准确地分辨出来。在处理人物写真图像时，人物的每一根头发丝都能被完整且细致地抠取出来，边缘过渡自然，没有丝毫的毛躁与瑕疵。</p>
           </div>
         </div>
       </SwiperSlide>
@@ -62,8 +62,8 @@ export default function CustomSwiper() {
             />
           </div>
           <div>
-            <p className='leading-[64px] text-[32px]'>背景图替换</p>
-            <p className="ellipsis-8">它具备极其精准的人物识别能力，能够迅速锁定图片中的人物主体。能够在确保人物保持完全不变的情况下，对背景进行随心所欲的替换。神奇之处在于，人物在新背景下毫无违和感，显得自然和谐，周边的光影效果也完美适配，宛如照片原本就是在该场景下拍摄的。</p>
+            <p className='leading-[64px] text-slate-300 text-[32px] font-semibold'>背景图替换</p>
+            <p className="ellipsis-8 text-slate-400">它具备极其精准的人物识别能力，能够迅速锁定图片中的人物主体。能够在确保人物保持完全不变的情况下，对背景进行随心所欲的替换。神奇之处在于，人物在新背景下毫无违和感，显得自然和谐，周边的光影效果也完美适配，宛如照片原本就是在该场景下拍摄的。</p>
           </div>
         </div>
       </SwiperSlide>
@@ -80,8 +80,8 @@ export default function CustomSwiper() {
             />
           </div>
           <div>
-            <p className='leading-[64px] text-[32px]'>高清修复</p>
-            <p className="ellipsis-8">BizyAir 使用 Flux 的高清修复，它借助强大的 AI 能力，能够精准地还原图像原本的模样。在处理模糊细节方面，表现堪称卓越。能够智能分析画面内容，对缺失或模糊的信息进行合理推断与补充。</p>
+            <p className='leading-[64px] text-slate-300 text-[32px] font-semibold'>高清修复</p>
+            <p className="ellipsis-8 text-slate-400">BizyAir 使用 Flux 的高清修复，它借助强大的 AI 能力，能够精准地还原图像原本的模样。在处理模糊细节方面，表现堪称卓越。能够智能分析画面内容，对缺失或模糊的信息进行合理推断与补充。</p>
           </div>
         </div>
       </SwiperSlide>
@@ -98,8 +98,8 @@ export default function CustomSwiper() {
             />
           </div>
           <div>
-            <p className='leading-[64px] text-[32px]'>产品换装图</p>
-            <p className="ellipsis-8">它具备极其精准的人物识别能力，能够迅速锁定图片中的人物主体。能够在确保人物保持完全不变的情况下，对背景进行随心所欲的替换。神奇之处在于，人物在新背景下毫无违和感，显得自然和谐，周边的光影效果也完美适配，宛如照片原本就是在该场景下拍摄的。</p>
+            <p className='leading-[64px] text-slate-300 text-[32px] font-semibold'>产品换装图</p>
+            <p className="ellipsis-8 text-slate-400">它具备极其精准的人物识别能力，能够迅速锁定图片中的人物主体。能够在确保人物保持完全不变的情况下，对背景进行随心所欲的替换。神奇之处在于，人物在新背景下毫无违和感，显得自然和谐，周边的光影效果也完美适配，宛如照片原本就是在该场景下拍摄的。</p>
           </div>
         </div>
       </SwiperSlide>

@@ -22,7 +22,7 @@ export default function CustomSwiper() {
       }>
       <div className="h-[490px] px-6 py-4 flex-col justify-start items-start gap-6 inline-flex bg-slate-800 rounded-lg shadow-[0px_12px_32px_-12px_rgba(31,38,76,0.04)] shadow-[0px_8px_24px_0px_rgba(31,38,76,0.04)] shadow-[0px_0px_1px_0px_rgba(31,38,76,0.16)] rotate-block">
         <div className="self-stretch h-16 justify-start items-center gap-4 inline-flex">
-          <div className="grow shrink basis-0 text-slate-100 text-[32px] font-semibold">常用设计软件之间的互联</div>
+          <div className="grow shrink basis-0 text-slate-300 text-[32px] font-semibold">常用设计软件之间的互联</div>
           <div className="w-[65.56px] h-16 relative">
             <div className="w-[11.31px] h-[0px] left-[20.56px] top-[38px] absolute origin-top-left rotate-45 border-2 border-violet-600"></div>
             <div className="w-[38.24px] h-[38.24px] left-[-12.44px] top-[6px] absolute opacity-90 bg-violet-600 rounded-full" />
@@ -30,7 +30,7 @@ export default function CustomSwiper() {
           </div>
         </div>
         <div className="self-stretch h-[54px] flex-col justify-start items-start gap-4 flex">
-          <div className="self-stretch h-[54px] text-slate-200 text-base leading-7">在Photoshop，Krita，Blender中可以使用BizyAir算力，调用Flux,SD3.5等，达到既开即用。</div>
+          <div className="self-stretch h-[54px] text-slate-400 text-base leading-7">在Photoshop，Krita，Blender中可以使用BizyAir算力，调用Flux,SD3.5等，达到既开即用。</div>
         </div>
         <div className="self-stretch h-[260px] pt-[60px] flex-col justify-center items-center flex">
           <div data-svg-wrapper className="relative">

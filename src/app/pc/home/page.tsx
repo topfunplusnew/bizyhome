@@ -23,29 +23,29 @@ export default function HomePage() {
     <div>
       <HomeHead />
       <div className="w-full overflow-hidden mask-bg bg-cover bg-center">
-        <p className="h-[108px] text-center text-violet-600 text-[80px] mt-[106px]">
+        <p className="h-[108px] text-center text-violet-600 text-[80px] mt-[106px] font-bold">
           BizyAir
         </p>
-        <p className="text-center text-slate-100 text-xl leading-loose mt-6">
+        <p className="text-center text-slate-300 text-lg leading-loose mt-6">
           打破硬件束缚，将云端 GPU 资源与本地 ComfyUI 无缝连接，解决本地算力不足问题<br />
           内置众多精选模型与节点，无需复杂配置，开箱即用<br />
           更支持上传自定义模型和节点，满足多样化需求
         </p>
         <div className="flex justify-center mt-8">
           <a
-            className="text-white text-[28px] px-10 py-2 bg-gradient-to-r from-[#743aed] to-[#3961ff] rounded-[120px] justify-center items-center gap-3 inline-flex"
+            className="text-white text-lg px-10 py-2 bg-gradient-to-r from-[#743aed] to-[#3961ff] rounded-[120px] justify-center items-center gap-3 inline-flex"
             href="https://github.com/siliconflow/BizyAir/" target="_blank" rel="noopener noreferrer">
             立即使用 BizyAir
-            <Image src={svgGithub} alt="" width={32} height={32} />
+            <Image src={svgGithub} alt="" width={24} height={24} />
           </a>
         </div>
         <HomeBizyair />
       </div>
-      <p className="text-center text-violet-600 text-[56px] mt-24">BizyLink</p>
-      <p className="text-center text-slate-100 text-lg leading-loose py-6">BizyLink：不仅仅是一款 ComfyUI 启动器<br/>BizyLink 是面向 ComfyUI + BizyAir 生态的智能启动器，让广大 AI 创作者快速上手 ComfyUI。<br/>BizyLink在传统启动器基础功能之上，提供各种便捷式功能与强大的版本管理工具，简化环境配置流程。</p>
+      <p className="text-center text-violet-600 text-[56px] mt-24 font-bold">BizyLink</p>
+      <p className="text-center text-slate-300 text-lg leading-loose py-6">BizyLink：不仅仅是一款 ComfyUI 启动器<br/>BizyLink 是面向 ComfyUI + BizyAir 生态的智能启动器，让广大 AI 创作者快速上手 ComfyUI。<br/>BizyLink在传统启动器基础功能之上，提供各种便捷式功能与强大的版本管理工具，简化环境配置流程。</p>
       <div className="flex justify-center pb-10">
         <a 
-          className="h-[63px] px-10 py-3 text-[28px] bg-gradient-to-r from-[#743aed] to-[#3961ff] rounded-[120px] justify-center items-center gap-3 inline-flex"
+          className="px-10 py-3 text-lg bg-gradient-to-r from-[#743aed] to-[#3961ff] rounded-[120px] justify-center items-center gap-3 inline-flex"
           href="https://bizy-air.oss-cn-beijing.aliyuncs.com/bizylink/update-win/BizyLink%20Setup%200.0.9.exe">
           一键使用请下载 BizyLink
         </a>
@@ -54,23 +54,53 @@ export default function HomePage() {
         className={
           `flex justify-center mt-10 w-[1420px] mx-auto`
         }>
-        <div className="h-[558px] flex-col justify-start items-start gap-12 inline-flex">
-          <div className="px-4 border-l-2 border-[#743aed] justify-center items-center gap-2.5 inline-flex overflow-hidden">
-            <div><span className="text-slate-200 text-lg font-medium font-['PingFang SC'] leading-normal">一键启动 ComfyUI<br /></span><span className="text-slate-200 text-[28px] font-medium font-['PingFang SC'] leading-normal">无需用户与命令行打交道，</span><span className="text-[#bd9cf6] text-[28px] font-medium font-['PingFang SC'] leading-normal">点击即用</span></div>
-          </div>
-          <div className="self-stretch h-[110px] px-4 border-l-2 border-slate-600 flex-col justify-start items-start gap-2.5 flex">
-            <div className="pr-[103px] pb-[3px] justify-start items-center inline-flex">
-              <div className="w-[477px]"><span className="text-slate-400 text-lg font-normal font-['PingFang SC'] leading-normal">自带 BizyAir 插件<br /></span><span className="text-slate-400 text-[28px] font-normal font-['PingFang SC'] leading-normal">接入强大的云节点服务，随心所欲完成 </span><span className="text-[#bd9cf6] text-[28px] font-normal font-['PingFang SC'] leading-9">AI 内容创作</span></div>
+        <div className="h-[558px] w-[620px] flex-col justify-start items-start gap-12 pt-6 inline-flex">
+          <div className="px-4 border-l-2 border-slate-600 hover:border-[#743aed] justify-center items-center gap-2.5 inline-flex overflow-hidden">
+            <div className="text-slate-400 hover:text-slate-200">
+              <span className="font-medium ">一键启动 ComfyUI</span>
+              <p className="mt-3">
+                <span className="text-xl font-medium ">无需用户与命令行打交道，</span>
+                <span className="text-[#bd9cf6] ttext-xl font-medium ">点击即用</span>
+              </p>
             </div>
           </div>
-          <div className="self-stretch h-[65px] px-4 border-l-2 border-slate-600 flex-col justify-start items-start gap-2.5 flex">
-            <div className="self-stretch"><span className="text-slate-400 text-lg font-normal font-['PingFang SC'] leading-normal">内置版本管理工具<br /></span><span className="text-slate-400 text-[28px] font-normal font-['PingFang SC'] leading-normal">轻松升级、</span><span className="text-[#bd9cf6] text-[28px] font-normal font-['PingFang SC'] leading-normal">切换 ComfyUI版本</span></div>
+          <div className="px-4 border-l-2 border-slate-600 hover:border-[#743aed] flex-col justify-start items-start gap-2.5 flex">
+            <div className="pr-[103px] pb-[3px] justify-start items-center inline-flex">
+              <div className="text-slate-400 hover:text-slate-200">
+                <span className="font-normal ">自带 BizyAir 插件</span>
+                <p className="mt-3">
+                  <span className="text-xl font-normal ">接入强大的云节点服务，随心所欲完成 </span>
+                  <span className="text-[#bd9cf6] text-xl font-normal font-['PingFang SC'] leading-9">AI 内容创作</span>
+                </p>
+              </div>
+            </div>
           </div>
-          <div className="self-stretch h-[63px] px-4 border-l-2 border-slate-600 flex-col justify-start items-start gap-2.5 flex">
-            <div className="self-stretch"><span className="text-slate-400 text-lg font-normal font-['PingFang SC'] leading-normal">支持插件管理<br /></span><span className="text-slate-400 text-[32px] font-normal font-['PingFang SC'] leading-normal">随心所欲使用</span><span className="text-[#bd9cf6] text-[32px] font-normal font-['PingFang SC'] leading-normal">各种插件</span></div>
+          <div className="px-4 border-l-2 border-slate-600 hover:border-[#743aed] flex-col justify-start items-start gap-2.5 flex">
+            <div className="text-slate-400 hover:text-slate-200">
+              <span className="font-normal ">内置版本管理工具</span>
+              <p className="mt-3">
+                <span className="text-xl font-normal ">轻松升级、</span>
+                <span className="text-[#bd9cf6] text-xl font-normal ">切换 ComfyUI版本</span>
+              </p>
+            </div>
           </div>
-          <div className="self-stretch h-[63px] px-4 border-l-2 border-slate-600 flex-col justify-start items-start gap-2.5 flex">
-            <div className="self-stretch"><span className="text-slate-400 text-lg font-normal font-['PingFang SC'] leading-normal">一键加载/共享配置文件<br /></span><span className="text-slate-400 text-[32px] font-normal font-['PingFang SC'] leading-normal">好友间的插件也可以</span><span className="text-[#bd9cf6] text-[32px] font-normal font-['PingFang SC'] leading-normal">分享和克隆</span></div>
+          <div className="px-4 border-l-2 border-slate-600 hover:border-[#743aed] flex-col justify-start items-start gap-2.5 flex">
+            <div className="text-slate-400 hover:text-slate-200">
+              <span className="font-normal ">支持插件管理</span>
+              <p className="mt-3">
+                <span className="text-xl font-normal ">随心所欲使用</span>
+                <span className="text-[#bd9cf6] text-xl font-normal ">各种插件</span>
+              </p>
+            </div>
+          </div>
+          <div className="px-4 border-l-2 border-slate-600 hover:border-[#743aed] flex-col justify-start items-start gap-2.5 flex">
+            <div className="text-slate-400 hover:text-slate-200">
+              <span className="font-normal ">一键加载/共享配置文件</span>
+              <p className="mt-3">
+                <span className="text-xl font-normal ">好友间的插件也可以</span>
+                <span className="text-[#bd9cf6] text-xl font-normal ">分享和克隆</span>
+              </p>
+            </div>
           </div>
         </div>
         <HomeBizyLink />
@@ -95,7 +125,7 @@ export default function HomePage() {
 
       <div className="w-full overflow-hidden pb-10 mask-bg bg-cover bg-center mt-24">
         <p className="mt-24 text-slate-100 text-5xl font-semibold text-center">场景示例</p>
-        <div className="mt-12">
+        <div className="pt-24 pb-12">
           <HomeExample />
         </div>
       </div>

@@ -24,7 +24,8 @@ export default function CustomSwiper() {
         src={bizyair} 
         alt="" 
         style={{
-          transform: `${inView? 'scale(1) rotateX(0deg)' : 'scale(0.7) rotateX(40deg)'}`
+          transform: `${inView? 'scale(1) rotateX(0deg)' : 'scale(0.7) rotateX(40deg)'}`,
+          marginBottom: '-18px'
         }}
         width={1420} 
         height={690} />

@@ -12,17 +12,13 @@ export default function HomeFoot() {
   return (
     <div className="mt-12 bg-gray-800 pt-8 pb-4">
       <div className="px-4 mx-auto">
-        <div className="flex flex-col items-center mb-8">
+        <div className="flex flex-col mb-2">
           <h1 className="mb-6">
             <Image aria-hidden src={logo} alt="" width={100} height={30} />
           </h1>
-          <div className="text-center">
-            <p className="text-slate-400 text-sm mb-4">关注官方公众号</p>
-            <Image className="mx-auto" src={codeIcon} alt="" width={100} height={100} />
-          </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-6 mb-8">
+        <div className="flex justify-between items-center mb-4 px-4">
           <div>
             <p className="text-xs mb-3 font-medium">页面</p>
             <p className="text-slate-400 text-xs mb-2">
@@ -55,15 +51,19 @@ export default function HomeFoot() {
               <a className="text-slate-400" href="mailto:jubao@siliconflow.cn" target="_blank">举报通道</a>
             </p>
           </div>
-          
+        </div>
+        <div className="flex justify-between mb-8 px-4">
           <div>
             <p className="text-xs mb-3 font-medium">联系我们</p>
             <p className="text-slate-400 text-xs mb-2">
               <a className="text-slate-400" href="mailto:contact@siliconflow.cn" target="_blank">contact@siliconflow.cn</a>
             </p>
           </div>
+          <div className="text-center">
+            <p className="text-slate-400 text-sm mb-4">关注官方公众号</p>
+            <Image className="mx-auto" src={codeIcon} alt="" width={100} height={100} />
+          </div>
         </div>
-        
         <div className="border-t border-slate-700 pt-4 text-center">
           <p className="text-slate-500 text-xs">© 北京硅基流动科技有限公司 2025 版权所有</p>
         </div>

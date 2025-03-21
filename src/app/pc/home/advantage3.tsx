@@ -20,10 +20,10 @@ export default function CustomSwiper() {
           inView? 'scale-box' : 'scale-box-false'
         }`
       }>
-      <div className="flex-1 h-[460.72px] p-8 bg-[#eff2ff]/10 rounded-lg border border-white/10 flex-col justify-start items-start gap-4 inline-flex scale-block">
+      <div className="flex-1 h-[460.72px] p-8 bg-[#e5f7ff]/10 rounded-lg border border-white/10 flex-col justify-start items-start gap-4 inline-flex scale-block">
         <Image className="w-full h-40" src={advantageIcon3} alt="" />
-        <div className="self-stretch text-slate-100 text-[32px] font-semibold">一站式解决方案</div>
-        <div className="self-stretch text-slate-200 text-base leading-loose">不仅仅是提供接口，还集成了一系列的功能和资源，如预加载的模型、工作流等，是一个综合性的解决方案，而 API 通常只是提供了基本的接口，需要用户自己去整合和开发更多的功能。</div>
+        <div className="self-stretch text-slate-300 text-[32px] font-semibold">一站式解决方案</div>
+        <div className="self-stretch text-slate-400 text-base leading-loose">不仅仅是提供接口，还集成了一系列的功能和资源，如预加载的模型、工作流等，是一个综合性的解决方案，而 API 通常只是提供了基本的接口，需要用户自己去整合和开发更多的功能。</div>
       </div>
     </div>
   );

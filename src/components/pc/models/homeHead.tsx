@@ -66,7 +66,7 @@ export default function HomeHead() {
   // };
 
   return (
-    <div className="h-16 px-6 mt-4 flex w-[1200px] mx-auto justify-between items-center border border-gray-700 rounded-[40px]">
+    <div className="fixed bg-slate-950 opacity-70 z-50 left-1/2 -translate-x-1/2 top-4 h-16 px-6 flex w-[1200px] mx-auto justify-between items-center border border-gray-700 rounded-[40px]">
       {
         isShowCurser ? <SplashCursor /> : null
       }
@@ -74,10 +74,10 @@ export default function HomeHead() {
         <Image aria-hidden src={logo} alt="" width={96} height={28} />
       </h1>
       <ul className="flex gap-8">
-        <li className="cursor-pointer" onClick={() => router.push('/')}>首页</li>
-        {/* <li className="cursor-pointer" onClick={() => router.push('/community')}>社区</li> */}
-        <li className="cursor-pointer" onClick={() => router.push('https://price.bizyair.cn')}>价格</li>
-        <li className="cursor-pointer" onClick={() => router.push('https://docs.bizyair.cn')}>文档</li>
+        <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/')}>首页</li>
+        {/* <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/community')}>社区</li> */}
+        <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('https://price.bizyair.cn')}>价格</li>
+        <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('https://docs.bizyair.cn')}>文档</li>
       </ul>
       <div></div>
       {/* <div className="flex items-center gap-8">

@@ -20,7 +20,7 @@ export default function CustomSwiper() {
     }}>
       <Image
         ref={ref} 
-        className="w-[98vw] block transition-all preserve-3d relative mx-auto mt-16 duration-700"
+        className="w-[98vw] block transition-all preserve-3d relative mx-auto mt-8 duration-700"
         src={bizyair} 
         alt="" 
         style={{

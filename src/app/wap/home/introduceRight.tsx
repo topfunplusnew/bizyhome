@@ -21,14 +21,14 @@ export default function CustomSwiper() {
       }`}>
       <div className="w-full px-4 py-4 bg-slate-800 rounded-lg shadow-md flex-col justify-start items-start gap-4 flex">
         <div className="self-stretch flex justify-between items-center">
-          <div className="text-slate-100 text-xl font-semibold">常用设计软件之间的互联</div>
+          <div className="text-slate-300 text-xl font-semibold">常用设计软件之间的互联</div>
           <div className="w-12 h-12 relative flex items-center justify-center">
             <Image src={advantageTitle2} alt="" className="w-12" />
           </div>
         </div>
         
         <div className="self-stretch flex-col justify-start items-start gap-4 flex">
-          <div className="self-stretch text-slate-200 text-sm leading-6">
+          <div className="self-stretch text-slate-400 leading-6">
             在Photoshop，Krita，Blender中可以使用BizyAir算力，调用Flux,SD3.5等，达到既开即用。
           </div>
         </div>
