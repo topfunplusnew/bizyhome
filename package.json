@@ -4,7 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
+    "dev:pc": "cross-env NEXT_PUBLIC_PLATFORM=pc next dev --turbopack",
+    "dev:wap": "cross-env NEXT_PUBLIC_PLATFORM=wap next dev --turbopack",
     "build": "next build",
+    "build:pc": "cross-env NEXT_PUBLIC_PLATFORM=pc next build",
+    "build:wap": "cross-env NEXT_PUBLIC_PLATFORM=wap next build",
     "start": "next start",
     "lint": "next lint"
   },
@@ -41,6 +45,8 @@
     "swiper": "^11.2.4",
     "tailwind-merge": "^3.0.2",
     "tailwindcss-animate": "^1.0.7",
+    "postcss": "^8",
+    "postcss-pxtorem": "^6.1.0",
     "uuid": "^11.1.0",
     "ws": "^8.18.1",
     "zod": "^3.24.2"
@@ -54,9 +60,9 @@
     "@types/react-dom": "^19",
     "@typescript-eslint/eslint-plugin": "^8.26.0",
     "@typescript-eslint/parser": "^8.26.0",
+    "cross-env": "^7.0.3",
     "eslint": "^9.21.0",
     "eslint-config-next": "15.1.7",
-    "postcss": "^8",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
   }
