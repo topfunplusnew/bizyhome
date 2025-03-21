@@ -66,7 +66,7 @@ export default function HomeHead() {
   // };
 
   return (
-    <div className="fixed bg-slate-950 opacity-70 z-50 left-1/2 -translate-x-1/2 top-4 h-16 px-6 flex w-[1200px] mx-auto justify-between items-center border border-gray-700 rounded-[40px]">
+    <div className="fixed  bg-slate-950/70 z-50 left-1/2 -translate-x-1/2 top-4 h-16 px-6 flex w-[1200px] mx-auto justify-between items-center border border-gray-700 rounded-[40px]">
       {
         isShowCurser ? <SplashCursor /> : null
       }
