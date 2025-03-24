@@ -51,11 +51,11 @@ export default function HomeHead() {
               setIsMenuOpen(false);
             }}>首页</li>
             <li className="px-4 py-2 cursor-pointer hover:bg-gray-700" onClick={() => {
-              router.push('https://price.bizyair.cn');
+              router.push('https://bizyair-price.siliconflow.com/');
               setIsMenuOpen(false);
             }}>价格</li>
             <li className="px-4 py-2 cursor-pointer hover:bg-gray-700" onClick={() => {
-              router.push('https://docs.bizyair.cn');
+              router.push('https://bizyair-docs.siliconflow.com/');
               setIsMenuOpen(false);
             }}>文档</li>
           </ul>

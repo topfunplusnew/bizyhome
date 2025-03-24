@@ -66,32 +66,34 @@ export default function HomeHead() {
   // };
 
   return (
-    <div className="fixed  bg-slate-950/70 z-50 left-1/2 -translate-x-1/2 top-4 h-16 px-6 flex w-[1200px] mx-auto justify-between items-center border border-gray-700 rounded-[40px]">
+    <div>
       {
         isShowCurser ? <SplashCursor /> : null
       }
-      <h1 onClick={() => setIsShowCurser(!isShowCurser)}>
-        <Image aria-hidden src={logo} alt="" width={96} height={28} />
-      </h1>
-      <ul className="flex gap-8">
-        <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/')}>首页</li>
-        {/* <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/community')}>社区</li> */}
-        <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('https://price.bizyair.cn')}>价格</li>
-        <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('https://docs.bizyair.cn')}>文档</li>
-      </ul>
-      <div></div>
-      {/* <div className="flex items-center gap-8">
-        <Image src={mdiLightBell} alt="" width={16} height={16} />
-        {isAuthenticated ? (
-          <Image onClick={showInfo} className="cursor-pointer" src={avatar} alt="" width={32} height={32} />
-        ) : (
-          <div onClick={openOAuthPopup} className="h-12 px-8 py-2 rounded-[30px] border border-slate-800 justify-center items-center gap-2 inline-flex">
-            <div className="text-slate-300 text-sm leading-tight cursor-pointer">立即登录</div>
-            <Image src={logIn} alt="" width={16} height={16} />
-          </div>
-        )}
-      </div> */}
-      <UserInfoDialog open={isOpenUserInfo} onOpenChange={(open) => perceptionTest(open)} />
+      <div className="fixed  bg-slate-950/70 z-50 left-1/2 -translate-x-1/2 top-4 h-16 px-6 flex w-[1200px] mx-auto justify-between items-center border border-gray-700 rounded-[40px]">
+        <h1 onClick={() => setIsShowCurser(!isShowCurser)}>
+          <Image aria-hidden src={logo} alt="" width={96} height={28} />
+        </h1>
+        <ul className="flex gap-8">
+          <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/')}>首页</li>
+          {/* <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/community')}>社区</li> */}
+          <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('https://bizyair-price.siliconflow.com/')}>价格</li>
+          <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('https://bizyair-docs.siliconflow.com/')}>文档</li>
+        </ul>
+        <div></div>
+        {/* <div className="flex items-center gap-8">
+          <Image src={mdiLightBell} alt="" width={16} height={16} />
+          {isAuthenticated ? (
+            <Image onClick={showInfo} className="cursor-pointer" src={avatar} alt="" width={32} height={32} />
+          ) : (
+            <div onClick={openOAuthPopup} className="h-12 px-8 py-2 rounded-[30px] border border-slate-800 justify-center items-center gap-2 inline-flex">
+              <div className="text-slate-300 text-sm leading-tight cursor-pointer">立即登录</div>
+              <Image src={logIn} alt="" width={16} height={16} />
+            </div>
+          )}
+        </div> */}
+        <UserInfoDialog open={isOpenUserInfo} onOpenChange={(open) => perceptionTest(open)} />
+      </div>
     </div>
   );
 }

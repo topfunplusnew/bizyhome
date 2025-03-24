@@ -29,10 +29,10 @@ export default function HomeFoot() {
             <p className="text-xs">页面</p>
             {/* <p className="text-slate-400 text-sm mt-4">社区</p> */}
             <p className="text-slate-400 text-sm mt-4">
-              <a className="text-slate-400" href="https://price.bizyair.cn" target="_blank" rel="noopener noreferrer">价格</a>
+              <a className="text-slate-400" href="https://bizyair-price.siliconflow.com/" target="_blank" rel="noopener noreferrer">价格</a>
             </p>
             <p className="text-slate-400 text-sm mt-4">
-            <a className="text-slate-400" href="https://docs.bizyair.cn" target="_blank" rel="noopener noreferrer">文档</a>
+            <a className="text-slate-400" href="https://bizyair-docs.siliconflow.com/" target="_blank" rel="noopener noreferrer">文档</a>
             </p>
           </li>
           <li>
