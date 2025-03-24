@@ -15,7 +15,7 @@ import HomeCourse1 from "./course1";
 import HomeCourse2 from "./course2";
 import HomeCourse3 from "./course3";
 
-
+// process.env.NEXT_PUBLIC_PLATFORM
 
 export default function HomePage() {
 
