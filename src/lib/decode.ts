@@ -1,0 +1,37 @@
+import myCryptoJS from 'crypto-js';
+
+const SECRET_KEY = `-----BEGIN RSA PRIVATE KEY-----
+MIIEogIBAAKCAQEAuDKBVXCc4RuDytGoXIFKpHv71MsOKQ6yMyTwD8KRA+TU/n0k
+1zA0BcbJEEd+1PVIjWQXt+8fCor+FoYOjyeVhXLaROIxJr8k7znJrWu9tMAJdA6n
+LkRFBUAIMU8rErhSBXymWnwn7cBVkbLDl9QJ6RVQYOwSh9Pe+sWf1Ehv8Q//pRqz
+jQliIK++/I+XyX0V6EV0jMZa3s4GoHjX7Q0klnqviQtmMLL3NZmmyVh8It6rSY/p
+n9utyi+5dwRxYXpK6Kxu+tN3YrnAJy8EKKNJyWI2KG6tQtT0ZRTGdlo0VeTfKrSW
+ZWJMocW0Lxg2M3gayEiXGR0kcRyep8t4/9a4gQIDAQABAoIBAB+5dyQXjrWIryTG
+AmjYTdpRjliilnBE2zVK1dvpB1/z0Cl6tVcosrUR/TxEDBiynEnZ5OnlkeOXd9a6
+RRSr3SlMVEKL8Ko7PqnDOrSXO2e/sYEfKvUhhf+2/RI9D+6b92iBhQdNnfTpbPN4
+pg5m00QlSyA+WJyzRZLMadA+n6UVcFnHelTgz/2FheQhZZw5HbEe58iC43EPWH1l
+7ksOe+ZwQeKpj3GZM9zusb0fhb89/22He08Q5m0ve+23VZ2+7HNNq8izGf/TMwFv
+2EoNIV1kGEOtSlnHKQUdp83LoBR0kMOuJuhi9qop0J6sFDVAVEwtA90WJfYAUybP
+ucR5D98CgYEA+EUO6udffLvpvX/hA8mAMC4qU3cqEZSCVq/6e5bzLHV6zJGggHHg
+py/kbWgsTJSmdfs1U0eA+dXarVCun/oUhRxv38wAJqWFd+zVjm0tXLp1aCzgOTjp
+2hf/qicO28LhSSmclMV8hw6dGEmZpAAqpKZnT7zowvs5t4JoMrVauf8CgYEAve66
+wdLfdTA2XUIMN9wjF6PjhSlfRz0lZwGqA+hQFajzc1w4SOMg+phd1Zpu/hWludMO
+a5qKgEmcYnn5EnWjwKTw1x2F8xV4WTk1HxjhlvQPwDuAWID0MM4AsGk1MMTlMJi7
+3fWhdWX4Iq8JC9kjOAu8vY3xBSk4u1NFqgKdjX8CgYABD4p4xnRJ/COLg7haY8oA
+arITmTa8zH2iES5oyMRRNE9KAHVHFzV2gWXgccl+qkPrzR71NCEA8ED27JlSZacg
+ynZP5nc5swtW79QZv62p78IAp/BtTijxnZiiCXiux65euabJm+5kRVO2ftoBMV79
+RRi75nq4GoqslgoL7Wpt0QKBgDs8sdKxyi/qkYoUh2sEpY1B+DwX4zd8wqWVx0jg
+s9mNkCByqrtQ24BM9Tchq2xjpASI5v54fKn2S2gLUruHJUN4LgVpl9Vw5NAvH3pL
+cFB8Xk0+QZFY5tAx79UVexlyz2iQukdHzMuoufNXVCL13h4kywDzvDA34xHJrviP
+SERRAoGASANfTVbRTYl/RSNzBOxtk3zCcLDPwRc6y/SwwGOpPLiywICPhduXEv5m
+tHNCWl0ulVmuFxZZPTxPy07uV8EjY94qRbqf7/JR4LX1l/CrRJ1s9an77H7IKUqg
+miZax4oZQklnjR9GDXyZKvwv1fYqRzfumGjkhZkVbIEA9LcfAOs=
+-----END RSA PRIVATE KEY-----`;
+
+
+export function decryptWithExpiry(encryptedData: string): string {
+    console.log(encryptedData)
+    const bytes = myCryptoJS.AES.decrypt(encryptedData, SECRET_KEY);
+    console.log(bytes.toString(myCryptoJS.enc.Utf8));
+    return bytes.toString(myCryptoJS.enc.Utf8);
+}

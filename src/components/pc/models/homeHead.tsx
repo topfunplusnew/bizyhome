@@ -15,11 +15,13 @@ import { usePathname } from 'next/navigation';
 import { SplashCursor } from "./splash-cursor"
 import UserInfoDialog from "./userInfo"
 
+import { encryptWithExpiry, decryptWithExpiry } from '@/lib/encrypt';
 declare global {
   interface Window {
     clarity: any;
   }
 }
+
 
 export default function HomeHead() {
   const router = useRouter();
@@ -53,10 +55,14 @@ export default function HomeHead() {
     const popup = window.open(authUrl, 'oauthPopup', 'width=600,height=600');
     window.addEventListener('message', event => {
       if (event.data.length > 0 && event.data[0]['secretKey'] !== undefined) {
-        Cookies.set('auth_token', event.data[0]['secretKey'], {
+        // console.log(event.data[0]['secretKey'])
+        // console.log(encryptWithExpiry(event.data[0]['secretKey']))
+        const authToken = encryptWithExpiry(event.data[0]['secretKey']);
+        Cookies.set('auth_token', authToken, {
           expires: 30,
           Secure: false
         });
+        console.log(decryptWithExpiry(authToken))
         setIsAuthenticated(true); // 更新认证状态
         if (popup) {
           popup.close();

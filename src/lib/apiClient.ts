@@ -2,7 +2,7 @@
 import axios, { AxiosResponse, AxiosError } from "axios";
 import { ErrorNo, ErrorNoSmg, errnos, ErrorHandler } from "@/lib/errorHandler";
 import { isStringValid } from "./utils";
-
+import { decryptWithExpiry } from "../lib/decode"
 // 环境变量配置
 const BIZYAIR_SERVER_ADDRESS = process.env.API_BASE_URL || "http://localhost:3000/api";
 const BIZYAIR_PRODUCTION_TEST = process.env.BIZYAIR_PRODUCTION_TEST;
@@ -28,12 +28,14 @@ class APIClient {
   constructor() {
     this.errorHandler = new ErrorHandler();
   }
-
+  private ClientApiKey = ''
   // 获取认证头
   private authHeader(): { headers: Record<string, string> } | { error: ErrorNoSmg } {
     try {
-      const apiKey = this.getApiKey(); // 假设 getApiKey 是一个获取 API 密钥的方法
-      const auth = `Bearer ${apiKey}`;
+      console.log('auth==========================>', decryptWithExpiry(this.ClientApiKey))
+      const auth = this.ClientApiKey ? `${decryptWithExpiry(this.ClientApiKey)}`: '';
+      
+      
       const headers: Record<string, string> = {
         "content-type": "application/json",
         "authorization": auth,
@@ -50,12 +52,6 @@ class APIClient {
       errnos.INVALID_API_KEY.message = errorMessage;
       return { error: errnos.INVALID_API_KEY };
     }
-  }
-
-  // 获取 API 密钥（假设的方法）
-  private getApiKey(): string {
-    // 这里实现获取 API 密钥的逻辑
-    return "sk-yibgayvzyqfsxeicvightmkvjtsjyukjsufeqxzjvhpoxwkw";
   }
 
   // 通用 GET 请求
@@ -150,6 +146,10 @@ class APIClient {
     } else {
       return { success: false, error: new ErrorNoSmg(500, "UNKNOWN_ERROR", null, "An unknown error occurred") };
     }
+  }
+
+  setApiKey(apiKey: string): void {
+    this.ClientApiKey = apiKey.replace('Bearer ', '');
   }
 
   // 用户信息

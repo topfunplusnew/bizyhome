@@ -10,7 +10,6 @@ interface Options {
 }
 
 export async function customFetch(url: string, options?: Options): Promise<any> {
-
   const cookieStore = await cookies()
   options = options || {};
   options.method = options.method || 'GET';
@@ -22,18 +21,21 @@ export async function customFetch(url: string, options?: Options): Promise<any> 
     options.body = JSON.stringify(options.body);
   }
   options.credentials = 'include'
-  if (options.headers) {
-    options.headers = {
-      'Content-Type': 'application/json',
-      'authorization': `Bearer ${cookieStore.get('auth_token')?.value}`,
-      "cookies": cookieStore.get('auth_token')?.value,
-      ...options.headers
-    }
+  options.headers = options.headers || {};
+  const authToken = cookieStore.get('auth_token')?.value;
+  if (authToken) {
+    options.headers['Authorization'] = `Bearer ${authToken}`;
   }
+
   try {
     const response = await fetch(`${host}${url}`, options);
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      console.log('错了')
+      return {
+        status: response.status,
+        statusText: response
+      }
+      // throw new Error(`HTTP error! status: ${response.status}`);
     }
     const data = await response.json();
     return data;
