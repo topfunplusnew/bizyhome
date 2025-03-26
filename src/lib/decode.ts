@@ -1,37 +1,81 @@
-import myCryptoJS from 'crypto-js';
+// utils/rsa.js
+import * as forge from 'node-forge';
 
-const SECRET_KEY = `-----BEGIN RSA PRIVATE KEY-----
-MIIEogIBAAKCAQEAuDKBVXCc4RuDytGoXIFKpHv71MsOKQ6yMyTwD8KRA+TU/n0k
-1zA0BcbJEEd+1PVIjWQXt+8fCor+FoYOjyeVhXLaROIxJr8k7znJrWu9tMAJdA6n
-LkRFBUAIMU8rErhSBXymWnwn7cBVkbLDl9QJ6RVQYOwSh9Pe+sWf1Ehv8Q//pRqz
-jQliIK++/I+XyX0V6EV0jMZa3s4GoHjX7Q0klnqviQtmMLL3NZmmyVh8It6rSY/p
-n9utyi+5dwRxYXpK6Kxu+tN3YrnAJy8EKKNJyWI2KG6tQtT0ZRTGdlo0VeTfKrSW
-ZWJMocW0Lxg2M3gayEiXGR0kcRyep8t4/9a4gQIDAQABAoIBAB+5dyQXjrWIryTG
-AmjYTdpRjliilnBE2zVK1dvpB1/z0Cl6tVcosrUR/TxEDBiynEnZ5OnlkeOXd9a6
-RRSr3SlMVEKL8Ko7PqnDOrSXO2e/sYEfKvUhhf+2/RI9D+6b92iBhQdNnfTpbPN4
-pg5m00QlSyA+WJyzRZLMadA+n6UVcFnHelTgz/2FheQhZZw5HbEe58iC43EPWH1l
-7ksOe+ZwQeKpj3GZM9zusb0fhb89/22He08Q5m0ve+23VZ2+7HNNq8izGf/TMwFv
-2EoNIV1kGEOtSlnHKQUdp83LoBR0kMOuJuhi9qop0J6sFDVAVEwtA90WJfYAUybP
-ucR5D98CgYEA+EUO6udffLvpvX/hA8mAMC4qU3cqEZSCVq/6e5bzLHV6zJGggHHg
-py/kbWgsTJSmdfs1U0eA+dXarVCun/oUhRxv38wAJqWFd+zVjm0tXLp1aCzgOTjp
-2hf/qicO28LhSSmclMV8hw6dGEmZpAAqpKZnT7zowvs5t4JoMrVauf8CgYEAve66
-wdLfdTA2XUIMN9wjF6PjhSlfRz0lZwGqA+hQFajzc1w4SOMg+phd1Zpu/hWludMO
-a5qKgEmcYnn5EnWjwKTw1x2F8xV4WTk1HxjhlvQPwDuAWID0MM4AsGk1MMTlMJi7
-3fWhdWX4Iq8JC9kjOAu8vY3xBSk4u1NFqgKdjX8CgYABD4p4xnRJ/COLg7haY8oA
-arITmTa8zH2iES5oyMRRNE9KAHVHFzV2gWXgccl+qkPrzR71NCEA8ED27JlSZacg
-ynZP5nc5swtW79QZv62p78IAp/BtTijxnZiiCXiux65euabJm+5kRVO2ftoBMV79
-RRi75nq4GoqslgoL7Wpt0QKBgDs8sdKxyi/qkYoUh2sEpY1B+DwX4zd8wqWVx0jg
-s9mNkCByqrtQ24BM9Tchq2xjpASI5v54fKn2S2gLUruHJUN4LgVpl9Vw5NAvH3pL
-cFB8Xk0+QZFY5tAx79UVexlyz2iQukdHzMuoufNXVCL13h4kywDzvDA34xHJrviP
-SERRAoGASANfTVbRTYl/RSNzBOxtk3zCcLDPwRc6y/SwwGOpPLiywICPhduXEv5m
-tHNCWl0ulVmuFxZZPTxPy07uV8EjY94qRbqf7/JR4LX1l/CrRJ1s9an77H7IKUqg
-miZax4oZQklnjR9GDXyZKvwv1fYqRzfumGjkhZkVbIEA9LcfAOs=
+// 从环境变量中获取私钥
+const privateKey = process.env.RSA_PRIVATE_KEY || `-----BEGIN RSA PRIVATE KEY-----
+MIIEpAIBAAKCAQEAuROqSPqhJlpv5R1wDl2sGuyA59Hf1y+VLR0w3cCyM6/WEQ4b
++TBFfM5HeCLc2YVDybc0ZJxsEqCXKpTweMlQg063ECK4961icF3xL8DRfXkwpUFJ
+CfG24tLdXwWK3CJDb4RqGSyZm2F0mE/kqMpidsoJrXy24B4iSJrk5DGRSL1dChiL
+vuvNNWPtdDHylormBxz2f8ePvvO8v/qsN+Xpxt7YirqWe5P2VavqMv66H7tItcZj
+LMIFF2kV8rYF94tk6/jL/Hb7gG7ujG2p5ikG+sNhrzn0TsWdh97S6F9kTC5D1IkM
+TXEhedXN1CQ4Z35TvIHxU1DBiax8t8mq/lF3rwIDAQABAoIBAQCvR8SaYWOF41jd
+8MdTk7uPtDVRWB9auSHbHC5PllQvR3TBqk8r7V+iF+rwCHSJPgE5ZV0lfE+ORLFm
+DrDAdEjgUwhlK71qNLdqHE50H3VIFCLSH8aAuH+wymwFtkYQvhKH5yxksyy3T9EQ
+/3lbsnEWd7o6qEa6c0+c27WzuI4UCEdQpeSG+5UYHykC/Rdfc25wXTjeK8QSUcw4
+Xlbt1O7omKAdrbSwbTValfqoUpKlAZ55nvJGqHnBWE5cvx9UHPooGWMUpq8004xb
+sU42q2mDSEkRNE+irvc1FInxJ+gDk51Qem1r4Uy4pUnzyngXBFrp2XQazE/aVZSr
+JG9fxfmBAoGBAN66SwUJg5LsRBFlPZTXzTLTzwXqm8e9ipKfe9dkuXX5Mx9mEbTd
+mjZL1pHX0+YZAQu2V6dekvABFwEOnlvm0l0TopR1yyzA7PZK5ZUF0Tb9binLobO1
+8G01Cp2jmrlarRGbwRdr9YXQ4ZKbvKUMevzYMIvPUFIkKQxHY/+x2IkRAoGBANS5
+gDHwJ/voZTqqcJpn916MwhjsQvOmlNdDzqKe5FYd/DKb1X+tDAXK/sAFMOMj5Row
+qCWu5G1T4f7DRY/BDXEU4u6YqcdokXTeZ45Z+fAZotcSit50T9gGoCTx8MMdeTUb
+y4uY6cvCnd6x5PYOoBRL9QQX/ML7LX0S1Q2xL/S/AoGAfOQ/nuJ32hIMFSkNAAKG
+eOLWan3kvnslUhSF8AD2EhYbuZaVhTLh/2JFPmCk3JjWwkeMHTjl8hjaWmhlGilz
+emfBObhXpo/EEFNtK0QozcoMVPlvggMaf1JH0p9j6l3TQFVzT/vkoBXB92DGxlIa
+QN/FURB9/KF0NwNtKnsCbdECgYARgUZUVa/koeYaosXrXtzTUf/y7xY/WJjs8e6C
+IVMm5wbG3139SK8xltfJ02OHfX+v3QspNrAjcwCo50bFIpzJjm9yNOvbtfYqSNb6
+ttrDcEifLC5zSdz8KOdqwuIOHFHKFgR081th4hz9o2P0/5UatnluIc8x+Ftw7GjN
+3KPWnwKBgQCrt3Zs5eqDvFRmuB6d1uMFhAPqjrxnvdl3xhONnIopM4A62FLW4AoI
+jpIg9K5YWK3nrROMWINH286CewjHXu2fhkhk1VPKo6Mz8bTqUoFZkI8cap/wfyqv
+BMb5TNmgx+tp12pH2VNc/kC5c+GKi8VnNYx8K6gRzpZIIDfSUR10RQ==
 -----END RSA PRIVATE KEY-----`;
 
-
-export function decryptWithExpiry(encryptedData: string): string {
-    console.log(encryptedData)
-    const bytes = myCryptoJS.AES.decrypt(encryptedData, SECRET_KEY);
-    console.log(bytes.toString(myCryptoJS.enc.Utf8));
-    return bytes.toString(myCryptoJS.enc.Utf8);
+interface EncryptedData {
+  data: string;
+  timestamp: number;
+  expiresIn: number;
 }
+
+// 添加一个自定义错误类
+export class TokenExpiredError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'TokenExpiredError';
+  }
+}
+
+/**
+ * 后端RSA解密函数，验证24小时有效期
+ * @param encryptedMessage - 加密后的消息
+ * @returns 解密后的消息或null
+ */
+const decrypt = (encryptedMessage: string): string | null => {
+  try {
+    if (!encryptedMessage || typeof encryptedMessage !== 'string') {
+      throw new Error('无效的加密消息');
+    }
+
+    const privateKeyObj = forge.pki.privateKeyFromPem(privateKey);
+    const encrypted = forge.util.decode64(encryptedMessage);
+    const decrypted = privateKeyObj.decrypt(encrypted, 'RSAES-PKCS1-V1_5');
+    
+    // 解析数据
+    const parsedData = JSON.parse(decrypted) as EncryptedData;
+    
+    // 验证时间戳
+    const now = Date.now();
+    if (now - parsedData.timestamp > parsedData.expiresIn) {
+      throw new TokenExpiredError('Token已过期');
+    }
+
+    return parsedData.data;
+  } catch (error) {
+    console.error('解密失败:', {
+      message: (error as Error).message,
+      input: encryptedMessage?.substring(0, 100) + '...'
+    });
+    return null;
+  }
+};
+
+export { decrypt };

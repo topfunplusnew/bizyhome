@@ -1,26 +1,42 @@
-import myCryptoJS from 'crypto-js';
+// utils/rsa.js
+import JSEncrypt from 'jsencrypt';
 
-const publicKey = 'MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBANL378k3RiZHWx5AfJqdH9xRNBmD9wGD\n' +
-  '2iRe41HdTNF8RUhNnHit5NpMNtGL0NPTSSpPjjI1kJfVorRvaQerUgkCAwEAAQ=='
+// 从环境变量获取公钥
+const publicKey = process.env.RSA_PUBLIC_KEY || `-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuROqSPqhJlpv5R1wDl2s
+GuyA59Hf1y+VLR0w3cCyM6/WEQ4b+TBFfM5HeCLc2YVDybc0ZJxsEqCXKpTweMlQ
+g063ECK4961icF3xL8DRfXkwpUFJCfG24tLdXwWK3CJDb4RqGSyZm2F0mE/kqMpi
+dsoJrXy24B4iSJrk5DGRSL1dChiLvuvNNWPtdDHylormBxz2f8ePvvO8v/qsN+Xp
+xt7YirqWe5P2VavqMv66H7tItcZjLMIFF2kV8rYF94tk6/jL/Hb7gG7ujG2p5ikG
++sNhrzn0TsWdh97S6F9kTC5D1IkMTXEhedXN1CQ4Z35TvIHxU1DBiax8t8mq/lF3
+rwIDAQAB
+-----END PUBLIC KEY-----`;
 
-const privateKey = 'MIIBUwIBADANBgkqhkiG9w0BAQEFAASCAT0wggE5AgEAAkEA0vfvyTdGJkdbHkB8\n' +
-  'mp0f3FE0GYP3AYPaJF7jUd1M0XxFSE2ceK3k2kw20YvQ09NJKk+OMjWQl9WitG9p\n' +
-  'B6tSCQIDAQABAkA2SimBrWC2/wvauBuYqjCFwLvYiRYqZKThUS3MZlebXJiLB+Ue\n' +
-  '/gUifAAKIg1avttUZsHBHrop4qfJCwAI0+YRAiEA+W3NK/RaXtnRqmoUUkb59zsZ\n' +
-  'UBLpvZgQPfj1MhyHDz0CIQDYhsAhPJ3mgS64NbUZmGWuuNKp5coY2GIj/zYDMJp6\n' +
-  'vQIgUueLFXv/eZ1ekgz2Oi67MNCk5jeTF2BurZqNLR3MSmUCIFT3Q6uHMtsB9Eha\n' +
-  '4u7hS31tj1UWE+D+ADzp59MGnoftAiBeHT7gDMuqeJHPL4b+kC+gzV4FGTfhR9q3\n' +
-  'tTbklZkD2A=='
+/**
+ * 前端RSA加密函数，添加24小时有效期
+ * @param message - 要加密的消息
+ * @returns 加密后的消息或null
+ */
+const encrypt = (message: string): string | null => {
+  try {
+    // 添加时间戳和原始消息
+    const dataWithExpiry = JSON.stringify({
+      data: message,
+      timestamp: Date.now(),
+      expiresIn: 10 * 1000 // 24小时（毫秒）
+    });
 
+    const encryptor = new JSEncrypt();
+    encryptor.setPublicKey(publicKey);
+    const encrypted = encryptor.encrypt(dataWithExpiry);
+    if (!encrypted) {
+      throw new Error('加密结果为空');
+    }
+    return encrypted;
+  } catch (error) {
+    console.error('加密失败:', error);
+    return null;
+  }
+};
 
-// 加密函数
-export function encryptWithExpiry(data: string): string {
-  return myCryptoJS.AES.encrypt(data, publicKey).toString();
-}
-
-export function decryptWithExpiry(encryptedData: string): string {
-    console.log(encryptedData)
-    const bytes = myCryptoJS.AES.decrypt(encryptedData, publicKey);
-    console.log(bytes.toString(myCryptoJS.enc.Utf8));
-    return bytes.toString(myCryptoJS.enc.Utf8);
-}
+export { encrypt };

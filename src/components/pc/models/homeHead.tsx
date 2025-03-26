@@ -15,7 +15,7 @@ import { usePathname } from 'next/navigation';
 import { SplashCursor } from "./splash-cursor"
 import UserInfoDialog from "./userInfo"
 
-import { encryptWithExpiry, decryptWithExpiry } from '@/lib/encrypt';
+import { encrypt } from '@/lib/encrypt';
 declare global {
   interface Window {
     clarity: any;
@@ -53,16 +53,16 @@ export default function HomeHead() {
     const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
     const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}`;
     const popup = window.open(authUrl, 'oauthPopup', 'width=600,height=600');
-    window.addEventListener('message', event => {
+    window.addEventListener('message', async event => {
       if (event.data.length > 0 && event.data[0]['secretKey'] !== undefined) {
         // console.log(event.data[0]['secretKey'])
         // console.log(encryptWithExpiry(event.data[0]['secretKey']))
-        const authToken = encryptWithExpiry(event.data[0]['secretKey']);
-        Cookies.set('auth_token', authToken, {
+        const authToken = encrypt(event.data[0]['secretKey']);
+        Cookies.set('auth_token', authToken as string, {
           expires: 30,
           Secure: false
         });
-        console.log(decryptWithExpiry(authToken))
+        
         setIsAuthenticated(true); // 更新认证状态
         if (popup) {
           popup.close();

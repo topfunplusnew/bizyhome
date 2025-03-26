@@ -2,7 +2,7 @@
 import axios, { AxiosResponse, AxiosError } from "axios";
 import { ErrorNo, ErrorNoSmg, errnos, ErrorHandler } from "@/lib/errorHandler";
 import { isStringValid } from "./utils";
-import { decryptWithExpiry } from "../lib/decode"
+import { decrypt } from "../lib/decode"
 // 环境变量配置
 const BIZYAIR_SERVER_ADDRESS = process.env.API_BASE_URL || "http://localhost:3000/api";
 const BIZYAIR_PRODUCTION_TEST = process.env.BIZYAIR_PRODUCTION_TEST;
@@ -32,13 +32,19 @@ class APIClient {
   // 获取认证头
   private authHeader(): { headers: Record<string, string> } | { error: ErrorNoSmg } {
     try {
-      console.log('auth==========================>', decryptWithExpiry(this.ClientApiKey))
-      const auth = this.ClientApiKey ? `${decryptWithExpiry(this.ClientApiKey)}`: '';
-      
+      const decryptedToken = this.ClientApiKey ? decrypt(this.ClientApiKey) : '';
+      if (!decryptedToken) {
+        // 检查是否是过期错误
+        const error = new Error();
+        if (error.name === 'TokenExpiredError') {
+          return { error: new ErrorNoSmg(401, "TOKEN_EXPIRED", null, "Token has expired") };
+        }
+        return { error: new ErrorNoSmg(401, "UNAUTHORIZED", null, "Invalid token") };
+      }
       
       const headers: Record<string, string> = {
         "content-type": "application/json",
-        "authorization": auth,
+        "authorization": decryptedToken,
         "x-bizyair-client-version": CLIENT_VERSION,
       };
 
@@ -49,8 +55,7 @@ class APIClient {
       return { headers };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Invalid API key";
-      errnos.INVALID_API_KEY.message = errorMessage;
-      return { error: errnos.INVALID_API_KEY };
+      return { error: new ErrorNoSmg(401, "UNAUTHORIZED", null, errorMessage) };
     }
   }
 
