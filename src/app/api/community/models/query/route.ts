@@ -10,7 +10,6 @@ export async function POST(request: Request) {
   try {
     // 解析查询参数
     const Authorization = request.headers.get('Authorization')
-    console.log('Authorization----------------------->', Authorization)
     apiClient.setApiKey(Authorization as string)
     const url = new URL(request.url)
     const mode = url.searchParams.get('mode')
@@ -48,8 +47,7 @@ export async function POST(request: Request) {
         result = await apiClient.queryOfficialModels(current, pageSize, keyword, model_types, base_models, sort)
         break
     }
-
-    return NextResponse.json({ data: result?.data })
+    return NextResponse.json({ data: (result?.data ? result?.data : result) })
 
   } catch (error) {
     console.error('API Error:', error)

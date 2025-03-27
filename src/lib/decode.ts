@@ -49,7 +49,7 @@ export class TokenExpiredError extends Error {
  * @param encryptedMessage - 加密后的消息
  * @returns 解密后的消息或null
  */
-const decrypt = (encryptedMessage: string): string | null => {
+const decrypt = (encryptedMessage: string): string | null | Error | unknown => {
   try {
     if (!encryptedMessage || typeof encryptedMessage !== 'string') {
       throw new Error('无效的加密消息');
@@ -65,7 +65,8 @@ const decrypt = (encryptedMessage: string): string | null => {
     // 验证时间戳
     const now = Date.now();
     if (now - parsedData.timestamp > parsedData.expiresIn) {
-      throw new TokenExpiredError('Token已过期');
+      // throw new TokenExpiredError('Token已过期');
+      return false
     }
 
     return parsedData.data;
@@ -74,7 +75,7 @@ const decrypt = (encryptedMessage: string): string | null => {
       message: (error as Error).message,
       input: encryptedMessage?.substring(0, 100) + '...'
     });
-    return null;
+    return error;
   }
 };
 

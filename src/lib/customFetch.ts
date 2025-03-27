@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers'
-
+import { redirect } from 'next/navigation';
 const host = 'http://localhost:3000/api';
 interface Options {
   method?: string;
@@ -27,20 +27,20 @@ export async function customFetch(url: string, options?: Options): Promise<any> 
     options.headers['Authorization'] = `Bearer ${authToken}`;
   }
 
-  try {
-    const response = await fetch(`${host}${url}`, options);
-    if (!response.ok) {
-      console.log('错了')
-      return {
-        status: response.status,
-        statusText: response
-      }
-      // throw new Error(`HTTP error! status: ${response.status}`);
+  
+  const response = await fetch(`${host}${url}`, options);
+  if (!response.ok) {
+    console.log('错了')
+    return {
+      status: response.status,
+      statusText: response
     }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error('Fetch error:', error);
-    throw error;
+    // throw new Error(`HTTP error! status: ${response.status}`);
   }
+  const data = await response.json();
+  if (data.data.code == '401') {
+    redirect('./home')
+  }
+  return data;
+    
 }
