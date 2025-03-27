@@ -35,6 +35,9 @@ class APIClient {
 
   // 检查是否在白名单中的辅助方法
   private isInWhiteList(url: string): boolean {
+    console.log('--------------------------')
+    console.log(url)
+    console.log('--------------------------')
     return this.whiteList.some(path => url.includes(path));
   }
 
