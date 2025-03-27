@@ -5,7 +5,7 @@ import { isStringValid } from "./utils";
 import { decrypt } from "../lib/decode"
 import { whiteUrls } from "./whiteList"
 // 环境变量配置
-const BIZYAIR_SERVER_ADDRESS = process.env.API_BASE_URL || "http://localhost:3000/api";
+const BIZYAIR_SERVER_ADDRESS = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api";
 const BIZYAIR_PRODUCTION_TEST = process.env.BIZYAIR_PRODUCTION_TEST;
 const CLIENT_VERSION = process.env.CLIENT_VERSION || "1.0.0";
 
