@@ -35,7 +35,6 @@ class APIClient {
 
   // 检查是否在白名单中的辅助方法
   private isInWhiteList(url: string): boolean {
-    console.log(url, this.whiteList.some(path => url.includes(path)))
     return this.whiteList.some(path => url.includes(path));
   }
 
@@ -253,9 +252,7 @@ class APIClient {
 
   // 获取模型版本详情
   async getModelVersionDetail(versionId: number): Promise<ApiResponse<{ data: any }>> {
-    console.log(123)
     const url = `${BIZYAIR_SERVER_ADDRESS}/bizy_models/versions/${versionId}`;
-    console.log('url------->', url)
     return this.doGet(url);
   }
 

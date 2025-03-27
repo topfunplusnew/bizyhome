@@ -23,9 +23,9 @@ const encrypt = (message: string): string | null => {
     const dataWithExpiry = JSON.stringify({
       data: message,
       timestamp: Date.now(),
-      expiresIn: process.env.EXPIRATION // 24小时（毫秒）
+      expiresIn: 24 * 60 * 60 * 1000 // 24小时（毫秒）
     });
-    console.log(process.env.EXPIRATION)
+
     const encryptor = new JSEncrypt();
     encryptor.setPublicKey(publicKey);
     const encrypted = encryptor.encrypt(dataWithExpiry);
