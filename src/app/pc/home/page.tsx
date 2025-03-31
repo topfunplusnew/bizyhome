@@ -46,7 +46,7 @@ export default function HomePage() {
       <div className="flex justify-center pb-10">
         <a 
           className="px-10 py-3 text-lg bg-gradient-to-r from-[#743aed] to-[#3961ff] rounded-[120px] justify-center items-center gap-3 inline-flex"
-          href="https://bizy-air.oss-cn-beijing.aliyuncs.com/bizylink/update-win/BizyLink%20Setup%200.0.9.exe">
+          href="https://bizy-air.oss-cn-beijing.aliyuncs.com/bizylink/BizyLink-Setup-latest.exe">
           一键使用请下载 BizyLink
         </a>
       </div>
