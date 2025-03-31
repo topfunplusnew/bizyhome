@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation';
+// import { toast } from "@/hooks/use-toast" 
 const host = 'http://localhost:3000/api';
 interface Options {
   method?: string;
@@ -39,6 +40,7 @@ export async function customFetch(url: string, options?: Options): Promise<any> 
   }
   const data = await response.json();
   if (data.data.code == '401') {
+    // cookies().delete('auth_token')
     redirect('./home')
   }
   return data;

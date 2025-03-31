@@ -17,6 +17,7 @@ interface ApiResponse<T = any> {
 }
 
 
+
 class APIClient {
   getBizyModels(): { data: any; error: any; } | PromiseLike<{ data: any; error: any; }> {
     throw new Error('Method not implemented.');
@@ -35,9 +36,6 @@ class APIClient {
 
   // 检查是否在白名单中的辅助方法
   private isInWhiteList(url: string): boolean {
-    console.log('--------------------------')
-    console.log(url)
-    console.log('--------------------------')
     return this.whiteList.some(path => url.includes(path));
   }
 
@@ -47,6 +45,7 @@ class APIClient {
       const headers: Record<string, string> = {
         "content-type": "application/json",
         "x-bizyair-client-version": CLIENT_VERSION,
+        'X-Header-From': 'website',
       };
 
       // 如果在白名单中，直接返回基础headers

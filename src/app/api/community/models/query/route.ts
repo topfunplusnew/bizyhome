@@ -1,11 +1,6 @@
 import { apiClient } from '@/lib/apiClient'
 import { NextResponse } from 'next/server'
 
-// 错误码定义
-const ERRNO = {
-  INVALID_QUERY_MODE: 1001
-}
-
 export async function POST(request: Request) {
   try {
     // 解析查询参数
@@ -20,7 +15,7 @@ export async function POST(request: Request) {
     const validModes = ['my', 'my_fork', 'publicity', 'official']
     if (!mode || !validModes.includes(mode)) {
       return NextResponse.json(
-        { error: 'Invalid query mode', errno: ERRNO.INVALID_QUERY_MODE },
+        { error: 'Invalid query mode' },
         { status: 400 }
       )
     }
@@ -52,7 +47,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('API Error:', error)
     return NextResponse.json(
-      { error: 'Internal server error', errno: 500 },
+      { error: 'Internal server error' },
       { status: 500 }
     )
   }

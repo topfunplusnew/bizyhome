@@ -17,9 +17,13 @@ export default function HomeFoot() {
             <Image aria-hidden src={logo} alt="" width={132} height={40} />
           </h1>
           <div className="flex gap-4 mt-20">
-            <Image src={appIcon1} alt="" width={24} height={24} />
-            <Image src={appIcon2} alt="" width={24} height={24} />
-            <Image src={appIcon3} alt="" width={24} height={24} />
+            <a href="https://space.bilibili.com/3546734179387926" target="_blank">
+              <Image src={appIcon1} alt="" width={24} height={24} />
+            </a>
+            {/* <Image src={appIcon2} alt="" width={24} height={24} /> */}
+            <a href="https://www.xiaohongshu.com/user/profile/64747711000000000f005ee5" target="_blank">
+              <Image src={appIcon3} alt="" width={24} height={24} />
+            </a>
             {/* <Image src={appIcon4} alt="" width={24} height={24} />
             <Image src={appIcon5} alt="" width={24} height={24} /> */}
           </div>
@@ -47,10 +51,10 @@ export default function HomeFoot() {
           <li>
             <p className="text-xs">法律</p>
             <p className="text-slate-400 text-sm mt-4">
-              <a className="text-slate-400" href="https://docs.siliconflow.cn/cn/legals/terms-of-service" target="_blank">用户协议</a>
+              <a className="text-slate-400" href="/user-agreement" target="_blank">用户协议</a>
             </p>
             <p className="text-slate-400 text-sm mt-4">
-              <a className="text-slate-400" href="https://docs.siliconflow.cn/cn/legals/privacy-policy" target="_blank">隐私政策</a>
+              <a className="text-slate-400" href="privacy-policy" target="_blank">隐私政策</a>
             </p>
             {/* <p className="text-slate-400 text-sm mt-4">
               <a className="text-slate-400" href="mailto:jubao@siliconflow.cn" target="_blank">举报通道</a>
