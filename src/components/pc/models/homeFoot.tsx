@@ -65,7 +65,7 @@ export default function HomeFoot() {
             <p className="text-slate-400 text-sm mt-4">
               <a className="text-slate-400" href="mailto:contact@bizyair.cn" target="_blank">contact@bizyair.cn</a>
             </p>
-            <p className="text-slate-400 text-sm mt-4">建议反馈</p>
+            {/* <p className="text-slate-400 text-sm mt-4">建议反馈</p> */}
           </li>
         </ul>
         <div>
