@@ -2,11 +2,12 @@
 import axios, { AxiosResponse, AxiosError } from "axios";
 import { ErrorNo, ErrorNoSmg, errnos, ErrorHandler } from "@/lib/errorHandler";
 import { isStringValid } from "./utils";
-
+import { decrypt } from "../lib/decode"
+import { whiteUrls } from "./whiteList"
 // 环境变量配置
-const BIZYAIR_SERVER_ADDRESS = process.env.API_BASE_URL || "http://localhost:3000/api";
-const BIZYAIR_PRODUCTION_TEST = process.env.BIZYAIR_PRODUCTION_TEST;
-const CLIENT_VERSION = process.env.CLIENT_VERSION || "1.0.0";
+const BIZYAIR_SERVER_ADDRESS = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api";
+const BIZYAIR_PRODUCTION_TEST = process.env.NEXT_PUBLIC_BIZYAIR_PRODUCTION_TEST;
+const CLIENT_VERSION = process.env.NEXT_PUBLIC_CLIENT_VERSION || "1.0.0";
 
 // 定义通用的 API 响应结构
 interface ApiResponse<T = any> {
@@ -14,6 +15,7 @@ interface ApiResponse<T = any> {
   data?: T;
   error?: ErrorNo | ErrorNoSmg;
 }
+
 
 
 class APIClient {
@@ -28,17 +30,36 @@ class APIClient {
   constructor() {
     this.errorHandler = new ErrorHandler();
   }
+  private ClientApiKey = ''
+  // 添加白名单配置
+  private readonly whiteList = whiteUrls;
+
+  // 检查是否在白名单中的辅助方法
+  private isInWhiteList(url: string): boolean {
+    return this.whiteList.some(path => url.includes(path));
+  }
 
   // 获取认证头
-  private authHeader(): { headers: Record<string, string> } | { error: ErrorNoSmg } {
+  private authHeader(url: string): { headers: Record<string, string> } | { error: ErrorNoSmg } {
     try {
-      const apiKey = this.getApiKey(); // 假设 getApiKey 是一个获取 API 密钥的方法
-      const auth = `Bearer ${apiKey}`;
       const headers: Record<string, string> = {
         "content-type": "application/json",
-        "authorization": auth,
         "x-bizyair-client-version": CLIENT_VERSION,
+        'X-Header-From': 'website',
       };
+
+      // 如果在白名单中，直接返回基础headers
+      if (this.isInWhiteList(url)) {
+        return { headers };
+      }
+
+      // 不在白名单中才验证token
+      const decryptedToken = this.ClientApiKey ? decrypt(this.ClientApiKey) : '';
+      if (!decryptedToken) {
+        return { error: new ErrorNoSmg(401, "UNAUTHORIZED", null, "无效token") };
+      }
+      
+      headers.authorization = `Bearer ${decryptedToken as string}`;
 
       if (BIZYAIR_PRODUCTION_TEST) {
         headers["x-bizyair-production-test"] = BIZYAIR_PRODUCTION_TEST;
@@ -47,25 +68,17 @@ class APIClient {
       return { headers };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Invalid API key";
-      errnos.INVALID_API_KEY.message = errorMessage;
-      return { error: errnos.INVALID_API_KEY };
+      return { error: new ErrorNoSmg(401, "UNAUTHORIZED", null, errorMessage) };
     }
-  }
-
-  // 获取 API 密钥（假设的方法）
-  private getApiKey(): string {
-    // 这里实现获取 API 密钥的逻辑
-    return "sk-yibgayvzyqfsxeicvightmkvjtsjyukjsufeqxzjvhpoxwkw";
   }
 
   // 通用 GET 请求
   private async doGet<T>(url: string, params?: Record<string, any>): Promise<ApiResponse<T>> {
     try {
-      const auth = this.authHeader();
+      const auth = this.authHeader(url);
       if ("error" in auth) {
-        return { success: false, error: auth.error };
+        return { success: false, ...auth.error };
       }
-
       const response: AxiosResponse<T> = await axios.get(url, {
         params,
         headers: auth.headers,
@@ -80,9 +93,9 @@ class APIClient {
   // 通用 POST 请求
   private async doPost<T>(url: string, data?: any): Promise<ApiResponse<T>> {
     try {
-      const auth = this.authHeader();
+      const auth = this.authHeader(url);
       if ("error" in auth) {
-        return { success: false, error: auth.error };
+        return { success: false, ...auth.error };
       }
 
       const response: AxiosResponse<T> = await axios.post(url, data, {
@@ -98,9 +111,9 @@ class APIClient {
   // 通用 PUT 请求
   private async doPut<T>(url: string, data?: any): Promise<ApiResponse<T>> {
     try {
-      const auth = this.authHeader();
+      const auth = this.authHeader(url);
       if ("error" in auth) {
-        return { success: false, error: auth.error };
+        return { success: false, ...auth.error };
       }
 
       const response: AxiosResponse<T> = await axios.put(url, data, {
@@ -116,9 +129,9 @@ class APIClient {
   // 通用 DELETE 请求
   private async doDelete<T>(url: string): Promise<ApiResponse<T>> {
     try {
-      const auth = this.authHeader();
+      const auth = this.authHeader(url);
       if ("error" in auth) {
-        return { success: false, error: auth.error };
+        return { success: false, ...auth.error };
       }
 
       const response: AxiosResponse<T> = await axios.delete(url, {
@@ -135,7 +148,6 @@ class APIClient {
   private handleError(error: unknown): ApiResponse {
     if (axios.isAxiosError(error)) {
       const err = error as AxiosError;
-      console.log('err--------------------->', err.response?.data as any)
       return {
         success: false,
         error: new ErrorNoSmg(
@@ -150,6 +162,10 @@ class APIClient {
     } else {
       return { success: false, error: new ErrorNoSmg(500, "UNKNOWN_ERROR", null, "An unknown error occurred") };
     }
+  }
+
+  setApiKey(apiKey: string): void {
+    apiKey && (this.ClientApiKey = apiKey.replace('Bearer ', ''));
   }
 
   // 用户信息
@@ -238,9 +254,7 @@ class APIClient {
 
   // 获取模型版本详情
   async getModelVersionDetail(versionId: number): Promise<ApiResponse<{ data: any }>> {
-    console.log(123)
     const url = `${BIZYAIR_SERVER_ADDRESS}/bizy_models/versions/${versionId}`;
-    console.log('url------->', url)
     return this.doGet(url);
   }
 

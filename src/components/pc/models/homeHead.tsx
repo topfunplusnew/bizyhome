@@ -15,11 +15,13 @@ import { usePathname } from 'next/navigation';
 import { SplashCursor } from "./splash-cursor"
 import UserInfoDialog from "./userInfo"
 
+import { encrypt } from '@/lib/encrypt';
 declare global {
   interface Window {
     clarity: any;
   }
 }
+
 
 export default function HomeHead() {
   const router = useRouter();
@@ -51,12 +53,16 @@ export default function HomeHead() {
   //   const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
   //   const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}`;
   //   const popup = window.open(authUrl, 'oauthPopup', 'width=600,height=600');
-  //   window.addEventListener('message', event => {
+  //   window.addEventListener('message', async event => {
   //     if (event.data.length > 0 && event.data[0]['secretKey'] !== undefined) {
-  //       Cookies.set('auth_token', event.data[0]['secretKey'], {
+  //       // console.log(event.data[0]['secretKey'])
+  //       // console.log(encryptWithExpiry(event.data[0]['secretKey']))
+  //       const authToken = encrypt(event.data[0]['secretKey']);
+  //       Cookies.set('auth_token', authToken as string, {
   //         expires: 30,
   //         Secure: false
   //       });
+        
   //       setIsAuthenticated(true); // 更新认证状态
   //       if (popup) {
   //         popup.close();
@@ -77,8 +83,8 @@ export default function HomeHead() {
         <ul className="flex gap-8">
           <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/')}>首页</li>
           {/* <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/community')}>社区</li> */}
-          <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('https://bizyair-price.siliconflow.com/')}>价格</li>
-          <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('https://bizyair-docs.siliconflow.com/')}>文档</li>
+          <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => window.open('https://bizyair-price.siliconflow.com/', '_blank')}>价格</li>
+          <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => window.open('https://bizyair-docs.siliconflow.com/', '_blank')}>文档</li>
         </ul>
         <div></div>
         {/* <div className="flex items-center gap-8">

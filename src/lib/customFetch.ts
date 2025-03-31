@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers'
-
+import { redirect } from 'next/navigation';
+// import { toast } from "@/hooks/use-toast" 
 const host = 'http://localhost:3000/api';
 interface Options {
   method?: string;
@@ -10,7 +11,6 @@ interface Options {
 }
 
 export async function customFetch(url: string, options?: Options): Promise<any> {
-
   const cookieStore = await cookies()
   options = options || {};
   options.method = options.method || 'GET';
@@ -22,23 +22,27 @@ export async function customFetch(url: string, options?: Options): Promise<any> 
     options.body = JSON.stringify(options.body);
   }
   options.credentials = 'include'
-  if (options.headers) {
-    options.headers = {
-      'Content-Type': 'application/json',
-      'authorization': `Bearer ${cookieStore.get('auth_token')?.value}`,
-      "cookies": cookieStore.get('auth_token')?.value,
-      ...options.headers
-    }
+  options.headers = options.headers || {};
+  const authToken = cookieStore.get('auth_token')?.value;
+  if (authToken) {
+    options.headers['Authorization'] = `Bearer ${authToken}`;
   }
-  try {
-    const response = await fetch(`${host}${url}`, options);
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+
+  
+  const response = await fetch(`${host}${url}`, options);
+  if (!response.ok) {
+    console.log('错了')
+    return {
+      status: response.status,
+      statusText: response
     }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error('Fetch error:', error);
-    throw error;
+    // throw new Error(`HTTP error! status: ${response.status}`);
   }
+  const data = await response.json();
+  if (data.data.code == '401') {
+    // cookies().delete('auth_token')
+    redirect('./home')
+  }
+  return data;
+    
 }

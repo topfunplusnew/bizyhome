@@ -2,6 +2,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  images: {
+    domains: [
+      'bizyair-prod.oss-cn-shanghai.aliyuncs.com'
+    ]
+  },
   reactStrictMode: true,
   transpilePackages: ["@acme/ui", "lodash-es"],
   serverExternalPackages: ["sharp", "onnxruntime-node"], // 替换为新的配置项
