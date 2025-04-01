@@ -45,7 +45,7 @@ class APIClient {
       const headers: Record<string, string> = {
         "content-type": "application/json",
         "x-bizyair-client-version": CLIENT_VERSION,
-        'X-Header-From': 'website',
+        'x-Header-From': 'website',
       };
 
       // 如果在白名单中，直接返回基础headers

@@ -14,8 +14,13 @@ import exampleImage3 from "@/assets/images/exampleImage3.png";
 import exampleImage3Hover from "@/assets/images/exampleImage3-hover.png";
 import exampleImage4 from "@/assets/images/exampleImage4.png";
 import exampleImage4Hover from "@/assets/images/exampleImage4-hover.png";
+import { useRef } from 'react';
+import type { Swiper as SwiperType } from 'swiper';
 
 export default function CustomSwiper() {
+  // 创建 Swiper 实例的引用
+  const swiperRef = useRef<SwiperType | null>(null);
+
   return (
     <Swiper
       modules={[Autoplay]}
@@ -26,8 +31,13 @@ export default function CustomSwiper() {
         clickable: true,
       }}
       autoplay={{
-        delay: 2500,
-        disableOnInteraction: true
+        delay: 3000,
+        disableOnInteraction: false,
+        pauseOnMouseEnter: true,
+      }}
+      speed={1000}
+      onSwiper={(swiper) => {
+        swiperRef.current = swiper;
       }}
       className="min-w-[1400px]"
     >
