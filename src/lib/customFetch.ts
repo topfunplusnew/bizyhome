@@ -40,8 +40,7 @@ export async function customFetch(url: string, options?: Options): Promise<any> 
   }
   const data = await response.json();
   if (data.data.code == '401') {
-    // cookies().delete('auth_token')
-    redirect('./home')
+    redirect('./home') // 后面改成跳转登录页面
   }
   return data;
     

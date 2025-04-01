@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 
 import Cookies from 'js-cookie';
 
-import mdiLightBell from '@/assets/images/mdi-light--bell.svg';
+// import mdiLightBell from '@/assets/images/mdi-light--bell.svg';
 import logIn from '@/assets/images/ic--twotone-log-in.svg';
 import avatar from '@/assets/images/avatar.svg';
 import { usePathname } from 'next/navigation';
@@ -81,13 +81,12 @@ export default function HomeHead() {
       </h1>
       <ul className="flex gap-8">
         <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/')}>首页</li>
-        {/* <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/community')}>社区</li> */}
+        <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/community')}>社区</li>
         <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('https://price.bizyair.cn')}>价格</li>
         <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('https://docs.bizyair.cn')}>文档</li>
       </ul>
-      <div></div>
-      {/* <div className="flex items-center gap-8">
-        <Image src={mdiLightBell} alt="" width={16} height={16} />
+      <div className="flex items-center gap-8">
+        {/* <Image src={mdiLightBell} alt="" width={16} height={16} /> */}
         {isAuthenticated ? (
           <Image onClick={showInfo} className="cursor-pointer" src={avatar} alt="" width={32} height={32} />
         ) : (
@@ -97,7 +96,7 @@ export default function HomeHead() {
           </div>
         )}
       </div>
-      <UserInfoDialog open={isOpenUserInfo} onOpenChange={(open) => perceptionTest(open)} /> */}
+      <UserInfoDialog open={isOpenUserInfo} onOpenChange={(open) => perceptionTest(open)} />
     </div>
   );
 }
