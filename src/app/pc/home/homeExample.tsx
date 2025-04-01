@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay } from "swiper/modules";
+import { Autoplay, Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/navigation";
@@ -23,7 +23,7 @@ export default function CustomSwiper() {
 
   return (
     <Swiper
-      modules={[Autoplay]}
+      modules={[Autoplay, Navigation]}
       spaceBetween={30}
       slidesPerView={2}
       loop={true}
@@ -35,11 +35,12 @@ export default function CustomSwiper() {
         disableOnInteraction: false,
         pauseOnMouseEnter: true,
       }}
+      navigation={true}
       speed={1000}
       onSwiper={(swiper) => {
         swiperRef.current = swiper;
       }}
-      className="min-w-[1400px]"
+      className="min-w-[1400px] relative group"
     >
       <SwiperSlide>
         <div className="flex px-20 gap-10">
