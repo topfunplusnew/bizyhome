@@ -6,9 +6,9 @@ import { useEffect, useState } from 'react';
 
 import Cookies from 'js-cookie';
 
-// import mdiLightBell from '@/assets/images/mdi-light--bell.svg';
-// import logIn from '@/assets/images/ic--twotone-log-in.svg';
-// import avatar from '@/assets/images/avatar.svg';
+import mdiLightBell from '@/assets/images/mdi-light--bell.svg';
+import logIn from '@/assets/images/ic--twotone-log-in.svg';
+import avatar from '@/assets/images/avatar.svg';
 import { usePathname } from 'next/navigation';
 
 
@@ -38,9 +38,9 @@ export default function HomeHead() {
     }
   }, []);
 
-  // const showInfo = () => {
-  //   setisOpenUserInfo(true)
-  // };
+  const showInfo = () => {
+    setisOpenUserInfo(true)
+  };
 
   const perceptionTest = (bool: boolean) => {
     const authToken = Cookies.get('auth_token');
@@ -48,28 +48,28 @@ export default function HomeHead() {
     setisOpenUserInfo(bool)
   }
 
-  // const openOAuthPopup = async () => {
-  //   const clientId = 'SFaJLLq0y6CAMoyDm81aMu';
-  //   const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
-  //   const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}`;
-  //   const popup = window.open(authUrl, 'oauthPopup', 'width=600,height=600');
-  //   window.addEventListener('message', async event => {
-  //     if (event.data.length > 0 && event.data[0]['secretKey'] !== undefined) {
-  //       // console.log(event.data[0]['secretKey'])
-  //       // console.log(encryptWithExpiry(event.data[0]['secretKey']))
-  //       const authToken = encrypt(event.data[0]['secretKey']);
-  //       Cookies.set('auth_token', authToken as string, {
-  //         expires: 30,
-  //         Secure: false
-  //       });
+  const openOAuthPopup = async () => {
+    const clientId = 'SFaJLLq0y6CAMoyDm81aMu';
+    const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
+    const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}`;
+    const popup = window.open(authUrl, 'oauthPopup', 'width=600,height=600');
+    window.addEventListener('message', async event => {
+      if (event.data.length > 0 && event.data[0]['secretKey'] !== undefined) {
+        // console.log(event.data[0]['secretKey'])
+        // console.log(encryptWithExpiry(event.data[0]['secretKey']))
+        const authToken = encrypt(event.data[0]['secretKey']);
+        Cookies.set('auth_token', authToken as string, {
+          expires: 30,
+          Secure: false
+        });
         
-  //       setIsAuthenticated(true); // 更新认证状态
-  //       if (popup) {
-  //         popup.close();
-  //       }
-  //     }
-  //   });
-  // };
+        setIsAuthenticated(true); // 更新认证状态
+        if (popup) {
+          popup.close();
+        }
+      }
+    });
+  };
 
   return (
     <div>
@@ -82,12 +82,12 @@ export default function HomeHead() {
         </h1>
         <ul className="flex gap-8">
           <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/')}>首页</li>
-          {/* <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/community')}>社区</li> */}
+          <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/community')}>社区</li>
           <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => window.open('https://bizyair-price.siliconflow.com/', '_blank')}>价格</li>
           <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => window.open('https://bizyair-docs.siliconflow.com/', '_blank')}>文档</li>
         </ul>
-        <div></div>
-        {/* <div className="flex items-center gap-8">
+        
+        <div className="flex items-center gap-8">
           <Image src={mdiLightBell} alt="" width={16} height={16} />
           {isAuthenticated ? (
             <Image onClick={showInfo} className="cursor-pointer" src={avatar} alt="" width={32} height={32} />
@@ -97,7 +97,7 @@ export default function HomeHead() {
               <Image src={logIn} alt="" width={16} height={16} />
             </div>
           )}
-        </div> */}
+        </div>
         <UserInfoDialog open={isOpenUserInfo} onOpenChange={(open) => perceptionTest(open)} />
       </div>
     </div>
