@@ -2,7 +2,7 @@
 import React from 'react';
 
 // 定义模态框内容类型
-export type ModalContentType = 'userInfo' | 'wallet' | 'topupHistory' | 'billHistory' | 'apiKey';
+export type ModalContentType = 'userInfo' | 'wallet' | 'topupHistory' | 'billHistory' | 'apiKey' | 'topup';
 
 interface ProfileButtonsProps {
   onButtonClick: (type: ModalContentType) => void;

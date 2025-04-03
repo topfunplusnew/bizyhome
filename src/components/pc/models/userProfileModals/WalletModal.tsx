@@ -1,19 +1,25 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Dialog } from "@/components/ui/dialog";
+import clientHttpApi from '@/lib/clientHttpApi';
+import { toast } from '@/hooks/use-toast';
 
 interface WalletModalProps {
     onBack: () => void;
 }
 
-// 模拟数据
-const mockCoinsData = {
-    total: 2,
-    list: [
-        { id: 1, amount: "1w", coin_type: 2, expired_at: '2026-03-31' },
-        { id: 2, amount: "4804", coin_type: 1, expired_at: '2025-04-20' }
-    ]
-};
+// BZ币数据类型定义
+interface CoinItem {
+    id: number;
+    amount: string;
+    coin_type: 1 | 2;  // 1: 银币, 2: 金币
+    expired_at: string;
+}
+
+interface CoinsData {
+    total: number;
+    list: CoinItem[];
+}
 
 // 过期时间选项
 const expireDaysOptions = [
@@ -29,16 +35,55 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
     const [activeTab, setActiveTab] = useState<'all' | '1' | '2'>('all');
     const [expireDays, setExpireDays] = useState<string>('365');
     const [currentPage, setCurrentPage] = useState<number>(1);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [coinsData, setCoinsData] = useState<CoinsData>({ total: 0, list: [] });
+    const [pageSize] = useState<number>(10);
+    const [error, setError] = useState<string | null>(null);
 
-    // 模拟筛选后的数据
-    const getFilteredData = () => {
-        return mockCoinsData.list.filter(item => {
-            if (activeTab !== 'all' && item.coin_type.toString() !== activeTab) {
-                return false;
+    // 加载BZ币数据
+    const loadCoinsData = async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const params: Record<string, string> = {
+                days: expireDays,
+                page: currentPage.toString(),
+                page_size: pageSize.toString()
+            };
+            
+            // 只有当不是"全部"选项时，才添加币种类型
+            if (activeTab !== 'all') {
+                params.coin_type = activeTab;
             }
-            return true;
-        });
+            
+            const response = await clientHttpApi.get('/api/user/coins', params);
+            if (response.success && response.data) {
+                setCoinsData(response.data.data);
+            } else {
+                setError('获取BZ币数据失败');
+                toast({
+                    title: "加载失败",
+                    description: "无法获取BZ币数据，请稍后再试。",
+                    variant: "destructive",
+                });
+            }
+        } catch (error) {
+            console.error('获取BZ币数据错误:', error);
+            setError('获取BZ币数据时发生错误');
+            toast({
+                title: "加载失败",
+                description: "无法获取BZ币数据，请稍后再试。",
+                variant: "destructive",
+            });
+        } finally {
+            setLoading(false);
+        }
     };
+
+    // 当筛选条件或页数变化时重新加载数据
+    useEffect(() => {
+        loadCoinsData();
+    }, [activeTab, expireDays, currentPage]);
 
     // 每行是否即将过期（小于一天）
     const isExpiringSoon = (expiredAt: string) => {
@@ -48,11 +93,29 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
         return daysLeft <= 1;
     };
 
-    // 计算币种总额
-    const calculateTotalByType = (type: number) => {
-        const items = mockCoinsData.list.filter(item => item.coin_type === type);
-        return items.length > 0 ? items[0].amount : "0";
+    // 计算即将过期的币种总额
+    const calculateExpiringAmount = (type: number) => {
+        let total = 0;
+        const items = coinsData.list.filter(item => item.coin_type === type);
+        items.forEach(item => {
+            total += parseFloat(item.amount);
+        });
+        return total.toString();
     };
+
+    // 计算即将过期的金币总额
+    const expiringGoldAmount = calculateExpiringAmount(2);
+    
+    // 计算即将过期的银币总额
+    const expiringSilverAmount = calculateExpiringAmount(1);
+
+    // 分页处理
+    const handlePageChange = (page: number) => {
+        setCurrentPage(page);
+    };
+
+    // 计算总页数
+    const totalPages = Math.ceil(coinsData.total / pageSize);
 
     return (
         <div className="w-full">
@@ -95,7 +158,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
                         </div>
                         <span className="text-xs">即将过期的金币总额</span>
                     </div>
-                    <p className="text-yellow-400 text-2xl font-bold">{calculateTotalByType(2)}</p>
+                    <p className="text-yellow-400 text-2xl font-bold">{expiringGoldAmount}</p>
                 </div>
 
                 <div className="flex-1 bg-[#0e172a] p-3 rounded-lg">
@@ -109,7 +172,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
                         </div>
                         <span className="text-xs">即将过期的银币总额</span>
                     </div>
-                    <p className="text-gray-300 text-2xl font-bold">{calculateTotalByType(1)}</p>
+                    <p className="text-gray-300 text-2xl font-bold">{expiringSilverAmount}</p>
                 </div>
             </div>
 
@@ -179,31 +242,64 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
 
             {/* 表格内容 */}
             <div className="min-h-[200px] overflow-hidden px-4 pb-4">
-                {getFilteredData().map((item) => (
-                    <div
-                        key={item.id}
-                        className={`grid grid-cols-2 px-6 py-3 border-b border-[#1e293b] ${isExpiringSoon(item.expired_at) ? 'text-red-400' : ''}`}
-                    >
-                        <div className="flex items-center">
-                            <span className="mr-2 text-sm">{item.amount}</span>
-                            {item.coin_type === 1 ? (
-                                <div className="w-4 h-4 rounded-full bg-gray-400 flex items-center justify-center">
-                                    <div className="w-2 h-2 rounded-full bg-white"></div>
-                                </div>
-                            ) : (
-                                <div className="w-4 h-4 rounded-full bg-yellow-500 flex items-center justify-center">
-                                    <div className="w-2 h-2 rounded-full bg-yellow-300"></div>
-                                </div>
-                            )}
-                        </div>
-                        <div className="text-sm">{item.expired_at}</div>
+                {loading ? (
+                    <div className="flex items-center justify-center h-[150px]">
+                        <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-violet-600"></div>
                     </div>
-                ))}
-
-                {getFilteredData().length === 0 && (
+                ) : error ? (
+                    <div className="flex items-center justify-center h-[150px] text-red-400 text-sm">
+                        {error}
+                    </div>
+                ) : coinsData.list.length === 0 ? (
                     <div className="flex items-center justify-center h-[150px] text-gray-500 text-sm">
                         暂无数据
                     </div>
+                ) : (
+                    <>
+                        {coinsData.list.map((item) => (
+                            <div
+                                key={item.id}
+                                className={`grid grid-cols-2 px-6 py-3 border-b border-[#1e293b] ${isExpiringSoon(item.expired_at) ? 'text-red-400' : ''}`}
+                            >
+                                <div className="flex items-center">
+                                    <span className="mr-2 text-sm">{item.amount}</span>
+                                    {item.coin_type === 1 ? (
+                                        <div className="w-4 h-4 rounded-full bg-gray-400 flex items-center justify-center">
+                                            <div className="w-2 h-2 rounded-full bg-white"></div>
+                                        </div>
+                                    ) : (
+                                        <div className="w-4 h-4 rounded-full bg-yellow-500 flex items-center justify-center">
+                                            <div className="w-2 h-2 rounded-full bg-yellow-300"></div>
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="text-sm">{item.expired_at}</div>
+                            </div>
+                        ))}
+
+                        {/* 分页组件 */}
+                        {totalPages > 1 && (
+                            <div className="flex justify-center items-center gap-2 mt-4">
+                                <button
+                                    className="w-6 h-6 rounded flex items-center justify-center text-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                                    disabled={currentPage === 1}
+                                    onClick={() => handlePageChange(currentPage - 1)}
+                                >
+                                    &lt;
+                                </button>
+                                <span className="text-xs">
+                                    {currentPage} / {totalPages}
+                                </span>
+                                <button
+                                    className="w-6 h-6 rounded flex items-center justify-center text-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                                    disabled={currentPage === totalPages}
+                                    onClick={() => handlePageChange(currentPage + 1)}
+                                >
+                                    &gt;
+                                </button>
+                            </div>
+                        )}
+                    </>
                 )}
             </div>
         </div>

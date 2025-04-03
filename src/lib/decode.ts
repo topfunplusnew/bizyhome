@@ -51,6 +51,8 @@ export class TokenExpiredError extends Error {
  */
 const decrypt = (encryptedMessage: string): string | null | Error | unknown => {
   try {
+
+    console.log('encryptedMessage--------------------->', encryptedMessage)
     if (!encryptedMessage || typeof encryptedMessage !== 'string') {
       throw new Error('无效的加密消息');
     }

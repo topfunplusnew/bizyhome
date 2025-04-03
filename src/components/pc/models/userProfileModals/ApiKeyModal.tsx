@@ -5,9 +5,10 @@ import { useToast } from '@/hooks/use-toast';
 
 interface ApiKeyModalProps {
   onBack: () => void;
+  onSuccess?: () => void;
 }
 
-const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack }) => {
+const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
   const [apiKey, setApiKey] = useState('');
   const [hasError, setHasError] = useState(false);
   const { toast } = useToast();
@@ -75,6 +76,10 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack }) => {
         description: 'API 密钥设置成功',
       });
       onBack();
+      // 调用onSuccess回调
+      if (onSuccess) {
+        onSuccess();
+      }
     } catch (error) {
       toast({
         variant: 'destructive',

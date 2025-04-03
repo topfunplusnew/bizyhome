@@ -2,7 +2,9 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import clientHttpApi from '@/lib/clientHttpApi';
+import { toast } from "@/hooks/use-toast";
 
 // 导入独立组件
 import ProfileButtons, { ModalContentType } from './userProfileModals/ProfileButtons';
@@ -10,6 +12,29 @@ import WalletModal from './userProfileModals/WalletModal';
 import TopupHistoryModal from './userProfileModals/TopupHistoryModal';
 import BillHistoryModal from './userProfileModals/BillHistoryModal';
 import ApiKeyModal from './userProfileModals/ApiKeyModal';
+import TopupModal from './userProfileModals/TopupModal';
+
+// 用户数据类型定义
+interface UserMetadata {
+  id: string;
+  name: string;
+  status: 'normal' | 'disable';
+  avatar?: string;
+  introduction?: string;
+  auth: 0 | 1 | 2;
+  auth_type: 0 | 1;
+}
+
+interface UserWallet {
+  charge_balance: string;
+  gift_balance: string;
+  total_balance: string;
+  charge_today_expired: boolean;
+  gift_today_expired: boolean;
+  total_balance_amount: string;
+  charge_balance_amount: string;
+  gift_balance_amount: string;
+}
 
 interface UserInfoDialogProps {
   open: boolean;
@@ -19,16 +44,106 @@ interface UserInfoDialogProps {
 const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
   const router = useRouter();
   
+  // 用户数据状态
+  const [userMetadata, setUserMetadata] = useState<UserMetadata | null>(null);
+  const [userWallet, setUserWallet] = useState<UserWallet | null>(null);
+  const [loading, setLoading] = useState(false);
+  
   // 子模态框状态
   const [walletOpen, setWalletOpen] = useState(false);
   const [topupHistoryOpen, setTopupHistoryOpen] = useState(false);
   const [billHistoryOpen, setBillHistoryOpen] = useState(false);
   const [apiKeyOpen, setApiKeyOpen] = useState(false);
+  const [topupOpen, setTopupOpen] = useState(false);
   
-  const logout = () => {
-    Cookies.remove('auth_token');
-    onOpenChange(false);
-  }
+  // 加载用户数据
+  const loadUserData = async () => {
+    setLoading(true);
+    try {
+      // 获取用户元数据
+      const metadataResponse = await clientHttpApi.get('/api/user/metadata');
+     
+      console.log('用户元数据响应---------:', metadataResponse.data.data);
+      
+      if (metadataResponse.success && metadataResponse.data) {
+        // 从响应中提取真实数据，注意是data.data
+        setUserMetadata(metadataResponse.data.data);
+        console.log('设置用户元数据成功');
+      } else {
+        console.error('用户元数据请求失败:', metadataResponse.error);
+      }
+      
+      // 获取钱包信息
+      const walletResponse = await clientHttpApi.get('/api/user/wallet');
+      console.log('钱包信息响应------:', walletResponse.data.data);
+      if (walletResponse.success && walletResponse.data) {
+        // 从响应中提取真实数据，注意是data.data
+        setUserWallet(walletResponse.data.data);
+        console.log('设置钱包信息成功');
+      } else {
+        console.error('钱包信息请求失败:', walletResponse.error);
+      }
+    } catch (error) {
+      console.error('获取用户数据失败:', error);
+      toast({
+        title: "加载失败",
+        description: "无法获取用户数据，请稍后再试。",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+  
+  // 当对话框打开时加载数据
+  useEffect(() => {
+    if (open) {
+      loadUserData();
+    }
+  }, [open]);
+  
+  // 复制用户ID
+  const copyUserId = async () => {
+    if (userMetadata?.id) {
+      try {
+        await navigator.clipboard.writeText(userMetadata.id);
+        toast({
+          title: "复制成功",
+          description: "用户ID已复制到剪贴板",
+        });
+      } catch (err) {
+        toast({
+          title: "复制失败",
+          description: "无法复制到剪贴板",
+          variant: "destructive",
+        });
+      }
+    }
+  };
+  
+  // 登出处理
+  const logout = async () => {
+    try {
+      const response = await clientHttpApi.post('/api/user/logout');
+      if (response.success) {
+        Cookies.remove('auth_token');
+        onOpenChange(false);
+        toast({
+          title: "登出成功",
+          description: "您已成功退出账号",
+        });
+      }
+    } catch (error) {
+      console.error('登出失败:', error);
+      // 即使API调用失败，也清除本地cookie
+      Cookies.remove('auth_token');
+      onOpenChange(false);
+      toast({
+        title: "登出成功",
+        description: "您已成功退出账号",
+      });
+    }
+  };
 
   // 处理按钮点击事件，打开相应的子模态框
   const handleButtonClick = (content: ModalContentType) => {
@@ -45,8 +160,17 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
       case 'apiKey':
         setApiKeyOpen(true);
         break;
+      case 'topup':
+        setTopupOpen(true);
+        break;
     }
-  }
+  };
+
+  // 格式化金额显示
+  const formatBalance = (balance: string) => {
+    const num = parseFloat(balance);
+    return num > 10000 ? `${(num / 10000).toFixed(1)}w` : balance;
+  };
 
   return (
     <>
@@ -56,92 +180,113 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
             <DialogTitle className="sr-only">用户信息</DialogTitle>
           </DialogHeader>
           
-          <div className="flex gap-4 items-center w-full box-border p-8 pb-4 pt-8 relative">
-            <img
-              className="w-14 h-14 rounded-full"
-              src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp"
-              alt="User Avatar"
-            />
-            <div className="flex-1 cursor-pointer">
-              <p className="text-lg font-semibold leading-6 truncate w-[194px]">Rachelwangshuididdd</p>
-              <p className="text-xs leading-[22px] h-[22px] text-[#94A3B8]">BizyAir高级设计师</p>
-              <p className="text-xs leading-[22px] h-[22px] text-[#94A3B8] flex items-center gap-1.5">
-                ID: <span className="text-[10px]">cm2pz50yk004fjdwm4esluhe8</span>
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
-                  <g
-                    fill="none"
-                    stroke="#64748B"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                  >
-                    <path
-                      d="M7 9.667A2.667 2.667 0 0 1 9.667 7h8.666A2.667 2.667 0 0 1 21 9.667v8.666A2.667 2.667 0 0 1 18.333 21H9.667A2.667 2.667 0 0 1 7 18.333z"
-                    />
-                    <path d="M4.012 16.737A2 2 0 0 1 3 15V5c0-1.1.9-2 2-2h10c.75 0 1.158.385 1.5 1" />
-                  </g>
-                </svg>
-              </p>
+          {loading ? (
+            <div className="flex justify-center items-center h-[400px]">
+              <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-violet-600"></div>
             </div>
-      
-          </div>
-          
-          <div className="flex flex-col h-40 px-4 py-2 mx-8  rounded-lg bg-gradient-to-r from-[#FFF3E2] via-[#FCEACF] to-[#FFDBA6]">
-            <div className="flex items-center gap-2 text-[#1F2937]">
-              <img
-                className="w-6 h-6"
-                src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250310/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
-                alt="Coin Icon"
-              />
-              <span className="text-sm">BZ币余额</span>
-            </div>
-            <div className="flex justify-between items-center w-full text-[#1F2937] mt-3.5">
-              <span className="text-[#B45309] text-3xl truncate overflow-hidden">
-                2999<span className="text-xs ml-1">币</span>
-              </span>
-              <span onClick={() => router.push('/topup')} className="h-8 px-2.5 rounded-full text-sm text-white text-center cursor-pointer bg-gradient-to-r from-[#FF740A] to-[#FFB200] hover:from-[#FFB200] hover:to-[#FFB200] flex items-center">
-                充值
-              </span>
-            </div>
-            
-            <div className="mt-auto -mb-3 -mx-14  py-2 px-12 bg-black/20 backdrop-blur">
-              <div className="flex justify-between text-[#1F2937]">
-                <div>
-                  <span className="flex items-center gap-1">
-                    <img
-                      className="w-6 h-6"
-                      src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/FLrDPYmbuUnXSygQF1iePicnQwbPSWXD.webp"
-                      alt="Silver Coin"
-                    />
-                    赠送银币
-                  </span>
-                  <span className="block text-lg text-[#B45309] text-center cursor-pointer">4804</span>
-                </div>
-                <div>
-                  <span className="flex items-center gap-1">
-                    <img
-                      className="w-6 h-6"
-                      src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/AdLFMb6DyYnpsJArdSpbPz8P7SzMFw3u.webp"
-                      alt="Gold Coin"
-                    />
-                    充值金币
-                  </span>
-                  <span className="block text-lg text-[#B45309] text-center cursor-pointer">1w</span>
+          ) : (
+            <>
+              <div className="flex gap-4 items-center w-full box-border p-8 pb-4 pt-8 relative">
+                <img
+                  className="w-14 h-14 rounded-full"
+                  src={userMetadata?.avatar || "https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp"}
+                  alt="User Avatar"
+                />
+                <div className="flex-1 cursor-pointer">
+                  <p className="text-lg font-semibold leading-6 truncate w-[194px]">
+                    {userMetadata?.name || "用户名"}
+                  </p>
+                  <p className="text-xs leading-[22px] h-[22px] text-[#94A3B8]">
+                    {userMetadata?.introduction || "BizyAir用户"}
+                  </p>
+                  <p className="text-xs leading-[22px] h-[22px] text-[#94A3B8] flex items-center gap-1.5">
+                    ID: <span className="text-[10px]">{userMetadata?.id || "未知ID"}</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" 
+                      onClick={copyUserId}
+                      className="cursor-pointer"
+                    >
+                      <g
+                        fill="none"
+                        stroke="#64748B"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                      >
+                        <path
+                          d="M7 9.667A2.667 2.667 0 0 1 9.667 7h8.666A2.667 2.667 0 0 1 21 9.667v8.666A2.667 2.667 0 0 1 18.333 21H9.667A2.667 2.667 0 0 1 7 18.333z"
+                        />
+                        <path d="M4.012 16.737A2 2 0 0 1 3 15V5c0-1.1.9-2 2-2h10c.75 0 1.158.385 1.5 1" />
+                      </g>
+                    </svg>
+                  </p>
                 </div>
               </div>
-            </div>
-          </div>
-          
-          {/* 使用独立的按钮组件 */}
-          <div className="px-4">
-            <ProfileButtons onButtonClick={handleButtonClick} />
-            
-            <div className="mt-6 mb-6" onClick={logout}>
-              <span className="flex h-8 justify-center items-center gap-2 rounded-full border border-[#334155] cursor-pointer select-none transition-all duration-300 hover:bg-violet-600 text-xs">
-                退出登录
-              </span>
-            </div>
-          </div>
+              
+              <div className="flex flex-col h-40 px-4 py-2 mx-8 rounded-lg bg-gradient-to-r from-[#FFF3E2] via-[#FCEACF] to-[#FFDBA6]">
+                <div className="flex items-center gap-2 text-[#1F2937]">
+                  <img
+                    className="w-6 h-6"
+                    src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250310/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
+                    alt="Coin Icon"
+                  />
+                  <span className="text-sm">BZ币余额</span>
+                </div>
+                <div className="flex justify-between items-center w-full text-[#1F2937] mt-3.5">
+                  <span className="text-[#B45309] text-3xl truncate overflow-hidden">
+                    {userWallet?.total_balance || 0}<span className="text-xs ml-1">币</span>
+                  </span>
+                  <span 
+                    onClick={() => setTopupOpen(true)} 
+                    className="h-8 px-2.5 rounded-full text-sm text-white text-center cursor-pointer bg-gradient-to-r from-[#FF740A] to-[#FFB200] hover:from-[#FFB200] hover:to-[#FFB200] flex items-center"
+                  >
+                    充值
+                  </span>
+                </div>
+                
+                <div className="mt-auto -mb-3 -mx-14 py-2 px-12 bg-black/20 backdrop-blur">
+                  <div className="flex justify-between text-[#1F2937]">
+                    <div>
+                      <span className="flex items-center gap-1">
+                        <img
+                          className="w-6 h-6"
+                          src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/FLrDPYmbuUnXSygQF1iePicnQwbPSWXD.webp"
+                          alt="Silver Coin"
+                        />
+                        赠送银币
+                      </span>
+                      <span className="block text-lg text-[#B45309] text-center cursor-pointer">
+                        {formatBalance(userWallet?.gift_balance || "0")}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="flex items-center gap-1">
+                        <img
+                          className="w-6 h-6"
+                          src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/AdLFMb6DyYnpsJArdSpbPz8P7SzMFw3u.webp"
+                          alt="Gold Coin"
+                        />
+                        充值金币
+                      </span>
+                      <span className="block text-lg text-[#B45309] text-center cursor-pointer">
+                        {formatBalance(userWallet?.charge_balance || "0")}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              {/* 使用独立的按钮组件 */}
+              <div className="px-4">
+                <ProfileButtons onButtonClick={handleButtonClick} />
+                
+                <div className="mt-6 mb-6" onClick={logout}>
+                  <span className="flex h-8 justify-center items-center gap-2 rounded-full border border-[#334155] cursor-pointer select-none transition-all duration-300 hover:bg-violet-600 text-xs">
+                    退出登录
+                  </span>
+                </div>
+              </div>
+            </>
+          )}
         </DialogContent>
       </Dialog>
 
@@ -181,11 +326,21 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
           <DialogHeader>
             <DialogTitle className="sr-only">切换API密钥</DialogTitle>
           </DialogHeader>
-          <ApiKeyModal onBack={() => setApiKeyOpen(false)} />
+          <ApiKeyModal onBack={() => setApiKeyOpen(false)} onSuccess={loadUserData} />
+        </DialogContent>
+      </Dialog>
+
+      {/* 新增充值模态框 */}
+      <Dialog open={topupOpen} onOpenChange={setTopupOpen}>
+        <DialogContent className="w-[720px] max-w-[720px] bg-[#0a0e1c] p-0 overflow-hidden">
+          <DialogHeader>
+            <DialogTitle className="sr-only">Bz币充值</DialogTitle>
+          </DialogHeader>
+          <TopupModal onBack={() => setTopupOpen(false)} onSuccess={loadUserData} />
         </DialogContent>
       </Dialog>
     </>
   );
-};
+}
 
 export default UserInfoDialog;

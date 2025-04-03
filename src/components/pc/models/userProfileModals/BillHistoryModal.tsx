@@ -1,5 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
+import Cookies from 'js-cookie';
+import clientHttpApi from '@/lib/clientHttpApi';
 import { 
   Table, 
   TableBody, 
@@ -9,35 +11,22 @@ import {
   TableRow 
 } from '@/components/ui/table';
 
+// 类型定义
+interface BillItem {
+  time: string;
+  charge_amount: number;
+  gift_amount: number;
+}
+
+interface RecentBillItem {
+  prompt_id: string;
+  charge_amount: number;
+  gift_amount: number;
+}
+
 interface BillHistoryModalProps {
   onBack: () => void;
 }
-
-// 模拟数据 - 账单
-const mockYearlyBillData = [
-  { time: '1月', charge_amount: 30, gift_amount: 20 },
-  { time: '2月', charge_amount: 45, gift_amount: 15 },
-  { time: '3月', charge_amount: 28, gift_amount: 22 }
-];
-
-const mockMonthlyBillData = [
-  { time: '1日', charge_amount: 10, gift_amount: 5 },
-  { time: '2日', charge_amount: 8, gift_amount: 7 },
-  { time: '3日', charge_amount: 12, gift_amount: 8 }
-];
-
-const mockDailyBillData = [
-  { time: '17:00-17:59', charge_amount: 0, gift_amount: 23 },
-  { time: '18:00-18:59', charge_amount: 5, gift_amount: 5 },
-  { time: '19:00-19:59', charge_amount: 7, gift_amount: 3 }
-];
-
-// 模拟数据 - 最近消费
-const mockRecentBillData = [
-  { prompt_id: 'prompt_123456', charge_amount: 5, gift_amount: 0 },
-  { prompt_id: 'prompt_789012', charge_amount: 0, gift_amount: 7 },
-  { prompt_id: 'prompt_345678', charge_amount: 3, gift_amount: 2 }
-];
 
 // 年份选项
 const currentYear = new Date().getFullYear();
@@ -64,28 +53,155 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
   const [showApiKeyInput, setShowApiKeyInput] = useState(false);
   
   // 数据状态
-  const [yearlyBillList, setYearlyBillList] = useState(mockYearlyBillData);
-  const [monthlyBillList, setMonthlyBillList] = useState(mockMonthlyBillData);
-  const [dailyBillList, setDailyBillList] = useState(mockDailyBillData);
-  const [recentBillList, setRecentBillList] = useState(mockRecentBillData);
+  const [yearlyBillList, setYearlyBillList] = useState<BillItem[]>([]);
+  const [monthlyBillList, setMonthlyBillList] = useState<BillItem[]>([]);
+  const [dailyBillList, setDailyBillList] = useState<BillItem[]>([]);
+  const [recentBillList, setRecentBillList] = useState<RecentBillItem[]>([]);
+  const [fullRecentBillList, setFullRecentBillList] = useState<RecentBillItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   
   // 总数据量和分页
+  const [totalCount, setTotalCount] = useState(0);
   const pageSize = 10;
-  const totalCount = 15; // 模拟数据总量
   const pageCount = Math.ceil(totalCount / pageSize);
+  
+  // 获取最近消费数据
+  const fetchRecentData = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      // 使用httpClient，不需要手动处理token
+      const params: Record<string, any> = {};
+      if (apiKey) {
+        params.api_key = apiKey;
+      }
+      
+      // 使用httpClient，自动处理认证和错误
+      const data = await clientHttpApi.get('/api/user/invoices/recent_cost', params);
+      
+      // 确保数据是数组
+      const fullDataList = Array.isArray(data.data) ? data.data : [];
+      console.log(fullDataList,'fullDataList');
+      
+      // 设置总数量
+      setTotalCount(data.total);
+      
+      // 根据当前页码和每页数量计算要显示的数据
+      const startIndex = (currentPage - 1) * pageSize;
+      const endIndex = startIndex + pageSize;
+      
+      // 确保使用数组方法
+      const paginatedData = fullDataList.slice(startIndex, endIndex);        
+      setRecentBillList(paginatedData);
+      
+      // 存储完整数据列表，用于分页
+      setFullRecentBillList(fullDataList);
+    } catch (error) {
+      console.error('获取最近消费数据失败:', error);
+      setError(error instanceof Error ? error.message : '获取最近消费数据失败');
+      setRecentBillList([]);
+      setFullRecentBillList([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+  
+  // 获取年度账单数据
+  const fetchYearlyData = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      // 使用httpClient，自动处理认证和错误
+      const params: Record<string, any> = {
+        year: selectedYear.toString()
+      };
+      
+      if (apiKey) {
+        params.api_key = apiKey;
+      }
+      
+      const data = await clientHttpApi.get('/api/user/invoices/year_cost', params);
+      
+      setYearlyBillList(data.data || []);
+      setTotalCount(data.total || 0);
+    } catch (error) {
+      console.error('获取年度账单数据失败:', error);
+      setError(error instanceof Error ? error.message : '获取年度账单数据失败');
+      setYearlyBillList([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  // 获取当前账单数据
-  const getCurrentBillData = () => {
+  // 获取月度账单数据
+  const fetchMonthlyData = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      // 月份格式：YYYY-MM
+      const month = `${selectedYear}-${selectedMonth.padStart(2, '0')}`;
+      
+      // 使用httpClient，自动处理认证和错误
+      const params: Record<string, any> = { month };
+      if (apiKey) {
+        params.api_key = apiKey;
+      }
+      
+      const data = await clientHttpApi.get('/api/user/invoices/month_cost', params);
+      
+      setMonthlyBillList(data.data || []);
+      setTotalCount(data.total || 0);
+    } catch (error) {
+      console.error('获取月度账单数据失败:', error);
+      setError(error instanceof Error ? error.message : '获取月度账单数据失败');
+      setMonthlyBillList([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 获取日度账单数据
+  const fetchDailyData = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      // 日期格式：YYYY-MM-DD
+      const day = `${selectedYear}-${selectedMonth.padStart(2, '0')}-${selectedDay.padStart(2, '0')}`;
+      
+      // 使用httpClient，自动处理认证和错误
+      const params: Record<string, any> = { day };
+      if (apiKey) {
+        params.api_key = apiKey;
+      }
+      
+      const data = await clientHttpApi.get('/api/user/invoices/day_cost', params);
+      
+      setDailyBillList(data.data || []);
+      setTotalCount(data.total || 0);
+    } catch (error) {
+      console.error('获取日度账单数据失败:', error);
+      setError(error instanceof Error ? error.message : '获取日度账单数据失败');
+      setDailyBillList([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 根据当前视图级别获取数据
+  const fetchData = () => {
     switch (currentBillLevel) {
       case 'yearly':
-        return yearlyBillList;
+        fetchYearlyData();
+        break;
       case 'monthly':
-        return monthlyBillList;
+        fetchMonthlyData();
+        break;
       case 'daily':
-        return dailyBillList;
+        fetchDailyData();
+        break;
       default:
-        return [];
+        fetchYearlyData();
     }
   };
 
@@ -97,6 +213,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
       setCurrentBillLevel('yearly');
       fetchData();
     } else {
+      // 切换到最近消费记录，获取所有数据
       fetchRecentData();
     }
   };
@@ -109,36 +226,42 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
 
   // 处理API Key搜索
   const handleApiKeySearch = () => {
-    fetchData();
-    setShowApiKeyInput(false);
+    if (apiKey) {
+      // 如果有API Key，将其作为查询参数重新获取数据
+      setCurrentPage(1); // 重置到第一页
+      if (activeTab === 'yearly') {
+        fetchData();
+      } else {
+        fetchRecentData();
+      }
+      setShowApiKeyInput(false);
+    } else {
+      setError('请输入有效的API Key以查询账单数据');
+      return; // 如果没有输入API Key，不继续请求
+    }
   };
 
   // 处理分页变更
   const handlePageChange = (page: number) => {
+    console.log(`分页变化: ${currentPage} -> ${page}`);
     setCurrentPage(page);
     if (activeTab === 'yearly') {
       fetchData();
     } else {
-      fetchRecentData();
+      // 确保fullRecentBillList是数组
+      if (!Array.isArray(fullRecentBillList)) {
+        console.error('fullRecentBillList不是数组:', fullRecentBillList);
+        return;
+      }
+      
+      // 对于最近消费记录，使用前端分页，不需要重新请求数据
+      const startIndex = (page - 1) * pageSize;
+      const endIndex = startIndex + pageSize;
+      console.log(`前端分页: ${startIndex}-${endIndex}, 共 ${fullRecentBillList.length} 条数据`);
+      // 从完整数据中截取当前页的数据
+      const paginatedData = fullRecentBillList.slice(startIndex, endIndex);
+      setRecentBillList(paginatedData);
     }
-  };
-
-  // 模拟获取账单数据
-  const fetchData = () => {
-    setLoading(true);
-    // 这里应该是真实的API调用，我们现在使用模拟数据
-    setTimeout(() => {
-      setLoading(false);
-    }, 500);
-  };
-
-  // 模拟获取最近消费数据
-  const fetchRecentData = () => {
-    setLoading(true);
-    // 这里应该是真实的API调用，我们现在使用模拟数据
-    setTimeout(() => {
-      setLoading(false);
-    }, 500);
   };
 
   // 导航到特定层级
@@ -176,8 +299,19 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
     return amount > 10000 ? `${(amount / 10000).toFixed(1)}w` : amount.toString();
   };
 
+  // 初始化时检查是否有API Key
   useEffect(() => {
-    fetchData();
+    // 初始加载时，如果没有API Key，显示提示信息
+    if (!apiKey) {
+      setError('请点击"选择API Key"按钮并输入您的API Key以获取账单数据');
+      // 不自动加载数据
+    } else {
+      if (activeTab === 'yearly') {
+        fetchData();
+      } else {
+        fetchRecentData();
+      }
+    }
   }, []);
   
   // 计算总金额
@@ -329,8 +463,8 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {getCurrentBillData().length > 0 ? (
-                  getCurrentBillData().map((item) => (
+                {Array.isArray(yearlyBillList) && yearlyBillList.length > 0 ? (
+                  yearlyBillList.map((item) => (
                     <TableRow 
                       key={item.time} 
                       className="border-b border-[#1c2537] hover:bg-[#131d31] cursor-pointer"
@@ -390,7 +524,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {recentBillList.length > 0 ? (
+                {Array.isArray(recentBillList) && recentBillList.length > 0 ? (
                   recentBillList.map((item) => (
                     <TableRow 
                       key={item.prompt_id} 

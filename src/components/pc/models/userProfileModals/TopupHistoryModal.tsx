@@ -31,7 +31,7 @@ const mockPayList = {
       created_at: '2025-03-31 18:00:01', 
       amount: 5, 
       platform: 'wechat',
-      status: 'not_pay'
+      status: 'success'
     }
   ]
 };
@@ -96,20 +96,6 @@ const TopupHistoryModal: React.FC<TopupHistoryModalProps> = ({ onBack }) => {
     });
   };
 
-  // 支付操作
-  const handlePay = (orderNo: string) => {
-    alert(`支付订单: ${orderNo}`);
-    // 在这里处理支付逻辑
-  };
-
-  // 取消订单操作
-  const handleCancel = (orderNo: string) => {
-    if (window.confirm('确定要取消订单吗？')) {
-      alert(`取消订单: ${orderNo}`);
-      // 在这里处理取消订单逻辑
-    }
-  };
-
   return (
     <div className="w-full h-full bg-[#0a0e1c] p-6">
       {/* 标题 */}
@@ -150,12 +136,11 @@ const TopupHistoryModal: React.FC<TopupHistoryModalProps> = ({ onBack }) => {
         <Table>
           <TableHeader className="bg-[#1c2537]">
             <TableRow className="border-b border-[#2a3349]">
-              <TableHead className="text-gray-400 w-[20%]">订单编号</TableHead>
-              <TableHead className="text-gray-400 w-[18%]">商品名称</TableHead>
+              <TableHead className="text-gray-400 w-[25%]">订单编号</TableHead>
+              <TableHead className="text-gray-400 w-[20%]">商品名称</TableHead>
               <TableHead className="text-gray-400 w-[20%]">交易时间</TableHead>
-              <TableHead className="text-gray-400 w-[14%]">交易金额</TableHead>
-              <TableHead className="text-gray-400 w-[14%]">订单状态</TableHead>
-              <TableHead className="text-gray-400 w-[14%]">操作</TableHead>
+              <TableHead className="text-gray-400 w-[18%]">交易金额</TableHead>
+              <TableHead className="text-gray-400 w-[22%]">订单状态</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -169,7 +154,7 @@ const TopupHistoryModal: React.FC<TopupHistoryModalProps> = ({ onBack }) => {
                   >
                     <TableCell className="py-5">
                       <div className="flex items-center">
-                        <div className="truncate max-w-[180px] mr-1" title={item.order_no}>
+                        <div className="truncate max-w-[220px] mr-1" title={item.order_no}>
                           {item.order_no}
                         </div>
                         <button 
@@ -200,30 +185,12 @@ const TopupHistoryModal: React.FC<TopupHistoryModalProps> = ({ onBack }) => {
                         <span style={{ color: statusInfo.color }}>{statusInfo.label}</span>
                       </div>
                     </TableCell>
-                    <TableCell className="py-5">
-                      {item.status === 'not_pay' && (
-                        <div className="flex gap-2">
-                          <button 
-                            onClick={() => handlePay(item.order_no)} 
-                            className="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors"
-                          >
-                            支付
-                          </button>
-                          <button 
-                            onClick={() => handleCancel(item.order_no)} 
-                            className="px-3 py-1 bg-slate-600 text-white text-xs rounded hover:bg-slate-700 transition-colors"
-                          >
-                            取消
-                          </button>
-                        </div>
-                      )}
-                    </TableCell>
                   </TableRow>
                 );
               })
             ) : (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-10 text-gray-500">
+                <TableCell colSpan={5} className="text-center py-10 text-gray-500">
                   暂无充值记录
                 </TableCell>
               </TableRow>

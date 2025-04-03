@@ -21,6 +21,7 @@ export default async function RootLayout({
 }>) {
   const cookieStore = await cookies()
   if (cookieStore.get('auth_token')?.value) {
+    console.log('cookieStore.get(auth_token)--------------------->', cookieStore.get('auth_token')?.value)
     apiClient.setApiKey(`Bearer ${cookieStore.get('auth_token')?.value}`)
   }
 
