@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Dialog } from "@/components/ui/dialog";
 import clientHttpApi from '@/lib/clientHttpApi';
 import { toast } from '@/hooks/use-toast';
+import { formatCoinAmount } from "@/lib/utils";
 
 interface WalletModalProps {
     onBack: () => void;
@@ -46,8 +47,8 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
         setError(null);
         try {
             const params: Record<string, string> = {
-                days: expireDays,
-                page: currentPage.toString(),
+                expire_days: expireDays,
+                current: currentPage.toString(),
                 page_size: pageSize.toString()
             };
             
@@ -56,11 +57,44 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
                 params.coin_type = activeTab;
             }
             
+            console.log('请求BZ币数据，参数:', params);
             const response = await clientHttpApi.get('/api/user/coins', params);
+            console.log('BZ币数据API响应:', response);
+            
             if (response.success && response.data) {
-                setCoinsData(response.data.data);
+                // 检查响应数据结构
+                console.log('解析的数据:', response.data);
+                
+                // 确保我们正确处理各种可能的数据结构
+                let coins;
+                if (response.data.data) {
+                    // 如果数据在data.data中
+                    coins = response.data.data;
+                } else {
+                    // 如果数据直接在data中
+                    coins = response.data;
+                }
+                
+                // 确保coins有正确的结构
+                if (coins && typeof coins === 'object') {
+                    // 确保list字段存在且为数组
+                    const list = Array.isArray(coins.list) ? coins.list : [];
+                    const total = typeof coins.total === 'number' ? coins.total : list.length;
+                    
+                    setCoinsData({
+                        total: total,
+                        list: list
+                    });
+                    console.log('设置BZ币数据成功:', { total, listLength: list.length });
+                } else {
+                    console.error('BZ币数据格式不正确:', coins);
+                    setError('BZ币数据格式不正确');
+                    setCoinsData({ total: 0, list: [] });
+                }
             } else {
+                console.error('获取BZ币数据失败:', response.error);
                 setError('获取BZ币数据失败');
+                setCoinsData({ total: 0, list: [] });
                 toast({
                     title: "加载失败",
                     description: "无法获取BZ币数据，请稍后再试。",
@@ -70,6 +104,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
         } catch (error) {
             console.error('获取BZ币数据错误:', error);
             setError('获取BZ币数据时发生错误');
+            setCoinsData({ total: 0, list: [] });
             toast({
                 title: "加载失败",
                 description: "无法获取BZ币数据，请稍后再试。",
@@ -87,20 +122,39 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
 
     // 每行是否即将过期（小于一天）
     const isExpiringSoon = (expiredAt: string) => {
-        const expireDate = new Date(expiredAt).getTime();
-        const now = Date.now();
-        const daysLeft = Math.ceil((expireDate - now) / (1000 * 60 * 60 * 24));
-        return daysLeft <= 1;
+        try {
+            const expireDate = new Date(expiredAt).getTime();
+            const now = Date.now();
+            const daysLeft = Math.ceil((expireDate - now) / (1000 * 60 * 60 * 24));
+            return daysLeft <= 1;
+        } catch (e) {
+            return false;
+        }
     };
 
     // 计算即将过期的币种总额
     const calculateExpiringAmount = (type: number) => {
         let total = 0;
-        const items = coinsData.list.filter(item => item.coin_type === type);
-        items.forEach(item => {
-            total += parseFloat(item.amount);
-        });
-        return total.toString();
+        // 确保coinsData和list存在
+        if (!coinsData || !coinsData.list || !Array.isArray(coinsData.list)) {
+            return "0";
+        }
+        
+        try {
+            const items = coinsData.list.filter(item => item && item.coin_type === type);
+            items.forEach(item => {
+                if (item && item.amount) {
+                    const amount = parseFloat(item.amount);
+                    if (!isNaN(amount)) {
+                        total += amount;
+                    }
+                }
+            });
+        } catch (e) {
+            console.error('计算币种总额错误:', e);
+        }
+        
+        return formatCoinAmount(total);
     };
 
     // 计算即将过期的金币总额
@@ -115,14 +169,17 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
     };
 
     // 计算总页数
-    const totalPages = Math.ceil(coinsData.total / pageSize);
+    const totalPages = Math.ceil((coinsData?.total || 0) / pageSize);
 
     return (
         <div className="w-full">
             {/* 头部区域 */}
             <div className="flex items-center pb-2 px-4 pt-4">
                 <div className="flex items-center">
-                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-violet-600 mr-2">
+                    <div 
+                        className="flex items-center justify-center w-8 h-8 rounded-full bg-violet-600 mr-2 cursor-pointer"
+                        onClick={onBack}
+                    >
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
                             width="16"
@@ -134,9 +191,8 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
                             strokeLinecap="round"
                             strokeLinejoin="round"
                         >
-                            <rect x="2" y="5" width="20" height="14" rx="2" />
-                            <path d="M16 14h.01" />
-                            <path d="M2 10h20" />
+                            <path d="M19 12H5" />
+                            <path d="M12 19l-7-7 7-7" />
                         </svg>
                     </div>
                     <h2 className="text-lg font-semibold">我的 BZ 币</h2>
@@ -250,11 +306,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
                     <div className="flex items-center justify-center h-[150px] text-red-400 text-sm">
                         {error}
                     </div>
-                ) : coinsData.list.length === 0 ? (
-                    <div className="flex items-center justify-center h-[150px] text-gray-500 text-sm">
-                        暂无数据
-                    </div>
-                ) : (
+                ) : coinsData.list && coinsData.list.length > 0 ? (
                     <>
                         {coinsData.list.map((item) => (
                             <div
@@ -300,6 +352,10 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
                             </div>
                         )}
                     </>
+                ) : (
+                    <div className="flex items-center justify-center h-[150px] text-gray-500 text-sm">
+                        暂无数据
+                    </div>
                 )}
             </div>
         </div>

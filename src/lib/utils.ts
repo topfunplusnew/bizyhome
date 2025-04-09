@@ -55,3 +55,26 @@ export function getPlatform() {
   // 服务端使用环境变量
   return process.env.NEXT_PUBLIC_PLATFORM || 'pc';
 }
+
+/**
+ * 格式化金币/银币数量显示
+ * @param amount 金额数量，可以是字符串或数字
+ * @param decimals 保留小数位数，默认为1
+ * @returns 格式化后的金额字符串
+ */
+export function formatCoinAmount(amount: string | number, decimals = 1): string {
+  // 将字符串转换为数字
+  const num = typeof amount === 'string' ? parseFloat(amount) : amount;
+  
+  // 处理非数字或无效输入
+  if (isNaN(num)) return '0';
+  
+  // 格式化数字
+  if (num >= 10000) {
+    return `${(num / 10000).toFixed(decimals)}w`;
+  } else if (num >= 1000) {
+    return `${(num / 1000).toFixed(decimals)}k`;
+  } else {
+    return num.toString();
+  }
+}

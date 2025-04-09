@@ -87,6 +87,7 @@ const clientHttpApi = {
     const config: RequestInit = {
       method,
       headers,
+      credentials: 'include',
     };
     
     // 如果有请求体，添加到配置中
@@ -98,24 +99,16 @@ const clientHttpApi = {
       const response = await fetch(requestUrl, config);
       
       // 处理响应
-      const responseData = await response.json();
-      
-      // 处理错误响应
-      if (!response.ok || (responseData && !responseData.success)) {
-        const errorMessage = 
-          responseData.error?.message || 
-          responseData.error?.any || 
-          '请求失败';
-          
-        const error = new Error(errorMessage);
-        (error as any).status = response.status;
-        (error as any).data = responseData;
-        throw error;
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
       }
       
-      return responseData;
+      const data = await response.json();
+      console.log('API Response:', data);
+      
+      return data;
     } catch (error) {
-      console.error(`请求出错 (${method} ${url}):`, error);
+      console.error('API Error:', error);
       throw error;
     }
   }

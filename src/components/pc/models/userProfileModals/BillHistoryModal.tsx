@@ -10,6 +10,7 @@ import {
   TableHeader, 
   TableRow 
 } from '@/components/ui/table';
+import { formatCoinAmount } from "@/lib/utils";
 
 // 类型定义
 interface BillItem {
@@ -292,11 +293,6 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
     setSelectedDay(day);
     setCurrentBillLevel('daily');
     fetchData();
-  };
-
-  // 格式化金额显示
-  const formatCoinAmount = (amount: number) => {
-    return amount > 10000 ? `${(amount / 10000).toFixed(1)}w` : amount.toString();
   };
 
   // 初始化时检查是否有API Key

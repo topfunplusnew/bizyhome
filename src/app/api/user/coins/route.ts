@@ -6,20 +6,24 @@ import { ErrorNoSmg } from '@/lib/errorHandler';
 export const GET = withAuth(async (req: NextRequest) => {
   // 获取查询参数
   const url = new URL(req.url);
-  const days = url.searchParams.get('days') || '365';
-  const coinType = url.searchParams.get('coin_type') || '';
-  const page = url.searchParams.get('page') || '1';
+  const expireDays = url.searchParams.get('expire_days') || '0';
+  const coinType = url.searchParams.get('coin_type') || '0';
+  const current = url.searchParams.get('current') || '1';
   const pageSize = url.searchParams.get('page_size') || '10';
 
   const params: Record<string, string> = {
-    days,
-    page,
+    current,
     page_size: pageSize
   };
 
-  // 如果指定了币种类型，添加到查询参数中
-  if (coinType && coinType !== 'all') {
+  // 只有当币种类型大于0时，才添加到查询参数中
+  if (coinType && coinType !== '0' && coinType !== 'all') {
     params.coin_type = coinType;
+  }
+
+  // 只有当过期天数大于0时，才添加到查询参数中
+  if (expireDays && parseInt(expireDays) > 0) {
+    params.expire_days = expireDays;
   }
 
   try {

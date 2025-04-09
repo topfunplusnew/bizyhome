@@ -2,32 +2,105 @@
 
 import Image from 'next/image';
 import bzb from '@/assets/images/bzb.png';
-import { useState } from 'react';
+import { useState, useEffect, ReactNode, JSX } from 'react';
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import clientHttpApi from '@/lib/clientHttpApi';
+import QrCodeDisplay from '@/components/common/QrCodeDisplay';
+import { usePaymentStatus } from '@/hooks/use-payment-status';
 
 interface TopupModalProps {
   onBack: () => void;
   onSuccess?: () => void;
 }
 
-const TopupModal: React.FC<TopupModalProps> = ({ onBack }) => {
-  const mockList = [
-    {bz: 1000, money: 10},
-    {bz: 5000, money: 50},
-    {bz: 10000, money: 100},
-    {bz: 50000, money: 500},
-  
-  ];
-
+// 使用JSX.Element作为返回类型
+const TopupModal = ({ onBack, onSuccess }: TopupModalProps): JSX.Element => {
+  // 产品列表状态
+  const [products, setProducts] = useState<any[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [checked, setChecked] = useState(false);
-  const [amount, setAmount] = useState(mockList[0].money);
+  const [amount, setAmount] = useState(0);
+  const [loading, setLoading] = useState(false);
+  
+  // 使用支付状态Hook
+  const payment = usePaymentStatus({
+    onSuccess,
+    onFailed: () => toast({
+      title: "支付失败",
+      description: "请重新发起支付",
+      variant: "destructive",
+    })
+  });
 
-  const handleAmount = (index: number) => {
+  // 加载产品列表
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        // 使用API路由方式请求数据
+        const response = await clientHttpApi.get('/api/user/topup/products');
+        console.log('产品列表响应:', response.data.data.products);
+        
+        if (response?.data?.data) {
+          const productList = response?.data?.data?.products || []
+          setProducts(productList);
+          if (productList.length > 0) {
+            handleAmount(0, productList);
+          }
+        } else {
+          throw new Error('获取产品列表失败');
+        }
+      } catch (error) {
+        toast({
+          title: "获取产品列表失败",
+          variant: "destructive",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  const handleAmount = (index: number, productList = products) => {
     setActiveIndex(index);
-    setAmount(mockList[index].money);
+    if (productList[index]) {
+      setAmount(productList[index].price / 100);
+    }
+  };
+  
+  // 处理支付
+  const handlePay = async () => {
+    if (!checked) {
+      toast({
+        title: "请先同意充值协议",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (products.length === 0 || !products[activeIndex]) {
+      toast({
+        title: "请选择充值套餐",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    const productId = products[activeIndex].id;
+    await payment.handlePayment(productId, 'wechat');
+  };
+
+  // 刷新二维码
+  const refreshQrCode = async () => {
+    if (!products.length || activeIndex < 0) return;
+    const productId = products[activeIndex].id;
+    await payment.refreshQrCode(productId);
   };
 
   return (
@@ -47,9 +120,14 @@ const TopupModal: React.FC<TopupModalProps> = ({ onBack }) => {
 
       {/* 主体内容 */}
       <div className="p-6 overflow-y-auto">
-        <ul className="grid grid-cols-4 gap-3">
-          {
-            mockList.map((item, index) => (
+        {loading && products.length === 0 ? (
+          <div className="flex justify-center items-center h-60">
+            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-white"></div>
+            <span className="ml-2">加载中...</span>
+          </div>
+        ) : (
+          <ul className="grid grid-cols-4 gap-3">
+            {products.map((item, index) => (
               <li key={index} className="box-border">
                 <div 
                   className={`w-full bg-violet-700/10 cursor-pointer border border-solid border-[#6D28D980] rounded-lg hover:border-[#7C3AED] hover:shadow-[0_0_20px_0_#7C3AED] ${
@@ -60,21 +138,21 @@ const TopupModal: React.FC<TopupModalProps> = ({ onBack }) => {
                   <div className={`border-2 transition-all duration-300 border-solid border-violet-700/10 rounded-md ${
                     activeIndex === index ? 'border-[#7C3AED]' : ''
                   } hover:border-[#7C3AED]`}>
-                    <p className="flex justify-center justify-items-center items-center gap-2 text-[32px] mt-1">
+                    <p className="flex justify-center justify-items-center items-center gap-2 text-[28px] mt-1">
                       <Image src={bzb} width={24} height={24} alt="coin" />
                       <span>
-                        {item.bz}
+                        {item.benefits[0].amount}
                         <span className="text-xs ml-1">币</span>
                       </span>
                     </p>
                     <div className="h-[2px] w-[120px] bg-gradient-to-r from-transparent via-white/50 to-transparent mx-auto"></div>
-                    <p className="text-[#d48806] text-[24px] text-center pb-1">￥{item.money}</p>
+                    <p className="text-[#d48806] text-[24px] text-center pb-1">￥{item.price / 100}</p>
                   </div>
                 </div>
               </li>
-            ))
-          }
-        </ul>
+            ))}
+          </ul>
+        )}
         
         <div className='mt-6 flex justify-between text-sm'>
           <div className='flex items-center gap-2'>
@@ -91,15 +169,95 @@ const TopupModal: React.FC<TopupModalProps> = ({ onBack }) => {
             <span className='text-[#d48806] text-[32px]'>¥ {amount}</span>
             <Button 
               className='rounded-[20px] bg-violet-700 text-white px-8 hover:bg-violet-700/85'
-              disabled={!checked}
+              disabled={!checked || loading || payment.loading}
+              onClick={handlePay}
             >
-              支付
+              {loading || payment.loading ? (
+                <span className="flex items-center">
+                  <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white mr-2"></div>
+                  处理中...
+                </span>
+              ) : (
+                "支付"
+              )}
             </Button>
           </div>
         </div>
       </div>
+      
+      {/* 微信支付弹窗 */}
+      <Dialog 
+        open={payment.showQrCode} 
+        onOpenChange={(open) => {
+          if (!open) {
+            // 尝试关闭对话框
+            const canClose = payment.closePaymentDialog();
+            if (!canClose) {
+              // 如果不能关闭，保持打开状态
+              payment.setShowQrCode(true);
+            }
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-[340px]">
+          <DialogTitle className="text-xl font-bold mb-4 text-center">微信支付</DialogTitle>
+          <div className="flex flex-col items-center">
+            {payment.paymentData?.codeUrl && (
+              <QrCodeDisplay 
+                codeUrl={payment.paymentData.codeUrl} 
+                loading={payment.loading}
+                size={240}
+              />
+            )}
+            <p className="text-sm text-center mb-4">
+              请使用微信扫一扫，扫描二维码完成支付
+            </p>
+            <p className="text-sm text-center text-slate-400">
+              二维码有效期: {payment.remainingTime}
+            </p>
+            
+            {payment.expiryTimestamp <= 0 && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70">
+                <button
+                  onClick={refreshQrCode}
+                  className="p-2 rounded-full mb-2 hover:bg-slate-700"
+                  disabled={payment.loading}
+                >
+                  {payment.loading ? (
+                    <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-white"></div>
+                  ) : (
+                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
+                      <path
+                        fill="#fff"
+                        d="M5.463 4.433A9.96 9.96 0 0 1 12 2c5.523 0 10 4.477 10 10c0 2.136-.67 4.116-1.81 5.74L17 12h3A8 8 0 0 0 6.46 6.228zm13.074 15.134A9.96 9.96 0 0 1 12 22C6.477 22 2 17.523 2 12c0-2.136.67-4.116 1.81-5.74L7 12H4a8 8 0 0 0 13.54 5.772z"
+                      />
+                    </svg>
+                  )}
+                </button>
+                <p className="text-white">二维码已过期，点击刷新</p>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+      
+      {/* 支付结果弹窗 */}
+      <Dialog open={payment.showResult} onOpenChange={payment.setShowResult}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogTitle className="sr-only">支付结果</DialogTitle>
+          <div className="flex flex-col items-center p-6">
+            <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mb-4">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 6L9 17L4 12" stroke="#10B981" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <h2 className="text-xl font-bold mb-2">支付成功</h2>
+            <p className="text-slate-400">您的BZ币已充值成功</p>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
 
-export default TopupModal; 
+export default TopupModal;

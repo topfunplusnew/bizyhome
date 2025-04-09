@@ -83,20 +83,13 @@ class APIClient {
       if ("error" in auth) {
         return { success: false, ...auth.error };
       }
-      console.log('--------------------------------');
-      
-
       const response: AxiosResponse<T> = await axios.get(url, {
         params,
         headers: auth.headers,
       });
-      console.log('--------------------------------请求的结果', response);
-console.log('doget的响应', response);
 
       return { success: true, data: response.data };
     } catch (error) {
-      // console.error(`Error in GET request to ${url}:`, error);
-      console.log('--------------------------------请求的结错误', error);
       return this.handleError(error);
     }
   }
@@ -201,7 +194,10 @@ console.log('doget的响应', response);
     const url = `${BIZYAIR_X_SERVER_ADDRESS}/user/metadata`;
     return this.doGet(url);
   }
-
+  async updateUserMetadata(params: any) {
+    const url = `${BIZYAIR_X_SERVER_ADDRESS}/user/metadata`;
+    return this.doPut(url, params);
+  }
   // 获取钱包信息
   async getWallet(): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/wallet`;
@@ -210,10 +206,58 @@ console.log('doget的响应', response);
 
   // 获取BZ币列表
   async getCoins(params: any): Promise<ApiResponse<{ data: any }>> {
-    const url = `${BIZYAIR_X_SERVER_ADDRESS}/user/coins`;
+    const url = `${BIZYAIR_SERVER_ADDRESS}/coins`;
     return this.doGet(url, params);
   }
+//--------------------------------充值相关
+  // 获取充值产品列表
+  async getProducts(): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/products`;
+    console.log('获取充值产品列表:', url);
+    console.log(this.doGet(url),'this.doGet(url)-----------------');
+    
+    return this.doGet(url);
+  }
 
+  // 支付产品
+  async payProduct(productId: string, paymentMethod: string): Promise<ApiResponse<{ 
+    code_url: string;
+    expire_at: string;
+    order_no: string;
+  }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/pay/product/${productId}`;
+    const payload = { product_id: productId, platform: paymentMethod };
+    console.log('支付产品:', url, payload);
+    return this.doPost(url, payload);
+  }
+
+  // 检查订单状态
+  async checkOrderStatus(orderNo: string): Promise<ApiResponse<{ 
+    status: string;
+    order_no: string;
+  }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/pay/orders/${orderNo}`;
+    console.log('检查订单状态:', url);
+    return this.doGet(url);
+  }
+
+  // 获取支付订单列表
+  async listPayOrders(current: number = 1, pageSize: number = 10, status?: string): Promise<ApiResponse<{
+    total: number;
+    list: any[]
+  }>> {
+    let url = `${BIZYAIR_SERVER_ADDRESS}/pay/page?current=${current}&page_size=${pageSize}`;
+    if (status) {
+      url += `&status=${status}`;
+    }
+    console.log('获取支付订单列表:', url);
+    return this.doGet(url);
+  }
+  async cancelOrder(orderNo: string): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/pay/orders/${orderNo}`;
+    return this.doDelete(url);
+  }
+//--------------------------------
   // 登出
   async logout(): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_X_SERVER_ADDRESS}/user/logout`;
@@ -221,18 +265,18 @@ console.log('doget的响应', response);
   }
 
   // 设置API Key
-  async setApiKeyToServer(apiKey: string): Promise<Response> {
-    const url = `${BIZYAIR_X_SERVER_ADDRESS}/set_api_key`;
-    const formData = `api_key=${encodeURIComponent(apiKey)}`;
-    return fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'Authorization': `Bearer ${this.ClientApiKey}`
-      },
-      body: formData
-    });
-  }
+  // async setApiKeyToServer(apiKey: string): Promise<Response> {
+  //   const url = `${BIZYAIR_X_SERVER_ADDRESS}/set_api_key`;
+  //   const formData = `api_key=${encodeURIComponent(apiKey)}`;
+  //   return fetch(url, {
+  //     method: 'POST',
+  //     headers: {
+  //       'Content-Type': 'application/x-www-form-urlencoded',
+  //       'Authorization': `Bearer ${this.ClientApiKey}`
+  //     },
+  //     body: formData
+  //   });
+  // }
 
   // 签名
   async sign(signature: string, type: string): Promise<ApiResponse<{ data: any }>> {

@@ -10,7 +10,7 @@ import mdiLightBell from '@/assets/images/mdi-light--bell.svg';
 import logIn from '@/assets/images/ic--twotone-log-in.svg';
 import avatar from '@/assets/images/avatar.svg';
 import { usePathname } from 'next/navigation';
-
+// import { useUser } from '@/hooks/useUser';
 
 import { SplashCursor } from "./splash-cursor"
 import UserInfoDialog from "./userInfo"
@@ -36,11 +36,14 @@ export default function HomeHead() {
     if (window.clarity && window.clarity.event) {
       window.clarity.event("page_load", { page: pathname });
     }
+    
   }, []);
 
   const showInfo = () => {
     setisOpenUserInfo(true)
   };
+  // const { user } = useUser();
+// console.log(user,'user');
 
   const perceptionTest = (bool: boolean) => {
     const authToken = Cookies.get('auth_token');

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import clientHttpApi from '@/lib/clientHttpApi';
 import { toast } from "@/hooks/use-toast";
+import { formatCoinAmount } from "@/lib/utils";
 
 // 导入独立组件
 import ProfileButtons, { ModalContentType } from './userProfileModals/ProfileButtons';
@@ -13,6 +14,7 @@ import TopupHistoryModal from './userProfileModals/TopupHistoryModal';
 import BillHistoryModal from './userProfileModals/BillHistoryModal';
 import ApiKeyModal from './userProfileModals/ApiKeyModal';
 import TopupModal from './userProfileModals/TopupModal';
+import UpdateInfoModal from './userProfileModals/UpdateInfoModal';
 
 // 用户数据类型定义
 interface UserMetadata {
@@ -55,6 +57,7 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
   const [billHistoryOpen, setBillHistoryOpen] = useState(false);
   const [apiKeyOpen, setApiKeyOpen] = useState(false);
   const [topupOpen, setTopupOpen] = useState(false);
+  const [updateInfoOpen, setUpdateInfoOpen] = useState(false);
   
   // 加载用户数据
   const loadUserData = async () => {
@@ -105,47 +108,23 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
   // 复制用户ID
   const copyUserId = async () => {
     if (userMetadata?.id) {
-      try {
         await navigator.clipboard.writeText(userMetadata.id);
         toast({
           title: "复制成功",
           description: "用户ID已复制到剪贴板",
         });
-      } catch (err) {
-        toast({
-          title: "复制失败",
-          description: "无法复制到剪贴板",
-          variant: "destructive",
-        });
-      }
     }
   };
-  
-  // 登出处理
+
   const logout = async () => {
-    try {
-      const response = await clientHttpApi.post('/api/user/logout');
-      if (response.success) {
         Cookies.remove('auth_token');
         onOpenChange(false);
         toast({
           title: "登出成功",
           description: "您已成功退出账号",
         });
-      }
-    } catch (error) {
-      console.error('登出失败:', error);
-      // 即使API调用失败，也清除本地cookie
-      Cookies.remove('auth_token');
-      onOpenChange(false);
-      toast({
-        title: "登出成功",
-        description: "您已成功退出账号",
-      });
-    }
   };
 
-  // 处理按钮点击事件，打开相应的子模态框
   const handleButtonClick = (content: ModalContentType) => {
     switch (content) {
       case 'wallet':
@@ -166,10 +145,8 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
     }
   };
 
-  // 格式化金额显示
   const formatBalance = (balance: string) => {
-    const num = parseFloat(balance);
-    return num > 10000 ? `${(num / 10000).toFixed(1)}w` : balance;
+    return formatCoinAmount(balance);
   };
 
   return (
@@ -186,13 +163,13 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
             </div>
           ) : (
             <>
-              <div className="flex gap-4 items-center w-full box-border p-8 pb-4 pt-8 relative">
+              <div className="flex gap-4 items-center w-full box-border p-8 pb-4 pt-8 relative cursor-pointer" onClick={() => setUpdateInfoOpen(true)}>
                 <img
                   className="w-14 h-14 rounded-full"
                   src={userMetadata?.avatar || "https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp"}
                   alt="User Avatar"
                 />
-                <div className="flex-1 cursor-pointer">
+                <div className="flex-1">
                   <p className="text-lg font-semibold leading-6 truncate w-[194px]">
                     {userMetadata?.name || "用户名"}
                   </p>
@@ -202,7 +179,7 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
                   <p className="text-xs leading-[22px] h-[22px] text-[#94A3B8] flex items-center gap-1.5">
                     ID: <span className="text-[10px]">{userMetadata?.id || "未知ID"}</span>
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" 
-                      onClick={copyUserId}
+                      onClick={(e) => { e.stopPropagation(); copyUserId(); }}
                       className="cursor-pointer"
                     >
                       <g
@@ -220,6 +197,20 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
                     </svg>
                   </p>
                 </div>
+                <svg 
+                  xmlns="http://www.w3.org/2000/svg" 
+                  width="20" 
+                  height="20" 
+                  viewBox="0 0 24 24" 
+                  fill="none" 
+                  stroke="#94A3B8" 
+                  strokeWidth="2" 
+                  strokeLinecap="round" 
+                  strokeLinejoin="round" 
+                  className="absolute top-1/2 right-8 -translate-y-1/2"
+                >
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
               </div>
               
               <div className="flex flex-col h-40 px-4 py-2 mx-8 rounded-lg bg-gradient-to-r from-[#FFF3E2] via-[#FCEACF] to-[#FFDBA6]">
@@ -233,7 +224,7 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
                 </div>
                 <div className="flex justify-between items-center w-full text-[#1F2937] mt-3.5">
                   <span className="text-[#B45309] text-3xl truncate overflow-hidden">
-                    {userWallet?.total_balance || 0}<span className="text-xs ml-1">币</span>
+                    {userWallet?.total_balance || 0}<span className="text-sm ml-1">币</span>
                   </span>
                   <span 
                     onClick={() => setTopupOpen(true)} 
@@ -243,7 +234,7 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
                   </span>
                 </div>
                 
-                <div className="mt-auto -mb-3 -mx-14 py-2 px-12 bg-black/20 backdrop-blur">
+                <div className="mt-auto -mb-3 -mx-12 py-2 px-12 bg-black/20 backdrop-blur">
                   <div className="flex justify-between text-[#1F2937]">
                     <div>
                       <span className="flex items-center gap-1">
@@ -302,7 +293,7 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
 
       <Dialog open={topupHistoryOpen} onOpenChange={setTopupHistoryOpen}>
         <DialogContent 
-          className="w-[800px] max-w-[900px] !w-[900px] bg-[#0a0e1c] p-0 overflow-hidden" 
+          className=" max-w-[1000px] !w-[1000px] bg-[#0a0e1c] p-0 overflow-hidden" 
   
         >
           <DialogHeader>
@@ -322,7 +313,7 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
       </Dialog>
 
       <Dialog open={apiKeyOpen} onOpenChange={setApiKeyOpen}>
-        <DialogContent className="w-[520px] bg-[#020617] p-0 overflow-hidden">
+        <DialogContent className="w-[620px] max-w-[620px] bg-[#020617] p-0 overflow-hidden">
           <DialogHeader>
             <DialogTitle className="sr-only">切换API密钥</DialogTitle>
           </DialogHeader>
@@ -334,11 +325,19 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
       <Dialog open={topupOpen} onOpenChange={setTopupOpen}>
         <DialogContent className="w-[720px] max-w-[720px] bg-[#0a0e1c] p-0 overflow-hidden">
           <DialogHeader>
-            <DialogTitle className="sr-only">Bz币充值</DialogTitle>
+            <DialogTitle className="sr-only">BZ币充值</DialogTitle>
           </DialogHeader>
           <TopupModal onBack={() => setTopupOpen(false)} onSuccess={loadUserData} />
         </DialogContent>
       </Dialog>
+
+      {/* 更新信息模态框 */}
+      <UpdateInfoModal
+        open={updateInfoOpen}
+        onOpenChange={setUpdateInfoOpen}
+        userMetadata={userMetadata || { id: '', name: '', introduction: '' }}
+        onSuccess={loadUserData}
+      />
     </>
   );
 }

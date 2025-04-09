@@ -2,6 +2,7 @@
 import React, { useState, useRef } from 'react';
 import { DialogFooter } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
+import clientHttpApi from '@/lib/clientHttpApi';
 
 interface ApiKeyModalProps {
   onBack: () => void;
@@ -46,45 +47,40 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
     }
 
     try {
-      // 这里应该是实际 API 请求实现
-      // const response = await fetch('/api/set_api_key', {
-      //   method: 'POST',
-      //   headers: {
-      //     'Content-Type': 'application/x-www-form-urlencoded',
-      //   },
-      //   body: `api_key=${encodeURIComponent(apiKey)}`,
-      // });
+      const formData = new URLSearchParams();
+      formData.append('api_key', apiKey);
 
-      // if (response.ok) {
-      //   toast({
-      //     title: '成功',
-      //     description: 'API 密钥设置成功',
-      //   });
-      //   onBack();
-      // } else {
-      //   const errorText = await response.text();
-      //   toast({
-      //     variant: 'destructive',
-      //     title: '失败',
-      //     description: `API 密钥设置失败: ${errorText}`,
-      //   });
-      // }
-
-      // 模拟成功场景
-      toast({
-        title: '成功',
-        description: 'API 密钥设置成功',
+      const response = await fetch('/api/user/set_api_key', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: formData
       });
-      onBack();
-      // 调用onSuccess回调
-      if (onSuccess) {
-        onSuccess();
+
+      const responseData = await response.json();
+      
+      if (response.ok) {
+        toast({
+          title: '成功',
+          description: 'API 密钥设置成功',
+        });
+        onBack();
+        if (onSuccess) {
+          onSuccess();
+        }
+      } else {
+        toast({
+          variant: 'destructive',
+          title: '失败',
+          description: `API 密钥设置失败: ${responseData.message || '未知错误'}`,
+        });
       }
     } catch (error) {
       toast({
         variant: 'destructive',
         title: '错误',
-        description: '发生了错误',
+        description: error instanceof Error ? error.message : '发生了错误',
       });
     }
   };

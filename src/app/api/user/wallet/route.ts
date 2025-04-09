@@ -10,9 +10,9 @@ export const GET = withAuth(async (req: NextRequest) => {
     console.log('API基础URL_X:', process.env.NEXT_PUBLIC_API_BASE_URL_X);
     
     // 转发请求到bizyair后端获取钱包信息
-    console.log('准备调用apiClient.getWallet()');
+    // console.log('准备调用apiClient.getWallet()');
     const response = await apiClient.getWallet();
-    console.log('钱包API响应:', response);
+
     
     // 如果响应成功，返回数据
     if (response.success) {
