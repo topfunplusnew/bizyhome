@@ -51,7 +51,7 @@ const nextConfig: NextConfig = {
     BUILD_TIME: new Date().toISOString()
   },
   devServer: {
-    host: '0.0.0.0'
+    host: '0.0.0.0',
   }
 }
 

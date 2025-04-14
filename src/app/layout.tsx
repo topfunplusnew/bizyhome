@@ -4,6 +4,7 @@ import "./globals.css";
 import "../assets/css/pc/alick.css"
 
 import ClarityInit from '@/components/pc/models/ClarityInit';
+import { PCToaster } from "@/components/pc/models/pc-toaster"
 
 import { apiClient } from '@/lib/apiClient'
 import { cookies } from "next/headers";
@@ -31,6 +32,7 @@ export default async function RootLayout({
       >
         <ClarityInit />
         {children}
+        <PCToaster />
       </body>
     </html>
   );

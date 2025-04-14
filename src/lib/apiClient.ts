@@ -1,7 +1,7 @@
 // src/lib/apiClient.ts
 import axios, { AxiosResponse, AxiosError } from "axios";
 import { ErrorNo, ErrorNoSmg, errnos, ErrorHandler } from "@/lib/errorHandler";
-import { isStringValid } from "./utils";
+import { isStringValid } from "../utils/utils";
 import { decrypt } from "../lib/decode"
 import { whiteUrls } from "./whiteList"
 // 环境变量配置

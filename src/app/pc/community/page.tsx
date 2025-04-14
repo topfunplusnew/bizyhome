@@ -1,59 +1,92 @@
+'use client';
+
 import HomeHead from "@/components/pc/models/homeHead";
-import HomeFoot from "@/components/pc/models/homeFoot";
-import { customFetch } from "@/lib/customFetch";
-// import { cookies } from 'next/headers'
-// import { apiClient } from '@/lib/apiClient'
-import Image from "next/image";
-import CustomImage from "@/components/pc/models/pic";
+import { PageStateProvider } from './PageStateContext';
+import MainContent from './MainContent';
+import Sidebar from './Sidebar';
+import { usePathname, useSearchParams } from 'next/navigation';
+// ... existing code ...
 
-export default async function HomePage() {
-  // const cookieStore = await cookies()
+// 导入所需组件
+import { lazy, Suspense } from 'react';
 
-  const res = await customFetch('/community/models/query', {
-    method: 'POST',
-    param: {
-      mode: 'publicity',
-      current: '1',
-      page_size: '20',
-    },
-    body: {
-      "keyword": "",
-      "sort": "Recently",
-      "model_types":["Workflow"],
-      "base_models":[],
-      "selected_model_types":[]
+// 懒加载组件
+const QuickStartContent = lazy(() => import('./QuickStartContent'));
+const WorkflowsContent = lazy(() => import('./WorkflowsContent'));
+const Mine = lazy(() => import('./Mine'));
+
+// 专门处理Hydration时的localStorage状态
+const initializeLocalStorage = `
+  (function() {
+    try {
+      // 检查localStorage状态
+      if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+        var savedState = localStorage.getItem('communityPageStates');
+        if (!savedState) {
+          // 如果没有初始状态，创建一个
+          var initialState = {
+            official: { currentPage: 1 },
+            publicity: { currentPage: 1 },
+            models: { currentPage: 1 },
+            my: { currentPage: 1 }
+          };
+          localStorage.setItem('communityPageStates', JSON.stringify(initialState));
+          console.log('初始化localStorage状态');
+        } else {
+          console.log('已有localStorage状态:', savedState);
+        }
+      }
+    } catch (e) {
+      console.error('初始化localStorage失败:', e);
     }
-  })
-  console.log(res.data.data)
+  })();
+`;
 
+export default function CommunityPage() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const currentPath = searchParams.get('path') || 'publicity';
 
-  // const res = await apiClient.queryCommunityModels(1, 20, '', ["Workflow"], [], "Recently")
-  // console.log(res)
-  
-  
-  // console.log(await customFetch('/community/models/18856'))
-
-  // console.log(await customFetch('/community/base_model_types'))
+  // 根据currentPath选择要显示的组件
+  const renderContent = () => {
+    switch (currentPath) {
+      case 'publicity':
+        return (
+          <Suspense fallback={<div className="flex justify-center items-center h-full">加载中...</div>}>
+            <QuickStartContent />
+          </Suspense>
+        );
+      case 'official':
+        return (
+          <Suspense fallback={<div className="flex justify-center items-center h-full">加载中...</div>}>
+            <WorkflowsContent />
+          </Suspense>
+        );
+      case 'models':
+        return <MainContent />;
+      case 'my':
+        return (
+          <Suspense fallback={<div className="flex justify-center items-center h-full">加载中...</div>}>
+            <Mine />
+          </Suspense>
+        );
+      default:
+        return <MainContent />;
+    }
+  };
 
   return (
-    <div>
+    <PageStateProvider>
+      <script dangerouslySetInnerHTML={{ __html: initializeLocalStorage }} />
       <HomeHead />
-      <div className="pt-48 w-full min-h-[calc(100vh-500px)] flex justify-center items-center flex-wrap">
-        {res.data.data.list.map((item: any) => (
-          <div key={item.id} className="w-1/4 h-1/4 m-2 p-2">
-            <CustomImage picUrl={item.versions[0].cover_urls} alt={item.name} width={200} height={300} />
-            {/* {
-              (item.versions[0].cover_urls && item.versions[0].cover_urls != '' && !!item.versions[0].cover_urls)
-                ?
-                <Image src={item.versions[0].cover_urls || null} width={200} height={300} alt={item.name} />
-                :
-                null
-            } */}
-            {/* <div>{item.name}</div> */}
-          </div>
-        ))}
+      <div className="flex w-full mt-[100px] h-[calc(100vh-100px)] overflow-hidden">
+        <div className="w-64 flex-shrink-0">
+          <Sidebar currentPath={currentPath} />
+        </div>
+        <div className="flex-1 bg-[#353535] h-full overflow-y-auto">
+          {renderContent()}
+        </div>
       </div>
-      <HomeFoot />
-    </div>
+    </PageStateProvider>
   );
 }

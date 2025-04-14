@@ -124,3 +124,20 @@
 .mask-bg {
   background-image: url('../assets/images/mask-bg.webp');
 }
+
+/* 星空效果 */
+.stars-effect {
+  background: #000;
+  background-image: 
+    radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 4px),
+    radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 3px),
+    radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 4px);
+  background-size: 550px 550px, 350px 350px, 250px 250px;
+  background-position: 0 0, 40px 60px, 130px 270px;
+  animation: stars 4s linear infinite;
+}
+
+@keyframes stars {
+  0% { background-position: 0 0, 40px 60px, 130px 270px; }
+  100% { background-position: -550px 0, -350px 60px, -250px 270px; }
+}

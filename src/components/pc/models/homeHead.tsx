@@ -47,30 +47,6 @@ export default function HomeHead() {
     setIsAuthenticated(!!authToken);
     setisOpenUserInfo(bool)
   }
-
-  const openOAuthPopup = async () => {
-    const clientId = 'SFaJLLq0y6CAMoyDm81aMu';
-    const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
-    const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}`;
-    const popup = window.open(authUrl, 'oauthPopup', 'width=600,height=600');
-    window.addEventListener('message', async event => {
-      if (event.data.length > 0 && event.data[0]['secretKey'] !== undefined) {
-        // console.log(event.data[0]['secretKey'])
-        // console.log(encryptWithExpiry(event.data[0]['secretKey']))
-        const authToken = encrypt(event.data[0]['secretKey']);
-        Cookies.set('auth_token', authToken as string, {
-          expires: 30,
-          Secure: false
-        });
-        
-        setIsAuthenticated(true); // 更新认证状态
-        if (popup) {
-          popup.close();
-        }
-      }
-    });
-  };
-
   return (
     <div className="fixed  bg-slate-950/70 z-50 left-1/2 -translate-x-1/2 top-4 h-16 px-6 flex w-[1200px] mx-auto justify-between items-center border border-gray-700 rounded-[40px]">
       {
@@ -90,7 +66,7 @@ export default function HomeHead() {
         {isAuthenticated ? (
           <Image onClick={showInfo} className="cursor-pointer" src={avatar} alt="" width={32} height={32} />
         ) : (
-          <div onClick={openOAuthPopup} className="h-12 px-8 py-2 rounded-[30px] border border-slate-800 justify-center items-center gap-2 inline-flex">
+          <div onClick={() => router.push('/login')} className="h-12 px-8 py-2 rounded-[30px] border border-slate-800 justify-center items-center gap-2 inline-flex">
             <div className="text-slate-300 text-sm leading-tight cursor-pointer">立即登录</div>
             <Image src={logIn} alt="" width={16} height={16} />
           </div>
