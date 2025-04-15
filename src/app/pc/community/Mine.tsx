@@ -3,10 +3,20 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { clientFetch } from '@/utils/clientFetch';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import CustomImage from '@/components/pc/models/customImage'
 import { debounce } from '@/utils/utils';
 import { usePageState } from './PageStateContext';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+
+import iconUsedCount from '@/assets/images/icon-used-count.svg'
+import iconForkedCount from '@/assets/images/icon-forked-count.svg'
+import iconLikedCount from '@/assets/images/icon-liked-count.svg'
 
 interface Model {
   id: string;
@@ -19,13 +29,13 @@ interface Model {
   likes: number;
   favorites: number;
   base_model: string;
-  created_at?: string;
 }
 
-export default function Mine() {
+export default function QuickStartContent() {
   const router = useRouter();
+  const pathname = usePathname();
   const { pageStates, updatePageState, getCachedData, updatePageCache } = usePageState();
-  const pageName = 'my';
+  const pageName = 'publicity';
   
   // 从缓存或初始状态获取数据
   const cachedData = getCachedData(pageName);
@@ -36,10 +46,11 @@ export default function Mine() {
   const [error, setError] = useState<string | null>(null);
   const [keyword, setKeyword] = useState(cachedData?.keyword || '');
   const [sort, setSort] = useState(cachedData?.sort || 'Recently');
-  const [activeTab, setActiveTab] = useState(cachedData?.activeTab || 'created');
+  const [baseModel, setBaseModel] = useState(cachedData?.baseModel || '');
+  const [baseModels, setBaseModels] = useState<{ label: string; value: string }[]>([]);
   
   // 使用保存的状态初始化
-  const [currentPage, setCurrentPage] = useState(cachedData?.currentPage || pageStates.my?.currentPage || 1);
+  const [currentPage, setCurrentPage] = useState(cachedData?.currentPage || pageStates.publicity?.currentPage || 1);
   const [hasMore, setHasMore] = useState(cachedData?.hasMore !== undefined ? cachedData.hasMore : true);
   const containerRef = useRef<HTMLDivElement>(null);
   const [imageWidth, setImageWidth] = useState(300);
@@ -47,21 +58,63 @@ export default function Mine() {
   const initialLoadRef = useRef(false);
   const isComponentMounted = useRef(true);
   const loadingRef = useRef(false);
+  const prevScrollPositionRef = useRef<number>(cachedData?.scrollPosition || 0);
+  const lastSaveTimeRef = useRef<number>(Date.now());
+
+  // 即时保存状态到缓存的函数
+  const saveStateToCache = useCallback(() => {
+    if (!isComponentMounted.current || !containerRef.current) return;
+    
+    const currentScrollPosition = containerRef.current.scrollTop;
+    
+    // 只有当滚动位置变化超过5px，或距离上次保存超过1秒，才更新
+    if (Math.abs(currentScrollPosition - prevScrollPositionRef.current) > 5 || 
+        Date.now() - lastSaveTimeRef.current > 1000) {
+      
+      prevScrollPositionRef.current = currentScrollPosition;
+      lastSaveTimeRef.current = Date.now();
+      
+      console.log('QuickStart - 保存滚动位置:', currentScrollPosition);
+      
+      // 更新缓存
+      updatePageCache(pageName, {
+        scrollPosition: currentScrollPosition,
+        currentPage,
+        models,
+        hasMore,
+        keyword,
+        sort,
+        baseModel
+      });
+    }
+  }, [currentPage, updatePageCache, models, hasMore, keyword, sort, baseModel]);
 
   // 组件挂载和卸载处理
   useEffect(() => {
     isComponentMounted.current = true;
     
+    // 添加beforeunload事件，确保页面刷新或关闭前保存状态
+    const handleBeforeUnload = () => {
+      saveStateToCache();
+    };
+    
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    
     return () => {
       isComponentMounted.current = false;
+      window.removeEventListener('beforeunload', handleBeforeUnload);
       
       // 保存当前状态
-      if (currentPage > 0) {
+      if (currentPage > 0 && containerRef.current) {
+        const currentScrollPosition = containerRef.current.scrollTop;
+        console.log('QuickStart - 组件卸载，保存滚动位置:', currentScrollPosition);
+        
         updatePageState(pageName, { 
           currentPage,
-          scrollPosition: containerRef.current?.scrollTop || 0,
+          scrollPosition: currentScrollPosition,
           keyword,
-          sort
+          sort,
+          baseModel
         });
         
         // 更新缓存
@@ -69,16 +122,38 @@ export default function Mine() {
           models,
           hasMore,
           currentPage,
-          scrollPosition: containerRef.current?.scrollTop || 0,
+          scrollPosition: currentScrollPosition,
           keyword,
           sort,
-          activeTab
+          baseModel
         });
       }
     };
-  }, [currentPage, updatePageState, updatePageCache, models, hasMore, keyword, sort, activeTab]);
+  }, [currentPage, updatePageState, updatePageCache, models, hasMore, keyword, sort, baseModel, saveStateToCache]);
 
-  const fetchModels = useCallback(async (page = 1, tab = activeTab) => {
+  // 路由变化监听
+  useEffect(() => {
+    // 当路由变化前保存状态
+    const handleRouteChangeStart = () => {
+      saveStateToCache();
+    };
+    
+    // 这里模拟监听路由变化
+    // Next.js App Router 没有直接提供路由变化事件
+    // 所以我们通过 pathname 的变化来判断
+    return () => {
+      if (pathname.startsWith('/pc/community')) {
+        handleRouteChangeStart();
+      }
+    };
+  }, [pathname, saveStateToCache]);
+
+  const fetchBaseModels = async () => {
+    const res = await clientFetch('/community/base_model_types');
+    setBaseModels(res.data);
+  };
+
+  const fetchModels = useCallback(async (page = 1) => {
     if (loadingRef.current) return;
     loadingRef.current = true;
 
@@ -92,15 +167,14 @@ export default function Mine() {
       const res = await clientFetch('/community/models/query', {
         method: 'POST',
         param: {
-          mode: 'my',  // 使用"我的"模式获取内容
+          mode: 'my',  // 还有个my_fork
           current: page.toString(),
           page_size: '20',
-          type: tab,  // 根据当前选中的标签获取不同类型的内容
         },
         body: {
           keyword,
           sort,
-          model_types: ['Workflow'],
+          model_types: [],
           selected_model_types: [],
         },
       });
@@ -142,8 +216,7 @@ export default function Mine() {
       // 更新缓存
       updatePageCache(pageName, {
         hasMore: newHasMore,
-        currentPage: page,
-        activeTab: tab
+        currentPage: page
       });
     } catch (error) {
       if (!isComponentMounted.current) return;
@@ -154,76 +227,82 @@ export default function Mine() {
       setPageLoading(false);
       loadingRef.current = false;
     }
-  }, [keyword, sort, activeTab, models, updatePageCache]);
+  }, [keyword, sort, baseModel, models, updatePageCache]);
 
   // 初始加载数据
   useEffect(() => {
+    fetchBaseModels();
+    
     if (!initialLoadRef.current) {
       initialLoadRef.current = true;
       
       // 如果有缓存数据，恢复滚动位置
       if (cachedData && cachedData.models && cachedData.models.length > 0) {
-        console.log('Mine组件: 使用缓存数据，不重新加载');
+        console.log('QuickStart - 使用缓存数据，不重新加载');
+        console.log('恢复滚动位置到:', cachedData.scrollPosition);
+        
         if (cachedData.scrollPosition && containerRef.current) {
-          setTimeout(() => {
-            containerRef.current?.scrollTo(0, cachedData.scrollPosition || 0);
-          }, 100);
+          const restoreScroll = () => {
+            if (containerRef.current) {
+              containerRef.current.scrollTop = cachedData.scrollPosition || 0;
+              prevScrollPositionRef.current = cachedData.scrollPosition || 0;
+              console.log('设置滚动位置完成:', containerRef.current.scrollTop);
+            }
+          };
+          
+          // 多次尝试设置滚动位置以确保成功
+          restoreScroll();
+          setTimeout(restoreScroll, 50);
+          setTimeout(restoreScroll, 150);
+          setTimeout(restoreScroll, 300);
         }
         return; // 有缓存不重新加载
       }
       
-      console.log('Mine组件: 无缓存，重新加载数据');
+      console.log('QuickStart - 无缓存，重新加载数据');
       // 无缓存，恢复保存的页码和滚动位置
-      const savedState = pageStates.my;
+      const savedState = pageStates.publicity;
       if (savedState) {
         setCurrentPage(savedState.currentPage || 1);
         if (savedState.scrollPosition && containerRef.current) {
-          setTimeout(() => {
-            containerRef.current?.scrollTo(0, savedState.scrollPosition || 0);
-          }, 100);
+          const restoreScroll = () => {
+            if (containerRef.current) {
+              containerRef.current.scrollTop = savedState.scrollPosition || 0;
+              prevScrollPositionRef.current = savedState.scrollPosition || 0;
+              console.log('设置滚动位置完成:', containerRef.current.scrollTop);
+            }
+          };
+          
+          restoreScroll();
+          setTimeout(restoreScroll, 50);
+          setTimeout(restoreScroll, 150);
+          setTimeout(restoreScroll, 300);
         }
       }
       
       fetchModels(savedState?.currentPage || 1);
     }
-  }, []);
+  }, [fetchModels, pageStates, cachedData]);
 
-  // 标签切换时重新加载数据
+  // 关键字、排序方式或基础模型变化时，重置页码，但不重置滚动位置
   useEffect(() => {
-    if (initialLoadRef.current && activeTab !== cachedData?.activeTab) {
+    if (initialLoadRef.current && (keyword !== cachedData?.keyword || sort !== cachedData?.sort || baseModel !== cachedData?.baseModel)) {
       setCurrentPage(1);
       setModels([]);
       setHasMore(true);
-      updatePageState(pageName, { currentPage: 1, scrollPosition: 0 });
-      fetchModels(1, activeTab);
-      
-      // 更新缓存
-      updatePageCache(pageName, {
-        currentPage: 1,
-        scrollPosition: 0,
-        activeTab
-      });
-    }
-  }, [activeTab, updatePageState, updatePageCache, fetchModels, cachedData]);
-
-  // 关键字、排序方式变化时，重置页码
-  useEffect(() => {
-    if (initialLoadRef.current && (keyword !== cachedData?.keyword || sort !== cachedData?.sort)) {
-      setCurrentPage(1);
-      setModels([]);
-      setHasMore(true);
-      updatePageState(pageName, { currentPage: 1, scrollPosition: 0 });
+      // 不再重置滚动位置为0
+      updatePageState(pageName, { currentPage: 1 });
       fetchModels(1);
       
-      // 更新缓存关键字
+      // 更新缓存关键字但保留当前滚动位置
       updatePageCache(pageName, {
         keyword,
         sort,
-        currentPage: 1,
-        scrollPosition: 0
+        baseModel,
+        currentPage: 1
       });
     }
-  }, [keyword, sort, updatePageState, updatePageCache, fetchModels, cachedData]);
+  }, [keyword, sort, baseModel, updatePageState, updatePageCache, fetchModels, cachedData]);
 
   // 滚动加载更多
   useEffect(() => {
@@ -232,6 +311,9 @@ export default function Mine() {
 
     const handleScroll = debounce(() => {
       if (!isComponentMounted.current || loadingRef.current || loading || pageLoading || !hasMore) return;
+      
+      // 定期保存滚动位置
+      saveStateToCache();
       
       const { scrollTop, scrollHeight, clientHeight } = container;
       if (scrollHeight - scrollTop <= clientHeight + 300) {
@@ -244,7 +326,7 @@ export default function Mine() {
 
     container.addEventListener('scroll', handleScroll);
     return () => container.removeEventListener('scroll', handleScroll);
-  }, [loading, pageLoading, hasMore, currentPage, updatePageState, fetchModels]);
+  }, [loading, pageLoading, hasMore, currentPage, updatePageState, fetchModels, saveStateToCache]);
 
   // 响应式布局处理
   useEffect(() => {
@@ -290,11 +372,9 @@ export default function Mine() {
   }, []);
 
   const handleModelClick = (modelId: string) => {
+    // 保存当前状态，然后跳转
+    saveStateToCache();
     router.push(`/pc/community/models/${modelId}`);
-  };
-
-  const handleCreateNew = (type: 'workflow' | 'model') => {
-    router.push(`/pc/community/create/${type}`);
   };
 
   if (loading && models.length === 0) {
@@ -319,45 +399,9 @@ export default function Mine() {
           </div>
         </div>
       )}
-      <div className="mb-4 flex justify-between items-center">
-        <h2 className="text-xl font-semibold text-white">我的内容</h2>
-        <div className="flex gap-4">
-          <button
-            onClick={() => handleCreateNew('workflow')}
-            className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-md text-white"
-          >
-            创建工作流
-          </button>
-          <button
-            onClick={() => handleCreateNew('model')}
-            className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-md text-white"
-          >
-            上传模型
-          </button>
-        </div>
-      </div>
-      <div className="mb-4 border-b border-gray-700">
-        <div className="flex gap-8">
-          <button
-            className={`py-2 px-4 ${activeTab === 'created' ? 'border-b-2 border-purple-500 text-white' : 'text-gray-400'}`}
-            onClick={() => setActiveTab('created')}
-          >
-            我创建的
-          </button>
-          <button
-            className={`py-2 px-4 ${activeTab === 'favorites' ? 'border-b-2 border-purple-500 text-white' : 'text-gray-400'}`}
-            onClick={() => setActiveTab('favorites')}
-          >
-            我收藏的
-          </button>
-          <button
-            className={`py-2 px-4 ${activeTab === 'downloaded' ? 'border-b-2 border-purple-500 text-white' : 'text-gray-400'}`}
-            onClick={() => setActiveTab('downloaded')}
-          >
-            我下载的
-          </button>
-        </div>
-      </div>
+      {/* <div className="mb-4 flex justify-between items-center">
+        <h2 className="text-xl font-semibold text-white">快速开始</h2>
+      </div> */}
       <div className="mb-6 space-y-4">
         <div className="flex flex-wrap items-center gap-4">
           <input
@@ -377,32 +421,27 @@ export default function Mine() {
             <option value="Downloads">最多下载</option>
             <option value="Most Liked">最多点赞</option>
           </select>
+          <select
+            className="px-4 py-2 bg-[#2A2A2A] text-white rounded"
+            value={baseModel}
+            onChange={(e) => setBaseModel(e.target.value)}
+          >
+            <option value="">所有基础模型</option>
+            {baseModels.map((model, i) => (
+              <option key={i} value={model.value}>{model.label}</option>
+            ))}
+          </select>
         </div>
       </div>
       <div 
         ref={containerRef}
         className="flex-1 overflow-y-auto pr-4" 
-        style={{ height: 'calc(100vh - 260px)' }}
+        style={{ height: 'calc(100vh - 200px)' }}
+        onScroll={() => saveStateToCache()}
       >
         {models.length === 0 && !loading ? (
           <div className="flex flex-col items-center justify-center h-64">
-            <p className="text-gray-400 mb-4">您还没有{activeTab === 'created' ? '创建' : activeTab === 'favorites' ? '收藏' : '下载'}任何内容</p>
-            {activeTab === 'created' && (
-              <div className="flex gap-4">
-                <button
-                  onClick={() => handleCreateNew('workflow')}
-                  className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-md text-white"
-                >
-                  创建工作流
-                </button>
-                <button
-                  onClick={() => handleCreateNew('model')}
-                  className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-md text-white"
-                >
-                  上传模型
-                </button>
-              </div>
-            )}
+            <p className="text-gray-400 mb-4">没有找到相关内容</p>
           </div>
         ) : (
           <div className="grid gap-4" style={{ 
@@ -410,7 +449,7 @@ export default function Mine() {
             gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
             gap: '1rem'
           }}>
-            {models.map((model, i) => (
+            {models.map((model: any, i) => (
               <div
                 key={i}
                 className="bg-[#2A2A2A] rounded-lg overflow-hidden cursor-pointer hover:bg-[#3A3A3A] transition-colors"
@@ -423,19 +462,35 @@ export default function Mine() {
                     width={imageWidth}
                     className="object-cover w-full h-full"
                   />
-                </div>
-                <div className="p-4">
-                  <h3 className="text-white font-medium mb-2 line-clamp-2">{model.name}</h3>
-                  <div className="flex justify-between text-sm text-gray-400">
-                    <span>下载: {model.downloads}</span>
-                    <span>收藏: {model.favorites}</span>
-                    <span>点赞: {model.likes}</span>
+                  <div className='absolute left-2 top-3 h-[34px] flex items-center justify-start z-10 text-white font-inter text-base font-bold bg-[#25252566] backdrop-blur-sm px-2 rounded-[6px]'>
+                    {model.type}
                   </div>
-                  {model.created_at && (
-                    <div className="mt-2 text-xs text-gray-500">
-                      创建于: {model.created_at}
+                  <div className="p-4 absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent">
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger className="w-full text-left">
+                        <h3 className="text-white font-medium mb-2 truncate w-full">{model.name}</h3>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{model.name}</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                    <div className="flex justify-between text-sm text-gray-400">
+                      <span className='flex items-center gap-2'>
+                        <Image src={iconUsedCount} alt='used' width={16} height={16} />
+                        {model.counter.used_count || 0}
+                      </span>
+                      <span className='flex items-center gap-2'>
+                        <Image src={iconForkedCount} alt='forked' width={16} height={16} />
+                        {model.counter.forked_count || 0}
+                      </span>
+                      <span className='flex items-center gap-2'>
+                        <Image src={iconLikedCount} alt='liked' width={16} height={16} />
+                        {model.counter.liked_count || 0}
+                      </span>
                     </div>
-                  )}
+                  </div>
                 </div>
               </div>
             ))}

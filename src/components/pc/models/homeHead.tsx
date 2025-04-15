@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useRouter } from 'next/navigation';
 import logo from '@/assets/images/logo.png';
 import { useEffect, useState } from 'react';
+import { cn } from '@/lib/utils';
 
 import Cookies from 'js-cookie';
 
@@ -10,18 +11,8 @@ import Cookies from 'js-cookie';
 import logIn from '@/assets/images/ic--twotone-log-in.svg';
 import avatar from '@/assets/images/avatar.svg';
 import { usePathname } from 'next/navigation';
-
-
 import { SplashCursor } from "./splash-cursor"
 import UserInfoDialog from "./userInfo"
-
-import { encrypt } from '@/lib/encrypt';
-declare global {
-  interface Window {
-    clarity: any;
-  }
-}
-
 
 export default function HomeHead() {
   const router = useRouter();
@@ -56,8 +47,12 @@ export default function HomeHead() {
         <Image aria-hidden src={logo} alt="" width={96} height={28} />
       </h1>
       <ul className="flex gap-8">
-        <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/')}>首页</li>
-        <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/community')}>社区</li>
+        <li className={
+          cn("cursor-pointer text-slate-400 hover:text-white", pathname === '/home' ? 'text-white' : '')
+        } onClick={() => router.push('/home')}>首页</li>
+        <li className={
+          cn("cursor-pointer text-slate-400 hover:text-white", pathname === '/community' ? 'text-white' : '')
+        } onClick={() => router.push('/community')}>社区</li>
         <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('https://price.bizyair.cn')}>价格</li>
         <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('https://docs.bizyair.cn')}>文档</li>
       </ul>
