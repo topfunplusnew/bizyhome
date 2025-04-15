@@ -370,6 +370,9 @@ export default function MainContent() {
                   width={imageWidth}
                   className="object-cover w-full h-full"
                 />
+                <div className='absolute left-2 top-3 h-[34px] flex items-center justify-start z-10 text-white font-inter text-base font-bold bg-[#25252566] backdrop-blur-sm px-2 rounded-[6px]'>
+                  {model.type}
+                </div>
                 <div className="p-4 absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent">
                   <TooltipProvider>
                     <Tooltip>
