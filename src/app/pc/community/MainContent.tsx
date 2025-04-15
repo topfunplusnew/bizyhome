@@ -5,9 +5,18 @@ import { clientFetch } from '@/utils/clientFetch';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import CustomImage from '@/components/pc/models/customImage'
-import { FixedSizeGrid as Grid, GridChildComponentProps } from 'react-window';
 import { debounce } from '@/utils/utils';
 import { usePageState } from './PageStateContext';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+
+import iconUsedCount from '@/assets/images/icon-used-count.svg'
+import iconForkedCount from '@/assets/images/icon-forked-count.svg'
+import iconLikedCount from '@/assets/images/icon-liked-count.svg'
 
 interface Model {
   id: string;
@@ -24,19 +33,24 @@ interface Model {
 
 export default function MainContent() {
   const router = useRouter();
-  const { pageStates, updatePageState } = usePageState();
-  const [models, setModels] = useState<Model[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { pageStates, updatePageState, getCachedData, updatePageCache } = usePageState();
+  const pageName = 'models';
+  
+  // 从缓存或初始状态获取数据
+  const cachedData = getCachedData(pageName);
+  
+  const [models, setModels] = useState<Model[]>(cachedData?.models || []);
+  const [loading, setLoading] = useState(!cachedData);
   const [pageLoading, setPageLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [keyword, setKeyword] = useState('');
-  const [sort, setSort] = useState('Recently');
-  const [baseModel, setBaseModel] = useState('');
+  const [keyword, setKeyword] = useState(cachedData?.keyword || '');
+  const [sort, setSort] = useState(cachedData?.sort || 'Recently');
+  const [baseModel, setBaseModel] = useState(cachedData?.baseModel || '');
   const [baseModels, setBaseModels] = useState<string[]>([]);
   
   // 使用保存的状态初始化
-  const [currentPage, setCurrentPage] = useState(pageStates.models?.currentPage || 1);
-  const [hasMore, setHasMore] = useState(true);
+  const [currentPage, setCurrentPage] = useState(cachedData?.currentPage || pageStates.models?.currentPage || 1);
+  const [hasMore, setHasMore] = useState(cachedData?.hasMore !== undefined ? cachedData.hasMore : true);
   const containerRef = useRef<HTMLDivElement>(null);
   const [imageWidth, setImageWidth] = useState(300);
   const [gridCols, setGridCols] = useState(4);
@@ -53,17 +67,31 @@ export default function MainContent() {
       
       // 保存当前状态
       if (currentPage > 0) {
-        updatePageState('models', { 
+        updatePageState(pageName, { 
           currentPage,
-          scrollPosition: containerRef.current?.scrollTop || 0
+          scrollPosition: containerRef.current?.scrollTop || 0,
+          keyword,
+          sort,
+          baseModel
+        });
+        
+        // 更新缓存
+        updatePageCache(pageName, {
+          models,
+          hasMore,
+          currentPage,
+          scrollPosition: containerRef.current?.scrollTop || 0,
+          keyword,
+          sort,
+          baseModel
         });
       }
     };
-  }, [currentPage, updatePageState]);
+  }, [currentPage, updatePageState, updatePageCache, models, hasMore, keyword, sort, baseModel]);
 
   const fetchBaseModels = async () => {
     const res = await clientFetch('/community/base_model_types');
-    setBaseModels(res.data.data);
+    setBaseModels(res.data);
   };
 
   const fetchModels = useCallback(async (page = 1) => {
@@ -98,15 +126,40 @@ export default function MainContent() {
       const newModels = res.data.data.list;
       if (!newModels || newModels.length === 0) {
         setHasMore(false);
+        
+        // 更新缓存
+        updatePageCache(pageName, {
+          hasMore: false
+        });
+        
         return;
       }
 
       if (page === 1) {
         setModels(newModels);
+        
+        // 更新缓存
+        updatePageCache(pageName, {
+          models: newModels,
+        });
       } else {
-        setModels(prev => [...prev, ...newModels]);
+        const updatedModels = [...models, ...newModels];
+        setModels(updatedModels);
+        
+        // 更新缓存
+        updatePageCache(pageName, {
+          models: updatedModels,
+        });
       }
-      setHasMore(newModels.length === 20);
+      
+      const newHasMore = newModels.length === 20;
+      setHasMore(newHasMore);
+      
+      // 更新缓存
+      updatePageCache(pageName, {
+        hasMore: newHasMore,
+        currentPage: page
+      });
     } catch (error) {
       if (!isComponentMounted.current) return;
       setError('加载失败，请重试');
@@ -116,7 +169,7 @@ export default function MainContent() {
       setPageLoading(false);
       loadingRef.current = false;
     }
-  }, [keyword, sort, baseModel]);
+  }, [keyword, sort, baseModel, models, updatePageCache]);
 
   // 初始加载数据
   useEffect(() => {
@@ -125,10 +178,20 @@ export default function MainContent() {
     if (!initialLoadRef.current) {
       initialLoadRef.current = true;
       
+      // 如果有缓存数据，恢复滚动位置
+      if (cachedData && cachedData.models && cachedData.models.length > 0) {
+        if (cachedData.scrollPosition && containerRef.current) {
+          setTimeout(() => {
+            containerRef.current?.scrollTo(0, cachedData.scrollPosition || 0);
+          }, 100);
+        }
+        return; // 有缓存不重新加载
+      }
+      
       // 恢复保存的页码和滚动位置
       const savedState = pageStates.models;
       if (savedState) {
-        setCurrentPage(savedState.currentPage);
+        setCurrentPage(savedState.currentPage || 1);
         if (savedState.scrollPosition && containerRef.current) {
           setTimeout(() => {
             containerRef.current?.scrollTo(0, savedState.scrollPosition || 0);
@@ -138,18 +201,27 @@ export default function MainContent() {
       
       fetchModels(savedState?.currentPage || 1);
     }
-  }, [fetchModels, pageStates]);
+  }, [fetchModels, pageStates, cachedData]);
 
   // 关键字、排序方式或基础模型变化时，重置页码
   useEffect(() => {
-    if (initialLoadRef.current) {
+    if (initialLoadRef.current && (keyword !== cachedData?.keyword || sort !== cachedData?.sort || baseModel !== cachedData?.baseModel)) {
       setCurrentPage(1);
       setModels([]);
       setHasMore(true);
-      updatePageState('models', { currentPage: 1, scrollPosition: 0 });
+      updatePageState(pageName, { currentPage: 1, scrollPosition: 0 });
       fetchModels(1);
+      
+      // 更新缓存关键字
+      updatePageCache(pageName, {
+        keyword,
+        sort,
+        baseModel,
+        currentPage: 1,
+        scrollPosition: 0
+      });
     }
-  }, [keyword, sort, baseModel, updatePageState, fetchModels]);
+  }, [keyword, sort, baseModel, updatePageState, updatePageCache, fetchModels, cachedData]);
 
   // 滚动加载更多
   useEffect(() => {
@@ -163,7 +235,7 @@ export default function MainContent() {
       if (scrollHeight - scrollTop <= clientHeight + 300) {
         const nextPage = currentPage + 1;
         setCurrentPage(nextPage);
-        updatePageState('models', { currentPage: nextPage });
+        updatePageState(pageName, { currentPage: nextPage });
         fetchModels(nextPage);
       }
     }, 200);
@@ -219,47 +291,12 @@ export default function MainContent() {
     router.push(`/pc/community/models/${modelId}`);
   };
 
-  const columnCount = 4;
-  const rowCount = Math.ceil(models.length / columnCount);
-  const itemWidth = 300;
-  const itemHeight = 400;
-
-  const Cell = useCallback(({ columnIndex, rowIndex, style }: GridChildComponentProps) => {
-    const index = rowIndex * columnCount + columnIndex;
-    const model = models[index];
-    
-    if (!model) return null;
-
+  if (loading && models.length === 0) {
     return (
-      <div style={style}>
-        <div
-          className="bg-[#2A2A2A] rounded-lg overflow-hidden cursor-pointer hover:bg-[#3A3A3A] transition-colors h-full"
-          onClick={() => handleModelClick(model.id)}
-        >
-          <div className="relative h-48">
-            
-          <CustomImage
-                picUrl={model.versions[0].cover_urls}
-                alt={model.name}
-                width={imageWidth}
-                className="object-cover w-full h-auto"
-              />
-          </div>
-          <div className="p-4">
-            <h3 className="text-white font-medium mb-2">{model.name}</h3>
-            <div className="flex justify-between text-sm text-gray-400">
-              <span>下载: {model.downloads}</span>
-              <span>收藏: {model.favorites}</span>
-              <span>点赞: {model.likes}</span>
-            </div>
-          </div>
-        </div>
+      <div className="flex justify-center items-center h-full">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
       </div>
     );
-  }, [models]);
-
-  if (loading) {
-    return <div className="p-4">加载中...</div>;
   }
 
   if (error) {
@@ -302,11 +339,11 @@ export default function MainContent() {
             onChange={(e) => setBaseModel(e.target.value)}
           >
             <option value="">所有基础模型</option>
-            {/* {baseModels.map((model) => (
-              <option key={model} value={model}>
-                {model}
+            {baseModels.map((model: any) => (
+              <option key={model.value} value={model.label}>
+                {model.label}
               </option>
-            ))} */}
+            ))}
           </select>
         </div>
       </div>
@@ -320,7 +357,7 @@ export default function MainContent() {
           gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
           gap: '1rem'
         }}>
-          {models.map((model, i) => (
+          {models.map((model: any, i: number) => (
             <div
               key={i}
               className="bg-[#2A2A2A] rounded-lg overflow-hidden cursor-pointer hover:bg-[#3A3A3A] transition-colors"
@@ -333,13 +370,31 @@ export default function MainContent() {
                   width={imageWidth}
                   className="object-cover w-full h-full"
                 />
-              </div>
-              <div className="p-4">
-                <h3 className="text-white font-medium mb-2 line-clamp-2">{model.name}</h3>
-                <div className="flex justify-between text-sm text-gray-400">
-                  <span>下载: {model.downloads}</span>
-                  <span>收藏: {model.favorites}</span>
-                  <span>点赞: {model.likes}</span>
+                <div className="p-4 absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent">
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger className="w-full text-left">
+                      <h3 className="text-white font-medium mb-2 truncate w-full">{model.name}</h3>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>{model.name}</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                  <div className="flex justify-between text-sm text-gray-400">
+                    <span className='flex items-center gap-2'>
+                      <Image src={iconUsedCount} alt='used' width={16} height={16} />
+                      {model.counter.used_count || 0}
+                    </span>
+                    <span className='flex items-center gap-2'>
+                      <Image src={iconForkedCount} alt='forked' width={16} height={16} />
+                      {model.counter.forked_count || 0}
+                    </span>
+                    <span className='flex items-center gap-2'>
+                      <Image src={iconLikedCount} alt='liked' width={16} height={16} />
+                      {model.counter.liked_count || 0}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -358,4 +413,4 @@ export default function MainContent() {
       </div>
     </div>
   );
-} 
+}

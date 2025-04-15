@@ -5,48 +5,8 @@ import { clientFetch } from '@/utils/clientFetch';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import CustomImage from '@/components/pc/models/customImage'
-import { FixedSizeGrid as Grid, GridChildComponentProps } from 'react-window';
 import { debounce } from '@/utils/utils';
 import { usePageState } from './PageStateContext';
-
-// 定义本地函数来代替缺失的函数
-const getStateFromStorage = (pageName: string): number => {
-  if (typeof window === 'undefined') {
-    return 1;
-  }
-  
-  try {
-    const savedState = localStorage.getItem('communityPageStates');
-    if (savedState) {
-      const states = JSON.parse(savedState);
-      return states[pageName]?.currentPage || 1;
-    }
-  } catch (error) {
-    console.error('解析保存的状态时出错:', error);
-  }
-  
-  return 1;
-};
-
-const saveStateToStorage = (pageName: string, currentPage: number): void => {
-  if (typeof window === 'undefined') {
-    return;
-  }
-  
-  try {
-    const savedState = localStorage.getItem('communityPageStates');
-    const states = savedState ? JSON.parse(savedState) : {};
-    
-    states[pageName] = {
-      ...states[pageName],
-      currentPage
-    };
-    
-    localStorage.setItem('communityPageStates', JSON.stringify(states));
-  } catch (error) {
-    console.error('保存状态到localStorage时出错:', error);
-  }
-};
 
 interface Model {
   id: string;
@@ -61,131 +21,267 @@ interface Model {
   base_model: string;
 }
 
-interface Workflow {
-  id: string;
-  name: string;
-  description: string;
-  cover_url: string;
-  downloads: number;
-  likes: number;
-  favorites: number;
-  author: string;
-  created_at: string;
-}
-
 export default function WorkflowsContent() {
   const router = useRouter();
-  const { pageStates, updatePageState } = usePageState();
-  const [workflows, setWorkflows] = useState<Workflow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [keyword, setKeyword] = useState('');
-  const [sort, setSort] = useState('Recently');
-  const [category, setCategory] = useState('All');
+  const { pageStates, updatePageState, getCachedData, updatePageCache } = usePageState();
+  const pageName = 'official';
+  
+  // 从缓存或初始状态获取数据
+  const cachedData = getCachedData(pageName);
+  
+  const [models, setModels] = useState<Model[]>(cachedData?.models || []);
+  const [loading, setLoading] = useState(!cachedData);
+  const [pageLoading, setPageLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [keyword, setKeyword] = useState(cachedData?.keyword || '');
+  const [sort, setSort] = useState(cachedData?.sort || 'Recently');
+  const [baseModel, setBaseModel] = useState(cachedData?.baseModel || '');
+  const [baseModels, setBaseModels] = useState<string[]>([]);
   
   // 使用保存的状态初始化
-  const [currentPage, setCurrentPage] = useState(pageStates.official?.currentPage || 1);
+  const [currentPage, setCurrentPage] = useState(cachedData?.currentPage || pageStates.official?.currentPage || 1);
+  const [hasMore, setHasMore] = useState(cachedData?.hasMore !== undefined ? cachedData.hasMore : true);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [imageWidth, setImageWidth] = useState(300);
+  const [gridCols, setGridCols] = useState(4);
+  const initialLoadRef = useRef(false);
+  const isComponentMounted = useRef(true);
+  const loadingRef = useRef(false);
 
+  // 组件挂载和卸载处理
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-      // 模拟数据加载
-      setWorkflows([
-        {
-          id: '1',
-          name: '基础图像生成工作流',
-          description: '简单易用的基础图像生成工作流，适合初学者使用',
-          cover_url: '',
-          downloads: 1234,
-          likes: 567,
-          favorites: 89,
-          author: 'BizyTeam',
-          created_at: '2023-05-12'
-        },
-        {
-          id: '2',
-          name: '高级图像生成工作流',
-          description: '具有高级控制选项的图像生成工作流',
-          cover_url: '',
-          downloads: 987,
-          likes: 432,
-          favorites: 65,
-          author: 'BizyPro',
-          created_at: '2023-06-23'
-        },
-        {
-          id: '3',
-          name: '艺术风格图像工作流',
-          description: '专注于生成特定艺术风格的图像工作流',
-          cover_url: '',
-          downloads: 876,
-          likes: 345,
-          favorites: 54,
-          author: 'ArtMaster',
-          created_at: '2023-07-05'
-        },
-        {
-          id: '4',
-          name: '图像修复工作流',
-          description: '用于修复和增强图像的专业工作流',
-          cover_url: '',
-          downloads: 765,
-          likes: 234,
-          favorites: 43,
-          author: 'FixItPro',
-          created_at: '2023-08-17'
-        },
-        {
-          id: '5',
-          name: '动漫风格工作流',
-          description: '生成动漫风格图像的专业工作流',
-          cover_url: '',
-          downloads: 654,
-          likes: 123,
-          favorites: 32,
-          author: 'AnimeGen',
-          created_at: '2023-09-03'
-        },
-        {
-          id: '6',
-          name: '风景图像工作流',
-          description: '专注于生成逼真风景图像的工作流',
-          cover_url: '',
-          downloads: 543,
-          likes: 112,
-          favorites: 21,
-          author: 'LandscapePro',
-          created_at: '2023-10-14'
-        }
-      ]);
-    }, 1000);
+    isComponentMounted.current = true;
     
-    return () => clearTimeout(timer);
-  }, []);
-
-  // 恢复滚动位置
-  useEffect(() => {
-    const savedState = pageStates.official;
-    if (savedState?.scrollPosition && containerRef.current) {
-      containerRef.current.scrollTop = savedState.scrollPosition;
-    }
-    
-    // 组件卸载时保存状态
     return () => {
-      if (containerRef.current) {
-        updatePageState('official', {
+      isComponentMounted.current = false;
+      
+      // 保存当前状态
+      if (currentPage > 0) {
+        updatePageState(pageName, { 
           currentPage,
-          scrollPosition: containerRef.current.scrollTop
+          scrollPosition: containerRef.current?.scrollTop || 0,
+          keyword,
+          sort,
+          baseModel
+        });
+        
+        // 更新缓存
+        updatePageCache(pageName, {
+          models,
+          hasMore,
+          currentPage,
+          scrollPosition: containerRef.current?.scrollTop || 0,
+          keyword,
+          sort,
+          baseModel
         });
       }
     };
-  }, [pageStates.official, currentPage, updatePageState]);
+  }, [currentPage, updatePageState, updatePageCache, models, hasMore, keyword, sort, baseModel]);
 
-  const handleWorkflowClick = (workflowId: string) => {
-    router.push(`/pc/community/workflows/${workflowId}`);
+  const fetchBaseModels = async () => {
+    const res = await clientFetch('/community/base_model_types');
+    setBaseModels(res.data);
   };
 
-  if (loading) {
+  const fetchModels = useCallback(async (page = 1) => {
+    if (loadingRef.current) return;
+    loadingRef.current = true;
+
+    try {
+      if (page === 1) {
+        setLoading(true);
+      } else {
+        setPageLoading(true);
+      }
+
+      const res = await clientFetch('/community/models/query', {
+        method: 'POST',
+        param: {
+          mode: 'official',  // 使用官方模式获取工作流
+          current: page.toString(),
+          page_size: '20',
+        },
+        body: {
+          keyword,
+          sort,
+          model_types: ['Workflow'],
+          base_models: baseModel ? [baseModel] : [],
+          selected_model_types: [],
+        },
+      });
+
+      if (!isComponentMounted.current) return;
+      
+      const newModels = res.data.data.list;
+      if (!newModels || newModels.length === 0) {
+        setHasMore(false);
+        
+        // 更新缓存
+        updatePageCache(pageName, {
+          hasMore: false
+        });
+        
+        return;
+      }
+
+      if (page === 1) {
+        setModels(newModels);
+        
+        // 更新缓存
+        updatePageCache(pageName, {
+          models: newModels,
+        });
+      } else {
+        const updatedModels = [...models, ...newModels];
+        setModels(updatedModels);
+        
+        // 更新缓存
+        updatePageCache(pageName, {
+          models: updatedModels,
+        });
+      }
+      
+      const newHasMore = newModels.length === 20;
+      setHasMore(newHasMore);
+      
+      // 更新缓存
+      updatePageCache(pageName, {
+        hasMore: newHasMore,
+        currentPage: page
+      });
+    } catch (error) {
+      if (!isComponentMounted.current) return;
+      setError('加载失败，请重试');
+    } finally {
+      if (!isComponentMounted.current) return;
+      setLoading(false);
+      setPageLoading(false);
+      loadingRef.current = false;
+    }
+  }, [keyword, sort, baseModel, models, updatePageCache]);
+
+  // 初始加载数据
+  useEffect(() => {
+    fetchBaseModels();
+    
+    if (!initialLoadRef.current) {
+      initialLoadRef.current = true;
+      
+      // 如果有缓存数据，恢复滚动位置
+      if (cachedData && cachedData.models && cachedData.models.length > 0) {
+        if (cachedData.scrollPosition && containerRef.current) {
+          setTimeout(() => {
+            containerRef.current?.scrollTo(0, cachedData.scrollPosition || 0);
+          }, 100);
+        }
+        return; // 有缓存不重新加载
+      }
+      
+      // 无缓存，恢复保存的页码和滚动位置
+      const savedState = pageStates.official;
+      if (savedState) {
+        setCurrentPage(savedState.currentPage || 1);
+        if (savedState.scrollPosition && containerRef.current) {
+          setTimeout(() => {
+            containerRef.current?.scrollTo(0, savedState.scrollPosition || 0);
+          }, 100);
+        }
+      }
+      
+      fetchModels(savedState?.currentPage || 1);
+    }
+  }, [fetchModels, pageStates, cachedData]);
+
+  // 关键字、排序方式或基础模型变化时，重置页码
+  useEffect(() => {
+    if (initialLoadRef.current && (keyword !== cachedData?.keyword || sort !== cachedData?.sort || baseModel !== cachedData?.baseModel)) {
+      setCurrentPage(1);
+      setModels([]);
+      setHasMore(true);
+      updatePageState(pageName, { currentPage: 1, scrollPosition: 0 });
+      fetchModels(1);
+      
+      // 更新缓存关键字
+      updatePageCache(pageName, {
+        keyword,
+        sort,
+        baseModel,
+        currentPage: 1,
+        scrollPosition: 0
+      });
+    }
+  }, [keyword, sort, baseModel, updatePageState, updatePageCache, fetchModels, cachedData]);
+
+  // 滚动加载更多
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const handleScroll = debounce(() => {
+      if (!isComponentMounted.current || loadingRef.current || loading || pageLoading || !hasMore) return;
+      
+      const { scrollTop, scrollHeight, clientHeight } = container;
+      if (scrollHeight - scrollTop <= clientHeight + 300) {
+        const nextPage = currentPage + 1;
+        setCurrentPage(nextPage);
+        updatePageState(pageName, { currentPage: nextPage });
+        fetchModels(nextPage);
+      }
+    }, 200);
+
+    container.addEventListener('scroll', handleScroll);
+    return () => container.removeEventListener('scroll', handleScroll);
+  }, [loading, pageLoading, hasMore, currentPage, updatePageState, fetchModels]);
+
+  // 响应式布局处理
+  useEffect(() => {
+    const updateImageWidth = () => {
+      const width = window.innerWidth;
+      if (width < 480) {
+        setImageWidth(150);
+        setGridCols(1);
+      } else if (width < 640) {
+        setImageWidth(180);
+        setGridCols(1);
+      } else if (width < 768) {
+        setImageWidth(200);
+        setGridCols(2);
+      } else if (width < 1024) {
+        setImageWidth(220);
+        setGridCols(3);
+      } else if (width < 1280) {
+        setImageWidth(240);
+        setGridCols(4);
+      } else if (width < 1440) {
+        setImageWidth(280);
+        setGridCols(4);
+      } else if (width < 1600) {
+        setImageWidth(300);
+        setGridCols(5);
+      } else if (width < 1920) {
+        setImageWidth(320);
+        setGridCols(5);
+      } else if (width < 2160) {
+        setImageWidth(350);
+        setGridCols(6);
+      } else {
+        setImageWidth(380);
+        setGridCols(6);
+      }
+    };
+    
+    updateImageWidth();
+    const handleResize = debounce(updateImageWidth, 300);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const handleModelClick = (modelId: string) => {
+    router.push(`/pc/community/models/${modelId}`);
+  };
+
+  if (loading && models.length === 0) {
     return (
       <div className="flex justify-center items-center h-full">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
@@ -193,81 +289,98 @@ export default function WorkflowsContent() {
     );
   }
 
+  if (error) {
+    return <div className="p-4 text-red-500">{error}</div>;
+  }
+
   return (
-    <div className="p-8 text-white h-full">
-      <h1 className="text-3xl font-bold mb-6">工作流</h1>
-      
-      <div className="mb-6 flex flex-wrap gap-4 items-center">
-        <input
-          type="text"
-          placeholder="搜索工作流..."
-          className="px-4 py-2 bg-[#2A2A2A] text-white rounded flex-1 min-w-[200px]"
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-        />
-        
-        <select
-          className="px-4 py-2 bg-[#2A2A2A] text-white rounded"
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-        >
-          <option value="Recently">最近</option>
-          <option value="Most Used">最多使用</option>
-          <option value="Most Liked">最多点赞</option>
-        </select>
-        
-        <select
-          className="px-4 py-2 bg-[#2A2A2A] text-white rounded"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-        >
-          <option value="All">所有类别</option>
-          <option value="Image Generation">图像生成</option>
-          <option value="Image Enhancement">图像增强</option>
-          <option value="Style Transfer">风格转换</option>
-          <option value="Other">其他</option>
-        </select>
-      </div>
-      
-      <div
-        ref={containerRef}
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 overflow-y-auto"
-        style={{ height: 'calc(100vh - 280px)' }}
-      >
-        {workflows.map((workflow) => (
-          <div
-            key={workflow.id}
-            className="bg-[#2A2A2A] rounded-lg overflow-hidden cursor-pointer hover:bg-[#3A3A3A] transition-colors"
-            onClick={() => handleWorkflowClick(workflow.id)}
+    <div className="p-4 pr-0 h-full box-border flex flex-col overflow-hidden relative">
+      {pageLoading && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="flex flex-col items-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
+            <p className="text-white mt-4">加载中...</p>
+          </div>
+        </div>
+      )}
+      <div className="mb-6 space-y-4">
+        <div className="flex flex-wrap items-center gap-4">
+          <input
+            type="text"
+            placeholder="搜索工作流..."
+            className="px-4 py-2 bg-[#2A2A2A] text-white rounded flex-1 min-w-[200px]"
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+          />
+          <select
+            className="px-4 py-2 bg-[#2A2A2A] text-white rounded"
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
           >
-            <div className="h-48 bg-[#454545] flex items-center justify-center">
-              {workflow.cover_url ? (
-                <Image
-                  src={workflow.cover_url}
-                  alt={workflow.name}
-                  width={400}
-                  height={200}
+            <option value="Recently">最近</option>
+            <option value="Most Used">最多使用</option>
+            <option value="Downloads">最多下载</option>
+            <option value="Most Liked">最多点赞</option>
+          </select>
+          <select
+            className="px-4 py-2 bg-[#2A2A2A] text-white rounded"
+            value={baseModel}
+            onChange={(e) => setBaseModel(e.target.value)}
+          >
+            <option value="">所有基础模型</option>
+            {baseModels.map((model: any) => (
+              <option key={model.value} value={model.value}>
+                {model.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div 
+        ref={containerRef}
+        className="flex-1 overflow-y-auto pr-4" 
+        style={{ height: 'calc(100vh - 200px)' }}
+      >
+        <div className="grid gap-4" style={{ 
+          display: 'grid', 
+          gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
+          gap: '1rem'
+        }}>
+          {models.map((model, i) => (
+            <div
+              key={i}
+              className="bg-[#2A2A2A] rounded-lg overflow-hidden cursor-pointer hover:bg-[#3A3A3A] transition-colors"
+              onClick={() => handleModelClick(model.id)}
+            >
+              <div className="relative aspect-[4/3]">
+                <CustomImage
+                  picUrl={model.versions[0].cover_urls}
+                  alt={model.name}
+                  width={imageWidth}
                   className="object-cover w-full h-full"
                 />
-              ) : (
-                <div className="text-4xl text-gray-500">🖼️</div>
-              )}
-            </div>
-            <div className="p-4">
-              <h3 className="text-white font-medium mb-2 text-lg">{workflow.name}</h3>
-              <p className="text-gray-400 mb-3 line-clamp-2 text-sm">{workflow.description}</p>
-              <div className="flex justify-between text-sm text-gray-400">
-                <span>下载: {workflow.downloads}</span>
-                <span>收藏: {workflow.favorites}</span>
-                <span>点赞: {workflow.likes}</span>
               </div>
-              <div className="mt-3 flex justify-between text-xs text-gray-500">
-                <span>作者: {workflow.author}</span>
-                <span>发布: {workflow.created_at}</span>
+              <div className="p-4">
+                <h3 className="text-white font-medium mb-2 line-clamp-2">{model.name}</h3>
+                <div className="flex justify-between text-sm text-gray-400">
+                  <span>下载: {model.downloads}</span>
+                  <span>收藏: {model.favorites}</span>
+                  <span>点赞: {model.likes}</span>
+                </div>
               </div>
             </div>
+          ))}
+        </div>
+        {loading && (
+          <div className="text-center py-4 text-gray-400">
+            加载中...
           </div>
-        ))}
+        )}
+        {!hasMore && models.length > 0 && (
+          <div className="text-center py-4 text-gray-400">
+            没有更多数据了
+          </div>
+        )}
       </div>
     </div>
   );

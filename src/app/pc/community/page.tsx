@@ -31,9 +31,9 @@ const initializeLocalStorage = `
             my: { currentPage: 1 }
           };
           localStorage.setItem('communityPageStates', JSON.stringify(initialState));
-          console.log('初始化localStorage状态');
+          // console.log('初始化localStorage状态');
         } else {
-          console.log('已有localStorage状态:', savedState);
+          // console.log('已有localStorage状态:', savedState);
         }
       }
     } catch (e) {
