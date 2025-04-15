@@ -138,13 +138,21 @@ const TopupModal = ({ onBack, onSuccess }: TopupModalProps): JSX.Element => {
                   <div className={`border-2 transition-all duration-300 border-solid border-violet-700/10 rounded-md ${
                     activeIndex === index ? 'border-[#7C3AED]' : ''
                   } hover:border-[#7C3AED]`}>
-                    <p className="flex justify-center justify-items-center items-center gap-2 text-[28px] mt-1">
-                      <Image src={bzb} width={24} height={24} alt="coin" />
-                      <span>
-                        {item.benefits[0].amount}
-                        <span className="text-xs ml-1">币</span>
-                      </span>
-                    </p>
+                    {item.type === "user_level_2" ? (
+                      <p className="flex justify-center justify-items-center items-center gap-2 text-[25px] mt-1">
+                        <span className="text-violet-300">
+                          月度会员
+                        </span>
+                      </p>
+                    ) : (
+                      <p className="flex justify-center justify-items-center items-center gap-2 text-[25px] mt-1">
+                        <Image src={bzb} width={24} height={24} alt="coin" />
+                        <span>
+                          {item.benefits[0].amount}
+                          <span className="text-xs ml-1">币</span>
+                        </span>
+                      </p>
+                    )}
                     <div className="h-[2px] w-[120px] bg-gradient-to-r from-transparent via-white/50 to-transparent mx-auto"></div>
                     <p className="text-[#d48806] text-[24px] text-center pb-1">￥{item.price / 100}</p>
                   </div>

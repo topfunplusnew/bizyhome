@@ -62,7 +62,7 @@ export default function HomeHead() {
         // console.log(encryptWithExpiry(event.data[0]['secretKey']))
         const authToken = encrypt(event.data[0]['secretKey']);
         Cookies.set('auth_token', authToken as string, {
-          expires: 30,
+          expires: 1,
           Secure: false
         });
         

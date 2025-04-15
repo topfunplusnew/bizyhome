@@ -97,14 +97,16 @@ export function withAuth(handler: RouteHandler): RouteHandler {
  * @param response apiClient返回的响应
  */
 export function extractArrayData(response: any): any[] {
-  if (!response.success || response.error) {
-    throw new AppError(
-      'API_REQUEST_FAILED', 
-      500, 
-      response.error?.message || '请求失败',
-      response.error
-    );
-  }
+  console.log(response,'response');
+  
+  // if (!response.success || response.error) {
+  //   throw new AppError(
+  //     'API_REQUEST_FAILED', 
+  //     500, 
+  //     response.error?.message || '请求失败',
+  //     response.error
+  //   );
+  // }
   
 //   let data = response.data?.data || response.data || [];
   

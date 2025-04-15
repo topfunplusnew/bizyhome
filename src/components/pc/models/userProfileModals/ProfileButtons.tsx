@@ -52,7 +52,7 @@ const ProfileButtons: React.FC<ProfileButtonsProps> = ({ onButtonClick }) => {
       </button>
       
       {/* 切换API密钥 */}
-      <button
+      {/* <button
         onClick={() => onButtonClick('apiKey')}
         className="flex items-center justify-center h-[40px] rounded-lg bg-[#222] hover:bg-slate-800 transition-colors"
       >
@@ -60,7 +60,7 @@ const ProfileButtons: React.FC<ProfileButtonsProps> = ({ onButtonClick }) => {
           <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
         </svg>
         <span className="text-xs">切换API密钥</span>
-      </button>
+      </button> */}
     </div>
   );
 };

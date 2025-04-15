@@ -2,7 +2,6 @@
 import React, { useState, useRef } from 'react';
 import { DialogFooter } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
-import clientHttpApi from '@/lib/clientHttpApi';
 
 interface ApiKeyModalProps {
   onBack: () => void;
@@ -45,10 +44,8 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
       setHasError(true);
       return;
     }
-
-    try {
       const formData = new URLSearchParams();
-      formData.append('api_key', apiKey);
+      formData.append('api_key', apiKey); 
 
       const response = await fetch('/api/user/set_api_key', {
         method: 'POST',
@@ -57,6 +54,8 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
         },
         body: formData
       });
+      //重新获取登录和用户接口
+      console.log(response,'response-----');
 
       const responseData = await response.json();
       
@@ -76,13 +75,6 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
           description: `API 密钥设置失败: ${responseData.message || '未知错误'}`,
         });
       }
-    } catch (error) {
-      toast({
-        variant: 'destructive',
-        title: '错误',
-        description: error instanceof Error ? error.message : '发生了错误',
-      });
-    }
   };
 
   const handleClose = () => {

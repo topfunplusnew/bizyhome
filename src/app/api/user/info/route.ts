@@ -5,10 +5,9 @@ import { ErrorNoSmg } from '@/lib/errorHandler';
 
 export const GET = withAuth(async (req: NextRequest) => {
   try {
-    // 转发请求到bizyair后端
+
     const response = await apiClient.userInfo();
-    
-    // 如果响应成功，返回数据
+
     if (response.success) {
       return NextResponse.json({
         success: true,
@@ -16,7 +15,6 @@ export const GET = withAuth(async (req: NextRequest) => {
       });
     }
     
-    // 如果响应失败，返回错误信息
     const errorStatus = response.error instanceof ErrorNoSmg ? response.error.code : 500;
     return NextResponse.json({
       success: false,

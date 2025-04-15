@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { toast } from '@/hooks/use-toast';
 import clientHttpApi from '@/lib/clientHttpApi';
+import { useRequest } from 'ahooks';
 
 export type PaymentStatus = 'not_pay' | 'pending' | 'paid' | 'success' | 'failed' | 'closed';
 
@@ -17,7 +18,7 @@ interface UsePaymentStatusProps {
 }
 
 /**
- * 自定义Hook，用于处理支付状态的轮询检查
+ * 用于处理支付状态的轮询检查
  */
 export function usePaymentStatus({
   onSuccess,
@@ -34,18 +35,13 @@ export function usePaymentStatus({
   const [remainingTime, setRemainingTime] = useState('');
   const [expiryTimestamp, setExpiryTimestamp] = useState(0);
 
-  const statusTimerRef = useRef<number | null>(null);
+  // const statusTimerRef = useRef<number | null>(null);
   const countdownTimerRef = useRef<number | null>(null);
   const orderNoRef = useRef<string>('');
 
   // 清理所有定时器和本地存储
   const cleanup = useCallback(() => {
-    if (statusTimerRef.current) {
-      console.log('清理状态检查定时器');
-      clearInterval(statusTimerRef.current);
-      statusTimerRef.current = null;
-    }
-    
+    // 清理倒计时定时器
     if (countdownTimerRef.current) {
       console.log('清理倒计时定时器');
       clearInterval(countdownTimerRef.current);
@@ -65,86 +61,92 @@ export function usePaymentStatus({
     };
   }, [cleanup]);
 
-  // 检查订单状态
-  const checkOrderStatus = useCallback(async () => {
+  // 检查订单状态函数
+  const fetchOrderStatus = useCallback(async () => {
     const orderNo = orderNoRef.current;
     if (!orderNo) {
       console.log('没有订单号，无法检查状态');
-      return;
+      return null;
     }
     
-
-    
     try {
-      const newCount = checkCount + 1;
-      setCheckCount(newCount);
-      console.log(`检查订单状态 [${orderNo}], 第${newCount}次查询`);
+      setCheckCount(prev => prev + 1);
+      console.log(`检查订单状态 [${orderNo}], 第${checkCount + 1}次查询`);
       
       const res = await clientHttpApi.get(`/api/user/topup/status?order_no=${orderNo}`);
       console.log('订单状态响应:', res.data.data.status);
       
       if (res.data.data) {
-        const currentStatus = res.data.data.status ;
-        setStatus(currentStatus);
-        console.log(`订单 ${orderNo} 当前状态:`, currentStatus);
-        
-        // 支付成功
-        if (currentStatus === 'success') {
-          console.log('支付成功! 订单号:', orderNo);
-          
-          // 清理定时器和本地存储
-          cleanup();
-          
-          // 显示支付成功
-          setShowQrCode(false);
-          setShowResult(true);
-          
-          // 支付成功3秒后关闭结果弹窗
-          setTimeout(() => {
-            setShowResult(false);
-            if (onSuccess) {
-              onSuccess();
-            }
-          }, 3000);
-        } 
-        // 订单已关闭或失败
-        else if (currentStatus === 'closed' || currentStatus === 'failed') {
-          console.log('订单已关闭或支付失败');
-          
-          // 清理定时器和本地存储
-          cleanup();
-          // setExpiryTimestamp(0);
-          
-          toast({
-            title: "支付已取消或失败",
-            description: "请重新发起支付",
-            variant: "destructive",
-          });
-          
-          if (onFailed) {
-            onFailed();
-          }
-        }
-        // 其他状态继续轮询
-        else {
-          console.log(`订单 ${orderNo} 支付中，继续轮询...`);
-        }
+        return res.data.data;
       } else {
         console.log('订单状态查询返回数据不完整或异常:', res.data);
+        return null;
       }
     } catch (error) {
       console.error('检查订单状态失败:', error);
+      return null;
     }
-  }, [checkCount, cleanup, onFailed, onSuccess]);
+  }, [checkCount]);
 
-  // 启动订单状态检查
-  const startStatusCheck = useCallback((orderNo: string = '') => {
-    // 清除可能存在的旧定时器
-    if (statusTimerRef.current) {
-      clearInterval(statusTimerRef.current);
-      statusTimerRef.current = null;
+  // 使用 useRequest 的轮询功能替代手动轮询
+  const { run: startStatusCheck, cancel: stopStatusCheck } = useRequest(fetchOrderStatus, {
+    pollingInterval: checkInterval,
+    pollingWhenHidden: true, // 页面隐藏时依然轮询
+    manual: true, // 手动触发轮询
+    onSuccess: (data) => {
+      if (!data) return;
+      
+      const currentStatus = data.status;
+      setStatus(currentStatus);
+      console.log(`订单 ${orderNoRef.current} 当前状态:`, currentStatus);
+      
+      // 支付成功
+      if (currentStatus === 'success') {
+        console.log('支付成功! 订单号:', orderNoRef.current);
+        
+        // 清理轮询和本地存储
+        stopStatusCheck();
+        cleanup();
+        
+        // 显示支付成功
+        setShowQrCode(false);
+        setShowResult(true);
+        
+        // 支付成功3秒后关闭结果弹窗
+        setTimeout(() => {
+          setShowResult(false);
+          if (onSuccess) {
+            onSuccess();
+          }
+        }, 3000);
+      } 
+      // 订单已关闭或失败
+      else if (currentStatus === 'closed' || currentStatus === 'failed') {
+        console.log('订单已关闭或支付失败');
+        
+        // 清理轮询和本地存储
+        stopStatusCheck();
+        cleanup();
+        
+        toast({
+          title: "支付已取消或失败",
+          description: "请重新发起支付",
+          variant: "destructive",
+        });
+        
+        if (onFailed) {
+          onFailed();
+        }
+      }
+      // 其他状态继续轮询
+      else {
+        console.log(`订单 ${orderNoRef.current} 支付中，继续轮询...`);
+      }
     }
-    
+  });
+
+  // 启动订单状态检查 - 修改为使用 useRequest 的 run 方法
+  const handleStartStatusCheck = useCallback((orderNo: string = '') => {
     // 重置状态
     setCheckCount(0);
     
@@ -153,19 +155,9 @@ export function usePaymentStatus({
       orderNoRef.current = orderNo;
     }
     
-    // 立即执行一次检查
-    checkOrderStatus();
-    
-    // 设置定时器，定期检查
-    console.log(`设置状态检查定时器，每${checkInterval}ms执行一次`);
-    const timerId = window.setInterval(() => {
-      console.log('定时器触发状态检查');
-      checkOrderStatus();
-    }, checkInterval);
-    
-    statusTimerRef.current = timerId;
-    console.log('已开始轮询检查支付状态, 定时器ID:', timerId);
-  }, [checkInterval, checkOrderStatus]);
+    console.log(`开始轮询检查支付状态，间隔: ${checkInterval}ms`);
+    startStatusCheck(); // 启动轮询
+  }, [checkInterval, startStatusCheck]);
 
   // 处理倒计时
   const startCountdown = useCallback((expireTime: string) => {
@@ -198,20 +190,16 @@ export function usePaymentStatus({
           clearInterval(countdownTimerRef.current);
           countdownTimerRef.current = null;
         }
-        
         // 当二维码过期时，如果状态检查定时器还在运行，也需要停止它
-        if (statusTimerRef.current) {
-          console.log('二维码已过期，停止状态轮询');
-          clearInterval(statusTimerRef.current);
-          statusTimerRef.current = null;
-        }
+        stopStatusCheck();
+        console.log('二维码已过期，停止状态轮询');
       } else {
         setRemainingTime(formatTime(diffTime));
       }
     }, 1000);
     
     countdownTimerRef.current = timerId;
-  }, []);
+  }, [stopStatusCheck]);
 
   // 处理支付请求
   const handlePayment = useCallback(async (productId: string, platform = 'wechat') => {
@@ -226,6 +214,7 @@ export function usePaymentStatus({
     try {
       setLoading(true);
       // 清理之前的支付数据
+      stopStatusCheck(); // 停止之前的轮询
       cleanup();
       
       console.log('发送支付请求:', { product_id: productId, platform });
@@ -262,7 +251,7 @@ export function usePaymentStatus({
         
         // 开始轮询检查支付状态
         setTimeout(() => {
-          startStatusCheck();
+          handleStartStatusCheck(data.order_no);
         }, 100);
         
         return payData;
@@ -284,7 +273,7 @@ export function usePaymentStatus({
     } finally {
       setLoading(false);
     }
-  }, [cleanup, startCountdown, startStatusCheck]);
+  }, [cleanup, startCountdown, handleStartStatusCheck, stopStatusCheck]);
 
   // 刷新二维码
   const refreshQrCode = useCallback(async (productId: string) => {
@@ -313,10 +302,11 @@ export function usePaymentStatus({
   // 关闭支付对话框
   const closePaymentDialog = useCallback(() => {
     // 清理资源
+    stopStatusCheck(); // 停止轮询
     cleanup();
     setShowQrCode(false);
     return true;
-  }, [cleanup]);
+  }, [cleanup, stopStatusCheck]);
 
   // 从本地存储恢复支付状态
   useEffect(() => {
@@ -327,7 +317,6 @@ export function usePaymentStatus({
     if (storedOrderNo && storedCodeUrl && storedExpireAt) {
       const expireDate = new Date(storedExpireAt).getTime();
       const nowDate = new Date().getTime();
-      // const diffTime = Math.floor((expireDate - nowDate) / 1000);
       
       // 如果二维码未过期，恢复支付状态
       if (expireDate > nowDate) {
@@ -344,7 +333,7 @@ export function usePaymentStatus({
         
         // 开始轮询检查支付状态
         setTimeout(() => {
-          startStatusCheck();
+          handleStartStatusCheck(storedOrderNo);
         }, 100);
       } else {
         // 二维码已过期，清理存储
@@ -353,7 +342,7 @@ export function usePaymentStatus({
         setExpiryTimestamp(0);
       }
     }
-  }, []); 
+  }, [cleanup, handleStartStatusCheck, startCountdown]);
 
   return {
     loading,
@@ -369,7 +358,7 @@ export function usePaymentStatus({
     setShowQrCode,
     setShowResult,
     setPaymentData,
-    startStatusCheck,
+    startStatusCheck: handleStartStatusCheck,
     startCountdown
   };
 } 

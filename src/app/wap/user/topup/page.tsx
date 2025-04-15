@@ -1,0 +1,287 @@
+'use client';
+
+import Image from 'next/image';
+import bzb from '@/assets/images/bzb.png';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import Cookies from 'js-cookie';
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { toast } from "@/hooks/use-toast";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import clientHttpApi from '@/lib/clientHttpApi';
+import QrCodeDisplay from '@/components/common/QrCodeDisplay';
+import { usePaymentStatus } from '@/hooks/use-payment-status';
+import { IconChevronLeft, IconRefresh } from '@tabler/icons-react';
+import { eventManager } from '@/lib/eventManager';
+
+interface Product {
+  id: string;
+  name: string;
+  price: number;
+  benefits: Array<{
+    amount: number;
+    type: string;
+  }>;
+}
+
+export default function TopupPage() {
+  const router = useRouter();
+  
+  // 产品列表状态
+  const [products, setProducts] = useState<Product[]>([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [checked, setChecked] = useState(false);
+  const [amount, setAmount] = useState(0);
+  const [loading, setLoading] = useState(false);
+  
+  // 使用支付状态Hook
+  const payment = usePaymentStatus({
+    onSuccess: () => {
+      // 通知用户信息更新(更新用户余额等信息)
+      eventManager.emit('user:update');
+    },
+    onFailed: () => {
+      toast({
+        title: "支付失败",
+        description: "请重新发起支付",
+        variant: "destructive",
+      })
+    }
+  });
+
+  // 检查登录状态
+  useEffect(() => {
+    const authToken = Cookies.get('auth_token');
+    if (!authToken) {
+      router.push('/');
+      return;
+    }
+  }, [router]);
+
+  // 加载产品列表
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        // 使用API路由方式请求数据
+        const response = await clientHttpApi.get('/api/user/topup/products');
+        
+        if (response?.data?.data) {
+          const productList = response.data.data.products || [];
+          setProducts(productList);
+          if (productList.length > 0) {
+            handleAmount(0, productList);
+          }
+        } else {
+          throw new Error('获取产品列表失败');
+        }
+      } catch (error) {
+        toast({
+          title: "获取产品列表失败",
+          variant: "destructive",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  const handleAmount = (index: number, productList = products) => {
+    setActiveIndex(index);
+    if (productList[index]) {
+      setAmount(productList[index].price / 100);
+    }
+  };
+  
+  // 处理支付
+  const handlePay = async () => {
+    if (!checked) {
+      toast({
+        title: "请先同意充值协议",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (products.length === 0 || !products[activeIndex]) {
+      toast({
+        title: "请选择充值套餐",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    const productId = products[activeIndex].id;
+    await payment.handlePayment(productId, 'wechat');
+  };
+
+  // 刷新二维码
+  const refreshQrCode = async () => {
+    if (!products.length || activeIndex < 0) return;
+    const productId = products[activeIndex].id;
+    await payment.refreshQrCode(productId);
+  };
+
+  return (
+    <div className="bg-[#020617] min-h-screen text-white pb-16">
+      {/* 顶部导航 */}
+      <div className="fixed top-0 left-0 right-0 h-14 flex items-center px-4 bg-[#020617] z-10 border-b border-gray-800">
+        <button 
+          onClick={() => router.back()} 
+          className="flex items-center justify-center"
+        >
+          <IconChevronLeft size={24} />
+        </button>
+        <h1 className="ml-4 text-lg font-medium">BZ币充值</h1>
+      </div>
+
+      <div className="mt-16 px-4">
+        {loading && products.length === 0 ? (
+          <div className="flex justify-center items-center h-[300px]">
+            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-violet-600"></div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3 mb-6">
+            {products.map((item, index) => (
+              <div 
+                key={index} 
+                className={`relative bg-[#1e293b] cursor-pointer border rounded-xl p-4 hover:border-violet-500 transition-all ${
+                  activeIndex === index ? 'border-violet-500 shadow-[0_0_15px_rgba(124,58,237,0.3)]' : 'border-[#334155]'
+                }`}
+                onClick={() => handleAmount(index)}
+              >
+                <div className="flex flex-col items-center">
+                  <div className="flex items-center justify-center mb-2">
+                    <Image src={bzb} width={20} height={20} alt="coin" />
+                    <span className="ml-1 text-xl font-semibold">
+                      {item.benefits[0].amount}
+                      <span className="text-xs ml-1">币</span>
+                    </span>
+                  </div>
+                  <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-gray-600 to-transparent mb-2"></div>
+                  <p className="text-amber-500 text-lg font-medium">¥{item.price / 100}</p>
+                </div>
+                
+                {activeIndex === index && (
+                  <div className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-violet-600 rounded-full flex items-center justify-center">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M20 6L9 17L4 12" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+        
+        <div className="mt-6 flex items-center gap-2">
+          <Checkbox 
+            id="terms" 
+            checked={checked} 
+            onCheckedChange={(value) => setChecked(value as boolean)} 
+            className="border-gray-600"
+          />
+          <div className="text-sm">
+            <Label htmlFor="terms" className="text-gray-300">确认支付即代表同意本平台</Label>
+            <span className="text-violet-400 cursor-pointer ml-1">「充值协议」</span>
+          </div>
+        </div>
+        
+        <div className="flex items-center justify-between mt-6 p-4 bg-[#1e293b] rounded-xl">
+          <div className="flex flex-col">
+            <span className="text-xs text-gray-400">实付款</span>
+            <span className="text-amber-500 text-2xl font-semibold">¥ {amount}</span>
+          </div>
+          <button 
+            className="h-10 px-6 rounded-full text-white bg-gradient-to-r from-[#7c3aed] to-[#8b5cf6] disabled:from-[#4c2491] disabled:to-[#4c2491] disabled:opacity-70"
+            disabled={!checked || loading || payment.loading || products.length === 0}
+            onClick={handlePay}
+          >
+            {loading || payment.loading ? (
+              <span className="flex items-center">
+                <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white mr-2"></div>
+                处理中...
+              </span>
+            ) : (
+              "微信支付"
+            )}
+          </button>
+        </div>
+
+        <div className="mt-6 px-1">
+          <h3 className="text-lg font-medium mb-3">充值说明</h3>
+          <ul className="text-sm text-gray-400 space-y-2">
+            <li>• BZ币可用于在BizyAir平台上使用AI功能和服务。</li>
+            <li>• 充值的金币有效期为1年，请在有效期内使用。</li>
+            <li>• 如有任何问题，请联系客服。</li>
+          </ul>
+        </div>
+      </div>
+
+      {/* 微信支付弹窗 */}
+      <Dialog 
+        open={payment.showQrCode} 
+        onOpenChange={(open) => {
+          if (!open) {
+            payment.closePaymentDialog();
+          }
+        }}
+      >
+        <DialogContent className="max-w-[300px] bg-[#0f172a] border-[#1e293b]">
+          <DialogTitle className="text-xl font-bold mb-4 text-center">微信支付</DialogTitle>
+          <div className="flex flex-col items-center">
+            {payment.paymentData?.codeUrl && (
+              <QrCodeDisplay 
+                codeUrl={payment.paymentData.codeUrl} 
+                loading={payment.loading}
+                size={200}
+              />
+            )}
+            <p className="text-sm text-center my-3">
+              请使用微信扫一扫，扫描二维码完成支付
+            </p>
+            <p className="text-sm text-center text-slate-400">
+              二维码有效期: {payment.remainingTime}
+            </p>
+            
+            {payment.expiryTimestamp <= 0 && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 rounded-md">
+                <button
+                  onClick={refreshQrCode}
+                  className="p-2 rounded-full mb-2 hover:bg-slate-700"
+                  disabled={payment.loading}
+                >
+                  {payment.loading ? (
+                    <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-white"></div>
+                  ) : (
+                    <IconRefresh size={32} stroke={1.5} className="text-white" />
+                  )}
+                </button>
+                <p className="text-white">二维码已过期，点击刷新</p>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+      
+      {/* 支付结果弹窗 */}
+      <Dialog open={payment.showResult} onOpenChange={payment.setShowResult}>
+        <DialogContent className="max-w-[300px] bg-[#0f172a] border-[#1e293b]">
+          <DialogTitle className="sr-only">支付结果</DialogTitle>
+          <div className="flex flex-col items-center p-6">
+            <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mb-4">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M20 6L9 17L4 12" stroke="#10B981" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <h2 className="text-xl font-bold mb-2">支付成功</h2>
+            <p className="text-slate-400">您的BZ币已充值成功</p>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+} 

@@ -182,7 +182,7 @@ class APIClient {
   setApiKey(apiKey: string): void {
     apiKey && (this.ClientApiKey = apiKey.replace('Bearer ', ''));
   }
-
+  
   // 用户信息
   async userInfo(): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_X_SERVER_ADDRESS}/user/info`;
@@ -257,7 +257,27 @@ class APIClient {
     const url = `${BIZYAIR_SERVER_ADDRESS}/pay/orders/${orderNo}`;
     return this.doDelete(url);
   }
-//--------------------------------
+
+  //--------------------------------切换API Key
+  async changeApiKey(apiKey: string): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_X_SERVER_ADDRESS}/user/info`;
+    // return this.doGet(url, { api_key: apiKey });
+    const validationResponse = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Accept': 'application/json'
+      }
+    });
+    console.log(validationResponse,'validationResponse-----=====');
+    
+    // return validationResponse;
+    return { success: true, data: {
+      // message: 'API Key验证成功',
+      data: validationResponse
+    } };
+  }
+
   // 登出
   async logout(): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_X_SERVER_ADDRESS}/user/logout`;
@@ -482,13 +502,12 @@ class APIClient {
     if (apiKey) {
       params['api_key'] = apiKey;
     }
-    console.log(this.doGet(url, params),'this.doGet(url, params)');
     
     return this.doGet(url, params);
   }
 
   // 获取月度消费账单
-  async getMonthCost(month: string, apiKey?: string): Promise<ApiResponse<{ data: any }>> {
+  async getMonthCost(month: string, apiKey?: any): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/invoices/month_cost`;
     const params: Record<string, any> = { month };
     if (apiKey) {
