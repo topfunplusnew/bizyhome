@@ -283,7 +283,7 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
                 <ProfileButtons onButtonClick={handleButtonClick} />
                 
                 <div className="mt-6 mb-6" onClick={logout}>
-                  <span className="flex h-8 justify-center items-center gap-2 rounded-full border border-[#334155] cursor-pointer select-none transition-all duration-300 hover:bg-violet-600 text-xs">
+                  <span className="flex h-9 justify-center items-center gap-2 rounded-full border border-[#334155] cursor-pointer select-none transition-all duration-300 hover:bg-violet-600 text-xs">
                     退出登录
                   </span>
                 </div>

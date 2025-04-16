@@ -6,7 +6,12 @@ import Cookies from 'js-cookie';
 import clientHttpApi from '@/lib/clientHttpApi';
 import { toast } from "@/hooks/use-toast";
 import { formatCoinAmount } from "@/lib/utils";
-import { IconChevronLeft, IconCopy, IconWallet, IconHistory, IconFileInvoice, IconKey } from '@tabler/icons-react';
+import { IconChevronLeft, IconCopy, IconWallet, IconHistory, IconFileInvoice, IconKey, IconEdit, IconCamera } from '@tabler/icons-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { eventManager } from "@/lib/eventManager";
 
 interface UserMetadata {
   id: string;
@@ -38,7 +43,23 @@ export default function UserPage() {
   const [userWallet, setUserWallet] = useState<UserWallet | null>(null);
   const [loading, setLoading] = useState(false);
 
+  // 编辑相关状态
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [showAvatarModal, setShowAvatarModal] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editIntroduction, setEditIntroduction] = useState('');
+  const [editAvatar, setEditAvatar] = useState('');
+  const [updating, setUpdating] = useState(false);
   
+  // 初始化编辑表单数据
+  const initEditForm = () => {
+    if (userMetadata) {
+      setEditName(userMetadata.name || '');
+      setEditIntroduction(userMetadata.introduction || '');
+      setEditAvatar(userMetadata.avatar || '');
+    }
+  };
+
   // 加载用户数据
   const loadUserData = async () => {
     setLoading(true);
@@ -80,8 +101,58 @@ export default function UserPage() {
   // 页面加载时获取数据
   useEffect(() => {
     loadUserData();
-
+    
+    // 监听用户数据更新事件
+    eventManager.on('user:update', loadUserData);
+    return () => {
+      eventManager.off('user:update', loadUserData);
+    };
   }, []);
+
+  // 提交更新请求
+  const handleUpdateInfo = async () => {
+    if (!editName.trim()) {
+      toast({
+        title: "错误",
+        description: "昵称不能为空",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setUpdating(true);
+    try {
+      const response = await clientHttpApi.put('/api/user/metadata', {
+        name: editName,
+        introduction: editIntroduction,
+        avatar: editAvatar
+      });
+      if (response.success) {
+        toast({
+          title: "更新成功",
+          description: "个人信息已更新",
+        });
+        setEditModalOpen(false);
+        loadUserData();
+      } else {
+        throw new Error(response.error || "更新失败");
+      }
+    } catch (error) {
+      toast({
+        title: "更新失败",
+        description: error instanceof Error ? error.message : "请稍后重试",
+        variant: "destructive",
+      });
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  // 选择头像
+  const handleAvatarSelect = (avatarUrl: string) => {
+    setEditAvatar(avatarUrl);
+    setShowAvatarModal(false);
+  };
 
   // 复制用户ID
   const copyUserId = async () => {
@@ -109,6 +180,19 @@ export default function UserPage() {
     return formatCoinAmount(balance);
   };
 
+  // 预设头像列表
+  const avatarList = [
+    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp',
+    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/YDP6ZVq41yj9HCn4oQklNps7gkYXmYtF.webp',
+    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/am4o3LW21fiCtkHBn6sVcJQCabyXPRpP.webp',
+    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/SoEIUUVIlRI4jmS0oJGksF2oYWTXiFRH.webp',
+    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/neWI6jKICQYZmhGjrr4EEQ3ayyP9mTZr.webp',
+    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/5YPQStbsKrGqkZzwGvkHXzGhy2XX5bcb.webp',
+    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/yXPbljOblCjqRTWgbcHIhV6Qmtbo3Q3M.webp',
+    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/6GjafFtlRKO0Tb7j4pQFSUHBsRinI8Fl.webp',
+    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/qcVtbtFeBtk1bejEQ2lik4uUfvF6grKK.webp'
+  ];
+
   return (
     <div className="bg-[#020617] min-h-screen text-white pb-16">
       {/* 顶部导航 */}
@@ -130,7 +214,16 @@ export default function UserPage() {
         ) : (
           <>
             {/* 用户信息卡片 */}
-            <div className="bg-[#0f172a] rounded-xl p-4 mb-4 shadow-md">
+            <div className="bg-[#0f172a] rounded-xl p-4 mb-4 shadow-md relative">
+              <button 
+                className="absolute right-3 top-8 p-1.5 rounded-full bg-slate-700/50"
+                onClick={() => {
+                  initEditForm();
+                  setEditModalOpen(true);
+                }}
+              >
+                <IconEdit size={20}  />
+              </button>
               <div className="flex items-center gap-3">
                 <div className="relative">
                   <img
@@ -260,6 +353,96 @@ export default function UserPage() {
           </>
         )}
       </div>
+
+      {/* 编辑个人信息模态框 */}
+      <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
+        <DialogContent className="w-[90%] max-w-[380px] bg-[#1E1E2F] p-4 rounded-lg">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-medium mb-4">编辑个人信息</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-5">
+            <div className="flex justify-center">
+              <div className="relative w-20 h-20 group cursor-pointer" onClick={() => setShowAvatarModal(true)}>
+                <img
+                  src={editAvatar || "https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp"}
+                  alt="Avatar"
+                  className="w-20 h-20 rounded-full object-cover"
+                />
+                <div className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <IconCamera size={24} color="white" />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label className="text-sm text-gray-400 mb-1 block">昵称 *</label>
+              <Input
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                placeholder="请输入昵称"
+                maxLength={50}
+                className="bg-[#000] border-[#000] text-white"
+              />
+            </div>
+
+            <div>
+              <label className="text-sm text-gray-400 mb-1 block">个性签名</label>
+              <Textarea
+                value={editIntroduction}
+                onChange={(e) => setEditIntroduction(e.target.value)}
+                placeholder="请输入个性签名"
+                maxLength={50}
+                className="bg-[#000] border-[#000] text-white h-20"
+              />
+            </div>
+
+            <div className="flex gap-3 pt-2">
+              <Button
+                variant="outline"
+                className="flex-1 border-[#334155] text-white hover:bg-[#334155]"
+                onClick={() => setEditModalOpen(false)}
+              >
+                取消
+              </Button>
+              <Button
+                className="flex-1 bg-[#7c3aed] hover:bg-[#6b2fb8]"
+                onClick={handleUpdateInfo}
+                disabled={updating}
+              >
+                {updating ? "更新中..." : "确认"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* 选择头像模态框 */}
+      <Dialog open={showAvatarModal} onOpenChange={setShowAvatarModal}>
+        <DialogContent className="w-[90%] max-w-[380px] bg-[#1E1E2F] p-4 rounded-lg">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-medium mb-4">选择头像</DialogTitle>
+          </DialogHeader>
+          
+          <div className="grid grid-cols-3 gap-3">
+            {avatarList.map((avatarUrl, index) => (
+              <div
+                key={index}
+                className={`relative w-[100px] h-[100px] rounded-full overflow-hidden cursor-pointer transition-all ${
+                  editAvatar === avatarUrl ? 'ring-2 ring-violet-500' : ''
+                }`}
+                onClick={() => handleAvatarSelect(avatarUrl)}
+              >
+                <img
+                  src={avatarUrl}
+                  alt={`Avatar ${index + 1}`}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 } 

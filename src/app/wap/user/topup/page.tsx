@@ -19,6 +19,7 @@ interface Product {
   id: string;
   name: string;
   price: number;
+  type?: string;
   benefits: Array<{
     amount: number;
     type: string;
@@ -155,11 +156,23 @@ export default function TopupPage() {
               >
                 <div className="flex flex-col items-center">
                   <div className="flex items-center justify-center mb-2">
-                    <Image src={bzb} width={20} height={20} alt="coin" />
-                    <span className="ml-1 text-xl font-semibold">
-                      {item.benefits[0].amount}
-                      <span className="text-xs ml-1">币</span>
-                    </span>
+                    {item.type === "user_level_2" ? (
+                      <div className="flex items-center gap-1">
+                        <svg className="crown-icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="4359" width="24" height="24">
+                          <path d="M510.955102 831.738776c-23.510204 0-45.453061-9.926531-61.64898-27.167347L138.971429 468.114286c-28.734694-31.346939-29.779592-79.412245-1.567347-111.804082l117.55102-135.314286c15.673469-18.285714 38.661224-28.734694 63.216327-28.734694H705.306122c24.032653 0 47.020408 10.44898 62.693878 28.734694l118.073469 135.314286c28.212245 32.391837 27.689796 80.457143-1.567347 111.804082L572.081633 804.571429c-15.673469 17.240816-38.138776 27.167347-61.126531 27.167347z" fill="#F2CB51" p-id="4360"></path>
+                          <path d="M506.77551 642.612245c-5.22449 0-10.971429-2.089796-15.15102-6.269388l-203.755102-208.979592c-7.836735-8.359184-7.836735-21.420408 0.522449-29.779592 8.359184-7.836735 21.420408-7.836735 29.779592 0.522449l189.12653 193.828572 199.053061-194.351021c8.359184-7.836735 21.420408-7.836735 29.779592 0.522449 7.836735 8.359184 7.836735 21.420408-0.522449 29.779592l-214.204081 208.979592c-4.179592 3.657143-9.404082 5.746939-14.628572 5.746939z" fill="#FFF7E1" p-id="4361"></path>
+                        </svg>
+                        <span className="ml-1 text-xl font-semibold text-yellow-400">月度会员</span>
+                      </div>
+                    ) : (
+                      <>
+                        <Image src={bzb} width={20} height={20} alt="coin" />
+                        <span className="ml-1 text-xl font-semibold">
+                          {item.benefits[0].amount}
+                          <span className="text-xs ml-1">币</span>
+                        </span>
+                      </>
+                    )}
                   </div>
                   <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-gray-600 to-transparent mb-2"></div>
                   <p className="text-amber-500 text-lg font-medium">¥{item.price / 100}</p>
@@ -211,14 +224,14 @@ export default function TopupPage() {
           </button>
         </div>
 
-        <div className="mt-6 px-1">
-          <h3 className="text-lg font-medium mb-3">充值说明</h3>
+        {/* <div className="mt-6 px-1">
+          <h3 className="text-lg font-medium mb-3">注：</h3>
           <ul className="text-sm text-gray-400 space-y-2">
             <li>• BZ币可用于在BizyAir平台上使用AI功能和服务。</li>
             <li>• 充值的金币有效期为1年，请在有效期内使用。</li>
-            <li>• 如有任何问题，请联系客服。</li>
+            <li>• 如有问题，请联系客服。</li>
           </ul>
-        </div>
+        </div> */}
       </div>
 
       {/* 微信支付弹窗 */}
