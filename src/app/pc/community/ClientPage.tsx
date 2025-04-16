@@ -9,7 +9,6 @@ import Mine from "./Mine";
 import HomeHead from "@/components/pc/models/homeHead";
 import borderLine from '@/assets/images/border-line.png';
 import { Suspense, useState, useEffect, useRef } from 'react';
-import { PageStateProvider } from './PageStateContext';
 
 // 创建一个包装组件来处理缓存
 const CachedContent = ({ path, children }: { path: string, children: React.ReactNode }) => {
@@ -31,8 +30,8 @@ const ActiveComponent = ({
   forceKey: string
 }) => {
   const componentMap = {
-    official: QuickStartContent,
-    publicity: WorkflowsContent,
+    publicity: QuickStartContent,
+    official: WorkflowsContent,
     models: MainContent,
     my: Mine
   };
@@ -50,7 +49,15 @@ export default function ClientPage({
 }) {
   // 使用ref而不是state更好地追踪路径变化
   const previousPathRef = useRef<string>(currentPath);
-  const [rerenderKey, setRerenderKey] = useState(Date.now().toString());
+  // 使用静态字符串作为初始值，避免hydration错误
+  const [rerenderKey, setRerenderKey] = useState('initial-key');
+  // 添加客户端检测状态
+  const [isClient, setIsClient] = useState(false);
+  
+  // 客户端检测
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
   
   // 添加beforeunload事件监听，确保页面刷新或关闭时保存状态
   useEffect(() => {
@@ -71,12 +78,13 @@ export default function ClientPage({
       previousPathRef.current = currentPath;
       
       // 通过更新key强制重新创建组件
-      setRerenderKey(Date.now().toString());
+      // 在客户端运行时使用时间戳，而不是在初始状态中
+      setRerenderKey(`${currentPath}-${Date.now()}`);
     }
   }, [currentPath]);
 
   return (
-    <PageStateProvider>
+    <>
       <div>
         <HomeHead />
         <div className="flex w-full h-[100vh]">
@@ -86,22 +94,39 @@ export default function ClientPage({
           </div>
           <div className="flex-1 bg-[#020617] pt-20 box-border h-full">
             <CachedContent path={currentPath}>
+              {/* 仅在客户端渲染时使用动态key，服务器端渲染时使用静态key */}
               {currentPath === 'official' && (
-                <ActiveComponent type="official" path={currentPath} forceKey={rerenderKey} />
+                <ActiveComponent 
+                  type="official" 
+                  path={currentPath} 
+                  forceKey={isClient ? rerenderKey : 'server-rendered'} 
+                />
               )}
               {currentPath === 'publicity' && (
-                <ActiveComponent type="publicity" path={currentPath} forceKey={rerenderKey} />
+                <ActiveComponent 
+                  type="publicity" 
+                  path={currentPath} 
+                  forceKey={isClient ? rerenderKey : 'server-rendered'} 
+                />
               )}
               {currentPath === 'models' && (
-                <ActiveComponent type="models" path={currentPath} forceKey={rerenderKey} />
+                <ActiveComponent 
+                  type="models" 
+                  path={currentPath} 
+                  forceKey={isClient ? rerenderKey : 'server-rendered'} 
+                />
               )}
               {currentPath === 'my' && (
-                <ActiveComponent type="my" path={currentPath} forceKey={rerenderKey} />
+                <ActiveComponent 
+                  type="my" 
+                  path={currentPath} 
+                  forceKey={isClient ? rerenderKey : 'server-rendered'} 
+                />
               )}
             </CachedContent>
           </div>
         </div>
       </div>
-    </PageStateProvider>
+    </>
   );
 } 

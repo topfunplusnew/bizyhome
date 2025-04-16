@@ -18,8 +18,8 @@ export default function Sidebar({ currentPath }: SidebarProps) {
   const effectivePath = urlPath || currentPath;
   
   const menuItems = [
-    { path: 'publicity', label: '快速开始', hint: '快速上手', icon: publicityIcon },
-    { path: 'official', label: '工作流', hint: '浏览所有工作流', icon: officialIcon },
+    { path: 'official', label: '快速开始', hint: '快速上手', icon: publicityIcon },
+    { path: 'publicity', label: '工作流', hint: '浏览所有工作流', icon: officialIcon },
     { path: 'models', label: '模型', hint: '浏览所有模型', icon: modelsIcon },
   ];
 

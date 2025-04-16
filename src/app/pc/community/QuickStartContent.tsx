@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 import CustomImage from '@/components/pc/models/customImage'
 import { debounce } from '@/utils/utils';
-import { usePageState } from './PageStateContext';
+import { usePageState } from './usePageStore';
 import {
   Tooltip,
   TooltipContent,
@@ -60,6 +60,7 @@ export default function QuickStartContent() {
   const loadingRef = useRef(false);
   const prevScrollPositionRef = useRef<number>(cachedData?.scrollPosition || 0);
   const lastSaveTimeRef = useRef<number>(Date.now());
+  const baseModelsLoadedRef = useRef(false);
 
   // 即时保存状态到缓存的函数
   const saveStateToCache = useCallback(() => {
@@ -149,15 +150,26 @@ export default function QuickStartContent() {
   }, [pathname, saveStateToCache]);
 
   const fetchBaseModels = async () => {
-    const res = await clientFetch('/community/base_model_types');
-    setBaseModels(res.data);
+    if (baseModelsLoadedRef.current) return;
+    try {
+      const res = await clientFetch('/community/base_model_types');
+      setBaseModels(res.data);
+      baseModelsLoadedRef.current = true;
+    } catch (error) {
+      console.error('获取基础模型列表失败:', error);
+    }
   };
 
   const fetchModels = useCallback(async (page = 1) => {
-    if (loadingRef.current) return;
+    if (loadingRef.current) {
+      console.log('已有请求正在进行中，忽略此次请求');
+      return;
+    }
     loadingRef.current = true;
 
     try {
+      console.log(`开始加载第${page}页数据，loadingRef:`, loadingRef.current);
+      
       if (page === 1) {
         setLoading(true);
       } else {
@@ -169,7 +181,7 @@ export default function QuickStartContent() {
         param: {
           mode: 'official',  // 使用官方模式获取快速开始内容
           current: page.toString(),
-          page_size: '20',
+          page_size: '28',
         },
         body: {
           keyword,
@@ -180,10 +192,18 @@ export default function QuickStartContent() {
         },
       });
 
-      if (!isComponentMounted.current) return;
+      if (!isComponentMounted.current) {
+        console.log('组件已卸载，忽略返回结果');
+        return;
+      }
       
       const newModels = res.data.data.list;
+      const totalCount = res.data.data.total || 0; // 获取总数
+      
+      console.log(`API返回数据: 新模型数量:${newModels?.length || 0}, 总数:${totalCount}`);
+      
       if (!newModels || newModels.length === 0) {
+        console.log('未获取到新数据，设置hasMore为false');
         setHasMore(false);
         
         // 更新缓存
@@ -211,7 +231,14 @@ export default function QuickStartContent() {
         });
       }
       
-      const newHasMore = newModels.length === 20;
+      // 根据当前获取的数据量和总数来判断是否有更多数据
+      // 计算当前已加载的总记录数
+      const currentLoadedCount = page === 1 ? newModels.length : models.length + newModels.length;
+      // 根据已加载数量与总数比较，判断是否还有更多
+      const newHasMore = currentLoadedCount < totalCount;
+      
+      console.log(`已加载${currentLoadedCount}条数据，总共${totalCount}条，是否有更多: ${newHasMore}`);
+      
       setHasMore(newHasMore);
       
       // 更新缓存
@@ -220,10 +247,16 @@ export default function QuickStartContent() {
         currentPage: page
       });
     } catch (error) {
+      console.error('加载数据失败:', error);
       if (!isComponentMounted.current) return;
       setError('加载失败，请重试');
     } finally {
-      if (!isComponentMounted.current) return;
+      if (!isComponentMounted.current) {
+        console.log('组件已卸载，不更新loading状态');
+        return;
+      }
+      
+      console.log('请求完成，重置loading状态');
       setLoading(false);
       setPageLoading(false);
       loadingRef.current = false;
@@ -239,7 +272,13 @@ export default function QuickStartContent() {
       
       // 如果有缓存数据，恢复滚动位置
       if (cachedData && cachedData.models && cachedData.models.length > 0) {
-        console.log('QuickStart - 使用缓存数据，不重新加载');
+        console.log('QuickStart - 使用缓存数据，不重新加载, 当前hasMore:', cachedData.hasMore);
+        
+        // 确保hasMore状态正确恢复
+        if (cachedData.hasMore !== undefined) {
+          setHasMore(cachedData.hasMore);
+        }
+        
         console.log('恢复滚动位置到:', cachedData.scrollPosition);
         
         if (cachedData.scrollPosition && containerRef.current) {
@@ -317,13 +356,16 @@ export default function QuickStartContent() {
       saveStateToCache();
       
       const { scrollTop, scrollHeight, clientHeight } = container;
-      if (scrollHeight - scrollTop <= clientHeight + 300) {
+      
+      // 调整触发加载的条件：当距离底部200px时触发，而不是300px
+      if (scrollHeight - scrollTop - clientHeight <= 200) {
+        console.log('触发加载更多，当前页:', currentPage, '滚动位置:', scrollTop, '容器高度:', clientHeight, '内容总高度:', scrollHeight);
         const nextPage = currentPage + 1;
         setCurrentPage(nextPage);
         updatePageState(pageName, { currentPage: nextPage });
         fetchModels(nextPage);
       }
-    }, 200);
+    }, 100); // 减少防抖时间，从200ms改为100ms，使触发更灵敏
 
     container.addEventListener('scroll', handleScroll);
     return () => container.removeEventListener('scroll', handleScroll);
@@ -392,6 +434,41 @@ export default function QuickStartContent() {
 
   return (
     <div className="p-4 pr-0 h-full box-border flex flex-col overflow-hidden relative">
+      {/* 添加调试面板 - 仅在开发环境中显示 */}
+      {/* {process.env.NODE_ENV === 'development' && (
+        <div className="mb-2 p-2 bg-gray-800 rounded text-xs text-white">
+          <div><span className="font-bold">调试信息:</span> 当前页: {currentPage}, 是否有更多: {hasMore ? '是' : '否'}, 加载中: {loading ? '是' : '否'}, 页面加载中: {pageLoading ? '是' : '否'}</div>
+          <div className="mt-1 flex gap-2">
+            <button 
+              className="px-2 py-1 bg-blue-600 rounded text-white text-xs"
+              onClick={() => {
+                const nextPage = currentPage + 1;
+                console.log('手动加载更多，页码:', nextPage);
+                setCurrentPage(nextPage);
+                updatePageState(pageName, { currentPage: nextPage });
+                fetchModels(nextPage);
+              }}
+            >
+              手动加载下一页
+            </button>
+            <button 
+              className="px-2 py-1 bg-green-600 rounded text-white text-xs"
+              onClick={() => {
+                console.log('模拟滚动触发');
+                const container = containerRef.current;
+                if (container) {
+                  const { scrollHeight, clientHeight } = container;
+                  // 模拟滚动到底部
+                  container.scrollTop = scrollHeight - clientHeight - 100;
+                }
+              }}
+            >
+              模拟滚动到底部
+            </button>
+          </div>
+        </div>
+      )} */}
+      
       {pageLoading && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="flex flex-col items-center">
@@ -435,8 +512,17 @@ export default function QuickStartContent() {
       <div 
         ref={containerRef}
         className="flex-1 overflow-y-auto pr-4" 
-        style={{ height: 'calc(100vh - 200px)' }}
-        onScroll={() => saveStateToCache()}
+        style={{ 
+          height: 'calc(100vh - 180px)', // 稍微增加滚动区域高度
+          minHeight: '300px', // 确保最小高度
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          WebkitOverflowScrolling: 'touch' // 增强移动端滚动体验
+        }}
+        onScroll={() => {
+          saveStateToCache();
+          console.log('滚动事件触发');
+        }}
       >
         {models.length === 0 && !loading ? (
           <div className="flex flex-col items-center justify-center h-64">
