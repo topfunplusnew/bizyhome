@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { toast } from '@/hooks/use-toast';
 import clientHttpApi from '@/lib/clientHttpApi';
-import { useRequest } from 'ahooks';
 
 export type PaymentStatus = 'not_pay' | 'pending' | 'paid' | 'success' | 'failed' | 'closed';
 
@@ -34,13 +33,22 @@ export function usePaymentStatus({
   const [showResult, setShowResult] = useState(false);
   const [remainingTime, setRemainingTime] = useState('');
   const [expiryTimestamp, setExpiryTimestamp] = useState(0);
+  const [isPolling, setIsPolling] = useState(false);
 
-  // const statusTimerRef = useRef<number | null>(null);
+  const statusTimerRef = useRef<number | null>(null);
   const countdownTimerRef = useRef<number | null>(null);
   const orderNoRef = useRef<string>('');
+  const checkCountRef = useRef<number>(0);
 
   // 清理所有定时器和本地存储
   const cleanup = useCallback(() => {
+    // 清理状态检查定时器
+    if (statusTimerRef.current) {
+      console.log('清理状态检查定时器');
+      clearInterval(statusTimerRef.current);
+      statusTimerRef.current = null;
+    }
+    
     // 清理倒计时定时器
     if (countdownTimerRef.current) {
       console.log('清理倒计时定时器');
@@ -52,6 +60,9 @@ export function usePaymentStatus({
     localStorage.removeItem('order_no');
     localStorage.removeItem('code_url');
     localStorage.removeItem('expire_at');
+    
+    // 停止轮询
+    setIsPolling(false);
   }, []);
 
   // 组件卸载时清理资源
@@ -70,8 +81,9 @@ export function usePaymentStatus({
     }
     
     try {
-      setCheckCount(prev => prev + 1);
-      console.log(`检查订单状态 [${orderNo}], 第${checkCount + 1}次查询`);
+      // 使用ref而不是state来跟踪检查次数，避免触发重渲染
+      checkCountRef.current += 1;
+      console.log(`检查订单状态 [${orderNo}], 第${checkCountRef.current}次查询`);
       
       const res = await clientHttpApi.get(`/api/user/topup/status?order_no=${orderNo}`);
       console.log('订单状态响应:', res.data.data.status);
@@ -86,15 +98,35 @@ export function usePaymentStatus({
       console.error('检查订单状态失败:', error);
       return null;
     }
-  }, [checkCount]);
+  }, []);
 
-  // 使用 useRequest 的轮询功能替代手动轮询
-  const { run: startStatusCheck, cancel: stopStatusCheck } = useRequest(fetchOrderStatus, {
-    pollingInterval: checkInterval,
-    pollingWhenHidden: true, // 页面隐藏时依然轮询
-    manual: true, // 手动触发轮询
-    onSuccess: (data) => {
-      if (!data) return;
+  // 启动订单状态检查
+  const handleStartStatusCheck = useCallback((orderNo: string = '') => {
+    // 重置检查次数
+    checkCountRef.current = 0;
+    
+    if (orderNo) {
+      orderNoRef.current = orderNo;
+    }
+    
+    // 清理可能存在的旧定时器
+    if (statusTimerRef.current) {
+      clearInterval(statusTimerRef.current);
+      statusTimerRef.current = null;
+    }
+    
+    console.log(`开始轮询检查支付状态，间隔: ${checkInterval}ms`);
+    
+    // 设置轮询状态
+    setIsPolling(true);
+    
+    // 立即执行一次检查
+    fetchOrderStatus().then(data => {
+      if (!data) {
+        // console.log('首次检查订单状态失败，停止轮询');
+        cleanup();
+        return;
+      }
       
       const currentStatus = data.status;
       setStatus(currentStatus);
@@ -105,7 +137,6 @@ export function usePaymentStatus({
         console.log('支付成功! 订单号:', orderNoRef.current);
         
         // 清理轮询和本地存储
-        stopStatusCheck();
         cleanup();
         
         // 显示支付成功
@@ -125,7 +156,6 @@ export function usePaymentStatus({
         console.log('订单已关闭或支付失败');
         
         // 清理轮询和本地存储
-        stopStatusCheck();
         cleanup();
         
         toast({
@@ -141,23 +171,77 @@ export function usePaymentStatus({
       // 其他状态继续轮询
       else {
         console.log(`订单 ${orderNoRef.current} 支付中，继续轮询...`);
+        
+        // 设置定时器继续轮询
+        statusTimerRef.current = window.setInterval(async () => {
+          const data = await fetchOrderStatus();
+          if (!data) {
+            console.log('轮询检查订单状态失败，停止轮询');
+            cleanup();
+            return;
+          }
+          
+          const currentStatus = data.status;
+          setStatus(currentStatus);
+          console.log(`订单 ${orderNoRef.current} 当前状态:`, currentStatus);
+          
+          // 支付成功
+          if (currentStatus === 'success') {
+            console.log('支付成功! 订单号:', orderNoRef.current);
+            
+            // 清理轮询和本地存储
+            cleanup();
+            
+            // 显示支付成功
+            setShowQrCode(false);
+            setShowResult(true);
+            
+            // 支付成功3秒后关闭结果弹窗
+            setTimeout(() => {
+              setShowResult(false);
+              if (onSuccess) {
+                onSuccess();
+              }
+            }, 3000);
+          } 
+          // 订单已关闭或失败
+          else if (currentStatus === 'closed' || currentStatus === 'failed') {
+            console.log('订单已关闭或支付失败');
+            
+            // 清理轮询和本地存储
+            cleanup();
+            
+            toast({
+              title: "支付已取消或失败",
+              description: "请重新发起支付",
+              variant: "destructive",
+            });
+            
+            if (onFailed) {
+              onFailed();
+            }
+          }
+        }, checkInterval);
       }
-    }
-  });
+    }).catch(error => {
+      console.error('检查订单状态出错:', error);
+      cleanup();
+      toast({
+        title: "检查订单状态失败",
+        description: "请稍后再试",
+        variant: "destructive",
+      });
+    });
+  }, [checkInterval, fetchOrderStatus, cleanup, onSuccess, onFailed]);
 
-  // 启动订单状态检查 - 修改为使用 useRequest 的 run 方法
-  const handleStartStatusCheck = useCallback((orderNo: string = '') => {
-    // 重置状态
-    setCheckCount(0);
-    
-    // 如果提供了新的订单号，使用它
-    if (orderNo) {
-      orderNoRef.current = orderNo;
+  // 停止订单状态检查
+  const stopStatusCheck = useCallback(() => {
+    if (statusTimerRef.current) {
+      clearInterval(statusTimerRef.current);
+      statusTimerRef.current = null;
     }
-    
-    console.log(`开始轮询检查支付状态，间隔: ${checkInterval}ms`);
-    startStatusCheck(); // 启动轮询
-  }, [checkInterval, startStatusCheck]);
+    setIsPolling(false);
+  }, []);
 
   // 处理倒计时
   const startCountdown = useCallback((expireTime: string) => {
@@ -225,7 +309,8 @@ export function usePaymentStatus({
       
       console.log('支付API响应:', res.data);
       
-      if (res.data.code === 20000) {
+      // 检查响应状态码
+      if (res.data && res.data.code === 20000 && res.data.data) {
         const data = res.data.data;
         
         // 保存支付数据
@@ -256,8 +341,10 @@ export function usePaymentStatus({
         
         return payData;
       } else {
+        console.error('支付API响应异常:', res.data);
         toast({
           title: "获取支付信息失败",
+          description: res.data?.message || "请稍后再试",
           variant: "destructive",
         });
         return null;

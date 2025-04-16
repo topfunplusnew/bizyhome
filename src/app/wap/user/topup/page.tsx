@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import bzb from '@/assets/images/bzb.png';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import { Checkbox } from "@/components/ui/checkbox";
@@ -34,10 +34,9 @@ export default function TopupPage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [checked, setChecked] = useState(false);
   const [amount, setAmount] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true); 
   
-  // 使用支付状态Hook
-  const payment = usePaymentStatus({
+  const paymentCallbacks = useMemo(() => ({
     onSuccess: () => {
       // 通知用户信息更新(更新用户余额等信息)
       eventManager.emit('user:update');
@@ -49,56 +48,25 @@ export default function TopupPage() {
         variant: "destructive",
       })
     }
-  });
+  }), []);
+  
+  const payment = usePaymentStatus(paymentCallbacks);
 
-  // 检查登录状态
-  useEffect(() => {
-    const authToken = Cookies.get('auth_token');
-    if (!authToken) {
-      router.push('/');
-      return;
-    }
-  }, [router]);
-
-  // 加载产品列表
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        setLoading(true);
-        // 使用API路由方式请求数据
-        const response = await clientHttpApi.get('/api/user/topup/products');
-        
-        if (response?.data?.data) {
-          const productList = response.data.data.products || [];
-          setProducts(productList);
-          if (productList.length > 0) {
-            handleAmount(0, productList);
-          }
-        } else {
-          throw new Error('获取产品列表失败');
-        }
-      } catch (error) {
-        toast({
-          title: "获取产品列表失败",
-          variant: "destructive",
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProducts();
+  // 将handleAmount单独定义，不依赖products
+  const setProductAmount = useCallback((index: number, productPrice: number) => {
+    setActiveIndex(index);
+    setAmount(productPrice / 100);
   }, []);
 
-  const handleAmount = (index: number, productList = products) => {
-    setActiveIndex(index);
-    if (productList[index]) {
-      setAmount(productList[index].price / 100);
+  // 使用useCallback优化事件处理函数
+  const handleAmount = useCallback((index: number) => {
+    if (products[index]) {
+      setProductAmount(index, products[index].price);
     }
-  };
+  }, [products, setProductAmount]);
   
   // 处理支付
-  const handlePay = async () => {
+  const handlePay = useCallback(async () => {
     if (!checked) {
       toast({
         title: "请先同意充值协议",
@@ -117,14 +85,55 @@ export default function TopupPage() {
     
     const productId = products[activeIndex].id;
     await payment.handlePayment(productId, 'wechat');
-  };
+  }, [checked, products, activeIndex, payment]);
 
   // 刷新二维码
-  const refreshQrCode = async () => {
+  const refreshQrCode = useCallback(async () => {
     if (!products.length || activeIndex < 0) return;
     const productId = products[activeIndex].id;
     await payment.refreshQrCode(productId);
-  };
+  }, [products, activeIndex, payment]);
+
+  // 检查登录状态
+  useEffect(() => {
+    const authToken = Cookies.get('auth_token');
+    if (!authToken) {
+      router.push('/');
+    }
+  }, [router]);
+
+  // 加载产品列表 - 简化逻辑，确保loading状态正确更新
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        
+        // 使用API路由方式请求数据
+        const response = await clientHttpApi.get('/api/user/topup/products');
+        
+        if (response?.data?.data) {
+          const productList = response.data.data.products || [];
+          setProducts(productList);
+          if (productList.length > 0) {
+            setActiveIndex(0);
+            setAmount(productList[0].price / 100);
+          }
+        } else {
+          throw new Error('获取产品列表失败');
+        }
+      } catch (error) {
+        console.error('获取产品列表失败:', error);
+        toast({
+          title: "获取产品列表失败",
+          variant: "destructive",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
 
   return (
     <div className="bg-[#020617] min-h-screen text-white pb-16">
@@ -140,7 +149,7 @@ export default function TopupPage() {
       </div>
 
       <div className="mt-16 px-4">
-        {loading && products.length === 0 ? (
+        {loading ? (
           <div className="flex justify-center items-center h-[300px]">
             <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-violet-600"></div>
           </div>
@@ -190,48 +199,43 @@ export default function TopupPage() {
           </div>
         )}
         
-        <div className="mt-6 flex items-center gap-2">
-          <Checkbox 
-            id="terms" 
-            checked={checked} 
-            onCheckedChange={(value) => setChecked(value as boolean)} 
-            className="border-gray-600"
-          />
-          <div className="text-sm">
-            <Label htmlFor="terms" className="text-gray-300">确认支付即代表同意本平台</Label>
-            <span className="text-violet-400 cursor-pointer ml-1">「充值协议」</span>
-          </div>
-        </div>
-        
-        <div className="flex items-center justify-between mt-6 p-4 bg-[#1e293b] rounded-xl">
-          <div className="flex flex-col">
-            <span className="text-xs text-gray-400">实付款</span>
-            <span className="text-amber-500 text-2xl font-semibold">¥ {amount}</span>
-          </div>
-          <button 
-            className="h-10 px-6 rounded-full text-white bg-gradient-to-r from-[#7c3aed] to-[#8b5cf6] disabled:from-[#4c2491] disabled:to-[#4c2491] disabled:opacity-70"
-            disabled={!checked || loading || payment.loading || products.length === 0}
-            onClick={handlePay}
-          >
-            {loading || payment.loading ? (
-              <span className="flex items-center">
-                <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white mr-2"></div>
-                处理中...
-              </span>
-            ) : (
-              "微信支付"
-            )}
-          </button>
-        </div>
-
-        {/* <div className="mt-6 px-1">
-          <h3 className="text-lg font-medium mb-3">注：</h3>
-          <ul className="text-sm text-gray-400 space-y-2">
-            <li>• BZ币可用于在BizyAir平台上使用AI功能和服务。</li>
-            <li>• 充值的金币有效期为1年，请在有效期内使用。</li>
-            <li>• 如有问题，请联系客服。</li>
-          </ul>
-        </div> */}
+        {!loading && (
+          <>
+            <div className="mt-6 flex items-center gap-2">
+              <Checkbox 
+                id="terms" 
+                checked={checked} 
+                onCheckedChange={(value) => setChecked(value as boolean)} 
+                className="border-gray-600"
+              />
+              <div className="text-sm">
+                <Label htmlFor="terms" className="text-gray-300">确认支付即代表同意本平台</Label>
+                <span className="text-violet-400 cursor-pointer ml-1">「充值协议」</span>
+              </div>
+            </div>
+            
+            <div className="flex items-center justify-between mt-6 p-4 bg-[#1e293b] rounded-xl">
+              <div className="flex flex-col">
+                <span className="text-xs text-gray-400">实付款</span>
+                <span className="text-amber-500 text-2xl font-semibold">¥ {amount}</span>
+              </div>
+              <button 
+                className="h-10 px-6 rounded-full text-white bg-gradient-to-r from-[#7c3aed] to-[#8b5cf6] disabled:from-[#4c2491] disabled:to-[#4c2491] disabled:opacity-70"
+                disabled={!checked || loading || payment.loading || products.length === 0}
+                onClick={handlePay}
+              >
+                {payment.loading ? (
+                  <span className="flex items-center">
+                    <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-white mr-2"></div>
+                    处理中...
+                  </span>
+                ) : (
+                  "微信支付"
+                )}
+              </button>
+            </div>
+          </>
+        )}
       </div>
 
       {/* 微信支付弹窗 */}

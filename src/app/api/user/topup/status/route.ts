@@ -4,7 +4,6 @@ import { withAuth } from '@/lib/routeHandler';
 import { ErrorNoSmg } from '@/lib/errorHandler';
 
 export const GET = withAuth(async (req: NextRequest) => {
-  console.log('订单状态查询API路由被调用');
   try {
     const { searchParams } = new URL(req.url);
     const orderNo = searchParams.get('order_no') || '';
@@ -17,14 +16,10 @@ export const GET = withAuth(async (req: NextRequest) => {
         }
       }, { status: 400 });
     }
-    console.log('查询订单状态:', orderNo)
-    // 订单创建时间（从订单号中提取，假设格式是MOCK_ORDER_时间戳）
-    let orderCreationTime = 0;
 
     const response = await apiClient.checkOrderStatus(orderNo);
-    console.log('订单状态API响应:', response);
+    // console.log('订单状态API响应:', response);
     
-    // 如果响应成功，返回数据
     if (response.success) {
       return NextResponse.json({
         success: true,

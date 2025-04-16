@@ -7,8 +7,8 @@ import { whiteUrls } from "./whiteList"
 // 环境变量配置
 const BIZYAIR_SERVER_ADDRESS = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api";
 const BIZYAIR_X_SERVER_ADDRESS = process.env.NEXT_PUBLIC_API_BASE_URL_X || "http://localhost:3000/api";
-console.log("API基础URL:", BIZYAIR_SERVER_ADDRESS); 
-console.log("用户API基础URL:", BIZYAIR_X_SERVER_ADDRESS);
+// console.log("API基础URL:", BIZYAIR_SERVER_ADDRESS); 
+// console.log("用户API基础URL:", BIZYAIR_X_SERVER_ADDRESS);
 const BIZYAIR_PRODUCTION_TEST = process.env.NEXT_PUBLIC_BIZYAIR_PRODUCTION_TEST;
 const CLIENT_VERSION = process.env.NEXT_PUBLIC_CLIENT_VERSION || "1.0.0";
 
@@ -77,7 +77,7 @@ class APIClient {
 
   // 通用 GET 请求
   private async doGet<T>(url: string, params?: Record<string, any>): Promise<ApiResponse<T>> {
-    console.log(`doGet请求: ${url}`, params);
+  
     try {
       const auth = this.authHeader(url);
       if ("error" in auth) {
@@ -102,7 +102,6 @@ class APIClient {
         return { success: false, ...auth.error };
       }
 
-      console.log(`Sending POST request to: ${url} with data:`, data); // 添加日志
 
       const response: AxiosResponse<T> = await axios.post(url, data, {
         headers: auth.headers,
@@ -110,7 +109,6 @@ class APIClient {
 
       return { success: true, data: response.data };
     } catch (error) {
-      console.error(`Error in POST request to ${url}:`, error); // 添加日志
       return this.handleError(error);
     }
   }
@@ -123,7 +121,6 @@ class APIClient {
         return { success: false, ...auth.error };
       }
 
-      console.log(`Sending PUT request to: ${url} with data:`, data); // 添加日志
 
       const response: AxiosResponse<T> = await axios.put(url, data, {
         headers: auth.headers,
@@ -131,7 +128,6 @@ class APIClient {
 
       return { success: true, data: response.data };
     } catch (error) {
-      console.error(`Error in PUT request to ${url}:`, error); // 添加日志
       return this.handleError(error);
     }
   }
@@ -144,7 +140,6 @@ class APIClient {
         return { success: false, ...auth.error };
       }
 
-      console.log(`Sending DELETE request to: ${url}`); // 添加日志
 
       const response: AxiosResponse<T> = await axios.delete(url, {
         headers: auth.headers,
@@ -152,7 +147,6 @@ class APIClient {
 
       return { success: true, data: response.data };
     } catch (error) {
-      console.error(`Error in DELETE request to ${url}:`, error); // 添加日志
       return this.handleError(error);
     }
   }
@@ -171,10 +165,8 @@ class APIClient {
         ),
       };
     } else if (error instanceof Error) {
-      console.error('Non-Axios error:', error.message);
       return { success: false, error: new ErrorNoSmg(500, "UNKNOWN_ERROR", null, error.message) };
     } else {
-      console.error('Unknown error type:', error);
       return { success: false, error: new ErrorNoSmg(500, "UNKNOWN_ERROR", null, "An unknown error occurred") };
     }
   }
@@ -213,8 +205,6 @@ class APIClient {
   // 获取充值产品列表
   async getProducts(): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/products`;
-    console.log('获取充值产品列表:', url);
-    console.log(this.doGet(url),'this.doGet(url)-----------------');
     
     return this.doGet(url);
   }
@@ -227,7 +217,6 @@ class APIClient {
   }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/pay/product/${productId}`;
     const payload = { product_id: productId, platform: paymentMethod };
-    console.log('支付产品:', url, payload);
     return this.doPost(url, payload);
   }
 
@@ -237,7 +226,6 @@ class APIClient {
     order_no: string;
   }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/pay/orders/${orderNo}`;
-    console.log('检查订单状态:', url);
     return this.doGet(url);
   }
 
@@ -250,7 +238,6 @@ class APIClient {
     if (status) {
       url += `&status=${status}`;
     }
-    console.log('获取支付订单列表:', url);
     return this.doGet(url);
   }
   async cancelOrder(orderNo: string): Promise<ApiResponse<{ data: any }>> {
@@ -258,25 +245,7 @@ class APIClient {
     return this.doDelete(url);
   }
 
-  //--------------------------------切换API Key
-  async changeApiKey(apiKey: string): Promise<ApiResponse<{ data: any }>> {
-    const url = `${BIZYAIR_X_SERVER_ADDRESS}/user/info`;
-    // return this.doGet(url, { api_key: apiKey });
-    const validationResponse = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Accept': 'application/json'
-      }
-    });
-    console.log(validationResponse,'validationResponse-----=====');
-    
-    // return validationResponse;
-    return { success: true, data: {
-      // message: 'API Key验证成功',
-      data: validationResponse
-    } };
-  }
+
 
   // 登出
   async logout(): Promise<ApiResponse<{ data: any }>> {

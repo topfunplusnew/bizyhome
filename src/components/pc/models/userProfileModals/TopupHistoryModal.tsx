@@ -16,7 +16,6 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import QrCodeDisplay from '@/components/common/QrCodeDisplay';
 import { usePaymentStatus } from '@/hooks/use-payment-status';
 import { eventManager } from '@/lib/eventManager';
-import { useRequest } from 'ahooks';
 
 interface TopupHistoryModalProps {
   onBack: () => void;
@@ -55,42 +54,15 @@ const TopupHistoryModal: React.FC<TopupHistoryModalProps> = ({ onBack }) => {
   const [statusFilter, setStatusFilter] = useState('');
   const [currentOrder, setCurrentOrder] = useState<OrderData | null>(null);
   const pageSize = 10;
-
-  // 使用useRequest获取支付记录
-  const { data: payList = { total: 0, list: [] }, loading, error, run: fetchPaymentHistory } = useRequest(
-    async () => {
-      let url = `/api/user/topup/orders?current=${currentPage}&page_size=${pageSize}`;
-      if (statusFilter) {
-        url += `&status=${statusFilter}`;
-      }
-      
-      console.log('获取充值记录:', url);
-      
-      const response = await clientHttpApi.get(url);
-      console.log('充值记录响应:', response);
-      
-      if (response?.data) {
-        const { total, list } = response.data;
-        return { total: total || 0, list: list || [] };
-      } else {
-        throw new Error('获取充值记录失败');
-      }
-    },
-    {
-      refreshDeps: [currentPage, statusFilter],
-      onError: (error) => {
-        console.error('获取充值记录出错:', error);
-        toast({
-          title: "获取充值记录出错",
-          description: error instanceof Error ? error.message : "请稍后再试",
-          variant: "destructive",
-        });
-      }
-    }
-  );
-
-  // 计算总页数
-  const pageCount = Math.ceil(payList.total / pageSize);
+  
+  // 支付记录数据状态
+  const [payList, setPayList] = useState<PayListData>({ total: 0, list: [] });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+  
+  // 支付相关状态
+  const [paymentLoading, setPaymentLoading] = useState(false);
+  const [cancelLoading, setCancelLoading] = useState(false);
 
   // 使用支付状态Hook
   const payment = usePaymentStatus({
@@ -108,6 +80,44 @@ const TopupHistoryModal: React.FC<TopupHistoryModalProps> = ({ onBack }) => {
       })
     }
   });
+
+  // 获取支付记录
+  const fetchPaymentHistory = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      let url = `/api/user/topup/orders?current=${currentPage}&page_size=${pageSize}`;
+      if (statusFilter) {
+        url += `&status=${statusFilter}`;
+      }
+      
+      console.log('获取充值记录:', url);
+      
+      const response = await clientHttpApi.get(url);
+      console.log('充值记录响应:', response);
+      
+      if (response?.data) {
+        const { total, list } = response.data;
+        setPayList({ total: total || 0, list: list || [] });
+      } else {
+        throw new Error('获取充值记录失败');
+      }
+    } catch (err) {
+      console.error('获取充值记录出错:', err);
+      setError(err instanceof Error ? err : new Error('获取充值记录失败'));
+      toast({
+        title: "获取充值记录出错",
+        description: err instanceof Error ? err.message : "请稍后再试",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 计算总页数
+  const pageCount = Math.ceil(payList.total / pageSize);
 
   // 处理筛选状态变更
   const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -137,9 +147,10 @@ const TopupHistoryModal: React.FC<TopupHistoryModalProps> = ({ onBack }) => {
     };
   };
 
-  // 处理支付按钮点击 - 使用useRequest实现
-  const { loading: paymentLoading, run: handleGetPaymentCode } = useRequest(
-    async (orderNo: string) => {
+  // 获取支付二维码
+  const handleGetPaymentCode = async (orderNo: string) => {
+    try {
+      setPaymentLoading(true);
       const response = await clientHttpApi.get(`/api/user/topup/status?order_no=${orderNo}`);
       console.log('支付订单状态:', response);
       
@@ -159,19 +170,17 @@ const TopupHistoryModal: React.FC<TopupHistoryModalProps> = ({ onBack }) => {
       } else {
         throw new Error('获取支付二维码失败');
       }
-    },
-    {
-      manual: true,
-      onError: (error) => {
-        console.error('获取支付二维码出错:', error);
-        toast({
-          title: "获取支付二维码出错",
-          description: "请稍后再试",
-          variant: "destructive",
-        });
-      }
+    } catch (err) {
+      console.error('获取支付二维码出错:', err);
+      toast({
+        title: "获取支付二维码出错",
+        description: "请稍后再试",
+        variant: "destructive",
+      });
+    } finally {
+      setPaymentLoading(false);
     }
-  );
+  };
   
   const handlePayButtonClick = (order: OrderData) => {
     try {
@@ -192,9 +201,10 @@ const TopupHistoryModal: React.FC<TopupHistoryModalProps> = ({ onBack }) => {
     }
   };
 
-  // 处理退单按钮点击 - 使用useRequest实现
-  const { loading: cancelLoading, run: handleCancelOrder } = useRequest(
-    async (orderNo: string) => {
+  // 处理退单
+  const handleCancelOrder = async (orderNo: string) => {
+    try {
+      setCancelLoading(true);
       console.log('退单订单:', orderNo);
       const result = await clientHttpApi.delete(`/api/user/topup/return?order_no=${orderNo}`);
       toast({
@@ -204,19 +214,17 @@ const TopupHistoryModal: React.FC<TopupHistoryModalProps> = ({ onBack }) => {
       // 刷新订单列表
       fetchPaymentHistory();
       return result;
-    },
-    {
-      manual: true,
-      onError: (error) => {
-        console.error('退单请求失败:', error);
-        toast({
-          title: "退单请求失败",
-          description: "请稍后再试",
-          variant: "destructive",
-        });
-      }
+    } catch (err) {
+      console.error('退单请求失败:', err);
+      toast({
+        title: "退单请求失败",
+        description: "请稍后再试",
+        variant: "destructive",
+      });
+    } finally {
+      setCancelLoading(false);
     }
-  );
+  };
 
   // 刷新二维码
   const refreshQrCode = async () => {
@@ -230,6 +238,11 @@ const TopupHistoryModal: React.FC<TopupHistoryModalProps> = ({ onBack }) => {
       });
     }
   };
+
+  // 初始加载和依赖项变化时获取数据
+  useEffect(() => {
+    fetchPaymentHistory();
+  }, [currentPage, statusFilter]);
 
   return (
     <div className="flex flex-col h-full bg-transparent">
@@ -304,7 +317,7 @@ const TopupHistoryModal: React.FC<TopupHistoryModalProps> = ({ onBack }) => {
               ) : error ? (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center py-10 text-red-500">
-                    加载失败: {error instanceof Error ? error.message : '请稍后重试'}
+                    加载失败: {error.message || '请稍后重试'}
                   </TableCell>
                 </TableRow>
               ) : payList.list.length > 0 ? (

@@ -10,7 +10,6 @@ import {
   TableRow 
 } from '@/components/ui/table';
 import { formatCoinAmount } from "@/lib/utils";
-import { useRequest } from 'ahooks';
 
 interface BillItem {
   time: string;
@@ -63,10 +62,16 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
   const [totalCount, setTotalCount] = useState(0);
   const pageSize = 10;
   const pageCount = Math.ceil(totalCount / pageSize);
-  
-  // 使用useRequest获取最近消费数据
-  const { loading: recentLoading, run: fetchRecentData, error: recentError } = useRequest(
-    async () => {
+
+  // 加载状态
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+
+  // 获取最近消费数据
+  const fetchRecentData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
       const params: Record<string, any> = {};
       if (apiKey) {
         params.api_key = apiKey;
@@ -87,57 +92,45 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
       const paginatedData = fullDataList.slice(startIndex, endIndex);        
       setRecentBillList(paginatedData);
       setFullRecentBillList(fullDataList);
-      
-      return fullDataList;
-    },
-    {
-      manual: true,
-      onError: (error) => {
-        console.error('获取最近消费数据失败:', error);
-        setRecentBillList([]);
-        setFullRecentBillList([]);
-      }
+    } catch (err) {
+      console.error('获取最近消费数据失败:', err);
+      setError(err instanceof Error ? err : new Error('获取数据失败'));
+      setRecentBillList([]);
+      setFullRecentBillList([]);
+    } finally {
+      setLoading(false);
     }
-  );
-  
-  // 使用useRequest获取年度账单数据
-  const { loading: yearlyLoading, run: fetchYearlyData, error: yearlyError } = useRequest(
-    async () => {
+  };
+
+  // 获取年度账单数据
+  const fetchYearlyData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
       const params: Record<string, any> = {
         year: selectedYear.toString()
       };
       if (apiKey) {
         params.api_key = apiKey;
       }
-      // 模拟年度数据（按月）
-      // const mockYearlyData = [
-      //   // { time: '2025-01', charge_amount: 100, gift_amount: 50, total: 150 },
-      //   // { time: '2025-02', charge_amount: 200, gift_amount: 100, total: 300 },
-      //   { time: '2025-03', charge_amount: 150, gift_amount: 75, total: 225 },
-      //   { time: '2025-04', charge_amount: 150, gift_amount: 75, total: 225 },
-      // ];
       const response = await clientHttpApi.get('/api/user/invoices/year_cost', params);
       console.log(response.data.by_time_results,'年度账单数据');
-      // setYearlyBillList(mockYearlyData);
-      // setTotalCount(mockYearlyData.length);
-      // return mockYearlyData;
       setYearlyBillList(response.data?.by_time_results || []);
       setTotalCount((response.data?.by_time_results || []).length);
-      return response.data?.by_time_results || [];
-    },
-    {
-      manual: true,
-      onError: (error) => {
-        console.error('获取年度账单数据失败:', error);
-        setYearlyBillList([]);
-      }
+    } catch (err) {
+      console.error('获取年度账单数据失败:', err);
+      setError(err instanceof Error ? err : new Error('获取数据失败'));
+      setYearlyBillList([]);
+    } finally {
+      setLoading(false);
     }
-  );
+  };
 
-  // 使用useRequest获取月度账单数据
-  const { loading: monthlyLoading, runAsync: fetchMonthlyData, error: monthlyError } = useRequest(
-    async (monthParam?: string) => {
-      // 使用传入的月份参数或状态中的月份
+  // 获取月度账单数据
+  const fetchMonthlyData = async (monthParam?: string) => {
+    try {
+      setLoading(true);
+      setError(null);
       const month = monthParam || selectedMonth;
       console.log('获取月度账单数据, 月份:', month);
       
@@ -145,7 +138,6 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
         throw new Error('月份参数不能为空');
       }
       
-      // 使用httpClient，自动处理认证和错误
       const params: Record<string, any> = { month };
       
       if (apiKey) {
@@ -154,31 +146,22 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
       
       const response = await clientHttpApi.get('/api/user/invoices/month_cost', params);
       console.log('月度账单数据-----------', response.data.by_time_results);
-      // const mockMonthlyData = [
-      //   { time: '2025-03-31',  charge_amount: 50, gift_amount: 150 },
-      //   { time: '2025-04-03',  charge_amount: 100, gift_amount: 150 },
-      //   { time: '2025-04-04',  charge_amount: 100, gift_amount: 150 },
-      //   { time: '2025-04-05',  charge_amount: 100, gift_amount: 150 },
-      // ];
       setMonthlyBillList(response.data?.by_time_results || []);
       setTotalCount((response.data?.by_time_results || []).length);
-      // setMonthlyBillList(mockMonthlyData);
-      // setTotalCount(mockMonthlyData.length);
-      return response.data?.by_time_results || [];
-    },
-    {
-      manual: true,
-      onError: (error) => {
-        console.error('获取月度账单数据失败:', error);
-        setMonthlyBillList([]);
-      }
+    } catch (err) {
+      console.error('获取月度账单数据失败:', err);
+      setError(err instanceof Error ? err : new Error('获取数据失败'));
+      setMonthlyBillList([]);
+    } finally {
+      setLoading(false);
     }
-  );
+  };
 
-  // 使用useRequest获取日度账单数据
-  const { loading: dailyLoading, runAsync: fetchDailyData, error: dailyError } = useRequest(
-    async (dayParam?: string) => {
-      // 使用传入的日期参数或状态中的日期
+  // 获取日度账单数据
+  const fetchDailyData = async (dayParam?: string) => {
+    try {
+      setLoading(true);
+      setError(null);
       const day = dayParam || selectedDay;
       console.log('获取日度账单数据, 日期:', day);
       
@@ -195,20 +178,14 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
   
       setDailyBillList(dayData);
       setTotalCount(dayData.length);
-      return dayData;
-    },
-    {
-      manual: true,
-      onError: (error) => {
-        console.error('获取日度账单数据失败:', error);
-        setDailyBillList([]);
-      }
+    } catch (err) {
+      console.error('获取日度账单数据失败:', err);
+      setError(err instanceof Error ? err : new Error('获取数据失败'));
+      setDailyBillList([]);
+    } finally {
+      setLoading(false);
     }
-  );
-
-  // 计算是否有任何加载状态或错误
-  const loading = recentLoading || yearlyLoading || monthlyLoading || dailyLoading;
-  const error = recentError || yearlyError || monthlyError || dailyError;
+  };
 
   // 根据当前视图级别获取数据
   const fetchData = () => {
@@ -251,7 +228,6 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
   // API Key搜索
   const handleApiKeySearch = () => {
     if (apiKey) {
-      // 如果有API Key，将其作为查询参数重新获取数据
       setCurrentPage(1); 
       if (activeTab === 'yearly') {
         fetchData();
@@ -260,7 +236,6 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
       }
       setShowApiKeyInput(false);
     } else {
-      // 使用错误处理，不需要单独设置error状态
       console.error('请输入有效的API Key以查询账单数据');
       return; 
     }
@@ -273,17 +248,14 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
     if (activeTab === 'yearly') {
       fetchData();
     } else {
-      // 确保fullRecentBillList是数组
       if (!Array.isArray(fullRecentBillList)) {
         console.error('fullRecentBillList不是数组:', fullRecentBillList);
         return;
       }
       
-      // 对于最近消费记录，使用前端分页，不需要重新请求数据
       const startIndex = (page - 1) * pageSize;
       const endIndex = startIndex + pageSize;
       console.log(`前端分页: ${startIndex}-${endIndex}, 共 ${fullRecentBillList.length} 条数据`);
-      // 从完整数据中截取当前页的数据
       const paginatedData = fullRecentBillList.slice(startIndex, endIndex);
       setRecentBillList(paginatedData);
     }
@@ -296,46 +268,34 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
 
   // 返回到年度视图
   const backToYearly = () => {
-    // 保留当前的年份，只是视图切换到年度
     setCurrentBillLevel('yearly');
-    // 不需要清除月份和日期，因为可能会再次回到这些视图
     fetchYearlyData();
   };
 
   // 返回到月度视图
   const backToMonthly = () => {
     navigateToLevel('monthly');
-    // 保留年月信息，只清除日期
     fetchMonthlyData();
   };
 
   // 下钻到月度视图
   const drillDownToMonthly = (monthData: string) => {
     console.log('点击的月份数据:', monthData);
-    
-    // 更新状态
     setSelectedMonth(monthData);
     setCurrentBillLevel('monthly');
-    
-    // 获取月度数据
     fetchMonthlyData(monthData);
   };
 
   // 下钻到日度视图
   const drillDownToDaily = (dayData: string) => {
     console.log('点击的日期数据:', dayData);
-    
-    // 更新状态
     setSelectedDay(dayData);
     setCurrentBillLevel('daily');
-    
-    // 获取日度数据
     fetchDailyData(dayData);
   };
 
   // 初始化时获取账单数据
   useEffect(() => {
-    // 初始加载时自动获取年度账单数据，不管有没有 API Key
     if (activeTab === 'yearly') {
       fetchYearlyData();
     } else {
@@ -398,8 +358,6 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
       drillDownToDaily(item.time);
     }
   };
-
-
 
   return (
     <div 
@@ -531,7 +489,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
                 ) : error ? (
                   <TableRow>
                     <TableCell colSpan={4} className="text-center py-10 text-red-500">
-                      {error instanceof Error ? error.message : '加载数据出错，请重试'}
+                      {error.message || '加载数据出错，请重试'}
                     </TableCell>
                   </TableRow>
                 ) : currentBillLevel === 'yearly' && Array.isArray(yearlyBillList) && yearlyBillList.length > 0 ? (
@@ -709,7 +667,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
                 ) : error ? (
                   <TableRow>
                     <TableCell colSpan={4} className="text-center py-10 text-red-500">
-                      {error instanceof Error ? error.message : '加载数据出错，请重试'}
+                      {error.message || '加载数据出错，请重试'}
                     </TableCell>
                   </TableRow>
                 ) : Array.isArray(recentBillList) && recentBillList.length > 0 ? (

@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import bzb from '@/assets/images/bzb.png';
-import { useState, useEffect, ReactNode, JSX } from 'react';
+import { useState, useEffect, JSX, useCallback, useMemo } from 'react';
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -26,56 +26,29 @@ const TopupModal = ({ onBack, onSuccess }: TopupModalProps): JSX.Element => {
   const [amount, setAmount] = useState(0);
   const [loading, setLoading] = useState(false);
   
-  // 使用支付状态Hook
-  const payment = usePaymentStatus({
-    onSuccess,
+  const paymentCallbacks = useMemo(() => ({
+    onSuccess: () => {
+      if (onSuccess) {
+        onSuccess();
+      }
+    },
     onFailed: () => toast({
       title: "支付失败",
       description: "请重新发起支付",
       variant: "destructive",
     })
-  });
+  }), [onSuccess]);
+ 
+  const payment = usePaymentStatus(paymentCallbacks);
 
-  // 加载产品列表
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        setLoading(true);
-        // 使用API路由方式请求数据
-        const response = await clientHttpApi.get('/api/user/topup/products');
-        console.log('产品列表响应:', response.data.data.products);
-        
-        if (response?.data?.data) {
-          const productList = response?.data?.data?.products || []
-          setProducts(productList);
-          if (productList.length > 0) {
-            handleAmount(0, productList);
-          }
-        } else {
-          throw new Error('获取产品列表失败');
-        }
-      } catch (error) {
-        toast({
-          title: "获取产品列表失败",
-          variant: "destructive",
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProducts();
-  }, []);
-
-  const handleAmount = (index: number, productList = products) => {
+  const handleAmount = useCallback((index: number, productList = products) => {
     setActiveIndex(index);
     if (productList[index]) {
       setAmount(productList[index].price / 100);
     }
-  };
-  
-  // 处理支付
-  const handlePay = async () => {
+  }, [products]);
+
+  const handlePay = useCallback(async () => {
     if (!checked) {
       toast({
         title: "请先同意充值协议",
@@ -94,14 +67,52 @@ const TopupModal = ({ onBack, onSuccess }: TopupModalProps): JSX.Element => {
     
     const productId = products[activeIndex].id;
     await payment.handlePayment(productId, 'wechat');
-  };
+  }, [checked, products, activeIndex, payment]);
 
-  // 刷新二维码
-  const refreshQrCode = async () => {
+  const refreshQrCode = useCallback(async () => {
     if (!products.length || activeIndex < 0) return;
     const productId = products[activeIndex].id;
     await payment.refreshQrCode(productId);
-  };
+  }, [products, activeIndex, payment]);
+
+  useEffect(() => {
+    let mounted = true;
+    
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        const response = await clientHttpApi.get('/api/user/topup/products');
+        
+        if (!mounted) return;
+        
+        if (response?.data?.data) {
+          const productList = response?.data?.data?.products || [];
+          setProducts(productList);
+          if (productList.length > 0) {
+            handleAmount(0, productList);
+          }
+        } else {
+          throw new Error('获取产品列表失败');
+        }
+      } catch (error) {
+        if (mounted) {
+          toast({
+            title: "获取产品列表失败",
+            variant: "destructive",
+          });
+        }
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchProducts();
+    return () => {
+      mounted = false;
+    };
+  }, []); 
 
   return (
     <div className="flex flex-col">
