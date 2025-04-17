@@ -35,7 +35,7 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
     }
   }
   const data = await response.json();
-  if (data.data.code == '401') {
+  if (data && data.data && data.data.code == '401') {
     // window.location.href = '/home'; // 重定向到登录页面
   }
   return data;

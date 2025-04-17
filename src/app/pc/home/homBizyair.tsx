@@ -27,7 +27,7 @@ export default function CustomSwiper() {
           transform: `${inView? 'scale(1) rotateX(0deg)' : 'scale(0.7) rotateX(40deg)'}`,
           marginBottom: '-18px'
         }}
-        width={1420} 
+        width={1360} 
         height={690} />
     </div>
   );

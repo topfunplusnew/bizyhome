@@ -31,6 +31,24 @@ interface Model {
   base_model: string;
 }
 
+// 添加一个通用的错误处理函数
+const handleApiError = (error: any, componentMounted: boolean, errorSetter: (msg: string | null) => void) => {
+  console.error('API请求失败:', error);
+  if (componentMounted) {
+    errorSetter('加载失败，请重试');
+  }
+};
+
+// 简化异步操作的辅助函数
+const safeAwait = async <T,>(promise: Promise<T>): Promise<[null, T] | [Error, null]> => {
+  try {
+    const data = await promise;
+    return [null, data];
+  } catch (error) {
+    return [error as Error, null];
+  }
+};
+
 export default function QuickStartContent() {
   const router = useRouter();
   const pathname = usePathname();
@@ -151,13 +169,16 @@ export default function QuickStartContent() {
 
   const fetchBaseModels = async () => {
     if (baseModelsLoadedRef.current) return;
-    try {
-      const res = await clientFetch('/community/base_model_types');
-      setBaseModels(res.data);
-      baseModelsLoadedRef.current = true;
-    } catch (error) {
+    
+    const [error, res] = await safeAwait(clientFetch('/community/base_model_types'));
+    
+    if (error) {
       console.error('获取基础模型列表失败:', error);
+      return;
     }
+    
+    setBaseModels(res.data);
+    baseModelsLoadedRef.current = true;
   };
 
   const fetchModels = useCallback(async (page = 1) => {
@@ -167,101 +188,97 @@ export default function QuickStartContent() {
     }
     loadingRef.current = true;
 
-    try {
-      console.log(`开始加载第${page}页数据，loadingRef:`, loadingRef.current);
-      
-      if (page === 1) {
-        setLoading(true);
-      } else {
-        setPageLoading(true);
-      }
-
-      const res = await clientFetch('/community/models/query', {
-        method: 'POST',
-        param: {
-          mode: 'official',  // 使用官方模式获取快速开始内容
-          current: page.toString(),
-          page_size: '28',
-        },
-        body: {
-          keyword,
-          sort,
-          model_types: ['Workflow'],
-          base_models: baseModel ? [baseModel] : [],
-          selected_model_types: [],
-        },
-      });
-
-      if (!isComponentMounted.current) {
-        console.log('组件已卸载，忽略返回结果');
-        return;
-      }
-      
-      const newModels = res.data.data.list;
-      const totalCount = res.data.data.total || 0; // 获取总数
-      
-      console.log(`API返回数据: 新模型数量:${newModels?.length || 0}, 总数:${totalCount}`);
-      
-      if (!newModels || newModels.length === 0) {
-        console.log('未获取到新数据，设置hasMore为false');
-        setHasMore(false);
-        
-        // 更新缓存
-        updatePageCache(pageName, {
-          hasMore: false
-        });
-        
-        return;
-      }
-
-      if (page === 1) {
-        setModels(newModels);
-        
-        // 更新缓存
-        updatePageCache(pageName, {
-          models: newModels,
-        });
-      } else {
-        const updatedModels = [...models, ...newModels];
-        setModels(updatedModels);
-        
-        // 更新缓存
-        updatePageCache(pageName, {
-          models: updatedModels,
-        });
-      }
-      
-      // 根据当前获取的数据量和总数来判断是否有更多数据
-      // 计算当前已加载的总记录数
-      const currentLoadedCount = page === 1 ? newModels.length : models.length + newModels.length;
-      // 根据已加载数量与总数比较，判断是否还有更多
-      const newHasMore = currentLoadedCount < totalCount;
-      
-      console.log(`已加载${currentLoadedCount}条数据，总共${totalCount}条，是否有更多: ${newHasMore}`);
-      
-      setHasMore(newHasMore);
-      
-      // 更新缓存
-      updatePageCache(pageName, {
-        hasMore: newHasMore,
-        currentPage: page
-      });
-    } catch (error) {
-      console.error('加载数据失败:', error);
-      if (!isComponentMounted.current) return;
-      setError('加载失败，请重试');
-    } finally {
-      if (!isComponentMounted.current) {
-        console.log('组件已卸载，不更新loading状态');
-        return;
-      }
-      
-      console.log('请求完成，重置loading状态');
-      setLoading(false);
-      setPageLoading(false);
-      loadingRef.current = false;
+    // 设置加载状态
+    if (page === 1) {
+      setLoading(true);
+    } else {
+      setPageLoading(true);
     }
-  }, [keyword, sort, baseModel, models, updatePageCache]);
+    
+    console.log(`开始加载第${page}页数据，loadingRef:`, loadingRef.current);
+
+    // 使用安全的异步函数处理API请求
+    const [error, res] = await safeAwait(clientFetch('/community/models/query', {
+      method: 'POST',
+      param: {
+        mode: 'official',  // 使用官方模式获取快速开始内容
+        current: page.toString(),
+        page_size: '28',
+      },
+      body: {
+        keyword,
+        sort,
+        model_types: ['Workflow'],
+        base_models: baseModel ? [baseModel] : [],
+        selected_model_types: [],
+      },
+    }));
+
+    // 无论成功还是失败，确保重置加载状态
+    const resetLoadingState = () => {
+      if (isComponentMounted.current) {
+        console.log('请求完成，重置loading状态');
+        setLoading(false);
+        setPageLoading(false);
+      } else {
+        console.log('组件已卸载，不更新loading状态');
+      }
+      loadingRef.current = false;
+    };
+
+    // 处理错误情况
+    if (error) {
+      handleApiError(error, isComponentMounted.current, setError);
+      resetLoadingState();
+      return;
+    }
+
+    // 如果组件已卸载，不处理响应
+    if (!isComponentMounted.current) {
+      console.log('组件已卸载，忽略返回结果');
+      resetLoadingState();
+      return;
+    }
+    
+    // 处理API响应
+    const newModels = res?.data?.data?.list || [];
+    const totalCount = res?.data?.data?.total || 0;
+    
+    console.log(`API返回数据: 新模型数量:${newModels.length}, 总数:${totalCount}`);
+    
+    if (newModels.length === 0) {
+      console.log('未获取到新数据，设置hasMore为false');
+      setHasMore(false);
+      updatePageCache(pageName, { hasMore: false });
+      resetLoadingState();
+      return;
+    }
+
+    // 更新模型数据
+    if (page === 1) {
+      setModels(newModels);
+      updatePageCache(pageName, { models: newModels });
+    } else {
+      const updatedModels = [...models, ...newModels];
+      setModels(updatedModels);
+      updatePageCache(pageName, { models: updatedModels });
+    }
+    
+    // 计算是否有更多数据
+    const currentLoadedCount = page === 1 ? newModels.length : models.length + newModels.length;
+    const newHasMore = currentLoadedCount < totalCount;
+    
+    console.log(`已加载${currentLoadedCount}条数据，总共${totalCount}条，是否有更多: ${newHasMore}`);
+    
+    setHasMore(newHasMore);
+    updatePageCache(pageName, {
+      hasMore: newHasMore,
+      currentPage: page
+    });
+    
+    // 重置加载状态
+    resetLoadingState();
+  }, [keyword, sort, baseModel, models, updatePageCache, pageName, setError]);
 
   // 初始加载数据
   useEffect(() => {

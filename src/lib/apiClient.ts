@@ -208,12 +208,12 @@ class APIClient {
     current: number,
     pageSize: number,
     keyword?: string,
-    modelTypes?: string[],
+    model_types?: string[],
     baseModels?: string[],
     sort?: string
   ): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/bizy_models/community`;
-    const params = { current, page_size: pageSize, keyword, model_types: modelTypes, base_models: baseModels, sort };
+    const params = { current, page_size: pageSize, keyword, model_types, base_models: baseModels, sort };
     return this.doGet(url, params);
   }
 

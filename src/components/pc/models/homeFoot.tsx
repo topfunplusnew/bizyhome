@@ -1,3 +1,4 @@
+'use client';
 import Image from "next/image";
 import logo from '@/assets/images/logo.png';
 import appIcon1 from '@/assets/images/app-icon1.svg';
@@ -6,11 +7,12 @@ import appIcon3 from '@/assets/images/app-icon3.svg';
 // import appIcon4 from '@/assets/images/app-icon4.svg';
 // import appIcon5 from '@/assets/images/app-icon5.svg';
 import codeIcon from '@/assets/images/code.png';
+import { cn } from "@/utils/utils";
 // import footIcon from '@/assets/images/foot-icon.png';
 
-export default function HomeFoot() {
+export default function HomeFoot({ className }: { className?: string }) {
   return (
-    <div className="mt-24 bg-gray-800 pt-14">
+    <div className={cn("mt-24 bg-gray-800 pt-14", className)}>
       <div className="w-[1360px] mx-auto flex justify-between gap-16">
         <div className="pt-4">
           <h1>

@@ -26,6 +26,13 @@ export default function LoginPage() {
     }
     window.location.href = '/api/x/v1/auth?provider=github'
   }
+  const handleWechatLogin = () => {
+    if (!isCheckedAgreement) {
+      showErrorToast('请先同意用户协议和隐私协议');
+      return
+    }
+    window.location.href = '/api/x/v1/auth?provider=wechat'
+  }
   const handleGoogleLogin = () => {
     if (!isCheckedAgreement) {
       showErrorToast('请先同意用户协议和隐私协议');
@@ -75,7 +82,7 @@ export default function LoginPage() {
             <Image src={iconSiliconflow} alt="siliconflow" className='w-4 h-4' />
             SiliconCloud
           </Button>
-          <Button className='mx-2 bg-[#5AA65A] hover:bg-[#5AA65A]/80 text-white rounded-full h-10' onClick={() => handleGoogleLogin()}>
+          <Button className='mx-2 bg-[#5AA65A] hover:bg-[#5AA65A]/80 text-white rounded-full h-10' onClick={() => handleWechatLogin()}>
             <Image src={iconWechat} alt="google" className='w-4 h-4' />
             微信登录
           </Button>
