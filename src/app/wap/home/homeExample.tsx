@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import { Compare } from "@/components/pc/models/compare";
 import exampleImage1 from "@/assets/images/exampleImage1.png";
 import exampleImage1Hover from "@/assets/images/exampleImage1-hover.png";
@@ -7,8 +6,6 @@ import exampleImage2 from "@/assets/images/exampleImage2.png";
 import exampleImage2Hover from "@/assets/images/exampleImage2-hover.png";
 import exampleImage3 from "@/assets/images/exampleImage3.png";
 import exampleImage3Hover from "@/assets/images/exampleImage3-hover.png";
-import exampleImage4 from "@/assets/images/exampleImage4.png";
-import exampleImage4Hover from "@/assets/images/exampleImage4-hover.png";
 
 export default function MobileExamples() {
   return (

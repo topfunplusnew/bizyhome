@@ -27,7 +27,7 @@ export default function HomeHead() {
     if (window.clarity && window.clarity.event) {
       window.clarity.event("page_load", { page: pathname });
     }
-  }, []);
+  }, [pathname]);
 
   const showInfo = () => {
     setisOpenUserInfo(true)

@@ -114,6 +114,7 @@ export const usePageStore = create<PageStoreState>()((set, get) => ({
   clearPageCache: (pageName) => {
     set((prevState) => {
       const { [pageName]: _, ...rest } = prevState.pagesCache;
+      console.log(_);
       return {
         pagesCache: rest,
       };

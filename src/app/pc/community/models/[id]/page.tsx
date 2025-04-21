@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { clientFetch } from '@/utils/clientFetch';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
 import HomeHead from "@/components/pc/models/homeHead";
 import HomeFoot from "@/components/pc/models/homeFoot";
 import React from 'react';
@@ -16,7 +15,6 @@ import playIcon from '@/assets/images/icon-model-play.svg';
 import downloadIcon from '@/assets/images/icon-model-download.svg';
 import starIcon from '@/assets/images/icon-model-star.svg';
 import likeIcon from '@/assets/images/icon-model-like.svg';
-import checkmarkIcon from '@/assets/images/icon-model-checkmark.svg';
 import copyIcon from '@/assets/images/icon-model-copy.svg';
 
 interface ModelVersion {
@@ -69,20 +67,21 @@ interface Model {
   updated_at: string;
 }
 
-export default function ModelDetailPage({ params }: { params: { id: string } }) {
-  const router = useRouter();
+interface PageProps {
+  params: Promise<{ id: string }>;
+}
+
+export default function ModelDetailPage({ params }: PageProps) {
   const { toast } = useToast()
-  const resolvedParams = React.use(params as any) as { id: string };
+  const resolvedParams = React.use(params);
   const { id } = resolvedParams;
   const [model, setModel] = useState<Model | null>(null);
   const [currentVersion, setCurrentVersion] = useState<ModelVersion | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<string>("");
   const [showAllTags, setShowAllTags] = useState(false);
-  const [downloadOpen, setDownloadOpen] = useState(false);
 
-  const fetchModelDetail = async () => {
+  const fetchModelDetail = useCallback(async () => {
     setLoading(true);
     const res = await clientFetch(`/community/models/${id}`);
     console.log(res.data.data);
@@ -92,50 +91,17 @@ export default function ModelDetailPage({ params }: { params: { id: string } }) 
       setActiveTab(res.data.data.versions[0].id);
     }
     setLoading(false);
-  };
+  }, [id]);
 
   useEffect(() => {
     fetchModelDetail();
-  }, [id]);
+  }, [fetchModelDetail]);
 
   const handleTabChange = (versionId: string) => {
     const version = model?.versions?.find(v => v.id === versionId);
     if (version) {
       setCurrentVersion(version);
       setActiveTab(versionId);
-    }
-  };
-
-  const handleLike = async () => {
-    if (!currentVersion) return;
-    await clientFetch(`/community/models/${currentVersion.id}/like`, {
-      method: 'POST',
-    });
-    setCurrentVersion(prev => prev ? {
-      ...prev,
-      liked: !prev.liked,
-      counter: {
-        ...prev.counter,
-        liked_count: prev.liked ? prev.counter.liked_count - 1 : prev.counter.liked_count + 1
-      }
-    } : null);
-    
-    // 更新整体模型的计数
-    if (model && model.versions) {
-      const newTotal = model.versions.reduce((sum, version) => {
-        if (version.id === currentVersion.id) {
-          return sum + (version.liked ? version.counter.liked_count - 1 : version.counter.liked_count + 1);
-        }
-        return sum + version.counter.liked_count;
-      }, 0);
-      
-      setModel(prev => prev ? {
-        ...prev,
-        counter: {
-          ...prev.counter,
-          liked_count: newTotal
-        }
-      } : null);
     }
   };
 
@@ -214,7 +180,8 @@ export default function ModelDetailPage({ params }: { params: { id: string } }) 
         className: "bg-green-500/60 text-white border-green-600",
         duration: 3000
       })
-    } catch (err) {
+    } catch (error) {
+      console.error('复制失败:', error);
       toast({
         title: "复制失败",
         className: "bg-red-500/60 text-white border-red-600",
@@ -260,8 +227,8 @@ export default function ModelDetailPage({ params }: { params: { id: string } }) 
     return <div className="p-4">加载中...</div>;
   }
 
-  if (error || !model) {
-    return <div className="p-4 text-red-500">{error || '模型不存在'}</div>;
+  if (!model) {
+    return <div className="p-4 text-red-500">模型不存在</div>;
   }
 
   return (
@@ -415,7 +382,6 @@ export default function ModelDetailPage({ params }: { params: { id: string } }) 
                 {currentVersion?.intro ? (
                   <div className="bg-[#353535] w-full prose prose-invert max-w-none">
                     <div className="markdown-content">
-                      {/* @ts-ignore */}
                       <ReactMarkdown rehypePlugins={[rehypeRaw]}>
                         {currentVersion.intro}
                       </ReactMarkdown>
@@ -463,7 +429,7 @@ export default function ModelDetailPage({ params }: { params: { id: string } }) 
                     }`}
                     onClick={handleFork}
                   >
-                    {currentVersion?.forked ? '取消复刻' : '复刻'}
+                    {currentVersion?.forked ? '取消收藏' : '收藏'}
                   </button>
                 </div>
               </div>

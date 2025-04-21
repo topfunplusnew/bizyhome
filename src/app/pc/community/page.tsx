@@ -3,7 +3,7 @@
 import HomeHead from "@/components/pc/models/homeHead";
 import MainContent from './MainContent';
 import Sidebar from './Sidebar';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 
 // 导入所需组件
 import { lazy, Suspense } from 'react';
@@ -14,7 +14,6 @@ const WorkflowsContent = lazy(() => import('./WorkflowsContent'));
 const Mine = lazy(() => import('./Mine'));
 
 export default function CommunityPage() {
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentPath = searchParams.get('path') || 'official';
 

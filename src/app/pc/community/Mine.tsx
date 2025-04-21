@@ -70,7 +70,6 @@ export default function Mine() {
   // 使用保存的状态初始化
   const [currentPage, setCurrentPage] = useState(cachedData?.currentPage || pageStates.my?.currentPage || 1);
   const [hasMore, setHasMore] = useState(cachedData?.hasMore !== undefined ? cachedData.hasMore : true);
-  const [activeTab, setActiveTab] = useState(cachedData?.activeTab || 'all');
   const containerRef = useRef<HTMLDivElement>(null);
   const [imageWidth, setImageWidth] = useState(300);
   const [gridCols, setGridCols] = useState(4);
@@ -112,6 +111,7 @@ export default function Mine() {
   // 组件挂载和卸载处理
   useEffect(() => {
     isComponentMounted.current = true;
+    const container = containerRef.current;
     
     // 添加beforeunload事件，确保页面刷新或关闭前保存状态
     const handleBeforeUnload = () => {
@@ -125,8 +125,8 @@ export default function Mine() {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       
       // 保存当前状态
-      if (currentPage > 0 && containerRef.current) {
-        const currentScrollPosition = containerRef.current.scrollTop;
+      if (currentPage > 0 && container) {
+        const currentScrollPosition = container.scrollTop;
         console.log('Mine - 组件卸载，保存滚动位置:', currentScrollPosition);
         
         updatePageState(pageName, { 
@@ -182,7 +182,7 @@ export default function Mine() {
     baseModelsLoadedRef.current = true;
   };
 
-  const fetchModels = useCallback(async (page = 1, tab = activeTab) => {
+  const fetchModels = useCallback(async (page = 1) => {
     if (loadingRef.current) {
       console.log('已有请求正在进行中，忽略此次请求');
       return;
@@ -196,7 +196,6 @@ export default function Mine() {
       setPageLoading(true);
     }
     
-    console.log(`开始加载第${page}页数据, tab: ${tab}, 当前loadingRef:`, loadingRef.current);
 
     // 使用安全的异步函数处理API请求
     const [error, res] = await safeAwait(clientFetch('/community/models/query', {
@@ -204,8 +203,7 @@ export default function Mine() {
       param: {
         mode: 'my',  // 使用"我的"模式获取内容
         current: page.toString(),
-        page_size: '28',
-        type: tab,  // 根据当前选中的标签获取不同类型的内容
+        page_size: '28'
       },
       body: {
         keyword,
@@ -274,13 +272,12 @@ export default function Mine() {
     setHasMore(newHasMore);
     updatePageCache(pageName, {
       hasMore: newHasMore,
-      currentPage: page,
-      activeTab: tab
+      currentPage: page
     });
     
     // 重置加载状态
     resetLoadingState();
-  }, [keyword, sort, activeTab, models, updatePageCache, pageName, setError]);
+  }, [keyword, sort, models, updatePageCache, pageName, setError]);
 
   // 初始加载数据
   useEffect(() => {
@@ -365,6 +362,7 @@ export default function Mine() {
 
   // 滚动加载更多
   useEffect(() => {
+    // 在 effect 内捕获当前 ref 值，避免在清理函数中使用可能变化的 ref 值
     const container = containerRef.current;
     if (!container) return;
 
@@ -376,7 +374,7 @@ export default function Mine() {
       
       const { scrollTop, scrollHeight, clientHeight } = container;
       
-      // 调整触发加载的条件：当距离底部200px时触发，而不是300px
+      // 调整触发加载的条件：当距离底部200px时触发
       if (scrollHeight - scrollTop - clientHeight <= 200) {
         console.log('触发加载更多，当前页:', currentPage, '滚动位置:', scrollTop, '容器高度:', clientHeight, '内容总高度:', scrollHeight);
         const nextPage = currentPage + 1;
@@ -384,11 +382,14 @@ export default function Mine() {
         updatePageState(pageName, { currentPage: nextPage });
         fetchModels(nextPage);
       }
-    }, 100); // 减少防抖时间，从200ms改为100ms，使触发更灵敏
+    }, 100);
 
     container.addEventListener('scroll', handleScroll);
-    return () => container.removeEventListener('scroll', handleScroll);
-  }, [loading, pageLoading, hasMore, currentPage, updatePageState, fetchModels, saveStateToCache]);
+    // 清理函数使用捕获的 container 变量，而不是直接访问 containerRef.current
+    return () => {
+      container.removeEventListener('scroll', handleScroll);
+    };
+  }, [loading, pageLoading, hasMore, currentPage, updatePageState, fetchModels, saveStateToCache, pageName]);
 
   // 响应式布局处理
   useEffect(() => {
@@ -453,40 +454,6 @@ export default function Mine() {
 
   return (
     <div className="p-4 pr-0 h-full box-border flex flex-col overflow-hidden relative">
-      {/* 添加调试面板 - 仅在开发环境中显示 */}
-      {/* {process.env.NODE_ENV === 'development' && (
-        <div className="mb-2 p-2 bg-gray-800 rounded text-xs text-white">
-          <div><span className="font-bold">调试信息:</span> 当前页: {currentPage}, 是否有更多: {hasMore ? '是' : '否'}, 加载中: {loading ? '是' : '否'}, 页面加载中: {pageLoading ? '是' : '否'}, 当前Tab: {activeTab}</div>
-          <div className="mt-1 flex gap-2">
-            <button 
-              className="px-2 py-1 bg-blue-600 rounded text-white text-xs"
-              onClick={() => {
-                const nextPage = currentPage + 1;
-                console.log('手动加载更多，页码:', nextPage);
-                setCurrentPage(nextPage);
-                updatePageState(pageName, { currentPage: nextPage });
-                fetchModels(nextPage);
-              }}
-            >
-              手动加载下一页
-            </button>
-            <button 
-              className="px-2 py-1 bg-green-600 rounded text-white text-xs"
-              onClick={() => {
-                console.log('模拟滚动触发');
-                const container = containerRef.current;
-                if (container) {
-                  const { scrollHeight, clientHeight } = container;
-                  // 模拟滚动到底部
-                  container.scrollTop = scrollHeight - clientHeight - 100;
-                }
-              }}
-            >
-              模拟滚动到底部
-            </button>
-          </div>
-        </div>
-      )} */}
       
       {pageLoading && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">

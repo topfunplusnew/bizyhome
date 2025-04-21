@@ -58,31 +58,3 @@ export async function GET(request: NextRequest) {
     }, { status: 500 });
   }
 }
-
-/**
- * 创建错误响应
- */
-function createErrorResponse(message: string, status: number, clearCookies: boolean = false) {
-  const response = NextResponse.json(
-    { success: false, message },
-    { status }
-  );
-  
-  // 如果需要，清除所有认证相关Cookie
-  if (clearCookies) {
-    const cookieOptions = {
-      httpOnly: true,
-      path: '/',
-      maxAge: 0,
-      sameSite: 'lax' as const
-    };
-    
-    ['session', 'auth_token', 'bearer_token', 'token'].forEach(name => {
-      response.cookies.set(name, '', cookieOptions);
-    });
-    
-    console.log('已清除所有会话Cookie');
-  }
-  
-  return response;
-} 

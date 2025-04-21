@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { apiClient } from '@/lib/apiClient'
 
 export async function DELETE(
-  req: NextRequest,
-  { params }: any
+  req: NextRequest
 ) {
   const startTime = Date.now();
   const traceId = crypto.randomUUID();
@@ -59,8 +58,7 @@ export async function DELETE(
 }
 
 export async function POST(
-  req: NextRequest,
-  { params }: any
+  req: NextRequest
 ) {
   const startTime = Date.now();
   const traceId = crypto.randomUUID();

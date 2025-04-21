@@ -111,7 +111,7 @@ export default function QuickStartContent() {
   // 组件挂载和卸载处理
   useEffect(() => {
     isComponentMounted.current = true;
-    
+    const container = containerRef.current;
     // 添加beforeunload事件，确保页面刷新或关闭前保存状态
     const handleBeforeUnload = () => {
       saveStateToCache();
@@ -124,8 +124,8 @@ export default function QuickStartContent() {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       
       // 保存当前状态
-      if (currentPage > 0 && containerRef.current) {
-        const currentScrollPosition = containerRef.current.scrollTop;
+      if (currentPage > 0 && container) {
+        const currentScrollPosition = container.scrollTop;
         console.log('QuickStart - 组件卸载，保存滚动位置:', currentScrollPosition);
         
         updatePageState(pageName, { 
@@ -363,6 +363,7 @@ export default function QuickStartContent() {
 
   // 滚动加载更多
   useEffect(() => {
+    // 在 effect 内捕获当前 ref 值，避免在清理函数中使用可能变化的 ref 值
     const container = containerRef.current;
     if (!container) return;
 
@@ -374,7 +375,7 @@ export default function QuickStartContent() {
       
       const { scrollTop, scrollHeight, clientHeight } = container;
       
-      // 调整触发加载的条件：当距离底部200px时触发，而不是300px
+      // 调整触发加载的条件：当距离底部200px时触发
       if (scrollHeight - scrollTop - clientHeight <= 200) {
         console.log('触发加载更多，当前页:', currentPage, '滚动位置:', scrollTop, '容器高度:', clientHeight, '内容总高度:', scrollHeight);
         const nextPage = currentPage + 1;
@@ -382,11 +383,14 @@ export default function QuickStartContent() {
         updatePageState(pageName, { currentPage: nextPage });
         fetchModels(nextPage);
       }
-    }, 100); // 减少防抖时间，从200ms改为100ms，使触发更灵敏
+    }, 100);
 
     container.addEventListener('scroll', handleScroll);
-    return () => container.removeEventListener('scroll', handleScroll);
-  }, [loading, pageLoading, hasMore, currentPage, updatePageState, fetchModels, saveStateToCache]);
+    // 清理函数使用捕获的 container 变量，而不是直接访问 containerRef.current
+    return () => {
+      container.removeEventListener('scroll', handleScroll);
+    };
+  }, [loading, pageLoading, hasMore, currentPage, updatePageState, fetchModels, saveStateToCache, pageName]);
 
   // 响应式布局处理
   useEffect(() => {

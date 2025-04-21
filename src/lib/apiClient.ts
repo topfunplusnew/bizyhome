@@ -165,7 +165,9 @@ class APIClient {
   }
 
   setApiKey(apiKey: string): void {
-    apiKey && (this.ClientApiKey = apiKey.replace('Bearer ', ''));
+    if (apiKey) {
+      this.ClientApiKey = apiKey.replace('Bearer ', '')
+    }
   }
 
   // 用户信息

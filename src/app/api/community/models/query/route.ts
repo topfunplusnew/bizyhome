@@ -27,7 +27,6 @@ export async function POST(request: Request) {
       base_models = [],
       sort = ''
     } = body
-    console.log('model_types------------------->', model_types)
     // 路由处理逻辑
     let result
     switch (mode) {

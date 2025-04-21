@@ -6,7 +6,7 @@ import logo from '@/assets/images/logo.png';
 // import appIcon4 from '@/assets/images/app-icon4.svg';
 // import appIcon5 from '@/assets/images/app-icon5.svg';
 import codeIcon from '@/assets/images/code.png';
-import footIcon from '@/assets/images/foot-icon.png';
+// import footIcon from '@/assets/images/foot-icon.png';
 
 export default function HomeFoot() {
   return (

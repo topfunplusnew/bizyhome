@@ -34,7 +34,7 @@ export default function ParticleEffect({ text = "BizyAir" }: ParticleEffectProps
     const headline = headlineRef.current;
     let particles: ParticleType[] = [];
     let amount = 0;
-    let mouse = { x: -9999, y: -9999 };
+    const mouse = { x: -9999, y: -9999 };
     const radius = 1;
     const colors = [
       "rgba(124,58,237,1)", // 粒子颜色在这里修改rgb格式
@@ -73,9 +73,9 @@ export default function ParticleEffect({ text = "BizyAir" }: ParticleEffectProps
       ctx!.beginPath();
       ctx!.arc(this.x, this.y, this.r, Math.PI * 2, 0);
       ctx!.fill();
-      var a = this.x - mouse.x;
-      var b = this.y - mouse.y;
-      var distance = Math.sqrt(a * a + b * b);
+      const a = this.x - mouse.x;
+      const b = this.y - mouse.y;
+      const distance = Math.sqrt(a * a + b * b);
       if (distance < (radius * 75)) {
         this.accX = (this.x - mouse.x) / 100;
         this.accY = (this.y - mouse.y) / 100;
@@ -122,8 +122,8 @@ export default function ParticleEffect({ text = "BizyAir" }: ParticleEffectProps
       ctx!.globalCompositeOperation = "screen";
       
       particles = [];
-      for (var i = 0; i < ww; i += Math.round(ww / 200)) {
-        for (var j = 0; j < wh; j += Math.round(ww / 200)) {
+      for (let i = 0; i < ww; i += Math.round(ww / 200)) {
+        for (let j = 0; j < wh; j += Math.round(ww / 200)) {
           if (data[((i + j * ww) * 4) + 3] > 200) {
             particles.push(new (Particle as any)(i, j) as ParticleType);
           }
@@ -134,7 +134,7 @@ export default function ParticleEffect({ text = "BizyAir" }: ParticleEffectProps
 
     function render() {
       ctx!.clearRect(0, 0, canvas.width, canvas.height);
-      for (var i = 0; i < amount; i++) {
+      for (let i = 0; i < amount; i++) {
         particles[i].render();
       }
       requestAnimationFrame(render);

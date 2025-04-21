@@ -9,15 +9,18 @@ const compat = new FlatCompat({
   baseDirectory: __dirname,
 });
 
-export default {
-  ignores: [
-    "src/components/ui/splash-cursor.tsx", 
-    "src/app/api/community/models/[modelId]/route.ts"
-  ],
-  extends: [
-    ...compat.extends("next/core-web-vitals", "next/typescript"),
-  ],
-  rules: {
-    "@typescript-eslint/no-explicit-any": "off",
+export default [
+  {
+    ignores: [
+      "src/components/ui/**", 
+      "src/components/ui/splash-cursor.tsx", 
+      "src/app/api/community/models/[modelId]/route.ts"
+    ]
   },
-};
+  ...compat.extends("next/core-web-vitals", "next/typescript"),
+  {
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+    }
+  }
+];

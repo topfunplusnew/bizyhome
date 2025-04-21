@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import Image from "next/image";
 import { SparklesCore } from "@/components/ui/sparkles";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/utils/utils";
@@ -34,13 +35,13 @@ export const Compare = ({
 
   const sliderRef = useRef<HTMLDivElement>(null);
 
-  const [isMouseOver, setIsMouseOver] = useState(false);
+  const [_isMouseOver, setIsMouseOver] = useState(false);
 
   const autoplayRef = useRef<NodeJS.Timeout | null>(null);
 
   const startAutoplay = useCallback(() => {
     if (!autoplay) return;
-
+    console.log(_isMouseOver);
     const startTime = Date.now();
     const animate = () => {
       const elapsedTime = Date.now() - startTime;
@@ -53,7 +54,7 @@ export const Compare = ({
     };
 
     animate();
-  }, [autoplay, autoplayDuration]);
+  }, [autoplay, autoplayDuration, _isMouseOver]);
 
   const stopAutoplay = useCallback(() => {
     if (autoplayRef.current) {
@@ -84,7 +85,8 @@ export const Compare = ({
   }
 
   const handleStart = useCallback(
-    (clientX: number) => {
+    (clientPosition: number) => {
+      console.log('handleStart', clientPosition);
       if (slideMode === "drag") {
         setIsDragging(true);
       }
@@ -206,9 +208,11 @@ export const Compare = ({
               }}
               transition={{ duration: 0 }}
             >
-              <img
+              <Image
                 alt="first image"
                 src={firstImage}
+                width={400}
+                height={400}
                 className={cn(
                   "absolute inset-0  z-20 rounded-2xl flex-shrink-0 w-full h-full select-none",
                   firstImageClassName

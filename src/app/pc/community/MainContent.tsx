@@ -112,6 +112,8 @@ export default function MainContent() {
   useEffect(() => {
     isComponentMounted.current = true;
     
+    const container = containerRef.current;
+    
     // 添加beforeunload事件，确保页面刷新或关闭前保存状态
     const handleBeforeUnload = () => {
       saveStateToCache();
@@ -122,10 +124,9 @@ export default function MainContent() {
     return () => {
       isComponentMounted.current = false;
       window.removeEventListener('beforeunload', handleBeforeUnload);
-      
       // 保存当前状态
-      if (currentPage > 0 && containerRef.current) {
-        const currentScrollPosition = containerRef.current.scrollTop;
+      if (currentPage > 0 && container) {
+        const currentScrollPosition = container.scrollTop;
         console.log('MainContent - 组件卸载，保存滚动位置:', currentScrollPosition);
         
         updatePageState(pageName, { 
@@ -363,6 +364,7 @@ export default function MainContent() {
 
   // 滚动加载更多
   useEffect(() => {
+    // 在 effect 内捕获当前 ref 值
     const container = containerRef.current;
     if (!container) return;
 
@@ -372,6 +374,7 @@ export default function MainContent() {
       // 定期保存滚动位置
       saveStateToCache();
       
+      // 直接使用上面捕获的 container 变量
       const { scrollTop, scrollHeight, clientHeight } = container;
       
       // 调整触发加载的条件：当距离底部200px时触发，而不是300px
@@ -385,8 +388,12 @@ export default function MainContent() {
     }, 100); // 减少防抖时间，从200ms改为100ms，使触发更灵敏
 
     container.addEventListener('scroll', handleScroll);
-    return () => container.removeEventListener('scroll', handleScroll);
-  }, [loading, pageLoading, hasMore, currentPage, updatePageState, fetchModels, saveStateToCache]);
+    
+    // 清理函数使用捕获的 container 变量，而不是直接访问 containerRef.current
+    return () => {
+      container.removeEventListener('scroll', handleScroll);
+    };
+  }, [loading, pageLoading, hasMore, currentPage, updatePageState, fetchModels, saveStateToCache, pageName]);
 
   // 响应式布局处理
   useEffect(() => {

@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useRouter } from 'next/navigation';
 import logo from '@/assets/images/logo.png';
 import { useEffect, useState } from 'react';
-import Cookies from 'js-cookie';
+// import Cookies from 'js-cookie';
 import { usePathname } from 'next/navigation';
 import { IconMenu2 } from '@tabler/icons-react';
 
@@ -16,12 +16,12 @@ declare global {
 export default function HomeHead() {
   const router = useRouter();
   const pathname = usePathname();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  // const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
-    const authToken = Cookies.get('auth_token');
-    setIsAuthenticated(!!authToken);
+    // const authToken = Cookies.get('auth_token');
+    // setIsAuthenticated(!!authToken);
     if (window.clarity && window.clarity.event) {
       window.clarity.event("page_load", { page: pathname });
     }

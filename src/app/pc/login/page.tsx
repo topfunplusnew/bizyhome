@@ -52,7 +52,7 @@ export default function LoginPage() {
       showErrorToast('请先同意用户协议和隐私协议');
       return
     }
-    isCheckedKeep
+    const keepLoginDays = isCheckedKeep ? 30 : 1;
     const clientId = 'SFIW4myD4HvRT9u9HF12hk';
     const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
     const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}`;
@@ -61,7 +61,7 @@ export default function LoginPage() {
       if (event.data.length > 0 && event.data[0]['secretKey'] !== undefined) {
         const authToken = encrypt(event.data[0]['secretKey']);
         Cookies.set('auth_token', authToken as string, {
-          expires: 30,
+          expires: keepLoginDays,
           Secure: false
         });
         

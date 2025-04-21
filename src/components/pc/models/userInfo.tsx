@@ -2,6 +2,7 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 
 interface UserInfoDialogProps {
   open: boolean;
@@ -23,8 +24,10 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
           <DialogTitle className="hidden">User Info</DialogTitle>
         </DialogHeader>
         <div className="flex gap-4 items-center pr-4 w-full box-border">
-          <img
+          <Image
             className="avatar"
+            width={40}
+            height={40}
             src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp"
             alt="User Avatar"
           />
@@ -40,8 +43,10 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
         </div>
         <div className="flex flex-col gap-3 p-2 pb-0 mt-4 rounded-lg bg-gradient-to-r from-[#FFF3E2] via-[#FCEACF] to-[#FFDBA6]">
           <div className="flex items-center gap-2 text-[#1F2937]">
-            <img
+            <Image
               className="w-6 h-6"
+              width={24}
+              height={24}
               src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250310/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
               alt="Coin Icon"
             />
@@ -59,8 +64,10 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
             <div className="flex justify-between w-full text-[#1F2937]">
               <div>
                 <span className="flex items-center gap-1 text-sm font-medium">
-                  <img
+                  <Image
                     className="w-6 h-6"
+                    width={24}
+                    height={24}
                     src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250310/FLrDPYmbuUnXSygQF1iePicnQwbPSWXD.webp"
                     alt="Silver Coin Icon"
                   />
@@ -75,8 +82,10 @@ const UserInfoDialog = ({ open, onOpenChange }: UserInfoDialogProps) => {
               </div>
               <div>
                 <span className="flex items-center gap-1 text-sm font-medium">
-                  <img
+                  <Image
                     className="w-6 h-6"
+                    width={24}
+                    height={24}
                     src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250310/AdLFMb6DyYnpsJArdSpbPz8P7SzMFw3u.webp"
                     alt="Gold Coin Icon"
                   />

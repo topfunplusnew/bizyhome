@@ -11,7 +11,7 @@ import borderLine from '@/assets/images/border-line.png';
 import { Suspense, useState, useEffect, useRef } from 'react';
 
 // 创建一个包装组件来处理缓存
-const CachedContent = ({ path, children }: { path: string, children: React.ReactNode }) => {
+const CachedContent = ({ children }: { path: string, children: React.ReactNode }) => {
   return (
     <Suspense fallback={<div>Loading...</div>}>
       {children}
@@ -22,7 +22,6 @@ const CachedContent = ({ path, children }: { path: string, children: React.React
 // 记录当前挂载的组件实例，以便在路径变化时强制卸载
 const ActiveComponent = ({ 
   type, 
-  path, 
   forceKey
 }: { 
   type: 'official' | 'publicity' | 'models' | 'my',
