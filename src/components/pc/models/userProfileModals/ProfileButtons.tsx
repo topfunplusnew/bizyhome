@@ -10,11 +10,11 @@ interface ProfileButtonsProps {
 
 const ProfileButtons: React.FC<ProfileButtonsProps> = ({ onButtonClick }) => {
   return (
-    <div className="flex justify-between gap-2 mt-2">
+    <div className="grid grid-cols-2 gap-2 mt-3 mx-2">
       {/* 我的钱包 */}
       <button
         onClick={() => onButtonClick('wallet')}
-        className="flex-1 flex items-center justify-center h-[45px] rounded-lg bg-[#222] hover:bg-slate-800 transition-colors"
+        className="flex items-center justify-center h-[45px] rounded-lg bg-[#222] hover:bg-slate-800 transition-colors"
       >
         <svg className="w-4 h-4 mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <rect x="2" y="5" width="20" height="14" rx="2" />
@@ -27,7 +27,7 @@ const ProfileButtons: React.FC<ProfileButtonsProps> = ({ onButtonClick }) => {
       {/* 充值记录 */}
       <button
         onClick={() => onButtonClick('topupHistory')}
-        className="flex-1 flex items-center justify-center h-[45px] rounded-lg bg-[#222] hover:bg-slate-800 transition-colors"
+        className="flex items-center justify-center h-[45px] rounded-lg bg-[#222] hover:bg-slate-800 transition-colors"
       >
         <svg className="w-4 h-4 mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 8v4l3 3" />
@@ -39,7 +39,7 @@ const ProfileButtons: React.FC<ProfileButtonsProps> = ({ onButtonClick }) => {
       {/* 消费账单 */}
       <button
         onClick={() => onButtonClick('billHistory')}
-        className="flex-1 flex items-center justify-center h-[45px] rounded-lg bg-[#222] hover:bg-slate-800 transition-colors"
+        className="flex items-center justify-center h-[45px] rounded-lg bg-[#222] hover:bg-slate-800 transition-colors"
       >
         <svg className="w-4 h-4 mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -51,7 +51,16 @@ const ProfileButtons: React.FC<ProfileButtonsProps> = ({ onButtonClick }) => {
         <span className="text-xs">消费账单</span>
       </button>
       
- 
+      {/* API密钥 */}
+      <button
+        onClick={() => onButtonClick('apiKey')}
+        className="flex items-center justify-center h-[45px] rounded-lg bg-[#222] hover:bg-slate-800 transition-colors"
+      >
+        <svg className="w-4 h-4 mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+        </svg>
+        <span className="text-xs">API密钥</span>
+      </button>
     </div>
   );
 };

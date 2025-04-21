@@ -5,10 +5,9 @@ import { isStringValid } from "../utils/utils";
 import { decrypt } from "../lib/decode"
 import { whiteUrls } from "./whiteList"
 // 环境变量配置
+const BIZYAIR_Y_SERVER_ADDRESS = process.env.NEXT_PUBLIC_API_BASE_URL_Y || "http://localhost:3000/api";
 const BIZYAIR_SERVER_ADDRESS = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api";
-const BIZYAIR_X_SERVER_ADDRESS = process.env.NEXT_PUBLIC_API_BASE_URL_X || "http://localhost:3000/api";
-// console.log("API基础URL:", BIZYAIR_SERVER_ADDRESS); 
-// console.log("用户API基础URL:", BIZYAIR_X_SERVER_ADDRESS);
+
 const BIZYAIR_PRODUCTION_TEST = process.env.NEXT_PUBLIC_BIZYAIR_PRODUCTION_TEST;
 const CLIENT_VERSION = process.env.NEXT_PUBLIC_CLIENT_VERSION || "1.0.0";
 
@@ -179,34 +178,34 @@ class APIClient {
   
   // 用户信息
   async userInfo(): Promise<ApiResponse<{ data: any }>> {
-    const url = `${BIZYAIR_X_SERVER_ADDRESS}/user/info`;
+    const url = `${BIZYAIR_SERVER_ADDRESS}/user/info`;
     return this.doGet(url);
   }
 
   // 获取用户元数据
   async getUserMetadata(): Promise<ApiResponse<{ data: any }>> {
-    const url = `${BIZYAIR_X_SERVER_ADDRESS}/user/metadata`;
+    const url = `${BIZYAIR_SERVER_ADDRESS}/user/metadata`;
     return this.doGet(url);
   }
   async updateUserMetadata(params: any) {
-    const url = `${BIZYAIR_X_SERVER_ADDRESS}/user/metadata`;
+    const url = `${BIZYAIR_SERVER_ADDRESS}/user/metadata`;
     return this.doPut(url, params);
   }
   // 获取钱包信息
   async getWallet(): Promise<ApiResponse<{ data: any }>> {
-    const url = `${BIZYAIR_SERVER_ADDRESS}/wallet`;
+    const url = `${BIZYAIR_Y_SERVER_ADDRESS}/wallet`;
     return this.doGet(url);
   }
 
   // 获取BZ币列表
   async getCoins(params: any): Promise<ApiResponse<{ data: any }>> {
-    const url = `${BIZYAIR_SERVER_ADDRESS}/coins`;
+    const url = `${BIZYAIR_Y_SERVER_ADDRESS}/coins`;
     return this.doGet(url, params);
   }
 //--------------------------------充值相关
   // 获取充值产品列表
   async getProducts(): Promise<ApiResponse<{ data: any }>> {
-    const url = `${BIZYAIR_SERVER_ADDRESS}/products`;
+    const url = `${BIZYAIR_Y_SERVER_ADDRESS}/products`;
     
     return this.doGet(url);
   }
@@ -217,7 +216,7 @@ class APIClient {
     expire_at: string;
     order_no: string;
   }>> {
-    const url = `${BIZYAIR_SERVER_ADDRESS}/pay/product/${productId}`;
+    const url = `${BIZYAIR_Y_SERVER_ADDRESS}/pay/product/${productId}`;
     const payload = { product_id: productId, platform: paymentMethod };
     return this.doPost(url, payload);
   }
@@ -227,7 +226,7 @@ class APIClient {
     status: string;
     order_no: string;
   }>> {
-    const url = `${BIZYAIR_SERVER_ADDRESS}/pay/orders/${orderNo}`;
+    const url = `${BIZYAIR_Y_SERVER_ADDRESS}/pay/orders/${orderNo}`;
     return this.doGet(url);
   }
 
@@ -236,14 +235,14 @@ class APIClient {
     total: number;
     list: any[]
   }>> {
-    let url = `${BIZYAIR_SERVER_ADDRESS}/pay/page?current=${current}&page_size=${pageSize}`;
+    let url = `${BIZYAIR_Y_SERVER_ADDRESS}/pay/page?current=${current}&page_size=${pageSize}`;
     if (status) {
       url += `&status=${status}`;
     }
     return this.doGet(url);
   }
   async cancelOrder(orderNo: string): Promise<ApiResponse<{ data: any }>> {
-    const url = `${BIZYAIR_SERVER_ADDRESS}/pay/orders/${orderNo}`;
+    const url = `${BIZYAIR_Y_SERVER_ADDRESS}/pay/orders/${orderNo}`;
     return this.doDelete(url);
   }
 
@@ -251,8 +250,34 @@ class APIClient {
 
   // 登出
   async logout(): Promise<ApiResponse<{ data: any }>> {
-    const url = `${BIZYAIR_X_SERVER_ADDRESS}/user/logout`;
+    const url = `${BIZYAIR_SERVER_ADDRESS}/user/logout`;
     return this.doPost(url);
+  }
+
+  // 获取API密钥列表
+  async getApiKeys(current: number = 1, pageSize: number = 10): Promise<ApiResponse<{
+    total: number;
+    list: ApiKey[]
+  }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/api_key`;
+    const params = { current, page_size: pageSize };
+    return this.doGet(url, params);
+  }
+  
+  // 创建新的API密钥
+  async createApiKey(description: string): Promise<ApiResponse<{
+    key: string;
+    id: string;
+  }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/api_key`;
+    const payload = { description };
+    return this.doPost(url, payload);
+  }
+  
+  // 删除API密钥
+  async deleteApiKey(id: string): Promise<ApiResponse<{ success: boolean }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/api_key/${id}`;
+    return this.doDelete(url);
   }
 
   // 设置API Key
@@ -468,7 +493,7 @@ class APIClient {
 
   // 获取年度消费账单
   async getYearCost(year: string, apiKey?: string): Promise<ApiResponse<{ data: any }>> {
-    const url = `${BIZYAIR_SERVER_ADDRESS}/invoices/year_cost`;
+    const url = `${BIZYAIR_Y_SERVER_ADDRESS}/invoices/year_cost`;
     const params: Record<string, any> = { year };
     if (apiKey) {
       params['api_key'] = apiKey;
@@ -479,7 +504,7 @@ class APIClient {
 
   // 获取月度消费账单
   async getMonthCost(month: string, apiKey?: any): Promise<ApiResponse<{ data: any }>> {
-    const url = `${BIZYAIR_SERVER_ADDRESS}/invoices/month_cost`;
+    const url = `${BIZYAIR_Y_SERVER_ADDRESS}/invoices/month_cost`;
     const params: Record<string, any> = { month };
     if (apiKey) {
       params['api_key'] = apiKey;
