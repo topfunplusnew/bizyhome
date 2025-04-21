@@ -163,8 +163,8 @@ export default function BillHistoryPage() {
       const response = await clientHttpApi.get('/api/user/invoices/day_cost', params);
       
       if (response?.data?.by_time_results) {
-        setDailyBillList(response.data.by_time_results);
-        setTotalCount(response.data.by_time_results.length);
+        setDailyBillList(response.data?.by_time_results);
+        setTotalCount(response.data?.by_time_results?.length);
       } 
     } catch (error) {
       console.error('获取日度账单数据失败:', error);

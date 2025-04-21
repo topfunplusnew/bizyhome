@@ -20,7 +20,6 @@ export default function HomeHead() {
   const router = useRouter();
   const pathname = usePathname();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isOpenUserInfo, setisOpenUserInfo] = useState(false);
   const [isShowCurser, setIsShowCurser] = useState(false);
 
   useEffect(() => {
@@ -30,18 +29,6 @@ export default function HomeHead() {
       window.clarity.event("page_load", { page: pathname });
     }
   }, [pathname]);
-
-  const showInfo = () => {
-    setisOpenUserInfo(true)
-  };
-  // const { user } = useUser();
-// console.log(user,'user');
-
-  const perceptionTest = (bool: boolean) => {
-    const authToken = Cookies.get('auth_token');
-    setIsAuthenticated(!!authToken);
-    setisOpenUserInfo(bool)
-  }
 
   return (
     <div>
@@ -62,7 +49,17 @@ export default function HomeHead() {
         <div className="flex items-center gap-8">
           {/* <Image src={mdiLightBell} alt="" width={16} height={16} /> */}
           {isAuthenticated ? (
-            <Image onClick={showInfo} className="cursor-pointer" src={avatar} alt="" width={32} height={32} />
+            <UserInfoDialog 
+              triggerElement={
+                <Image 
+                  className="cursor-pointer rounded-full" 
+                  src={avatar} 
+                  alt="用户头像" 
+                  width={32} 
+                  height={32} 
+                />
+              } 
+            />
           ) : (
             <div onClick={() => router.push('/login')} className="h-12 px-8 py-2 rounded-[30px] border border-slate-800 justify-center items-center gap-2 inline-flex">
               <div className="text-slate-300 text-sm leading-tight cursor-pointer">立即登录</div>
@@ -70,7 +67,6 @@ export default function HomeHead() {
             </div>
           )}
         </div>
-        <UserInfoDialog open={isOpenUserInfo} onOpenChange={(open: boolean) => perceptionTest(open)} />
       </div>
     </div>
   );

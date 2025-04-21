@@ -79,11 +79,11 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
       const data = await clientHttpApi.get('/api/user/invoices/recent_cost', params);
       console.log(data.data?.data?.prompt_results,'最近消费账单的数组');
 
-      const fullDataList = data.data?.data?.prompt_results;
+      const fullDataList = data.data?.data?.prompt_results || [];
       console.log(fullDataList,'fullDataList');
       
-      // 设置总数量
-      setTotalCount(fullDataList.length);
+      // 设置总数量并添加空值检查
+      setTotalCount(fullDataList?.length || 0);
       
       // 根据当前页码和每页数量计算要显示的数据
       const startIndex = (currentPage - 1) * pageSize;
@@ -97,6 +97,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
       setError(err instanceof Error ? err : new Error('获取数据失败'));
       setRecentBillList([]);
       setFullRecentBillList([]);
+      setTotalCount(0);
     } finally {
       setLoading(false);
     }
@@ -114,13 +115,16 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
         params.api_key = apiKey;
       }
       const response = await clientHttpApi.get('/api/user/invoices/year_cost', params);
-      console.log(response.data.by_time_results,'年度账单数据');
-      setYearlyBillList(response.data?.by_time_results || []);
-      setTotalCount((response.data?.by_time_results || []).length);
+      console.log(response.data?.by_time_results,'年度账单数据');
+      
+      const yearData = response.data?.by_time_results || [];
+      setYearlyBillList(yearData);
+      setTotalCount(yearData?.length || 0);
     } catch (err) {
       console.error('获取年度账单数据失败:', err);
       setError(err instanceof Error ? err : new Error('获取数据失败'));
       setYearlyBillList([]);
+      setTotalCount(0);
     } finally {
       setLoading(false);
     }
@@ -145,13 +149,16 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
       }
       
       const response = await clientHttpApi.get('/api/user/invoices/month_cost', params);
-      console.log('月度账单数据-----------', response.data.by_time_results);
-      setMonthlyBillList(response.data?.by_time_results || []);
-      setTotalCount((response.data?.by_time_results || []).length);
+      console.log('月度账单数据-----------', response.data?.by_time_results);
+      
+      const monthData = response.data?.by_time_results || [];
+      setMonthlyBillList(monthData);
+      setTotalCount(monthData?.length || 0);
     } catch (err) {
       console.error('获取月度账单数据失败:', err);
       setError(err instanceof Error ? err : new Error('获取数据失败'));
       setMonthlyBillList([]);
+      setTotalCount(0);
     } finally {
       setLoading(false);
     }
@@ -173,15 +180,16 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
         params.api_key = apiKey;
       }
       const response = await clientHttpApi.get('/api/user/invoices/day_cost', params);
-      console.log('日度账单数据:', response.data.by_time_results);
-      const dayData = response.data?.by_time_results;
+      console.log('日度账单数据:', response.data?.by_time_results);
+      const dayData = response.data?.by_time_results || [];
   
       setDailyBillList(dayData);
-      setTotalCount(dayData.length);
+      setTotalCount(dayData?.length || 0);
     } catch (err) {
       console.error('获取日度账单数据失败:', err);
       setError(err instanceof Error ? err : new Error('获取数据失败'));
       setDailyBillList([]);
+      setTotalCount(0);
     } finally {
       setLoading(false);
     }
@@ -248,8 +256,9 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
     if (activeTab === 'yearly') {
       fetchData();
     } else {
-      if (!Array.isArray(fullRecentBillList)) {
-        console.error('fullRecentBillList不是数组:', fullRecentBillList);
+      if (!Array.isArray(fullRecentBillList) || !fullRecentBillList) {
+        console.error('fullRecentBillList不是数组或为空:', fullRecentBillList);
+        setRecentBillList([]);
         return;
       }
       
