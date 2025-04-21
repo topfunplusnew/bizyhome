@@ -6,6 +6,9 @@ import { decrypt } from "../lib/decode"
 import { whiteUrls } from "./whiteList"
 // 环境变量配置
 const BIZYAIR_SERVER_ADDRESS = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api";
+const BIZYAIR_X_SERVER_ADDRESS = process.env.NEXT_PUBLIC_API_BASE_URL_X || "http://localhost:3000/api";
+// console.log("API基础URL:", BIZYAIR_SERVER_ADDRESS); 
+// console.log("用户API基础URL:", BIZYAIR_X_SERVER_ADDRESS);
 const BIZYAIR_PRODUCTION_TEST = process.env.NEXT_PUBLIC_BIZYAIR_PRODUCTION_TEST;
 const CLIENT_VERSION = process.env.NEXT_PUBLIC_CLIENT_VERSION || "1.0.0";
 
@@ -74,6 +77,7 @@ class APIClient {
 
   // 通用 GET 请求
   private async doGet<T>(url: string, params?: Record<string, any>): Promise<ApiResponse<T>> {
+  
     try {
       const auth = this.authHeader(url);
       if ("error" in auth) {
@@ -98,6 +102,7 @@ class APIClient {
         return { success: false, ...auth.error };
       }
 
+
       const response: AxiosResponse<T> = await axios.post(url, data, {
         headers: auth.headers,
       });
@@ -116,6 +121,7 @@ class APIClient {
         return { success: false, ...auth.error };
       }
 
+
       const response: AxiosResponse<T> = await axios.put(url, data, {
         headers: auth.headers,
       });
@@ -133,6 +139,7 @@ class APIClient {
       if ("error" in auth) {
         return { success: false, ...auth.error };
       }
+
 
       const response: AxiosResponse<T> = await axios.delete(url, {
         headers: auth.headers,
@@ -169,12 +176,98 @@ class APIClient {
       this.ClientApiKey = apiKey.replace('Bearer ', '')
     }
   }
-
+  
   // 用户信息
   async userInfo(): Promise<ApiResponse<{ data: any }>> {
-    const url = `${BIZYAIR_SERVER_ADDRESS}/user/info`;
+    const url = `${BIZYAIR_X_SERVER_ADDRESS}/user/info`;
     return this.doGet(url);
   }
+
+  // 获取用户元数据
+  async getUserMetadata(): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_X_SERVER_ADDRESS}/user/metadata`;
+    return this.doGet(url);
+  }
+  async updateUserMetadata(params: any) {
+    const url = `${BIZYAIR_X_SERVER_ADDRESS}/user/metadata`;
+    return this.doPut(url, params);
+  }
+  // 获取钱包信息
+  async getWallet(): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/wallet`;
+    return this.doGet(url);
+  }
+
+  // 获取BZ币列表
+  async getCoins(params: any): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/coins`;
+    return this.doGet(url, params);
+  }
+//--------------------------------充值相关
+  // 获取充值产品列表
+  async getProducts(): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/products`;
+    
+    return this.doGet(url);
+  }
+
+  // 支付产品
+  async payProduct(productId: string, paymentMethod: string): Promise<ApiResponse<{ 
+    code_url: string;
+    expire_at: string;
+    order_no: string;
+  }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/pay/product/${productId}`;
+    const payload = { product_id: productId, platform: paymentMethod };
+    return this.doPost(url, payload);
+  }
+
+  // 检查订单状态
+  async checkOrderStatus(orderNo: string): Promise<ApiResponse<{ 
+    status: string;
+    order_no: string;
+  }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/pay/orders/${orderNo}`;
+    return this.doGet(url);
+  }
+
+  // 获取支付订单列表
+  async listPayOrders(current: number = 1, pageSize: number = 10, status?: string): Promise<ApiResponse<{
+    total: number;
+    list: any[]
+  }>> {
+    let url = `${BIZYAIR_SERVER_ADDRESS}/pay/page?current=${current}&page_size=${pageSize}`;
+    if (status) {
+      url += `&status=${status}`;
+    }
+    return this.doGet(url);
+  }
+  async cancelOrder(orderNo: string): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/pay/orders/${orderNo}`;
+    return this.doDelete(url);
+  }
+
+
+
+  // 登出
+  async logout(): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_X_SERVER_ADDRESS}/user/logout`;
+    return this.doPost(url);
+  }
+
+  // 设置API Key
+  // async setApiKeyToServer(apiKey: string): Promise<Response> {
+  //   const url = `${BIZYAIR_X_SERVER_ADDRESS}/set_api_key`;
+  //   const formData = `api_key=${encodeURIComponent(apiKey)}`;
+  //   return fetch(url, {
+  //     method: 'POST',
+  //     headers: {
+  //       'Content-Type': 'application/x-www-form-urlencoded',
+  //       'Authorization': `Bearer ${this.ClientApiKey}`
+  //     },
+  //     body: formData
+  //   });
+  // }
 
   // 签名
   async sign(signature: string, type: string): Promise<ApiResponse<{ data: any }>> {
@@ -372,7 +465,48 @@ class APIClient {
     const url = `${BIZYAIR_SERVER_ADDRESS}/pay/product/`;
     return this.doPost(url, data);
   }
+
+  // 获取年度消费账单
+  async getYearCost(year: string, apiKey?: string): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/invoices/year_cost`;
+    const params: Record<string, any> = { year };
+    if (apiKey) {
+      params['api_key'] = apiKey;
+    }
+    
+    return this.doGet(url, params);
+  }
+
+  // 获取月度消费账单
+  async getMonthCost(month: string, apiKey?: any): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/invoices/month_cost`;
+    const params: Record<string, any> = { month };
+    if (apiKey) {
+      params['api_key'] = apiKey;
+    }
+    return this.doGet(url, params);
+  }
+
+  // 获取日度消费账单
+  async getDayCost(date: string, apiKey?: string): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/invoices/day_cost`;
+    const params: Record<string, any> = { date };
+    if (apiKey) {
+      params['api_key'] = apiKey;
+    }
+    return this.doGet(url, params);
+  }
+
+  // 获取最近消费记录
+  async getRecentCost(apiKey?: string): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/invoices/recent_cost`;
+    const params: Record<string, any> = {};
+    if (apiKey) {
+      params['api_key'] = apiKey;
+    }
+    return this.doGet(url, params);
+  }
 }
 
-// 导出单例实例
+// 导出APIClient实例
 export const apiClient = new APIClient();
