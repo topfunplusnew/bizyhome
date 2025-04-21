@@ -3,10 +3,10 @@ import { NextRequest } from 'next/server'
 
 export async function GET(request: NextRequest) {
   const url = new URL(request.url)
-  console.log(`http:/192.168.20.10:8008${request.nextUrl.pathname.replace('/api', '')}${url.search}`)
+  console.log(`${process.env.NEXT_PUBLIC_API_BASE_URL}${request.nextUrl.pathname.replace('/api', '')}${url.search}`)
   try {
     // 获取原始响应
-    const res = await fetch(`http:/192.168.20.10:8008${request.nextUrl.pathname.replace('/api', '')}${url.search}`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}${request.nextUrl.pathname.replace('/api', '')}${url.search}`, {
       headers: {
         'Cookie': decodeURIComponent(request.headers.get('cookie') || '') || '',
       }
