@@ -257,7 +257,7 @@ class APIClient {
   // 获取API密钥列表
   async getApiKeys(current: number = 1, pageSize: number = 10): Promise<ApiResponse<{
     total: number;
-    list: ApiKey[]
+    list: any[]
   }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/api_key`;
     const params = { current, page_size: pageSize };
