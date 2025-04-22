@@ -30,10 +30,10 @@ export default async function RootLayout({
 
   return (
     <html lang="en" className="dark bg-black overflow-x-hidden">
-      <GoogleAnalytics />
       <body
         className={`antialiased overflow-x-hidden`}
       >
+        <GoogleAnalytics />
         <ClarityInit />
         {children}
       </body>
