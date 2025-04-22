@@ -48,11 +48,11 @@ export default function CommunityPage() {
   return (
     <>
       <HomeHead />
-      <div className="flex w-full mt-[100px] h-[calc(100vh-100px)] overflow-hidden">
+      <div className="flex w-full mt-[60px] h-[calc(100vh-100px)] overflow-hidden">
         <div className="w-64 flex-shrink-0">
           <Sidebar currentPath={currentPath} />
         </div>
-        <div className="flex-1 bg-[#353535] h-full overflow-y-auto">
+        <div className="flex-1 h-full overflow-y-auto">
           {renderContent()}
         </div>
       </div>

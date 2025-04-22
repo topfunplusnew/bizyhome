@@ -35,14 +35,17 @@ export default function HomeHead() {
       {
         isShowCurser ? <SplashCursor /> : null
       }
-      <div className="fixed  bg-slate-950/70 z-50 left-1/2 -translate-x-1/2 top-4 h-16 px-6 flex w-[1200px] mx-auto justify-between items-center border border-gray-700 rounded-[40px]">
+      <div className="fixed  bg-slate-950/90 z-50 left-1/2 -translate-x-1/2 top-0 h-16 px-6 flex w-full mx-auto justify-between items-center">
         <h1 onClick={() => setIsShowCurser(!isShowCurser)}>
           <Image aria-hidden src={logo} alt="" width={96} height={28} />
         </h1>
         <ul className="flex gap-8">
-          <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/')}>首页</li>
-          <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => router.push('/community')}>社区</li>
-          <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => window.open('https://bizyair-price.siliconflow.com/', '_blank')}>价格</li>
+          <li className={
+            cn("cursor-pointer text-slate-400 hover:text-white", pathname.includes('/home') ? 'text-white' : '')
+          } onClick={() => router.push('/home')}>首页</li>
+          <li className={
+            cn("cursor-pointer text-slate-400 hover:text-white", pathname.includes('/community') ? 'text-white' : '')
+          } onClick={() => router.push('/community')}>社区</li><li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => window.open('https://bizyair-price.siliconflow.com/', '_blank')}>价格</li>
           <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => window.open('https://bizyair-docs.siliconflow.com/', '_blank')}>文档</li>
         </ul>
         

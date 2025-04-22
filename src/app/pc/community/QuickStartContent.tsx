@@ -13,11 +13,13 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
 
 import iconUsedCount from '@/assets/images/icon-used-count.svg'
 import iconForkedCount from '@/assets/images/icon-forked-count.svg'
 import iconLikedCount from '@/assets/images/icon-liked-count.svg'
-
+import iconamoonSearchLight from '@/assets/images/iconamoon--search-light.svg'
 interface Model {
   id: string;
   name: string;
@@ -455,41 +457,6 @@ export default function QuickStartContent() {
 
   return (
     <div className="p-4 pr-0 h-full box-border flex flex-col overflow-hidden relative">
-      {/* 添加调试面板 - 仅在开发环境中显示 */}
-      {/* {process.env.NODE_ENV === 'development' && (
-        <div className="mb-2 p-2 bg-gray-800 rounded text-xs text-white">
-          <div><span className="font-bold">调试信息:</span> 当前页: {currentPage}, 是否有更多: {hasMore ? '是' : '否'}, 加载中: {loading ? '是' : '否'}, 页面加载中: {pageLoading ? '是' : '否'}</div>
-          <div className="mt-1 flex gap-2">
-            <button 
-              className="px-2 py-1 bg-blue-600 rounded text-white text-xs"
-              onClick={() => {
-                const nextPage = currentPage + 1;
-                console.log('手动加载更多，页码:', nextPage);
-                setCurrentPage(nextPage);
-                updatePageState(pageName, { currentPage: nextPage });
-                fetchModels(nextPage);
-              }}
-            >
-              手动加载下一页
-            </button>
-            <button 
-              className="px-2 py-1 bg-green-600 rounded text-white text-xs"
-              onClick={() => {
-                console.log('模拟滚动触发');
-                const container = containerRef.current;
-                if (container) {
-                  const { scrollHeight, clientHeight } = container;
-                  // 模拟滚动到底部
-                  container.scrollTop = scrollHeight - clientHeight - 100;
-                }
-              }}
-            >
-              模拟滚动到底部
-            </button>
-          </div>
-        </div>
-      )} */}
-      
       {pageLoading && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="flex flex-col items-center">
@@ -501,33 +468,44 @@ export default function QuickStartContent() {
       
       <div className="mb-6 space-y-4">
         <div className="flex flex-wrap items-center gap-4">
-          <input
-            type="text"
-            placeholder="搜索内容..."
-            className="px-4 py-2 bg-[#2A2A2A] text-white rounded flex-1 min-w-[200px]"
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-          />
-          <select
-            className="px-4 py-2 bg-[#2A2A2A] text-white rounded"
-            value={sort}
-            onChange={(e) => setSort(e.target.value)}
-          >
-            <option value="Recently">最近</option>
-            <option value="Most Used">最多使用</option>
-            <option value="Downloads">最多下载</option>
-            <option value="Most Liked">最多点赞</option>
-          </select>
-          <select
-            className="px-4 py-2 bg-[#2A2A2A] text-white rounded"
-            value={baseModel}
-            onChange={(e) => setBaseModel(e.target.value)}
-          >
-            <option value="">所有基础模型</option>
-            {baseModels.map((model, i) => (
-              <option key={i} value={model.value}>{model.label}</option>
-            ))}
-          </select>
+          <div className='flex items-center flex-1'>
+            <h3 className='font-bold text-xl w-32'>快速开始</h3>
+            <div className='relative flex-1'>
+              <Input
+                type="text"
+                placeholder="搜索内容..."
+                className="pl-8 pr-4 py-2 bg-[#2A2A2A] text-white rounded-full w-[70%] min-w-[300px]"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+              />
+              <Image className='absolute left-2 top-1/2 -translate-y-1/2' src={iconamoonSearchLight} alt='search' width={20} height={20} />
+            </div>
+          </div>
+          <div className='flex items-center gap-2'>
+            <Button className='px-4 py-2 bg-[#6D28D9] text-white rounded hover:bg-[#6D28D9]/80'>上传模型</Button>
+            <div className='flex items-center gap-2'>
+              <select
+                className="px-4 py-2 bg-[#2A2A2A] text-white rounded"
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+              >
+                <option value="Recently">最近</option>
+                <option value="Most Used">最多使用</option>
+                <option value="Downloads">最多下载</option>
+                <option value="Most Liked">最多点赞</option>
+              </select>
+            </div>
+            <select
+              className="px-4 py-2 bg-[#2A2A2A] text-white rounded"
+              value={baseModel}
+              onChange={(e) => setBaseModel(e.target.value)}
+            >
+              <option value="">所有基础模型</option>
+              {baseModels.map((model, i) => (
+                <option key={i} value={model.value}>{model.label}</option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
       <div 
