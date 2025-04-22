@@ -42,10 +42,10 @@ export default function HomeFoot() {
           <li>
             <p className="text-xs">法律</p>
             <p className="text-slate-400 text-sm mt-4">
-              <a className="text-slate-400" href="/user-agreement" target="_blank">用户协议</a>
+              <a className="text-slate-400" href="https://bizyair.cn/user-agreement" target="_blank">用户协议</a>
             </p>
             <p className="text-slate-400 text-sm mt-4">
-              <a className="text-slate-400" href="privacy-policy" target="_blank">隐私政策</a>
+              <a className="text-slate-400" href="https://bizyair.cn/privacy-policy" target="_blank">隐私政策</a>
             </p>
             {/* <p className="text-slate-400 text-sm mt-4">
               <a className="text-slate-400" href="mailto:jubao@siliconflow.cn" target="_blank">举报通道</a>
