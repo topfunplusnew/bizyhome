@@ -41,11 +41,12 @@ export default function HomeHead() {
         </h1>
         <ul className="flex gap-8">
           <li className={
-            cn("cursor-pointer text-slate-400 hover:text-white", pathname.includes('/home') ? 'text-white' : '')
+            cn("cursor-pointer text-slate-400 hover:text-white", pathname?.includes('/home') ? 'text-white' : '')
           } onClick={() => router.push('/home')}>首页</li>
           <li className={
-            cn("cursor-pointer text-slate-400 hover:text-white", pathname.includes('/community') ? 'text-white' : '')
-          } onClick={() => router.push('/community')}>社区</li><li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => window.open('https://bizyair-price.siliconflow.com/', '_blank')}>价格</li>
+            cn("cursor-pointer text-slate-400 hover:text-white", pathname?.includes('/community') ? 'text-white' : '')
+          } onClick={() => router.push('/community')}>社区</li>
+          <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => window.open('https://bizyair-price.siliconflow.com/', '_blank')}>价格</li>
           <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => window.open('https://bizyair-docs.siliconflow.com/', '_blank')}>文档</li>
         </ul>
         
