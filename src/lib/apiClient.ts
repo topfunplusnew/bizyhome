@@ -62,7 +62,7 @@ class APIClient {
       }
       
       headers.authorization = `Bearer ${decryptedToken as string}`;
-
+      // headers.authorization = `Bearer sk-mhovixvsjqanincuvwvjqmijqbuhnftnwyqxpyfcntxcqwsq`;
       if (BIZYAIR_PRODUCTION_TEST) {
         headers["x-bizyair-production-test"] = BIZYAIR_PRODUCTION_TEST;
       }

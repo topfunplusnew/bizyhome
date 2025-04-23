@@ -84,7 +84,8 @@ export default function ModelDetailPage({ params }: PageProps) {
 
   const fetchModelDetail = useCallback(async () => {
     setLoading(true);
-    const res = await clientFetch(`/community/models/${id}`);
+    const source = type === 'my' ? 'my' : 'publicity';
+    const res = await clientFetch(`/community/models/${id}?source=${source}`);
     console.log(res.data.data);
     setModel(res.data.data);
     if (res.data.data.versions?.length > 0) {
@@ -236,9 +237,11 @@ export default function ModelDetailPage({ params }: PageProps) {
     <div>
       <HomeHead />
       <div className='flex mt-16'>
-        <Sidebar currentPath={type} />
-        <div className="bg-[#353535] text-white">
-            <div className="container mx-auto px-4 py-8 mt-16">
+        <div className='w-64'>
+            <Sidebar currentPath={type} />
+        </div>
+        <div className="flex-1">
+            <div className="container mx-auto px-4 py-8">
             {/* 标题和状态信息 */}
             <div className="flex flex-col gap-1.5 items-start justify-start self-stretch shrink-0 relative mb-6">
                 <div className="flex flex-row gap-2 items-center justify-start self-stretch shrink-0 relative">

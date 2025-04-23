@@ -7,6 +7,7 @@ import publicityIcon from '@/assets/images/publicity.svg';
 import modelsIcon from '@/assets/images/models.svg';
 import myfolderIcon from '@/assets/images/myfolder.svg';
 import sidebarCutOff from '@/assets/images/sidebar-cut-off.svg';
+import sidebarBorder from '@/assets/images/sidebar-border.svg';
 interface SidebarProps {
   currentPath: string;
 }
@@ -31,7 +32,7 @@ export default function Sidebar({ currentPath }: SidebarProps) {
   };
 
   return (
-    <div className="h-full bg-[#020617] text-white p-4 box-border relative">
+    <div className="min-h-[100vh-100px] text-white p-4 box-border relative">
       {menuItems.map((item) => (
         <Link
           key={item.path}
@@ -63,6 +64,10 @@ export default function Sidebar({ currentPath }: SidebarProps) {
           </span>
         </span>
       </Link>
+      <div className='w-1 absolute top-0 right-0'>
+        <Image className='h-[100vh] w-1' src={sidebarBorder} alt={'sidebarBorder'} width={10} height={6} />
+      </div>
+      
     </div>
   );
 } 

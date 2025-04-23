@@ -31,7 +31,7 @@ export default function HomeHead() {
   }, [pathname]);
 
   return (
-    <div>
+    <>
       {
         isShowCurser ? <SplashCursor /> : null
       }
@@ -72,6 +72,6 @@ export default function HomeHead() {
           )}
         </div>
       </div>
-    </div>
+    </>
   );
 }
