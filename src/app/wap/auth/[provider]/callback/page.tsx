@@ -60,15 +60,15 @@ export default function OAuthCallbackPage() {
                 expires: 30,
                 Secure: false
             })
-            // 跳转到登录成功页面，而不是直接跳转到首页
-            router.push('/auth/success')
+            // 跳转到登录成功页面
+            router.push('/wap/auth/success')
         }
 
         // 错误处理和重定向的辅助函数
         const showErrorAndRedirect = (message: string) => {
             console.error('OAuth回调错误:', message)
-            // 跳转到登录失败页面，并传递错误信息
-            router.push(`/auth/failed?message=${encodeURIComponent(message || '未知错误')}`)
+            // 跳转到登录失败页面
+            router.push(`/wap/auth/failed?message=${encodeURIComponent(message || '未知错误')}`)
         }
 
         handleCallback()
