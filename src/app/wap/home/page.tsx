@@ -69,13 +69,11 @@ export default function HomePage() {
           </a>
         </div>
         
-        {/* 使用原有组件，添加移动端样式 */}
         <div className="scale-99 mx-auto">
           <HomeBizyair />
         </div>
       </div>
       
-      {/* BizyLink部分 */}
       <div className="mt-8 px-4">
         <p className="text-center text-violet-600 text-3xl font-bold">BizyLink</p>
         <p className="text-center text-slate-300 leading-relaxed mt-4">
