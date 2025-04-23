@@ -69,13 +69,11 @@ export default function HomePage() {
           </a>
         </div>
         
-        {/* 使用原有组件，添加移动端样式 */}
         <div className="scale-99 mx-auto">
           <HomeBizyair />
         </div>
       </div>
       
-      {/* BizyLink部分 */}
       <div className="mt-8 px-4">
         <p className="text-center text-violet-600 text-3xl font-bold">BizyLink</p>
         <p className="text-center text-slate-300 leading-relaxed mt-4">
@@ -92,7 +90,7 @@ export default function HomePage() {
           <div className="text-center">
             <a 
               className="text-white px-6 py-2 bg-gradient-to-r from-[#743aed] to-[#3961ff] rounded-full flex items-center"
-              href="https://bizy-air.oss-cn-beijing.aliyuncs.com/bizylink/update-win/BizyLink%20Setup%200.0.9.exe">
+              href="https://bizy-air.oss-cn-beijing.aliyuncs.com/bizylink/BizyLink-Setup-latest.exe">
               下载 BizyLink (仅限PC客户端)
             </a>
             <p className="text-slate-300 text-xs mt-2">
