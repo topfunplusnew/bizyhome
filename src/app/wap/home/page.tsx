@@ -103,8 +103,6 @@ export default function HomePage() {
         </div>
       </div>
       
-      {/* 产品功能列表和BizyLink */}
-
       <div className="scale-100 mx-auto mt-8">
         <HomeBizyLink />
       </div>
