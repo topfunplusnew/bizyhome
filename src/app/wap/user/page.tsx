@@ -6,7 +6,7 @@ import Cookies from 'js-cookie';
 import clientHttpApi from '@/lib/clientHttpApi';
 import { useToast } from "@/components/ui/use-toast"
 import { formatCoinAmount } from "@/lib/utils";
-import { IconChevronLeft, IconCopy, IconWallet, IconHistory, IconFileInvoice, IconKey, IconEdit, IconCamera } from '@tabler/icons-react';
+import { IconChevronLeft, IconCopy, IconCamera, IconWallet, IconHistory, IconFileInvoice, IconLogout, IconKey, IconEdit } from '@tabler/icons-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -340,7 +340,13 @@ export default function UserPage() {
                 <span className="text-sm">消费账单</span>
               </button>
               
-           
+              <button
+                onClick={() => router.push('/wap/user/api-key')}
+                className="flex items-center justify-center h-12 rounded-lg bg-[#1e293b] hover:bg-slate-800 transition-colors"
+              >
+                <IconKey size={16} className="mr-2" />
+                <span className="text-sm">API密钥</span>
+              </button>
             </div>
 
             {/* 退出登录按钮 */}
