@@ -92,7 +92,7 @@ export default function HomePage() {
           <div className="text-center">
             <a 
               className="text-white px-6 py-2 bg-gradient-to-r from-[#743aed] to-[#3961ff] rounded-full flex items-center"
-              href="https://bizy-air.oss-cn-beijing.aliyuncs.com/bizylink/update-win/BizyLink%20Setup%200.0.9.exe">
+              href="https://bizy-air.oss-cn-beijing.aliyuncs.com/bizylink/BizyLink-Setup-latest.exe">
               下载 BizyLink (仅限PC客户端)
             </a>
             <p className="text-slate-300 text-xs mt-2">
