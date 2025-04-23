@@ -338,23 +338,23 @@ export default function ModelDetailPage({ params }: PageProps) {
 
                 {/* 版本选择器 */}
                 <div className="flex flex-row gap-1 items-center justify-start self-stretch shrink-0 relative">
-                <div className="bg-[#4e4e4e] rounded-lg p-1 flex flex-row gap-4 items-start justify-start self-stretch shrink-0 relative">
-                    <div className="overflow-x-auto whitespace-nowrap">
-                    <div className="inline-flex bg-transparent text-sm text-white">
-                        {model.versions && model.versions.map((version) => (
-                        <button
-                            key={version.id}
-                            className={`text-sm h-10 px-3 py-2 mx-1 ${
-                            activeTab === version.id ? 'bg-[#7C3AED]' : 'bg-[#9CA3AF]'
-                            }`}
-                            onClick={() => handleTabChange(version.id)}
-                        >
-                            {version.version}
-                        </button>
-                        ))}
+                    <div className="bg-[#4e4e4e] rounded-lg p-1 flex flex-row gap-4 items-start justify-start self-stretch shrink-0 relative">
+                        <div className="overflow-x-auto whitespace-nowrap">
+                            <div className="inline-flex bg-transparent text-sm text-white">
+                                {model.versions && model.versions.map((version) => (
+                                <button
+                                    key={version.id}
+                                    className={`text-sm h-10 px-3 py-2 mx-1 ${
+                                    activeTab === version.id ? 'bg-[#7C3AED]' : 'bg-[#9CA3AF]'
+                                    }`}
+                                    onClick={() => handleTabChange(version.id)}
+                                >
+                                    {version.version}
+                                </button>
+                                ))}
+                            </div>
+                        </div>
                     </div>
-                    </div>
-                </div>
                 </div>
                 
                 {/* 时间信息 */}
@@ -386,191 +386,183 @@ export default function ModelDetailPage({ params }: PageProps) {
                     ) : null}
                     
                     {currentVersion?.intro ? (
-                    <div className="bg-[#353535] w-full prose prose-invert max-w-none">
+                    <div className="w-full prose prose-invert max-w-none">
                         <div className="markdown-content">
                         <ReactMarkdown rehypePlugins={[rehypeRaw]}>
                             {currentVersion.intro}
                         </ReactMarkdown>
                         </div>
                     </div>
-                    ) : (
-                    <div className="w-full h-[200px] bg-[#353535] rounded-tl-lg rounded-tr-lg">
-                        <div className="flex justify-center items-center h-full">
-                        <div className="text-text-text-muted-foreground text-left font-normal text-xs leading-5 relative">
-                            暂无介绍
-                        </div>
-                        </div>
-                    </div>
-                    )}
+                    ) : null}
                 </div>
                 </div>
 
                 {/* 右侧信息区域 */}
                 <div className="flex flex-col gap-6 items-start justify-start md:w-[35%] relative">
-                {/* 用户信息和操作按钮 */}
-                <div className="pb-8 flex flex-col gap-6 items-start justify-start shrink-0 relative">
-                    <div className="flex flex-row gap-2 items-center justify-start shrink-0 relative">
-                    <div className="w-10 h-10 rounded-full bg-gray-600 overflow-hidden">
-                        {currentVersion?.user_avatar ? (
-                        <Image 
-                            src={currentVersion.user_avatar}
-                            alt="用户头像"
-                            width={40}
-                            height={40}
-                            className="object-cover"
-                        />
-                        ) : (
-                        <div className="w-full h-full flex items-center justify-center text-white">
-                            {currentVersion?.user_name?.slice(0, 2) || '用户'}
+                    {/* 用户信息和操作按钮 */}
+                    <div className="pb-8 flex flex-col gap-6 items-start justify-start shrink-0 relative">
+                        <div className="flex flex-row gap-2 items-center justify-start shrink-0 relative">
+                        <div className="w-10 h-10 rounded-full bg-gray-600 overflow-hidden">
+                            {currentVersion?.user_avatar ? (
+                            <Image 
+                                src={currentVersion.user_avatar}
+                                alt="用户头像"
+                                width={40}
+                                height={40}
+                                className="object-cover"
+                            />
+                            ) : (
+                            <div className="w-full h-full flex items-center justify-center text-white">
+                                {currentVersion?.user_name?.slice(0, 2) || '用户'}
+                            </div>
+                            )}
                         </div>
-                        )}
-                    </div>
-                    <span>{currentVersion?.user_name}</span>
-                    </div>
-                    
-                    <div className="flex flex-row gap-1.5 items-start justify-start self-stretch shrink-0 relative">
-                    <button
-                        className={`w-[124px] flex h-9 px-3 py-2 justify-center items-center gap-2 flex-1 rounded-md ${
-                        currentVersion?.forked ? 'bg-[#6D28D9]' : 'bg-[#4e4e4e] hover:bg-[#4e4e4e]/60'
-                        }`}
-                        onClick={handleFork}
-                    >
-                        {currentVersion?.forked ? '取消收藏' : '收藏'}
-                    </button>
-                    </div>
-                </div>
-                
-                {/* 模型属性表格 */}
-                <div className="rounded-[6px] border-solid border-[rgba(78,78,78,0.50)] border flex flex-col gap-0 items-start justify-start self-stretch shrink-0 relative text-[#F9FAFB] font-inter text-sm font-medium leading-5 w-full">
-                    <div className="flex w-full text-gray-300 text-sm">
-                    <div className="w-[100px] bg-[#4E4E4E80] p-4 border-b border-[rgba(78,78,78,0.50)]">
-                        类型
-                    </div>
-                    <div className="flex-1 p-4 border-b text-sm border-[rgba(78,78,78,0.50)]">
-                        <span className={`${model?.type} inline-flex px-[10px] py-[2px] items-start gap-[10px] rounded-[9999px] relative overflow-hidden`}>
-                        {model?.type}
-                        </span>
-                    </div>
+                        <span>{currentVersion?.user_name}</span>
+                        </div>
+                        
+                        <div className="flex flex-row gap-1.5 items-start justify-start self-stretch shrink-0 relative">
+                        <button
+                            className={`w-[124px] flex h-9 px-3 py-2 justify-center items-center gap-2 flex-1 rounded-md ${
+                            currentVersion?.forked ? 'bg-[#6D28D9]' : 'bg-[#4e4e4e] hover:bg-[#4e4e4e]/60'
+                            }`}
+                            onClick={handleFork}
+                        >
+                            {currentVersion?.forked ? '取消收藏' : '收藏'}
+                        </button>
+                        </div>
                     </div>
                     
-                    <div className="flex w-full">
-                    <div className="w-[100px] bg-[#4E4E4E80] p-4 text-sm border-b border-[rgba(78,78,78,0.50)] whitespace-nowrap">
-                        基础模型
-                    </div>
-                    <div className="flex-1 p-4 border-b border-[rgba(78,78,78,0.50)]">
-                        {currentVersion?.base_model}
-                    </div>
-                    </div>
-                    
-                    <div className="flex w-full">
-                    <div className="w-[100px] bg-[#4E4E4E80] p-4 border-b border-[rgba(78,78,78,0.50)]">
-                        发布时间
-                    </div>
-                    <div className="flex-1 p-4 border-b border-[rgba(78,78,78,0.50)]">
-                        {currentVersion?.created_at}
-                    </div>
-                    </div>
-                    
-                    <div className="flex w-full">
-                    <div className="w-[100px] bg-[#4E4E4E80] p-4 border-b border-[rgba(78,78,78,0.50)]">
-                        Hash
-                    </div>
-                    <div className="flex-1 p-4 border-b border-[rgba(78,78,78,0.50)] flex items-center gap-2">
-                        <span>
-                        {currentVersion?.sign ? sliceString(currentVersion?.sign, 15) : ''}
-                        </span>
-                        {currentVersion?.sign && (
-                        <Image
-                            src={copyIcon}
-                            alt="Copy Icon"
-                            width={20}
-                            height={20}
-                            className="cursor-pointer hover:opacity-80"
-                            onClick={() => handleCopy(currentVersion?.sign || '')}
-                        />
-                        )}
-                    </div>
-                    </div>
-                    
-                    <div className="flex w-full">
-                    <div className="w-[100px] bg-[#4E4E4E80] p-4 text-gray-300 border-b border-[rgba(78,78,78,0.50)]">
-                        统计
-                    </div>
-                    <div className="flex-1 p-4 border-b border-[rgba(78,78,78,0.50)] flex flex-row gap-2">
-                        {model?.type !== 'Workflow' && (
-                        <div className="bg-[#6D28D933] rounded-radius-rounded-xl pr-1.5 pl-1.5 flex flex-row gap-1 items-center justify-center shrink-0 min-w-[40px] relative overflow-hidden">
+                    {/* 模型属性表格 */}
+                    <div className="rounded-[6px] border-solid border-[rgba(78,78,78,0.50)] border flex flex-col gap-0 items-start justify-start self-stretch shrink-0 relative text-[#F9FAFB] font-inter text-sm font-medium leading-5 w-full">
+                        <div className="flex w-full text-gray-300 text-sm">
+                        <div className="w-[100px] bg-[#4E4E4E80] p-4 border-b border-[rgba(78,78,78,0.50)]">
+                            类型
+                        </div>
+                        <div className="flex-1 p-4 border-b text-sm border-[rgba(78,78,78,0.50)]">
+                            <span className={`${model?.type} inline-flex px-[10px] py-[2px] items-start gap-[10px] rounded-[9999px] relative overflow-hidden`}>
+                            {model?.type}
+                            </span>
+                        </div>
+                        </div>
+                        
+                        <div className="flex w-full">
+                        <div className="w-[100px] bg-[#4E4E4E80] p-4 text-sm border-b border-[rgba(78,78,78,0.50)] whitespace-nowrap">
+                            基础模型
+                        </div>
+                        <div className="flex-1 p-4 border-b border-[rgba(78,78,78,0.50)]">
+                            {currentVersion?.base_model}
+                        </div>
+                        </div>
+                        
+                        <div className="flex w-full">
+                        <div className="w-[100px] bg-[#4E4E4E80] p-4 border-b border-[rgba(78,78,78,0.50)]">
+                            发布时间
+                        </div>
+                        <div className="flex-1 p-4 border-b border-[rgba(78,78,78,0.50)]">
+                            {currentVersion?.created_at}
+                        </div>
+                        </div>
+                        
+                        <div className="flex w-full">
+                        <div className="w-[100px] bg-[#4E4E4E80] p-4 border-b border-[rgba(78,78,78,0.50)]">
+                            Hash
+                        </div>
+                        <div className="flex-1 p-4 border-b border-[rgba(78,78,78,0.50)] flex items-center gap-2">
+                            <span>
+                            {currentVersion?.sign ? sliceString(currentVersion?.sign, 15) : ''}
+                            </span>
+                            {currentVersion?.sign && (
                             <Image
-                            src={playIcon}
-                            alt="Play Icon"
-                            width={20}
-                            height={20}
+                                src={copyIcon}
+                                alt="Copy Icon"
+                                width={20}
+                                height={20}
+                                className="cursor-pointer hover:opacity-80"
+                                onClick={() => handleCopy(currentVersion?.sign || '')}
+                            />
+                            )}
+                        </div>
+                        </div>
+                        
+                        <div className="flex w-full">
+                        <div className="w-[100px] bg-[#4E4E4E80] p-4 text-gray-300 border-b border-[rgba(78,78,78,0.50)]">
+                            统计
+                        </div>
+                        <div className="flex-1 p-4 border-b border-[rgba(78,78,78,0.50)] flex flex-row gap-2">
+                            {model?.type !== 'Workflow' && (
+                            <div className="bg-[#6D28D933] rounded-radius-rounded-xl pr-1.5 pl-1.5 flex flex-row gap-1 items-center justify-center shrink-0 min-w-[40px] relative overflow-hidden">
+                                <Image
+                                src={playIcon}
+                                alt="Play Icon"
+                                width={20}
+                                height={20}
+                                />
+                                <div className="text-text-text-foreground text-left font-normal text-sm leading-5 relative flex-1">
+                                {formatNumber(currentVersion?.counter?.used_count)}
+                                </div>
+                            </div>
+                            )}
+                            
+                            <div className="bg-[#6D28D933] rounded-radius-rounded-xl pr-1.5 pl-1.5 flex flex-row gap-1 items-center justify-center shrink-0 min-w-[40px] relative overflow-hidden">
+                            <Image
+                                src={starIcon}
+                                alt="Star Icon"
+                                width={20}
+                                height={20}
                             />
                             <div className="text-text-text-foreground text-left font-normal text-sm leading-5 relative flex-1">
-                            {formatNumber(currentVersion?.counter?.used_count)}
+                                {formatNumber(currentVersion?.counter?.forked_count)}
                             </div>
+                            </div>
+                            
+                            <div className="bg-[#6D28D933] rounded-radius-rounded-xl pr-1.5 pl-1.5 flex flex-row gap-1 items-center justify-center shrink-0 min-w-[40px] relative overflow-hidden">
+                            <Image
+                                src={likeIcon}
+                                alt="Like Icon"
+                                width={20}
+                                height={20}
+                            />
+                            <div className="text-text-text-foreground text-left font-normal text-sm leading-5 relative flex-1">
+                                {formatNumber(currentVersion?.counter?.liked_count)}
+                            </div>
+                            </div>
+                            
+                            {model?.type === 'Workflow' && (
+                            <div className="bg-[#6D28D933] rounded-radius-rounded-xl pr-1.5 pl-1.5 flex flex-row gap-1 items-center justify-center shrink-0 min-w-[40px] relative overflow-hidden">
+                                <Image
+                                src={downloadIcon}
+                                alt="Download Icon"
+                                width={20}
+                                height={20}
+                                />
+                                <div className="text-text-text-foreground text-left font-normal text-sm leading-5 relative flex-1">
+                                {formatNumber(currentVersion?.counter?.download_count)}
+                                </div>
+                            </div>
+                            )}
                         </div>
-                        )}
-                        
-                        <div className="bg-[#6D28D933] rounded-radius-rounded-xl pr-1.5 pl-1.5 flex flex-row gap-1 items-center justify-center shrink-0 min-w-[40px] relative overflow-hidden">
-                        <Image
-                            src={starIcon}
-                            alt="Star Icon"
-                            width={20}
-                            height={20}
-                        />
-                        <div className="text-text-text-foreground text-left font-normal text-sm leading-5 relative flex-1">
-                            {formatNumber(currentVersion?.counter?.forked_count)}
                         </div>
+                    </div>
+                    
+                    {/* 文件信息 */}
+                    <div className="rounded-md border-solid border-[#4e4e4e] border flex flex-col gap-0 items-start justify-start self-stretch shrink-0 relative w-full">
+                        <div className="bg-[#424242] rounded-md flex items-center justify-start self-stretch shrink-0 relative h-[44px] pl-2">
+                        文件
                         </div>
-                        
-                        <div className="bg-[#6D28D933] rounded-radius-rounded-xl pr-1.5 pl-1.5 flex flex-row gap-1 items-center justify-center shrink-0 min-w-[40px] relative overflow-hidden">
-                        <Image
-                            src={likeIcon}
-                            alt="Like Icon"
-                            width={20}
-                            height={20}
-                        />
-                        <div className="text-text-text-foreground text-left font-normal text-sm leading-5 relative flex-1">
-                            {formatNumber(currentVersion?.counter?.liked_count)}
-                        </div>
-                        </div>
-                        
+                        <div className="flex px-[8px] py-4 items-center self-stretch text-[#F9FAFB] font-inter text-xs font-medium leading-5">
+                        {currentVersion?.file_name ? sliceString(currentVersion?.file_name, 20) : ''} ({formatSize(currentVersion?.file_size)})
                         {model?.type === 'Workflow' && (
-                        <div className="bg-[#6D28D933] rounded-radius-rounded-xl pr-1.5 pl-1.5 flex flex-row gap-1 items-center justify-center shrink-0 min-w-[40px] relative overflow-hidden">
+                            <span className="cursor-pointer ml-2 hover:opacity-80" onClick={handleDownload}>
                             <Image
-                            src={downloadIcon}
-                            alt="Download Icon"
-                            width={20}
-                            height={20}
+                                src={downloadIcon}
+                                alt="Download Icon"
+                                width={20}
+                                height={20}
                             />
-                            <div className="text-text-text-foreground text-left font-normal text-sm leading-5 relative flex-1">
-                            {formatNumber(currentVersion?.counter?.download_count)}
-                            </div>
-                        </div>
+                            </span>
                         )}
+                        </div>
                     </div>
-                    </div>
-                </div>
-                
-                {/* 文件信息 */}
-                <div className="rounded-md border-solid border-[#4e4e4e] border flex flex-col gap-0 items-start justify-start self-stretch shrink-0 relative w-full">
-                    <div className="bg-[#424242] rounded-md flex items-center justify-start self-stretch shrink-0 relative h-[44px] pl-2">
-                    文件
-                    </div>
-                    <div className="flex px-[8px] py-4 items-center self-stretch text-[#F9FAFB] font-inter text-xs font-medium leading-5">
-                    {currentVersion?.file_name ? sliceString(currentVersion?.file_name, 20) : ''} ({formatSize(currentVersion?.file_size)})
-                    {model?.type === 'Workflow' && (
-                        <span className="cursor-pointer ml-2 hover:opacity-80" onClick={handleDownload}>
-                        <Image
-                            src={downloadIcon}
-                            alt="Download Icon"
-                            width={20}
-                            height={20}
-                        />
-                        </span>
-                    )}
-                    </div>
-                </div>
                 </div>
             </div>
             </div>

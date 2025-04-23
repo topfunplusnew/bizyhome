@@ -629,13 +629,6 @@ export default function ModelList({
       onScroll={(e) => {
         // 保存状态
         debouncedSaveStateToCache();
-        
-        // 额外记录日志便于调试
-        if (process.env.NODE_ENV === 'development') {
-          const scrollPosition = e.currentTarget.scrollTop;
-          console.log('滚动位置:', scrollPosition);
-        }
-        
         // 滚动加载逻辑
         const container = e.currentTarget;
         const { scrollTop, scrollHeight, clientHeight } = container;
@@ -669,19 +662,6 @@ export default function ModelList({
           }
         }
       }}>
-      
-      {/* 调试信息 - 仅在开发环境显示 */}
-      {process.env.NODE_ENV === 'development' && (
-        <div className="fixed top-1 right-1 z-50 bg-black bg-opacity-75 text-white p-2 text-xs">
-          <div>页码: {currentPage}</div>
-          <div>最后加载页: {lastLoadedPageRef.current}</div>
-          <div>加载中: {loading ? '是' : '否'}</div>
-          <div>页加载中: {pageLoading ? '是' : '否'}</div>
-          <div>加载标志: {loadingRef.current ? '是' : '否'}</div>
-          <div>更多数据: {hasMore ? '是' : '否'}</div>
-          <div>模型数量: {models.length}</div>
-        </div>
-      )}
       
       {pageLoading && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
