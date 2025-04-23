@@ -15,7 +15,7 @@ export default function Sidebar({ currentPath }: SidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   // 获取当前URL中的path参数，如果没有则使用传入的currentPath
-  const urlPath = searchParams.get('path');
+  const urlPath = searchParams?.get('path');
   const effectivePath = urlPath || currentPath;
   
   const menuItems = [
@@ -25,7 +25,7 @@ export default function Sidebar({ currentPath }: SidebarProps) {
   ];
 
   const createQueryString = (path: string) => {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(searchParams?.toString());
     params.set('path', path);
     return params.toString();
   };
@@ -35,7 +35,7 @@ export default function Sidebar({ currentPath }: SidebarProps) {
       {menuItems.map((item) => (
         <Link
           key={item.path}
-          href={`${pathname}?${createQueryString(item.path)}`}
+          href={`/community?${createQueryString(item.path)}`}
           className={`block mb-4 cursor-pointer px-4 py-2 w-56 border border-[#6D28D9]/0 rounded-full ${
             effectivePath === item.path ? 'bg-[#6D28D9]/30 border-[#6D28D9]/100' : ''
           }`}
@@ -52,7 +52,7 @@ export default function Sidebar({ currentPath }: SidebarProps) {
         <Image className='w-full h-1' src={sidebarCutOff} alt={'sidebarCutOff'} width={250} height={6} />
       </div>
       <Link
-        href={`${pathname}?${createQueryString('my')}`}
+        href={`/community?${createQueryString('my')}`}
         className={`block mt-4 cursor-pointer px-4 py-2 w-56 border border-[#6D28D9]/0 rounded-full  ${
           effectivePath === 'my' ? 'bg-[#6D28D9]/30 border-[#6D28D9]/100' : ''
         }`}> 

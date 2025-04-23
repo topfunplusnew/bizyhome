@@ -15,7 +15,7 @@ const Mine = lazy(() => import('./Mine'));
 
 export default function CommunityPage() {
   const searchParams = useSearchParams();
-  const currentPath = searchParams.get('path') || 'official';
+  const currentPath = searchParams?.get('path') || 'official';
 
   // 根据currentPath选择要显示的组件
   const renderContent = () => {
@@ -52,7 +52,7 @@ export default function CommunityPage() {
         <div className="w-64 flex-shrink-0">
           <Sidebar currentPath={currentPath} />
         </div>
-        <div className="flex-1 h-full overflow-y-auto">
+        <div className="flex-1 h-full">
           {renderContent()}
         </div>
       </div>

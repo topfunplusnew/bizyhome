@@ -1,0 +1,811 @@
+'use client';
+
+import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
+import { clientFetch } from '@/utils/clientFetch';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import CustomImage from '@/components/pc/models/customImage'
+import { debounce } from '@/utils/utils';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import iconamoonSearchLight from '@/assets/images/iconamoon--search-light.svg'
+
+import iconUsedCount from '@/assets/images/icon-used-count.svg'
+import iconForkedCount from '@/assets/images/icon-forked-count.svg'
+import iconLikedCount from '@/assets/images/icon-liked-count.svg'
+
+import { Model, PageCacheData, PageState } from '../types';
+
+interface ModelListProps {
+  pageName: string;                      // 页面名称，用于缓存
+  title: string;                         // 页面标题
+  mode: string;                          // API 请求模式: 'official', 'publicity', 'my' 等
+  pageState: PageState;                  // 页面状态
+  updatePageState: (pageName: string, state: any) => void; // 更新页面状态方法
+  getCachedData: (pageName: string) => PageCacheData | null;   // 获取缓存数据方法
+  updatePageCache: (pageName: string, data: PageCacheData) => void; // 更新缓存数据方法
+  uploadButtonText?: string;            // 上传按钮文字
+  searchPlaceholder?: string;           // 搜索框占位文字
+  modelTypes?: string[];                // 模型类型过滤
+  onModelClick?: (modelId: string) => void; // 模型点击回调
+}
+
+// 通用的错误处理函数
+const handleApiError = (error: any, componentMounted: boolean, errorSetter: (msg: string | null) => void) => {
+  console.error('API请求失败:', error);
+  if (componentMounted) {
+    errorSetter('加载失败，请重试');
+  }
+};
+
+// 简化异步操作的辅助函数
+const safeAwait = async <T,>(promise: Promise<T>): Promise<[null, T] | [Error, null]> => {
+  try {
+    const data = await promise;
+    return [null, data];
+  } catch (error) {
+    return [error as Error, null];
+  }
+};
+
+export default function ModelList({
+  pageName,
+  title,
+  mode,
+  pageState,
+  updatePageState,
+  getCachedData,
+  updatePageCache,
+  uploadButtonText = "上传模型",
+  searchPlaceholder = "搜索内容...",
+  modelTypes = [],
+  onModelClick
+}: ModelListProps) {
+  const router = useRouter();
+  
+  // 从缓存或初始状态获取数据
+  const cachedData = getCachedData(pageName);
+  const initialPage = cachedData?.currentPage || pageState?.[pageName]?.currentPage || 1;
+  
+  const [models, setModels] = useState<Model[]>(cachedData?.models || []);
+  const [loading, setLoading] = useState(!cachedData);
+  const [pageLoading, setPageLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [keyword, setKeyword] = useState(cachedData?.keyword || '');
+  const [sort, setSort] = useState(cachedData?.sort || 'Recently');
+  const [baseModel, setBaseModel] = useState(cachedData?.baseModel || '');
+  const [baseModels, setBaseModels] = useState<{ label: string; value: string }[]>([]);
+  
+  // 使用保存的状态初始化
+  const [currentPage, setCurrentPage] = useState(initialPage);
+  const [hasMore, setHasMore] = useState(cachedData?.hasMore !== undefined ? cachedData.hasMore : true);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [imageWidth, setImageWidth] = useState(300);
+  const [gridCols, setGridCols] = useState(4);
+  const initialLoadRef = useRef(false);
+  const isComponentMounted = useRef(true);
+  const loadingRef = useRef(false);
+  const prevScrollPositionRef = useRef<number>(cachedData?.scrollPosition || 0);
+  const lastSaveTimeRef = useRef<number>(Date.now());
+  const baseModelsLoadedRef = useRef(false);
+  const lastLoadedPageRef = useRef<number>(initialPage);
+  
+  // 追踪上一次的筛选值
+  const prevKeywordRef = useRef(keyword);
+  const prevSortRef = useRef(sort);
+  const prevBaseModelRef = useRef(baseModel);
+  
+  // 即时保存状态到缓存的函数
+  const saveStateToCache = useCallback(() => {
+    if (!isComponentMounted.current || !containerRef.current) return;
+    
+    const currentScrollPosition = containerRef.current.scrollTop;
+    
+    // 只有当滚动位置变化超过5px，或距离上次保存超过1秒，才更新
+    if (Math.abs(currentScrollPosition - prevScrollPositionRef.current) > 5 || 
+        Date.now() - lastSaveTimeRef.current > 1000) {
+      
+      prevScrollPositionRef.current = currentScrollPosition;
+      lastSaveTimeRef.current = Date.now();
+      
+      // 只更新简单的状态值，不包含大型数据，避免大量重渲染
+      updatePageState(pageName, { 
+        currentPage,
+        scrollPosition: currentScrollPosition,
+        keyword,
+        sort,
+        baseModel
+      });
+      
+      // 同时更新完整缓存数据，确保滚动位置在两个地方都保存
+      if (models.length > 0) {
+        updatePageCache(pageName, {
+          models,
+          hasMore,
+          currentPage,
+          scrollPosition: currentScrollPosition,
+          keyword,
+          sort,
+          baseModel
+        });
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPage, pageName, keyword, sort, baseModel, models, hasMore, updatePageCache]);
+  
+  // 防抖滚动保存，避免频繁触发状态更新
+  const debouncedSaveStateToCache = useMemo(
+    () => debounce(saveStateToCache, 200), 
+    [saveStateToCache]
+  );
+  
+  // 完整更新缓存数据的函数（包含模型数据）
+  const saveFullCache = useCallback(() => {
+    if (!isComponentMounted.current || !containerRef.current) return;
+    
+    const currentScrollPosition = containerRef.current?.scrollTop || 0;
+    
+    // 异步更新完整缓存数据，不触发渲染循环
+    setTimeout(() => {
+      if (isComponentMounted.current) {
+        updatePageCache(pageName, {
+          models,
+          hasMore,
+          currentPage,
+          scrollPosition: currentScrollPosition,
+          keyword,
+          sort,
+          baseModel
+        });
+      }
+    }, 0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 组件挂载和卸载处理
+  useEffect(() => {
+    isComponentMounted.current = true;
+    
+    // 添加beforeunload事件，确保页面刷新或关闭前保存状态
+    const handleBeforeUnload = () => {
+      if (containerRef.current) {
+        const currentScrollPosition = containerRef.current.scrollTop;
+        console.log('页面刷新/关闭前保存滚动位置:', pageName, currentScrollPosition);
+        
+        // 同步更新状态信息
+        updatePageState(pageName, { 
+          currentPage,
+          scrollPosition: currentScrollPosition,
+          keyword,
+          sort,
+          baseModel
+        });
+        
+        // 同步更新完整缓存
+        if (models.length > 0) {
+          updatePageCache(pageName, {
+            models,
+            hasMore,
+            currentPage,
+            scrollPosition: currentScrollPosition,
+            keyword,
+            sort,
+            baseModel
+          });
+        }
+      }
+    };
+    
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    
+    // 返回清理函数
+    return () => {
+      // 标记组件为已卸载，阻止任何后续的异步更新
+      isComponentMounted.current = false;
+      
+      // 移除事件监听器
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      
+      // 只在有容器引用时执行
+      if (containerRef.current) {
+        const currentScrollPosition = containerRef.current.scrollTop;
+        console.log('组件卸载时保存滚动位置:', pageName, currentScrollPosition);
+        
+        // 同步更新状态信息
+        updatePageState(pageName, { 
+          currentPage,
+          scrollPosition: currentScrollPosition,
+          keyword,
+          sort,
+          baseModel
+        });
+        
+        // 同步更新完整缓存
+        if (models.length > 0) {
+          // 强制同步方式更新缓存，确保在卸载前完成
+          updatePageCache(pageName, {
+            models,
+            hasMore,
+            currentPage,
+            scrollPosition: currentScrollPosition,
+            keyword,
+            sort,
+            baseModel
+          });
+        }
+      }
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const fetchBaseModels = async () => {
+    if (baseModelsLoadedRef.current) return;
+    
+    const [error, res] = await safeAwait(clientFetch('/community/base_model_types'));
+    
+    if (error) {
+      console.error('获取基础模型列表失败:', error);
+      return;
+    }
+    
+    setBaseModels(res.data);
+    baseModelsLoadedRef.current = true;
+  };
+
+  // 关键字、排序方式或基础模型变化时，重置页码，但不重置滚动位置
+  useEffect(() => {
+    const handleFilterChange = () => {
+      // 比较当前值和ref中的值，避免首次渲染触发
+      const keywordChanged = prevKeywordRef.current !== keyword && prevKeywordRef.current !== undefined;
+      const sortChanged = prevSortRef.current !== sort && prevSortRef.current !== undefined;
+      const baseModelChanged = prevBaseModelRef.current !== baseModel && prevBaseModelRef.current !== undefined;
+      
+      // 更新ref中的值
+      prevKeywordRef.current = keyword;
+      prevSortRef.current = sort;
+      prevBaseModelRef.current = baseModel;
+      
+      // 只有当值确实变化且组件已挂载时执行更新
+      if (initialLoadRef.current && (keywordChanged || sortChanged || baseModelChanged)) {
+        // 使用setTimeout避免在渲染周期中触发更新
+        setTimeout(() => {
+          if (isComponentMounted.current) {
+            // 批量更新
+            setCurrentPage(1);
+            setModels([]);
+            setHasMore(true);
+            
+            // 更新页面状态
+            updatePageState(pageName, { currentPage: 1 });
+            
+            // 直接触发fetch
+            fetchModels(1);
+          }
+        }, 0);
+      }
+    };
+    
+    // 使用setTimeout延迟函数调用，避免在渲染期间触发更新
+    const timerId = setTimeout(handleFilterChange, 0);
+    
+    // 清理定时器
+    return () => clearTimeout(timerId);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keyword, sort, baseModel]);
+
+  // 获取模型数据
+  const fetchModels = useCallback(async (page = 1) => {
+    
+    // 如果组件已卸载，不执行任何操作
+    if (!isComponentMounted.current) return;
+    
+    // 更新记录和状态
+    lastLoadedPageRef.current = page;
+    loadingRef.current = true;
+
+    // 设置加载状态
+    if (page === 1) {
+      setLoading(true);
+    } else {
+      setPageLoading(true);
+    }
+    
+    // 捕获当前的筛选值，避免闭包问题
+    const currentKeyword = keyword;
+    const currentSort = sort;
+    const currentBaseModel = baseModel;
+    
+    // 发起API请求
+    const [error, res] = await safeAwait(clientFetch('/community/models/query', {
+      method: 'POST',
+      param: {
+        mode: mode,
+        current: page.toString(),
+        page_size: '28',
+      },
+      body: {
+        keyword: currentKeyword,
+        sort: currentSort,
+        model_types: modelTypes,
+        base_models: currentBaseModel ? [currentBaseModel] : [],
+        selected_model_types: [],
+      },
+    }));
+
+    // 重置加载状态的函数
+    const resetLoadingState = () => {
+      if (isComponentMounted.current) {
+        setLoading(false);
+        setPageLoading(false);
+      }
+      loadingRef.current = false;
+    };
+
+    // 处理错误情况
+    if (error) {
+      handleApiError(error, isComponentMounted.current, setError);
+      resetLoadingState();
+      return;
+    }
+
+    // 如果组件已卸载，不处理响应
+    if (!isComponentMounted.current) {
+      resetLoadingState();
+      return;
+    }
+    
+    // 处理API响应
+    const newModels = res?.data?.data?.list || [];
+    const totalCount = res?.data?.data?.total || 0;
+    
+    if (newModels.length === 0) {
+      setHasMore(false);
+      resetLoadingState();
+      return;
+    }
+
+    // 声明 totalLoaded 在函数作用域内
+    let totalLoaded = 0;
+    
+    // 使用批量更新减少渲染次数
+    try {
+      // 更新模型数据
+      if (page === 1) {
+        setModels(newModels);
+        totalLoaded = newModels.length;
+      } else {
+        // 使用函数式更新，安全地获取最新值，避免依赖 models
+        setModels(prevModels => {
+          const combinedModels = [...prevModels, ...newModels];
+          totalLoaded = combinedModels.length;
+          return combinedModels;
+        });
+      }
+      
+      const newHasMore = totalLoaded < totalCount;
+      setHasMore(newHasMore);
+      
+      // 异步保存缓存，避免渲染期间更新状态
+      setTimeout(() => {
+        if (isComponentMounted.current) {
+          const updatedModels = page === 1 ? newModels : [...models, ...newModels];
+          
+          updatePageCache(pageName, {
+            models: updatedModels,
+            hasMore: newHasMore,
+            currentPage: page,
+            keyword: currentKeyword,
+            sort: currentSort,
+            baseModel: currentBaseModel
+          });
+        }
+      }, 0);
+    } catch (e) {
+      console.error('更新状态时出错:', e);
+    } finally {
+      // 重置加载状态
+      resetLoadingState();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, modelTypes, pageName]);
+
+  // 初始加载数据
+  useEffect(() => {
+    // 先标记初始加载已执行，防止后续多次触发
+    if (initialLoadRef.current) return;
+    initialLoadRef.current = true;
+    
+    // 加载基础模型
+    fetchBaseModels();
+    
+    // 处理初始加载
+    const initializeModelList = async () => {
+      // 检查是否有缓存数据
+      if (cachedData && cachedData.models && cachedData.models.length > 0) {
+        // 恢复hasMore状态
+        if (cachedData.hasMore !== undefined) {
+          setHasMore(cachedData.hasMore);
+        }
+        
+        // 确保lastLoadedPageRef与缓存页码同步
+        lastLoadedPageRef.current = cachedData.currentPage || 1;
+        
+        // 异步恢复滚动位置
+        if (cachedData.scrollPosition && containerRef.current) {
+          const scrollPosition = cachedData.scrollPosition;
+          console.log('尝试恢复缓存的滚动位置:', pageName, scrollPosition);
+          
+          const restoreScroll = () => {
+            if (containerRef.current && isComponentMounted.current) {
+              containerRef.current.scrollTop = scrollPosition;
+              prevScrollPositionRef.current = scrollPosition;
+              console.log('滚动位置已设置为:', containerRef.current.scrollTop);
+            }
+          };
+          
+          // 多次尝试设置滚动位置以确保成功
+          restoreScroll(); // 立即尝试
+          setTimeout(restoreScroll, 50);
+          setTimeout(restoreScroll, 150);
+          setTimeout(restoreScroll, 300);
+          setTimeout(restoreScroll, 500);
+        }
+        return; // 有缓存不重新加载
+      }
+      
+      // 无缓存，恢复保存的页码和滚动位置
+      const savedState = pageState[pageName];
+      if (savedState) {
+        // 使用函数式更新，确保获取最新状态
+        const newPage = savedState.currentPage || 1;
+        setCurrentPage(newPage);
+        lastLoadedPageRef.current = newPage;
+        
+        // 异步恢复滚动位置
+        if (savedState.scrollPosition && containerRef.current) {
+          const scrollPosition = savedState.scrollPosition;
+          console.log('尝试恢复状态中的滚动位置:', pageName, scrollPosition);
+          
+          const restoreScroll = () => {
+            if (containerRef.current && isComponentMounted.current) {
+              containerRef.current.scrollTop = scrollPosition;
+              prevScrollPositionRef.current = scrollPosition;
+              console.log('滚动位置已设置为:', containerRef.current.scrollTop);
+            }
+          };
+          
+          // 多次尝试设置滚动位置以确保成功
+          restoreScroll(); // 立即尝试
+          setTimeout(restoreScroll, 50);
+          setTimeout(restoreScroll, 150);
+          setTimeout(restoreScroll, 300);
+          setTimeout(restoreScroll, 500);
+        }
+      }
+      
+      // 使用本地变量而不是状态来读取页码，避免重复触发
+      const pageToLoad = savedState?.currentPage || 1;
+      
+      // 延迟加载数据，确保不在渲染周期内
+      setTimeout(() => {
+        if (isComponentMounted.current) {
+          fetchModels(pageToLoad);
+        }
+      }, 100);
+    };
+    
+    // 执行初始化
+    initializeModelList();
+    
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  
+  // 响应式布局处理
+  useEffect(() => {
+    const updateImageWidth = () => {
+      const width = window.innerWidth;
+      if (width < 480) {
+        setImageWidth(150);
+        setGridCols(1);
+      } else if (width < 640) {
+        setImageWidth(180);
+        setGridCols(1);
+      } else if (width < 768) {
+        setImageWidth(200);
+        setGridCols(2);
+      } else if (width < 1024) {
+        setImageWidth(220);
+        setGridCols(3);
+      } else if (width < 1280) {
+        setImageWidth(240);
+        setGridCols(4);
+      } else if (width < 1440) {
+        setImageWidth(280);
+        setGridCols(4);
+      } else if (width < 1600) {
+        setImageWidth(300);
+        setGridCols(5);
+      } else if (width < 1920) {
+        setImageWidth(320);
+        setGridCols(5);
+      } else if (width < 2160) {
+        setImageWidth(350);
+        setGridCols(6);
+      } else {
+        setImageWidth(380);
+        setGridCols(6);
+      }
+    };
+    
+    updateImageWidth();
+    const handleResize = debounce(updateImageWidth, 300);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const handleModelClick = (modelId: string) => {
+    // 保存当前状态，然后跳转
+    if (containerRef.current) {
+      const currentScrollPosition = containerRef.current.scrollTop;
+      
+      // 强制同步更新状态和缓存，确保在跳转前完成
+      updatePageState(pageName, { 
+        currentPage,
+        scrollPosition: currentScrollPosition,
+        keyword,
+        sort,
+        baseModel
+      });
+      
+      // 同步更新完整缓存
+      if (models.length > 0) {
+        updatePageCache(pageName, {
+          models,
+          hasMore,
+          currentPage,
+          scrollPosition: currentScrollPosition,
+          keyword,
+          sort,
+          baseModel
+        });
+      }
+    }
+    
+    // 确定模型类型路由参数
+    let modelType = 'models';
+    switch(pageName) {
+      case 'models':
+        modelType = 'models';
+        break;
+      case 'official':
+        modelType = 'official';
+        break;
+      case 'publicity':
+        modelType = 'publicity';
+        break;
+      case 'my':
+        modelType = 'my';
+        break;
+      default:
+        // 如果页面名称与上述不匹配，尝试从mode获取
+        if (mode === 'official') modelType = 'official';
+        else if (mode === 'publicity') modelType = 'publicity';
+        else if (mode === 'my') modelType = 'my';
+        break;
+    }
+    
+    // 延迟一点再跳转，确保状态已保存
+    setTimeout(() => {
+      if (onModelClick) {
+        onModelClick(modelId);
+      } else {
+        router.push(`/community/models/${modelType}/${modelId}`);
+      }
+    }, 50);
+  };
+
+  if (loading && models.length === 0) {
+    return (
+      <div className="flex justify-center items-center h-full">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return <div className="p-4 text-red-500">{error}</div>;
+  }
+
+  return (
+    <div 
+      ref={containerRef}
+      className="p-4 pr-0 h-full box-border flex flex-col overflow-hidden relative overflow-y-auto scrollbar-custom"
+      onScroll={(e) => {
+        // 保存状态
+        debouncedSaveStateToCache();
+        
+        // 额外记录日志便于调试
+        if (process.env.NODE_ENV === 'development') {
+          const scrollPosition = e.currentTarget.scrollTop;
+          console.log('滚动位置:', scrollPosition);
+        }
+        
+        // 滚动加载逻辑
+        const container = e.currentTarget;
+        const { scrollTop, scrollHeight, clientHeight } = container;
+        
+        if (
+          !loadingRef.current && 
+          !loading && 
+          !pageLoading && 
+          hasMore && 
+          isComponentMounted.current
+        ) {
+          // 放宽触发条件，距离底部300px就开始加载
+          if (scrollHeight - scrollTop - clientHeight <= 300) {
+            // 检查最近一次加载的页码是否与当前页码相同
+            if (lastLoadedPageRef.current === currentPage) {
+              // 计算下一页页码
+              const nextPage = currentPage + 1;
+              
+              // 先设置加载标志，防止重复触发
+              loadingRef.current = true;
+              
+              // 更新状态并加载下一页
+              setCurrentPage(nextPage);
+              updatePageState(pageName, { 
+                currentPage: nextPage,
+                scrollPosition: scrollTop // 同时更新滚动位置
+              });
+              lastLoadedPageRef.current = nextPage;
+              fetchModels(nextPage);
+            }
+          }
+        }
+      }}>
+      
+      {/* 调试信息 - 仅在开发环境显示 */}
+      {process.env.NODE_ENV === 'development' && (
+        <div className="fixed top-1 right-1 z-50 bg-black bg-opacity-75 text-white p-2 text-xs">
+          <div>页码: {currentPage}</div>
+          <div>最后加载页: {lastLoadedPageRef.current}</div>
+          <div>加载中: {loading ? '是' : '否'}</div>
+          <div>页加载中: {pageLoading ? '是' : '否'}</div>
+          <div>加载标志: {loadingRef.current ? '是' : '否'}</div>
+          <div>更多数据: {hasMore ? '是' : '否'}</div>
+          <div>模型数量: {models.length}</div>
+        </div>
+      )}
+      
+      {pageLoading && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="flex flex-col items-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
+            <p className="text-white mt-4">加载中...</p>
+          </div>
+        </div>
+      )}
+      
+      <div className="mb-6 space-y-4">
+        <div className="flex flex-wrap items-center gap-4 pr-4">
+          <div className='flex items-center flex-1'>
+            <h3 className='font-bold text-xl w-32'>{title}</h3>
+            <div className='relative flex-1'>
+              <Input
+                type="text"
+                placeholder={searchPlaceholder}
+                className="pl-8 pr-4 py-2 bg-[#2A2A2A] text-white rounded-full w-[70%] min-w-[300px]"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+              />
+              <Image className='absolute left-2 top-1/2 -translate-y-1/2' src={iconamoonSearchLight} alt='search' width={20} height={20} />
+            </div>
+          </div>
+          <div className='flex items-center gap-2'>
+            <Button className='px-4 py-2 bg-[#6D28D9] text-white rounded hover:bg-[#6D28D9]/80'>{uploadButtonText}</Button>
+            <div className='bg-[#2A2A2A] px-4 rounded'>
+              <select
+                className="py-2 bg-[#2A2A2A] text-white"
+                value={sort}
+                onChange={(e) => setSort(e.target.value)}
+              >
+                <option value="Recently">最近</option>
+                <option value="Most Used">最多使用</option>
+                <option value="Downloads">最多下载</option>
+                <option value="Most Liked">最多点赞</option>
+              </select>
+            </div>
+            <div className='bg-[#2A2A2A] px-4 rounded'>
+              <select
+                className="py-2 bg-[#2A2A2A] text-white"
+                value={baseModel}
+                onChange={(e) => setBaseModel(e.target.value)}
+              >
+                <option value="">所有基础模型</option>
+                {baseModels.map((model, i) => (
+                  <option key={i} value={model.value}>{model.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="flex-1 pr-4">
+        {models.length === 0 && !loading ? (
+          <div className="flex flex-col items-center justify-center h-64">
+            <p className="text-gray-400 mb-4">没有找到相关内容</p>
+          </div>
+        ) : (
+          <div className="grid gap-4" style={{ 
+            display: 'grid', 
+            gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
+            gap: '1rem'
+          }}>
+            {models.map((model: any, i) => (
+              <div
+                key={i}
+                data-model-item
+                className="bg-[#2A2A2A] rounded-lg overflow-hidden cursor-pointer hover:bg-[#3A3A3A] transition-colors"
+                onClick={() => handleModelClick(model.id)}
+              >
+                <div className="relative aspect-[4/3]">
+                  <CustomImage
+                    picUrl={model.versions[0].cover_urls}
+                    alt={model.name}
+                    width={imageWidth}
+                    className="object-cover w-full h-full"
+                  />
+                  <div className='absolute left-2 top-3 h-[34px] flex items-center justify-start z-10 text-white font-inter text-base font-bold bg-[#25252566] backdrop-blur-sm px-2 rounded-[6px]'>
+                    {model.type}
+                  </div>
+                  <div className="p-4 absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent">
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger className="w-full text-left">
+                        <h3 className="text-white font-medium mb-2 truncate w-full">{model.name}</h3>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{model.name}</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                    <div className="flex justify-between text-sm text-gray-400">
+                      <span className='flex items-center gap-2'>
+                        <Image src={iconUsedCount} alt='used' width={16} height={16} />
+                        {model.counter?.used_count || 0}
+                      </span>
+                      <span className='flex items-center gap-2'>
+                        <Image src={iconForkedCount} alt='forked' width={16} height={16} />
+                        {model.counter?.forked_count || 0}
+                      </span>
+                      <span className='flex items-center gap-2'>
+                        <Image src={iconLikedCount} alt='liked' width={16} height={16} />
+                        {model.counter?.liked_count || 0}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        {loading && (
+          <div className="text-center py-4 text-gray-400">
+            加载中...
+          </div>
+        )}
+        {!hasMore && models.length > 0 && (
+          <div className="text-center py-4 text-gray-400">
+            没有更多数据了
+          </div>
+        )}
+      </div>
+    </div>
+  );
+} 

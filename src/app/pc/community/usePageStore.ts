@@ -36,6 +36,55 @@ export interface PageCacheState extends PageState {
   hasMore: boolean;
 }
 
+// 缓存更新队列，防止渲染周期内的状态更新
+const updateQueue: {pageName: string, state: Partial<PageCacheState>}[] = [];
+let isProcessingQueue = false;
+
+// 处理更新队列
+const processUpdateQueue = (set: any, get: any) => {
+  if (isProcessingQueue || updateQueue.length === 0) return;
+  
+  isProcessingQueue = true;
+  
+  setTimeout(() => {
+    // 收集同一个页面的多次更新，只应用最后一次
+    const updates = new Map<string, Partial<PageCacheState>>();
+    
+    // 合并同一页面的多次更新
+    updateQueue.forEach(({pageName, state}) => {
+      const existing = updates.get(pageName) || {};
+      updates.set(pageName, {...existing, ...state});
+    });
+    
+    // 应用合并后的更新
+    set((prevState: any) => {
+      const newPagesCache = {...prevState.pagesCache};
+      
+      updates.forEach((state, pageName) => {
+        const currentCache = prevState.pagesCache[pageName] || {
+          models: [],
+          hasMore: true,
+          currentPage: 1,
+          scrollPosition: 0,
+        };
+        
+        newPagesCache[pageName] = {
+          ...currentCache,
+          ...state,
+        };
+      });
+      
+      return {
+        pagesCache: newPagesCache
+      };
+    });
+    
+    // 清空队列
+    updateQueue.length = 0;
+    isProcessingQueue = false;
+  }, 0);
+};
+
 // 总的状态类型
 interface PageStoreState {
   // 状态数据
@@ -90,24 +139,28 @@ export const usePageStore = create<PageStoreState>()((set, get) => ({
   
   // 更新指定页面的缓存
   updatePageCache: (pageName, state) => {
-    set((prevState) => {
-      const currentCache = prevState.pagesCache[pageName] || {
-        models: [],
-        hasMore: true,
-        currentPage: 1,
-        scrollPosition: 0,
-      };
-      
-      return {
-        pagesCache: {
-          ...prevState.pagesCache,
+    // 为调试添加日志
+    if (state.scrollPosition !== undefined) {
+      console.log('缓存更新:', pageName, '滚动位置:', state.scrollPosition);
+    }
+    
+    // 立即确保pageStates中也有相同的滚动位置
+    if (state.scrollPosition !== undefined) {
+      set((prevState) => ({
+        pageStates: {
+          ...prevState.pageStates,
           [pageName]: {
-            ...currentCache,
-            ...state,
+            ...(prevState.pageStates[pageName] || { currentPage: 1, scrollPosition: 0 }),
+            scrollPosition: state.scrollPosition as number
           },
         },
-      };
-    });
+      }));
+    }
+    
+    // 添加到更新队列，而不是直接更新状态
+    updateQueue.push({pageName, state});
+    // 处理队列
+    processUpdateQueue(set, get);
   },
   
   // 清除指定页面的缓存
