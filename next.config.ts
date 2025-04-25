@@ -6,7 +6,14 @@ const nextConfig: NextConfig = {
     domains: [
       'bizyair-prod.oss-cn-shanghai.aliyuncs.com',
       'bizyair-dev.oss-cn-shanghai.aliyuncs.com'
-    ]
+    ],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'bizyair-prod.oss-cn-shanghai.aliyuncs.com',
+        pathname: '/**',
+      },
+    ],
   },
   reactStrictMode: true,
   transpilePackages: ["@acme/ui", "lodash-es"],
