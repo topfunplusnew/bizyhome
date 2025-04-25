@@ -43,6 +43,7 @@ const CustomImage: React.FC<ImageProps> = ({
           fill
           className="object-cover object-center w-full h-full"
           priority
+          unoptimized
         />
       </div>
     );
@@ -62,6 +63,7 @@ const CustomImage: React.FC<ImageProps> = ({
           fill
           className="object-cover object-center w-full h-full"
           priority
+          unoptimized
         />
       </div>
     );
