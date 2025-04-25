@@ -14,8 +14,8 @@ export default function OAuthCallbackPage() {
     useEffect(() => {
         const handleCallback = async () => {
             // 从路由参数中获取provider
-            const provider = params.provider as string
-            const queryString = searchParams.toString()
+            const provider = params?.provider as string
+            const queryString = searchParams?.toString()
 
             if (!provider) {
                 showErrorAndRedirect('未找到认证提供商信息')

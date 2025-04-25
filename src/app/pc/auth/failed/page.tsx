@@ -11,7 +11,7 @@ export default function LoginFailedPage() {
     const [errorMessage, setErrorMessage] = useState('未知错误')
 
     useEffect(() => {
-        const message = searchParams.get('message')
+        const message = searchParams?.get('message')
         if (message) {
             setErrorMessage(message)
         }

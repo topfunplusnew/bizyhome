@@ -4,7 +4,7 @@ import { handleError, AppError } from './errorHandler';
 
 export type RouteHandler = (
   req: NextRequest,
-  context: { params: Record<string, string> }
+  context: any
 ) => Promise<NextResponse>;
 
 /**
@@ -64,7 +64,7 @@ export function handleApiResponse(response: any) {
  * @param handler 路由处理函数
  */
 export function withAuth(handler: RouteHandler): RouteHandler {
-  return async (req: NextRequest, context: { params: Record<string, string> }) => {
+  return async (req: NextRequest, context: any) => {
     try {
       // 从请求头中获取认证信息并设置到apiClient
       const authorization = req.headers.get('Authorization') || '';
