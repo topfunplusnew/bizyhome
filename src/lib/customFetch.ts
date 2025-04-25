@@ -40,7 +40,7 @@ export async function customFetch(url: string, options?: Options): Promise<any> 
   }
   const data = await response.json();
   if (data.data.code == '401') {
-    redirect('./home') // 后面改成跳转登录页面
+    redirect('./login') // 后面改成跳转登录页面
   }
   return data;
     

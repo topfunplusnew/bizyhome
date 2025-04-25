@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import logo from '@/assets/images/logo.png';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { clientFetch } from '@/utils/clientFetch';
 
 import Cookies from 'js-cookie';
 
@@ -29,6 +30,24 @@ export default function HomeHead() {
       window.clarity.event("page_load", { page: pathname });
     }
   }, [pathname]);
+
+  useEffect(() => {
+    // 获取字典数据并存入sessionStorage
+    const getDictData = async () => {
+      // 检查sessionStorage中是否已有字典数据
+      const cachedDict = sessionStorage.getItem('dictData');
+      if (!cachedDict) {
+        // 如果没有缓存数据，则请求接口
+        const dictData = await clientFetch('/dict');
+        console.log('dictData', dictData.data.data)
+        if (dictData.data.data) {
+          sessionStorage.setItem('dictData', JSON.stringify(dictData.data.data));
+        }
+      }
+    };
+
+    getDictData();
+  }, []);
 
   return (
     <>

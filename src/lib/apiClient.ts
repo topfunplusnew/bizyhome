@@ -1,5 +1,6 @@
 // src/lib/apiClient.ts
 import axios, { AxiosResponse, AxiosError } from "axios";
+import qs from 'qs';
 import { ErrorNo, ErrorNoSmg, errnos, ErrorHandler } from "@/lib/errorHandler";
 import { isStringValid } from "../utils/utils";
 import { decrypt } from "../lib/decode"
@@ -84,9 +85,9 @@ class APIClient {
       }
       const response: AxiosResponse<T> = await axios.get(url, {
         params,
+        paramsSerializer: params => qs.stringify(params, { arrayFormat: 'repeat' }),
         headers: auth.headers,
       });
-
       return { success: true, data: response.data };
     } catch (error) {
       return this.handleError(error);

@@ -27,6 +27,8 @@ export interface PageCacheData {
   keyword?: string;
   sort?: string;
   baseModel?: string;
+  selectedModelTypes?: string[];
+  selectedBaseModels?: string[];
 }
 
 // 页面状态接口
@@ -37,5 +39,7 @@ export interface PageState {
     keyword?: string;
     sort?: string;
     baseModel?: string;
+    selectedModelTypes?: string[];
+    selectedBaseModels?: string[];
   };
 } 

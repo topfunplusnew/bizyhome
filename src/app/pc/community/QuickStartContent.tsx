@@ -24,7 +24,7 @@ export default function QuickStartContent() {
   return (
     <ModelList 
       pageName="official"
-      title="官方快速开始模型"
+      title="快速开始"
       mode="official"
       pageState={pageStates}
       updatePageState={updatePageState}

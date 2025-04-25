@@ -33,6 +33,7 @@ export default function WorkflowsContent() {
       uploadButtonText="上传工作流"
       searchPlaceholder="搜索内容..."
       modelTypes={["Workflow"]}
+      defaultSelectedModelTypes={["Workflow"]}
       onModelClick={(modelId) => router.push(`/pc/community/models/publicity/${modelId}`)}
     />
   );

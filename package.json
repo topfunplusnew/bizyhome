@@ -51,6 +51,7 @@
     "postcss": "^8",
     "postcss-pxtorem": "^6.1.0",
     "qrcode": "^1.5.4",
+    "qs": "^6.14.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-intersection-observer": "^9.15.1",

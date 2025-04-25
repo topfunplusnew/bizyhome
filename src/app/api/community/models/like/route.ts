@@ -6,9 +6,10 @@ export async function POST(
   { params }: any
 ) {
   try {
-    // 1. 参数提取和验证
-    const { modelVersionId } = params
-    
+    const Authorization = req.headers.get('Authorization')
+    apiClient.setApiKey(Authorization as string)
+    const body = await req.json();
+    const modelVersionId = body.model_version_id;
     // 参数格式验证
     if (!modelVersionId || !/^\d+$/.test(modelVersionId)) {
       return NextResponse.json(
@@ -17,32 +18,24 @@ export async function POST(
       )
     }
 
-    // 解析请求体
-    let requestBody;
-    try {
-      requestBody = await req.json()
-    } catch (e) {
-      return NextResponse.json(
-        { code: 4002, message: `请求体格式错误${e}` },
-        { status: 400 }
-      )
-    }
 
     // 校验点赞类型
-    const { likeType = 'model_version' } = requestBody
+    const { likeType = 'model_version' } = body
     if (likeType !== 'model_version') {
       return NextResponse.json(
         { code: 4003, message: '不支持的点赞类型' },
         { status: 400 }
       )
     }
+    console.log('modelVersionId', modelVersionId)
 
     // 2. 调用服务端API
-    const { data, error } = await apiClient.toggleUserLike(
+    const {data, error} = await apiClient.toggleUserLike(
       likeType,
       modelVersionId
     )
-
+    console.log('data', data)
+    console.log('error', error)
     // 3. 处理业务错误
     if (error) {
       return NextResponse.json(

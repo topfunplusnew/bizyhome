@@ -12,6 +12,11 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import iconamoonSearchLight from '@/assets/images/iconamoon--search-light.svg'
@@ -34,6 +39,8 @@ interface ModelListProps {
   searchPlaceholder?: string;           // 搜索框占位文字
   modelTypes?: string[];                // 模型类型过滤
   onModelClick?: (modelId: string) => void; // 模型点击回调
+  defaultSelectedModelTypes?: string[];  // 默认选中的模型类型
+  defaultSelectedBaseModels?: string[];  // 默认选中的基础模型
 }
 
 // 通用的错误处理函数
@@ -62,17 +69,19 @@ export default function ModelList({
   updatePageState,
   getCachedData,
   updatePageCache,
-  uploadButtonText = "上传模型",
+  // uploadButtonText = "上传模型",
   searchPlaceholder = "搜索内容...",
   modelTypes = [],
-  onModelClick
+  onModelClick,
+  defaultSelectedModelTypes = [],
+  defaultSelectedBaseModels = []
 }: ModelListProps) {
   const router = useRouter();
-  
+
   // 从缓存或初始状态获取数据
   const cachedData = getCachedData(pageName);
   const initialPage = cachedData?.currentPage || pageState?.[pageName]?.currentPage || 1;
-  
+
   const [models, setModels] = useState<Model[]>(cachedData?.models || []);
   const [loading, setLoading] = useState(!cachedData);
   const [pageLoading, setPageLoading] = useState(false);
@@ -80,8 +89,10 @@ export default function ModelList({
   const [keyword, setKeyword] = useState(cachedData?.keyword || '');
   const [sort, setSort] = useState(cachedData?.sort || 'Recently');
   const [baseModel, setBaseModel] = useState(cachedData?.baseModel || '');
+  const [selectedModelTypes, setSelectedModelTypes] = useState<string[]>(cachedData?.selectedModelTypes || defaultSelectedModelTypes);
+  const [selectedBaseModels, setSelectedBaseModels] = useState<string[]>(cachedData?.selectedBaseModels || defaultSelectedBaseModels);
   const [baseModels, setBaseModels] = useState<{ label: string; value: string }[]>([]);
-  
+
   // 使用保存的状态初始化
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [hasMore, setHasMore] = useState(cachedData?.hasMore !== undefined ? cachedData.hasMore : true);
@@ -95,32 +106,26 @@ export default function ModelList({
   const lastSaveTimeRef = useRef<number>(Date.now());
   const baseModelsLoadedRef = useRef(false);
   const lastLoadedPageRef = useRef<number>(initialPage);
-  
+
   // 追踪上一次的筛选值
   const prevKeywordRef = useRef(keyword);
   const prevSortRef = useRef(sort);
   const prevBaseModelRef = useRef(baseModel);
-  
-  // 即时保存状态到缓存的函数
-  const saveStateToCache = useCallback(() => {
-    if (!isComponentMounted.current || !containerRef.current) return;
-    
-    const currentScrollPosition = containerRef.current.scrollTop;
-    
-    // 只有当滚动位置变化超过5px，或距离上次保存超过1秒，才更新
-    if (Math.abs(currentScrollPosition - prevScrollPositionRef.current) > 5 || 
-        Date.now() - lastSaveTimeRef.current > 1000) {
+
+  // 防抖处理的保存状态函数
+  const debouncedSaveStateToCache = useMemo(() => debounce(() => {
+    if (containerRef.current) {
+      const scrollPos = containerRef.current.scrollTop;
       
-      prevScrollPositionRef.current = currentScrollPosition;
-      lastSaveTimeRef.current = Date.now();
-      
-      // 只更新简单的状态值，不包含大型数据，避免大量重渲染
-      updatePageState(pageName, { 
+      // 更新状态
+      updatePageState(pageName, {
         currentPage,
-        scrollPosition: currentScrollPosition,
+        scrollPosition: scrollPos,
         keyword,
         sort,
-        baseModel
+        baseModel,
+        selectedModelTypes,
+        selectedBaseModels
       });
       
       // 同时更新完整缓存数据，确保滚动位置在两个地方都保存
@@ -129,28 +134,25 @@ export default function ModelList({
           models,
           hasMore,
           currentPage,
-          scrollPosition: currentScrollPosition,
+          scrollPosition: scrollPos,
           keyword,
           sort,
-          baseModel
+          baseModel,
+          selectedModelTypes,
+          selectedBaseModels
         });
       }
+
+      lastSaveTimeRef.current = Date.now();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPage, pageName, keyword, sort, baseModel, models, hasMore, updatePageCache]);
-  
-  // 防抖滚动保存，避免频繁触发状态更新
-  const debouncedSaveStateToCache = useMemo(
-    () => debounce(saveStateToCache, 200), 
-    [saveStateToCache]
-  );
-  
+  }, 200), [pageName, currentPage, keyword, sort, baseModel, updatePageState, selectedModelTypes, selectedBaseModels, models, hasMore, updatePageCache]);
+
   // 完整更新缓存数据的函数（包含模型数据）
   const saveFullCache = useCallback(() => {
     if (!isComponentMounted.current || !containerRef.current) return;
-    
+
     const currentScrollPosition = containerRef.current?.scrollTop || 0;
-    
+
     // 异步更新完整缓存数据，不触发渲染循环
     setTimeout(() => {
       if (isComponentMounted.current) {
@@ -165,28 +167,28 @@ export default function ModelList({
         });
       }
     }, 0);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // 组件挂载和卸载处理
   useEffect(() => {
     isComponentMounted.current = true;
-    
+
     // 添加beforeunload事件，确保页面刷新或关闭前保存状态
     const handleBeforeUnload = () => {
       if (containerRef.current) {
         const currentScrollPosition = containerRef.current.scrollTop;
         console.log('页面刷新/关闭前保存滚动位置:', pageName, currentScrollPosition);
-        
+
         // 同步更新状态信息
-        updatePageState(pageName, { 
+        updatePageState(pageName, {
           currentPage,
           scrollPosition: currentScrollPosition,
           keyword,
           sort,
           baseModel
         });
-        
+
         // 同步更新完整缓存
         if (models.length > 0) {
           updatePageCache(pageName, {
@@ -201,31 +203,31 @@ export default function ModelList({
         }
       }
     };
-    
+
     window.addEventListener('beforeunload', handleBeforeUnload);
-    
+
     // 返回清理函数
     return () => {
       // 标记组件为已卸载，阻止任何后续的异步更新
       isComponentMounted.current = false;
-      
+
       // 移除事件监听器
       window.removeEventListener('beforeunload', handleBeforeUnload);
-      
+
       // 只在有容器引用时执行
       if (containerRef.current) {
         const currentScrollPosition = containerRef.current.scrollTop;
         console.log('组件卸载时保存滚动位置:', pageName, currentScrollPosition);
-        
+
         // 同步更新状态信息
-        updatePageState(pageName, { 
+        updatePageState(pageName, {
           currentPage,
           scrollPosition: currentScrollPosition,
           keyword,
           sort,
           baseModel
         });
-        
+
         // 同步更新完整缓存
         if (models.length > 0) {
           // 强制同步方式更新缓存，确保在卸载前完成
@@ -241,21 +243,22 @@ export default function ModelList({
         }
       }
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchBaseModels = async () => {
     if (baseModelsLoadedRef.current) return;
-    
+
     const [error, res] = await safeAwait(clientFetch('/community/base_model_types'));
-    
+
     if (error) {
       console.error('获取基础模型列表失败:', error);
       return;
     }
-    
+
     setBaseModels(res.data);
     baseModelsLoadedRef.current = true;
+
   };
 
   // 关键字、排序方式或基础模型变化时，重置页码，但不重置滚动位置
@@ -265,12 +268,12 @@ export default function ModelList({
       const keywordChanged = prevKeywordRef.current !== keyword && prevKeywordRef.current !== undefined;
       const sortChanged = prevSortRef.current !== sort && prevSortRef.current !== undefined;
       const baseModelChanged = prevBaseModelRef.current !== baseModel && prevBaseModelRef.current !== undefined;
-      
+
       // 更新ref中的值
       prevKeywordRef.current = keyword;
       prevSortRef.current = sort;
       prevBaseModelRef.current = baseModel;
-      
+
       // 只有当值确实变化且组件已挂载时执行更新
       if (initialLoadRef.current && (keywordChanged || sortChanged || baseModelChanged)) {
         // 使用setTimeout避免在渲染周期中触发更新
@@ -280,31 +283,31 @@ export default function ModelList({
             setCurrentPage(1);
             setModels([]);
             setHasMore(true);
-            
+
             // 更新页面状态
             updatePageState(pageName, { currentPage: 1 });
-            
+
             // 直接触发fetch
             fetchModels(1);
           }
         }, 0);
       }
     };
-    
+
     // 使用setTimeout延迟函数调用，避免在渲染期间触发更新
     const timerId = setTimeout(handleFilterChange, 0);
-    
+
     // 清理定时器
     return () => clearTimeout(timerId);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keyword, sort, baseModel]);
 
   // 获取模型数据
-  const fetchModels = useCallback(async (page = 1) => {
-    
+  const fetchModels = useCallback(async (page = 1, modelTypes: string[] = [], baseModels: string[] = [] ) => {
+
     // 如果组件已卸载，不执行任何操作
     if (!isComponentMounted.current) return;
-    
+
     // 更新记录和状态
     lastLoadedPageRef.current = page;
     loadingRef.current = true;
@@ -315,12 +318,12 @@ export default function ModelList({
     } else {
       setPageLoading(true);
     }
-    
+
     // 捕获当前的筛选值，避免闭包问题
     const currentKeyword = keyword;
     const currentSort = sort;
     const currentBaseModel = baseModel;
-    
+
     // 发起API请求
     const [error, res] = await safeAwait(clientFetch('/community/models/query', {
       method: 'POST',
@@ -333,8 +336,7 @@ export default function ModelList({
         keyword: currentKeyword,
         sort: currentSort,
         model_types: modelTypes,
-        base_models: currentBaseModel ? [currentBaseModel] : [],
-        selected_model_types: [],
+        base_models: baseModels
       },
     }));
 
@@ -359,11 +361,11 @@ export default function ModelList({
       resetLoadingState();
       return;
     }
-    
+
     // 处理API响应
     const newModels = res?.data?.data?.list || [];
     const totalCount = res?.data?.data?.total || 0;
-    
+
     if (newModels.length === 0) {
       setHasMore(false);
       resetLoadingState();
@@ -372,7 +374,7 @@ export default function ModelList({
 
     // 声明 totalLoaded 在函数作用域内
     let totalLoaded = 0;
-    
+
     // 使用批量更新减少渲染次数
     try {
       // 更新模型数据
@@ -387,15 +389,15 @@ export default function ModelList({
           return combinedModels;
         });
       }
-      
+
       const newHasMore = totalLoaded < totalCount;
       setHasMore(newHasMore);
-      
+
       // 异步保存缓存，避免渲染期间更新状态
       setTimeout(() => {
         if (isComponentMounted.current) {
           const updatedModels = page === 1 ? newModels : [...models, ...newModels];
-          
+
           updatePageCache(pageName, {
             models: updatedModels,
             hasMore: newHasMore,
@@ -412,7 +414,7 @@ export default function ModelList({
       // 重置加载状态
       resetLoadingState();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, modelTypes, pageName]);
 
   // 初始加载数据
@@ -420,10 +422,10 @@ export default function ModelList({
     // 先标记初始加载已执行，防止后续多次触发
     if (initialLoadRef.current) return;
     initialLoadRef.current = true;
-    
+
     // 加载基础模型
     fetchBaseModels();
-    
+
     // 处理初始加载
     const initializeModelList = async () => {
       // 检查是否有缓存数据
@@ -432,15 +434,15 @@ export default function ModelList({
         if (cachedData.hasMore !== undefined) {
           setHasMore(cachedData.hasMore);
         }
-        
+
         // 确保lastLoadedPageRef与缓存页码同步
         lastLoadedPageRef.current = cachedData.currentPage || 1;
-        
+
         // 异步恢复滚动位置
         if (cachedData.scrollPosition && containerRef.current) {
           const scrollPosition = cachedData.scrollPosition;
           console.log('尝试恢复缓存的滚动位置:', pageName, scrollPosition);
-          
+
           const restoreScroll = () => {
             if (containerRef.current && isComponentMounted.current) {
               containerRef.current.scrollTop = scrollPosition;
@@ -448,7 +450,7 @@ export default function ModelList({
               console.log('滚动位置已设置为:', containerRef.current.scrollTop);
             }
           };
-          
+
           // 多次尝试设置滚动位置以确保成功
           restoreScroll(); // 立即尝试
           setTimeout(restoreScroll, 50);
@@ -458,7 +460,7 @@ export default function ModelList({
         }
         return; // 有缓存不重新加载
       }
-      
+
       // 无缓存，恢复保存的页码和滚动位置
       const savedState = pageState[pageName];
       if (savedState) {
@@ -466,12 +468,12 @@ export default function ModelList({
         const newPage = savedState.currentPage || 1;
         setCurrentPage(newPage);
         lastLoadedPageRef.current = newPage;
-        
+
         // 异步恢复滚动位置
         if (savedState.scrollPosition && containerRef.current) {
           const scrollPosition = savedState.scrollPosition;
           console.log('尝试恢复状态中的滚动位置:', pageName, scrollPosition);
-          
+
           const restoreScroll = () => {
             if (containerRef.current && isComponentMounted.current) {
               containerRef.current.scrollTop = scrollPosition;
@@ -479,7 +481,7 @@ export default function ModelList({
               console.log('滚动位置已设置为:', containerRef.current.scrollTop);
             }
           };
-          
+
           // 多次尝试设置滚动位置以确保成功
           restoreScroll(); // 立即尝试
           setTimeout(restoreScroll, 50);
@@ -488,24 +490,25 @@ export default function ModelList({
           setTimeout(restoreScroll, 500);
         }
       }
-      
+
       // 使用本地变量而不是状态来读取页码，避免重复触发
       const pageToLoad = savedState?.currentPage || 1;
-      
+
       // 延迟加载数据，确保不在渲染周期内
       setTimeout(() => {
         if (isComponentMounted.current) {
-          fetchModels(pageToLoad);
+          // 使用默认选中的模型类型和基础模型
+          fetchModels(pageToLoad, selectedModelTypes, selectedBaseModels);
         }
       }, 100);
     };
-    
+
     // 执行初始化
     initializeModelList();
-    
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  
+
   // 响应式布局处理
   useEffect(() => {
     const updateImageWidth = () => {
@@ -542,7 +545,7 @@ export default function ModelList({
         setGridCols(6);
       }
     };
-    
+
     updateImageWidth();
     const handleResize = debounce(updateImageWidth, 300);
     window.addEventListener('resize', handleResize);
@@ -553,16 +556,16 @@ export default function ModelList({
     // 保存当前状态，然后跳转
     if (containerRef.current) {
       const currentScrollPosition = containerRef.current.scrollTop;
-      
+
       // 强制同步更新状态和缓存，确保在跳转前完成
-      updatePageState(pageName, { 
+      updatePageState(pageName, {
         currentPage,
         scrollPosition: currentScrollPosition,
         keyword,
         sort,
         baseModel
       });
-      
+
       // 同步更新完整缓存
       if (models.length > 0) {
         updatePageCache(pageName, {
@@ -576,10 +579,10 @@ export default function ModelList({
         });
       }
     }
-    
+
     // 确定模型类型路由参数
     let modelType = 'models';
-    switch(pageName) {
+    switch (pageName) {
       case 'models':
         modelType = 'models';
         break;
@@ -599,7 +602,7 @@ export default function ModelList({
         else if (mode === 'my') modelType = 'my';
         break;
     }
-    
+
     // 延迟一点再跳转，确保状态已保存
     setTimeout(() => {
       if (onModelClick) {
@@ -608,6 +611,42 @@ export default function ModelList({
         router.push(`/community/models/${modelType}/${modelId}`);
       }
     }, 50);
+  };
+
+  const handleModelTypeClick = (modelType: string) => {
+    let newSelectedTypes: string[];
+    
+    if (selectedModelTypes.includes(modelType)) {
+      // 如果已选中，则移除
+      newSelectedTypes = selectedModelTypes.filter(type => type !== modelType);
+    } else {
+      // 如果未选中，则添加
+      newSelectedTypes = [...selectedModelTypes, modelType];
+    }
+    
+    setSelectedModelTypes(newSelectedTypes);
+    
+    // 重置页面状态并请求数据
+    setCurrentPage(1);
+    fetchModels(1, newSelectedTypes);
+  };
+
+  const handleBaseModelClick = (baseModelValue: string) => {
+    let newSelectedBaseModels: string[];
+    
+    if (selectedBaseModels.includes(baseModelValue)) {
+      // 如果已选中，则移除
+      newSelectedBaseModels = selectedBaseModels.filter(value => value !== baseModelValue);
+    } else {
+      // 如果未选中，则添加
+      newSelectedBaseModels = [...selectedBaseModels, baseModelValue];
+    }
+    
+    setSelectedBaseModels(newSelectedBaseModels);
+    
+    // 重置页面状态并请求数据
+    setCurrentPage(1);
+    fetchModels(1, selectedModelTypes, newSelectedBaseModels);
   };
 
   if (loading && models.length === 0) {
@@ -623,7 +662,7 @@ export default function ModelList({
   }
 
   return (
-    <div 
+    <div
       ref={containerRef}
       className="p-4 pr-0 h-full box-border flex flex-col overflow-hidden relative overflow-y-auto scrollbar-custom"
       onScroll={(e) => {
@@ -632,12 +671,12 @@ export default function ModelList({
         // 滚动加载逻辑
         const container = e.currentTarget;
         const { scrollTop, scrollHeight, clientHeight } = container;
-        
+
         if (
-          !loadingRef.current && 
-          !loading && 
-          !pageLoading && 
-          hasMore && 
+          !loadingRef.current &&
+          !loading &&
+          !pageLoading &&
+          hasMore &&
           isComponentMounted.current
         ) {
           // 放宽触发条件，距离底部300px就开始加载
@@ -646,23 +685,23 @@ export default function ModelList({
             if (lastLoadedPageRef.current === currentPage) {
               // 计算下一页页码
               const nextPage = currentPage + 1;
-              
+
               // 先设置加载标志，防止重复触发
               loadingRef.current = true;
-              
+
               // 更新状态并加载下一页
               setCurrentPage(nextPage);
-              updatePageState(pageName, { 
+              updatePageState(pageName, {
                 currentPage: nextPage,
                 scrollPosition: scrollTop // 同时更新滚动位置
               });
               lastLoadedPageRef.current = nextPage;
-              fetchModels(nextPage);
+              fetchModels(nextPage, selectedModelTypes, selectedBaseModels);
             }
           }
         }
       }}>
-      
+
       {pageLoading && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="flex flex-col items-center">
@@ -671,7 +710,7 @@ export default function ModelList({
           </div>
         </div>
       )}
-      
+
       <div className="mb-6 space-y-4">
         <div className="flex flex-wrap items-center gap-4 pr-4">
           <div className='flex items-center flex-1'>
@@ -688,10 +727,10 @@ export default function ModelList({
             </div>
           </div>
           <div className='flex items-center gap-2'>
-            <Button className='px-4 py-2 bg-[#6D28D9] text-white rounded hover:bg-[#6D28D9]/80'>{uploadButtonText}</Button>
+            {/* <Button className='px-4 py-2 bg-[#6D28D9] text-white rounded hover:bg-[#6D28D9]/80'>{uploadButtonText}</Button> */}
             <div className='bg-[#2A2A2A] px-4 rounded'>
               <select
-                className="py-2 bg-[#2A2A2A] text-white"
+                className="py-2 bg-[#2A2A2A] text-white outline-none"
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
               >
@@ -702,16 +741,54 @@ export default function ModelList({
               </select>
             </div>
             <div className='bg-[#2A2A2A] px-4 rounded'>
-              <select
+
+              {/* <select
                 className="py-2 bg-[#2A2A2A] text-white"
                 value={baseModel}
                 onChange={(e) => setBaseModel(e.target.value)}
               >
                 <option value="">所有基础模型</option>
                 {baseModels.map((model, i) => (
+
                   <option key={i} value={model.value}>{model.label}</option>
                 ))}
-              </select>
+              </select> */}
+
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline">筛选</Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-60">
+                  <div className='text-sm font-bold mb-2'>模型类型</div>
+                  <div className='flex gap-1 flex-wrap'>
+                    {
+                      modelTypes.map((modelType, i) => (
+                        <div 
+                          key={i} 
+                          className={`px-2 py-1 cursor-pointer ${selectedModelTypes.includes(modelType) ? 'bg-[#6D28D9]' : 'hover:bg-[#3A3A3A]'}`}
+                          onClick={() => handleModelTypeClick(modelType)}
+                        >
+                          {modelType}
+                        </div>
+                      ))
+                    }
+                  </div>
+                  <div className='text-sm font-bold my-4'>基础模型</div>
+                  <div className='flex gap-1 flex-wrap'>
+                    {
+                      baseModels.map((baseModel, i) => (
+                        <div 
+                          key={i} 
+                          className={`px-2 py-1 cursor-pointer ${selectedBaseModels.includes(baseModel.value) ? 'bg-[#6D28D9]' : 'hover:bg-[#3A3A3A]'}`}
+                          onClick={() => handleBaseModelClick(baseModel.value)}
+                        >
+                          {baseModel.label}
+                        </div>
+                      ))
+                    }
+                  </div>
+                </PopoverContent>
+              </Popover>
             </div>
           </div>
         </div>
@@ -722,8 +799,8 @@ export default function ModelList({
             <p className="text-gray-400 mb-4">没有找到相关内容</p>
           </div>
         ) : (
-          <div className="grid gap-4" style={{ 
-            display: 'grid', 
+          <div className="grid gap-4" style={{
+            display: 'grid',
             gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
             gap: '1rem'
           }}>
@@ -748,14 +825,14 @@ export default function ModelList({
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger className="w-full text-left">
-                        <h3 className="text-white font-medium mb-2 truncate w-full">{model.name}</h3>
+                          <h3 className="text-white font-medium mb-2 truncate w-full">{model.name}</h3>
                         </TooltipTrigger>
                         <TooltipContent>
                           <p>{model.name}</p>
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
-                    <div className="flex justify-between text-sm text-gray-400">
+                    <div className="flex gap-3 text-sm text-gray-400">
                       <span className='flex items-center gap-2'>
                         <Image src={iconUsedCount} alt='used' width={16} height={16} />
                         {model.counter?.used_count || 0}
