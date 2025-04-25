@@ -17,6 +17,14 @@ const RATE_LIMIT = new Map<string, number>();
 //   }
 // }
 
+// CORS头部配置
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With',
+  'Access-Control-Max-Age': '86400',
+};
+
 export async function middleware(request: NextRequest) {
   // 获取客户端 IP 地址
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0] || "127.0.0.1";
@@ -30,6 +38,21 @@ export async function middleware(request: NextRequest) {
     RATE_LIMIT.set(ip, count + 1);
   } else {
     RATE_LIMIT.set(ip, 1);
+  }
+
+  // 处理API请求的CORS
+  if (request.nextUrl.pathname.startsWith('/api')) {
+    // 处理OPTIONS预检请求
+    if (request.method === 'OPTIONS') {
+      return NextResponse.json({}, { headers: corsHeaders });
+    }
+    
+    // 为其他API请求添加CORS头部
+    const response = NextResponse.next();
+    Object.entries(corsHeaders).forEach(([key, value]) => {
+      response.headers.set(key, value);
+    });
+    return response;
   }
 
   // 检测移动设备

@@ -21,6 +21,18 @@ const nextConfig: NextConfig = {
             value: process.env.ALLOWED_ORIGINS || "*"
           },
           { 
+            key: "Access-Control-Allow-Methods",
+            value: "GET, POST, PUT, DELETE, OPTIONS"
+          },
+          { 
+            key: "Access-Control-Allow-Headers",
+            value: "Content-Type, Authorization, X-Requested-With"
+          },
+          { 
+            key: "Access-Control-Max-Age",
+            value: "86400"
+          },
+          { 
             key: "X-Content-Type-Options",
             value: "nosniff"
           },
