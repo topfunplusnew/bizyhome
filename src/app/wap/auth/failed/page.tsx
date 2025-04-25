@@ -24,6 +24,7 @@ export default function LoginFailedPage() {
 
     return (
         <div className="relative flex flex-col items-center justify-center min-h-screen bg-gray-950 overflow-hidden">
+            {/* 粒子动画效果 - 放置在底层，向上偏移 */}
             <div className="absolute inset-0 z-0" style={{ transform: 'translateY(-25%)' }}>
                 <ParticleEffect text="Failed" />
             </div>
