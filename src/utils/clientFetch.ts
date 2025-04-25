@@ -1,6 +1,11 @@
 import Cookies from 'js-cookie';
 // import { toast } from "@/hooks/use-toast" 
-const host = 'http://localhost:3000/api';
+
+// 获取host的函数
+const getHost = () => {
+  return `${window.location.origin}/api`;
+};
+
 interface Options {
   method?: string;
   param?: any;
@@ -25,6 +30,9 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
   if (authToken) {
     options.headers['Authorization'] = `Bearer ${authToken}`;
   }
+  
+  // 使用getHost函数
+  const host = getHost();
   const response = await fetch(`${host}${url}`, options);
   if (!response.ok) {
     console.log('请求失败')

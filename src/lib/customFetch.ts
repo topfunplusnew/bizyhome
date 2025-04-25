@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation';
 // import { toast } from "@/hooks/use-toast" 
-const host = `${location.origin}/api`;
+const host = 'http://localhost:3000/api';
 interface Options {
   method?: string;
   param?: any;
