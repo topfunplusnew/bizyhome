@@ -1,5 +1,5 @@
 import Cookies from 'js-cookie';
-import { ErrorNoSmg } from './errorHandler';
+// import { ErrorNoSmg } from './errorHandler';
 
 /**
  * 前端HTTP客户端 - 在组件中使用，自动处理cookies中的token

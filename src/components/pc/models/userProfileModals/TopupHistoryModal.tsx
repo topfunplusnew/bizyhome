@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { 
   Table, 
   TableBody, 
@@ -83,7 +83,7 @@ const TopupHistoryModal: React.FC<TopupHistoryModalProps> = ({ onBack }) => {
   });
 
   // 获取支付记录
-  const fetchPaymentHistory = async () => {
+  const fetchPaymentHistory = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -115,7 +115,7 @@ const TopupHistoryModal: React.FC<TopupHistoryModalProps> = ({ onBack }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, statusFilter, pageSize, toast]);
 
   // 计算总页数
   const pageCount = Math.ceil(payList.total / pageSize);
@@ -243,7 +243,7 @@ const TopupHistoryModal: React.FC<TopupHistoryModalProps> = ({ onBack }) => {
   // 初始加载和依赖项变化时获取数据
   useEffect(() => {
     fetchPaymentHistory();
-  }, [currentPage, statusFilter]);
+  }, [fetchPaymentHistory]);
 
   return (
     <div className="flex flex-col h-full bg-transparent">

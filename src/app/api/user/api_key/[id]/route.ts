@@ -4,9 +4,10 @@ import { createResponse, createErrorResponse, withAuth } from '@/lib/routeHandle
 import { ErrorNoSmg } from '@/lib/errorHandler';
 
 // 删除API密钥
-export const DELETE = withAuth(async (req: NextRequest, context: { params: Record<string, string> }) => {
+export const DELETE = withAuth(async (req: NextRequest, context: any) => {
   try {
-    const id = context.params.id;
+    const params = await context.params;
+    const id = params.id;
     
     if (!id) {
       return createErrorResponse('API密钥ID不能为空', 'MISSING_API_KEY_ID', null, 400);

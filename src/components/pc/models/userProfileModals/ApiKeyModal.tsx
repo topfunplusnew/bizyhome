@@ -1,8 +1,7 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { DialogFooter, Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useToast } from "@/components/ui/use-toast";
-import { apiClient } from '@/lib/apiClient';
 import clientHttpApi from '@/lib/clientHttpApi';
 
 interface ApiKey {
@@ -71,7 +70,7 @@ const DeleteConfirmDialog = ({ open, onClose, onConfirm, description }: {
       <DialogContent className="bg-[#0a0e1c] p-6 rounded-lg max-w-md">
         <DialogTitle className="text-lg font-semibold mb-2">确认删除</DialogTitle>
         <DialogDescription className="text-sm text-gray-300 mb-4">
-          您确定要删除此API密钥"{description || '无描述'}"吗？此操作无法撤销。
+          您确定要删除此API密钥&ldquo;{description || '无描述'}&rdquo;吗？此操作无法撤销。
         </DialogDescription>
         <DialogFooter className="mt-4 space-x-3">
           <button
@@ -105,7 +104,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
   const { toast } = useToast();
 
   // 获取API密钥列表
-  const fetchApiKeys = async () => {
+  const fetchApiKeys = useCallback(async () => {
     console.log('重新获取了');
     
     setIsLoading(true);
@@ -136,7 +135,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
     if (newList.length === 0 && currentPage > 1 && newTotal > 0) {
       setCurrentPage(prev => prev - 1);
     }
-  };
+  }, [currentPage, toast]);
 
   // 创建新API密钥
   const createApiKey = async (description: string) => {
@@ -178,6 +177,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
       
       // 创建成功后立即刷新列表以显示最新数据
       fetchApiKeys();
+      if (onSuccess) onSuccess();
     }
   };
 
@@ -246,7 +246,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
   // 组件加载时获取列表
   useEffect(() => {
     fetchApiKeys();
-  }, [currentPage]);
+  }, [currentPage, fetchApiKeys]);
 
   // 处理分页
   const goToPage = (page: number) => currentPage !== page && setCurrentPage(page);
@@ -256,6 +256,12 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
       <div className="w-full bg-[#0a0e1c] px-8 py-7 min-h-[450px]">
         <div className="mb-6 flex justify-between items-center">
           <h2 className="text-xl font-semibold">API密钥管理</h2>
+          <button 
+            onClick={onBack}
+            className="text-sm text-gray-400 hover:text-white transition-colors"
+          >
+            返回
+          </button>
         </div>
 
         <div className="mb-6">

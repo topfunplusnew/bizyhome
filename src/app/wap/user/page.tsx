@@ -1,12 +1,12 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import clientHttpApi from '@/lib/clientHttpApi';
 import { useToast } from "@/components/ui/use-toast"
 import { formatCoinAmount } from "@/lib/utils";
-import { IconChevronLeft, IconCopy, IconCamera, IconWallet, IconHistory, IconFileInvoice, IconLogout, IconKey, IconEdit } from '@tabler/icons-react';
+import { IconChevronLeft, IconCopy, IconCamera, IconWallet, IconHistory, IconFileInvoice, IconKey, IconEdit } from '@tabler/icons-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,7 +61,7 @@ export default function UserPage() {
   };
 
   // 加载用户数据
-  const loadUserData = async () => {
+  const loadUserData = useCallback(async () => {
     setLoading(true);
     try {
       // 检查是否已登录
@@ -96,7 +96,7 @@ export default function UserPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [router, toast]);
   
   // 页面加载时获取数据
   useEffect(() => {
@@ -107,7 +107,7 @@ export default function UserPage() {
     return () => {
       eventManager.off('user:update', loadUserData);
     };
-  }, []);
+  }, [loadUserData]);
 
   // 提交更新请求
   const handleUpdateInfo = async () => {
@@ -226,7 +226,9 @@ export default function UserPage() {
               </button>
               <div className="flex items-center gap-3">
                 <div className="relative">
-                  <img
+                  <Image
+                    width={64}
+                    height={64}
                     className="w-16 h-16 rounded-full"
                     src={userMetadata?.avatar || "https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp"}
                     alt="用户头像"
@@ -263,7 +265,9 @@ export default function UserPage() {
             {/* 钱包卡片 */}
             <div className="bg-gradient-to-r from-[#FFF3E2] via-[#FCEACF] to-[#FFDBA6] rounded-xl p-4 mb-4 shadow-md">
               <div className="flex items-center gap-2 text-[#1F2937]">
-                <img
+                <Image
+                  width={24}
+                  height={24}
                   className="w-6 h-6"
                   src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250310/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
                   alt="Coin Icon"
@@ -286,7 +290,9 @@ export default function UserPage() {
                 <div className="flex justify-between text-[#1F2937] ">
                   <div className='ml-1'>
                     <span className="flex items-center gap-2">
-                      <img
+                      <Image
+                        width={20}
+                        height={20}
                         className="w-5 h-5"
                         src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/FLrDPYmbuUnXSygQF1iePicnQwbPSWXD.webp"
                         alt="Silver Coin"
@@ -299,7 +305,9 @@ export default function UserPage() {
                   </div>
                   <div>
                     <span className="flex items-center gap-2">
-                      <img
+                      <Image
+                        width={20}
+                        height={20}
                         className="w-5 h-5"
                         src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/AdLFMb6DyYnpsJArdSpbPz8P7SzMFw3u.webp"
                         alt="Gold Coin"
@@ -370,7 +378,9 @@ export default function UserPage() {
           <div className="space-y-5">
             <div className="flex justify-center">
               <div className="relative w-20 h-20 group cursor-pointer" onClick={() => setShowAvatarModal(true)}>
-                <img
+                <Image
+                  width={80}
+                  height={80}
                   src={editAvatar || "https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp"}
                   alt="Avatar"
                   className="w-20 h-20 rounded-full object-cover"
@@ -439,7 +449,9 @@ export default function UserPage() {
                 }`}
                 onClick={() => handleAvatarSelect(avatarUrl)}
               >
-                <img
+                <Image
+                  width={100}
+                  height={100}
                   src={avatarUrl}
                   alt={`Avatar ${index + 1}`}
                   className="w-full h-full object-cover"

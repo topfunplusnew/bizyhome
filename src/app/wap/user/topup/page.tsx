@@ -48,7 +48,7 @@ export default function TopupPage() {
         variant: "destructive",
       })
     }
-  }), []);
+  }), [toast]);
   
   const payment = usePaymentStatus(paymentCallbacks);
 
@@ -85,7 +85,7 @@ export default function TopupPage() {
     
     const productId = products[activeIndex].id;
     await payment.handlePayment(productId, 'wechat');
-  }, [checked, products, activeIndex, payment]);
+  }, [checked, products, activeIndex, payment, toast]);
 
   // 刷新二维码
   const refreshQrCode = useCallback(async () => {
@@ -133,7 +133,7 @@ export default function TopupPage() {
     };
 
     fetchProducts();
-  }, []);
+  }, [toast]);
 
   return (
     <div className="bg-[#020617] min-h-screen text-white pb-16">

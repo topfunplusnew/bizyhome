@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import clientHttpApi from '@/lib/clientHttpApi';
@@ -71,7 +71,7 @@ export default function TopupHistoryPage() {
   const pageCount = Math.ceil(payList.total / pageSize);
 
   // 获取支付记录
-  const fetchPaymentHistory = async () => {
+  const fetchPaymentHistory = useCallback(async () => {
     try {
       setLoading(true);
       
@@ -109,12 +109,12 @@ export default function TopupHistoryPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, statusFilter, router, toast]);
 
   // 初始加载和状态/页码变更时重新获取数据
   useEffect(() => {
     fetchPaymentHistory();
-  }, [currentPage, statusFilter]);
+  }, [currentPage, statusFilter, fetchPaymentHistory]);
 
   // 处理筛选状态变更
   const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {

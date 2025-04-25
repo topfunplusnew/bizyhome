@@ -1,6 +1,6 @@
 'use client';
-import React, { useState, useEffect } from 'react';
-import { Dialog } from "@/components/ui/dialog";
+import React, { useState, useEffect, useCallback } from 'react';
+// import { Dialog } from "@/components/ui/dialog";
 import clientHttpApi from '@/lib/clientHttpApi';
 import { useToast } from "@/components/ui/use-toast"
 import { formatCoinAmount } from "@/lib/utils";
@@ -43,7 +43,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
     const { toast } = useToast();
 
     // 加载BZ币数据
-    const loadCoinsData = async () => {
+    const loadCoinsData = useCallback(async () => {
         setLoading(true);
         setError(null);
         try {
@@ -114,12 +114,12 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [activeTab, expireDays, currentPage, pageSize, toast]);
 
     // 当筛选条件或页数变化时重新加载数据
     useEffect(() => {
         loadCoinsData();
-    }, [activeTab, expireDays, currentPage]);
+    }, [activeTab, expireDays, currentPage, loadCoinsData]);
 
     // 每行是否即将过期（小于一天）
     const isExpiringSoon = (expiredAt: string) => {
@@ -129,6 +129,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
             const daysLeft = Math.ceil((expireDate - now) / (1000 * 60 * 60 * 24));
             return daysLeft <= 1;
         } catch (e) {
+            console.error('计算即将过期时间错误:', e);
             return false;
         }
     };
@@ -309,9 +310,9 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
                     </div>
                 ) : coinsData.list && coinsData.list.length > 0 ? (
                     <>
-                        {coinsData.list.map((item) => (
+                        {coinsData.list.map((item, index) => (
                             <div
-                                key={item.id}
+                                key={index}
                                 className={`grid grid-cols-2 px-6 py-3 border-b border-[#1e293b] ${isExpiringSoon(item.expired_at) ? 'text-red-400' : ''}`}
                             >
                                 <div className="flex items-center">

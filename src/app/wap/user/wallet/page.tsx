@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import clientHttpApi from '@/lib/clientHttpApi';
@@ -57,7 +57,7 @@ export default function WalletPage() {
   const [error, setError] = useState<string | null>(null);
   
   // 加载钱包数据
-  const loadWalletData = async () => {
+  const loadWalletData = useCallback(async () => {
     setLoading(true);
     try {
       // 检查是否已登录
@@ -89,10 +89,10 @@ export default function WalletPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [router, toast]);
   
   // 加载BZ币数据
-  const loadCoinsData = async () => {
+  const loadCoinsData = useCallback(async () => {
     setCoinsLoading(true);
     setError(null);
     try {
@@ -124,7 +124,7 @@ export default function WalletPage() {
             setTotalRecords(total);
         }
         setCoinsData({
-            total: totalRecords,
+            total: response.data.data.total || list.length,
             list: list
           });
       } else {
@@ -138,7 +138,7 @@ export default function WalletPage() {
     } finally {
       setCoinsLoading(false);
     }
-  };
+  }, [activeTab, expireDays, currentPage, pageSize]);
   
   // 每行是否即将过期(小于一天)
   const isExpiringSoon = (expiredAt: string) => {
@@ -147,7 +147,8 @@ export default function WalletPage() {
       const now = Date.now();
       const daysLeft = Math.ceil((expireDate - now) / (1000 * 60 * 60 * 24));
       return daysLeft <= 1;
-    } catch (e) {
+    } catch (error) {
+      console.error('计算过期时间错误:', error);
       return false;
     }
   };
@@ -177,12 +178,12 @@ export default function WalletPage() {
   // 页面加载时获取数据
   useEffect(() => {
     loadWalletData();
-  }, []);
+  }, [loadWalletData]);
   
   // 当筛选条件或页数变化时重新加载币种数据
   useEffect(() => {
     loadCoinsData();
-  }, [activeTab, expireDays, currentPage]);
+  }, [activeTab, expireDays, currentPage, loadCoinsData]);
 
   return (
     <div className="bg-[#020617] min-h-screen text-white">
@@ -350,9 +351,9 @@ export default function WalletPage() {
             </div>
           ) : coinsData.list && coinsData.list.length > 0 ? (
             <>
-              {coinsData.list.map((item) => (
+              {coinsData.list.map((item, index) => (
                 <div
-                  key={item.id}
+                  key={index}
                   className={`grid grid-cols-2 px-4 py-3 border-b border-[#1e293b] ${isExpiringSoon(item.expired_at) ? 'text-red-400' : ''}`}
                 >
                   <div className="flex items-center">

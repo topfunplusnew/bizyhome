@@ -1,7 +1,7 @@
 'use client';
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import officialIcon from '@/assets/images/official.svg';
 import publicityIcon from '@/assets/images/publicity.svg';
 import modelsIcon from '@/assets/images/models.svg';
@@ -13,7 +13,6 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ currentPath }: SidebarProps) {
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   // 获取当前URL中的path参数，如果没有则使用传入的currentPath
   const urlPath = searchParams?.get('path');

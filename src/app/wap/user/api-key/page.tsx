@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import clientHttpApi from '@/lib/clientHttpApi';
 import { useToast } from "@/components/ui/use-toast";
@@ -30,7 +30,7 @@ export default function ApiKeyPage() {
   const pageSize = 10;
 
   // 获取API密钥列表
-  const fetchApiKeys = async () => {
+  const fetchApiKeys = useCallback(async () => {
     setIsLoading(true);
     const response = await clientHttpApi.get('/api/user/api_key', {
       current: currentPage,
@@ -50,14 +50,16 @@ export default function ApiKeyPage() {
     const newList = response.data?.data?.list || [];
     const newTotal = response.data?.data?.total || 0;
     
-    // 初始化所有密钥的显示状态为隐藏
-    const newShowKeys = {...showKeys};
-    newList.forEach((key: ApiKey) => {
-      if (!(key.id in newShowKeys)) {
-        newShowKeys[key.id] = false;
-      }
+    // 使用函数式更新来避免依赖showKeys
+    setShowKeys(prevShowKeys => {
+      const newShowKeys = {...prevShowKeys};
+      newList.forEach((key: ApiKey) => {
+        if (!(key.id in newShowKeys)) {
+          newShowKeys[key.id] = false;
+        }
+      });
+      return newShowKeys;
     });
-    setShowKeys(newShowKeys);
     
     setApiKeys(newList);
     setTotalItems(newTotal);
@@ -66,10 +68,10 @@ export default function ApiKeyPage() {
     if (newList.length === 0 && currentPage > 1 && newTotal > 0) {
       setCurrentPage(prev => prev - 1);
     }
-  };
+  }, [currentPage, pageSize, toast]);
 
   // 创建新API密钥
-  const createApiKey = async () => {
+  const createApiKey = useCallback(async () => {
     if (isCreating) return;
     
     setIsCreating(true);
@@ -110,19 +112,19 @@ export default function ApiKeyPage() {
       // 创建成功后立即刷新列表以显示最新数据
       fetchApiKeys();
     }
-  };
+  }, [description, fetchApiKeys, isCreating, toast]);
 
   // 处理删除API密钥点击事件 - 显示确认对话框
-  const handleDeleteClick = (id: string, description: string) => {
+  const handleDeleteClick = useCallback((id: string, description: string) => {
     setDeleteConfirmDialog({ 
       show: true, 
       id, 
       description
     });
-  };
+  }, []);
 
   // 删除API密钥
-  const deleteApiKey = async () => {
+  const deleteApiKey = useCallback(async () => {
     if (isDeleting || !deleteConfirmDialog.id) return;
     
     setIsDeleting(true);
@@ -157,10 +159,10 @@ export default function ApiKeyPage() {
       // 否则在当前页刷新
       fetchApiKeys();
     }
-  };
+  }, [apiKeys.length, currentPage, deleteConfirmDialog.id, fetchApiKeys, isDeleting, toast]);
 
   // 复制密钥
-  const copyApiKey = async (apiKey: string) => {
+  const copyApiKey = useCallback(async (apiKey: string) => {
     await navigator.clipboard.writeText(`sk-${apiKey}`).then(() => {
       toast({
         title: "复制成功",
@@ -173,20 +175,20 @@ export default function ApiKeyPage() {
         variant: "destructive",
       });
     });
-  };
-
-  // 组件加载时获取列表
-  useEffect(() => {
-    fetchApiKeys();
-  }, [currentPage]);
+  }, [toast]);
 
   // 切换密钥显示/隐藏
-  const toggleShowKey = (id: string) => {
+  const toggleShowKey = useCallback((id: string) => {
     setShowKeys(prev => ({
       ...prev,
       [id]: !prev[id]
     }));
-  };
+  }, []);
+
+  // 组件加载时获取列表
+  useEffect(() => {
+    fetchApiKeys();
+  }, [fetchApiKeys]);
 
   return (
     <div className="bg-[#020617] min-h-screen text-white pb-16">
@@ -345,7 +347,7 @@ export default function ApiKeyPage() {
           <DialogHeader>
             <DialogTitle className="text-lg font-semibold">确认删除</DialogTitle>
             <DialogDescription className="text-gray-300">
-              您确定要删除此API密钥"{deleteConfirmDialog.description || '无描述'}"吗？此操作无法撤销。
+              您确定要删除此API密钥&quot;{deleteConfirmDialog.description || '无描述'}&quot;吗？此操作无法撤销。
             </DialogDescription>
           </DialogHeader>
           

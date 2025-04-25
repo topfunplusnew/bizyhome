@@ -1,9 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { apiClient } from '@/lib/apiClient';
 import { withAuth } from '@/lib/routeHandler';
 import { ErrorNoSmg } from '@/lib/errorHandler';
 
-export const GET = withAuth(async (req: NextRequest) => {
+export const GET = withAuth(async () => {
   console.log('钱包API路由被调用');
   try {
     // 转发请求到bizyair后端获取钱包信息

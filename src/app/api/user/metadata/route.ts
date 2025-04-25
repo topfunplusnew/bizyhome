@@ -3,7 +3,7 @@ import { apiClient } from '@/lib/apiClient';
 import { withAuth } from '@/lib/routeHandler';
 import { ErrorNoSmg } from '@/lib/errorHandler';
 
-export const GET = withAuth(async (req: NextRequest) => {
+export const GET = withAuth(async () => {
   try {
     // 转发请求到bizyair后端获取用户元数据
     const response = await apiClient.getUserMetadata();

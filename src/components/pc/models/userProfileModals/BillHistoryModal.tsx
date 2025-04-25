@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import clientHttpApi from '@/lib/clientHttpApi';
 import { 
   Table, 
@@ -34,7 +34,7 @@ const yearOptions = Array.from({ length: 5 }, (_, i) => ({
   value: currentYear - i
 }));
 
-const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
+const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
   // 标签状态
   const [activeTab, setActiveTab] = useState<'yearly' | 'recent'>('yearly');
   
@@ -68,7 +68,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
   const [error, setError] = useState<Error | null>(null);
 
   // 获取最近消费数据
-  const fetchRecentData = async () => {
+  const fetchRecentData = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -101,10 +101,10 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [apiKey, currentPage, pageSize]);
 
   // 获取年度账单数据
-  const fetchYearlyData = async () => {
+  const fetchYearlyData = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -128,7 +128,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [apiKey, selectedYear]);
 
   // 获取月度账单数据
   const fetchMonthlyData = async (monthParam?: string) => {
@@ -310,7 +310,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = ({ onBack }) => {
     } else {
       fetchRecentData();
     }
-  }, []);  // 仅在组件挂载时执行一次
+  }, [activeTab, fetchYearlyData, fetchRecentData]);  // 添加依赖项
   
   // 计算总金额
   const calculateTotal = (item: any) => {

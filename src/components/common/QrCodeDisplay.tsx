@@ -62,7 +62,7 @@ export default function QrCodeDisplay({
 
   return (
     <div className="relative p-4 bg-white rounded-md flex justify-center items-center">
-      <img 
+      <Image 
         src={dataUrl} 
         alt="二维码" 
         width={size} 

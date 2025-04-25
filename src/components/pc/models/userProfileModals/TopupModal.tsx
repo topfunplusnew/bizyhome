@@ -38,7 +38,7 @@ const TopupModal = ({ onBack, onSuccess }: TopupModalProps): JSX.Element => {
       description: "请重新发起支付",
       variant: "destructive",
     })
-  }), [onSuccess]);
+  }), [onSuccess, toast]);
  
   const payment = usePaymentStatus(paymentCallbacks);
 
@@ -68,7 +68,7 @@ const TopupModal = ({ onBack, onSuccess }: TopupModalProps): JSX.Element => {
     
     const productId = products[activeIndex].id;
     await payment.handlePayment(productId, 'wechat');
-  }, [checked, products, activeIndex, payment]);
+  }, [checked, products, activeIndex, payment, toast]);
 
   const refreshQrCode = useCallback(async () => {
     if (!products.length || activeIndex < 0) return;
@@ -90,12 +90,15 @@ const TopupModal = ({ onBack, onSuccess }: TopupModalProps): JSX.Element => {
           const productList = response?.data?.data?.products || [];
           setProducts(productList);
           if (productList.length > 0) {
-            handleAmount(0, productList);
+            // 内部直接处理选中的产品，避免依赖 handleAmount
+            setActiveIndex(0);
+            setAmount(productList[0].price / 100);
           }
         } else {
           throw new Error('获取产品列表失败');
         }
-      } catch (error) {
+      } catch (_error) {
+        console.error('获取产品列表失败:', _error);
         if (mounted) {
           toast({
             title: "获取产品列表失败",
@@ -113,7 +116,7 @@ const TopupModal = ({ onBack, onSuccess }: TopupModalProps): JSX.Element => {
     return () => {
       mounted = false;
     };
-  }, []); 
+  }, [toast]); 
 
   return (
     <div className="flex flex-col">

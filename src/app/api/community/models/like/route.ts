@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { apiClient } from '@/lib/apiClient'
 
 export async function POST(
-  req: NextRequest,
-  { params }: any
+  req: NextRequest
 ) {
   try {
     const Authorization = req.headers.get('Authorization')

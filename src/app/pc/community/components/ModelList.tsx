@@ -88,7 +88,7 @@ export default function ModelList({
   const [error, setError] = useState<string | null>(null);
   const [keyword, setKeyword] = useState(cachedData?.keyword || '');
   const [sort, setSort] = useState(cachedData?.sort || 'Recently');
-  const [baseModel, setBaseModel] = useState(cachedData?.baseModel || '');
+  const [baseModel] = useState(cachedData?.baseModel || '');
   const [selectedModelTypes, setSelectedModelTypes] = useState<string[]>(cachedData?.selectedModelTypes || defaultSelectedModelTypes);
   const [selectedBaseModels, setSelectedBaseModels] = useState<string[]>(cachedData?.selectedBaseModels || defaultSelectedBaseModels);
   const [baseModels, setBaseModels] = useState<{ label: string; value: string }[]>([]);
@@ -147,28 +147,6 @@ export default function ModelList({
     }
   }, 200), [pageName, currentPage, keyword, sort, baseModel, updatePageState, selectedModelTypes, selectedBaseModels, models, hasMore, updatePageCache]);
 
-  // 完整更新缓存数据的函数（包含模型数据）
-  const saveFullCache = useCallback(() => {
-    if (!isComponentMounted.current || !containerRef.current) return;
-
-    const currentScrollPosition = containerRef.current?.scrollTop || 0;
-
-    // 异步更新完整缓存数据，不触发渲染循环
-    setTimeout(() => {
-      if (isComponentMounted.current) {
-        updatePageCache(pageName, {
-          models,
-          hasMore,
-          currentPage,
-          scrollPosition: currentScrollPosition,
-          keyword,
-          sort,
-          baseModel
-        });
-      }
-    }, 0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // 组件挂载和卸载处理
   useEffect(() => {

@@ -7,13 +7,11 @@ export const POST = withAuth(async (req: NextRequest) => {
   console.log('支付请求开始处理');
   
   try {
-    let product_id;
-    let platform;
     // console.log(req,'req-------');
     
       const body = await req.json();
-      product_id = body.product_id;
-      platform = body.platform;
+      const product_id = body.product_id;
+      const platform = body.platform;
       console.log('解析到的请求参数:', { product_id, platform });
     if (!product_id || !platform) {
       return NextResponse.json({

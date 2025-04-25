@@ -41,7 +41,7 @@ const updateQueue: {pageName: string, state: Partial<PageCacheState>}[] = [];
 let isProcessingQueue = false;
 
 // 处理更新队列
-const processUpdateQueue = (set: any, get: any) => {
+const processUpdateQueue = (set: any) => {
   if (isProcessingQueue || updateQueue.length === 0) return;
   
   isProcessingQueue = true;
@@ -160,7 +160,7 @@ export const usePageStore = create<PageStoreState>()((set, get) => ({
     // 添加到更新队列，而不是直接更新状态
     updateQueue.push({pageName, state});
     // 处理队列
-    processUpdateQueue(set, get);
+    processUpdateQueue(set);
   },
   
   // 清除指定页面的缓存

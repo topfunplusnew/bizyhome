@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { AppError, ErrorNoSmg } from '@/lib/errorHandler';
+import { NextRequest } from 'next/server';
+import { AppError } from '@/lib/errorHandler';
 import { apiClient } from '@/lib/apiClient';
 import { createResponse, extractArrayData } from '@/lib/routeHandler';
 

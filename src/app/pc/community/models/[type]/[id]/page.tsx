@@ -18,7 +18,7 @@ import downloadIcon from '@/assets/images/icon-model-download.svg';
 import starIcon from '@/assets/images/icon-model-star.svg';
 import likeIcon from '@/assets/images/icon-model-like.svg';
 import copyIcon from '@/assets/images/icon-model-copy.svg';
-import riShareLine from '@/assets/images/ri--share-line.svg'
+// import riShareLine from '@/assets/images/ri--share-line.svg'
 import { Button } from '@/components/ui/button';
 
 // 复用的统计项组件
@@ -132,24 +132,24 @@ export default function ModelDetailPage({ params }: PageProps) {
     const [visibleVersions, setVisibleVersions] = useState<ModelVersion[]>([]);
 
     // 通用错误提示
-    const showErrorToast = (message: string) => {
+    const showErrorToast = useCallback((message: string) => {
         toast({
             title: "操作失败",
             description: message,
             className: "bg-red-500/60 text-white border-red-600",
             duration: 3000
         });
-    };
+    }, [toast]);
 
     // 成功提示
-    const showSuccessToast = (message: string) => {
+    const showSuccessToast = useCallback((message: string) => {
         toast({
             variant: "default",
             title: message,
             className: "bg-green-500/60 text-white border-green-600",
             duration: 3000
         });
-    };
+    }, [toast]);
 
     const fetchModelDetail = useCallback(async () => {
         setLoading(true);
@@ -178,7 +178,7 @@ export default function ModelDetailPage({ params }: PageProps) {
         }
         
         setLoading(false);
-    }, [id, type]);
+    }, [id, type, showErrorToast]);
 
     useEffect(() => {
         fetchModelDetail();

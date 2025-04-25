@@ -7,7 +7,7 @@ import Cookies from 'js-cookie';
 import { usePathname } from 'next/navigation';
 import { IconMenu2 } from '@tabler/icons-react';
 import avatar from '@/assets/images/avatar.svg';
-import { encrypt } from '@/lib/encrypt';
+// import { encrypt } from '@/lib/encrypt';
 
 declare global {
   interface Window {

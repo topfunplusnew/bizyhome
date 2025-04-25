@@ -1,7 +1,6 @@
 'use client';
 import Cookies from 'js-cookie';
-import { useRouter } from 'next/navigation';
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import clientHttpApi from '@/lib/clientHttpApi';
 import { useToast } from "@/components/ui/use-toast"
 import { formatCoinAmount } from "@/lib/utils";
@@ -44,7 +43,7 @@ interface UserInfoDialogProps {
 }
 
 const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
-  const router = useRouter();
+  
   const { toast } = useToast();
   // 用户数据状态
   const [userMetadata, setUserMetadata] = useState<UserMetadata | null>(null);

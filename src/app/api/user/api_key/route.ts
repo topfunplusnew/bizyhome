@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { apiClient } from '@/lib/apiClient';
 import { createResponse, createErrorResponse, withAuth } from '@/lib/routeHandler';
 import { ErrorNoSmg } from '@/lib/errorHandler';
@@ -11,10 +11,7 @@ export const GET = withAuth(async (req: NextRequest) => {
     const pageSize = parseInt(url.searchParams.get('page_size') || '10');
 
     const response = await apiClient.getApiKeys(current, pageSize);
-    console.log('--------------------------------');
-    
-    console.log(response,'获取API密钥列表');
-    
+
     if (response.success) {
       return createResponse(response.data);
     } else {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import clientHttpApi from '@/lib/clientHttpApi';
@@ -65,7 +65,7 @@ export default function BillHistoryPage() {
   }, [router]);
 
   // 获取最近消费数据
-  const fetchRecentData = async () => {
+  const fetchRecentData = useCallback(async () => {
     setLoading(true);
     try {
       const response = await clientHttpApi.get('/api/user/invoices/recent_cost');
@@ -92,10 +92,10 @@ export default function BillHistoryPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentPage, pageSize, toast]);
   
   // 获取年度账单数据
-  const fetchYearlyData = async () => {
+  const fetchYearlyData = useCallback(async () => {
     setLoading(true);
     try {
       const params = {
@@ -117,7 +117,7 @@ export default function BillHistoryPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedYear, toast]);
 
   // 获取月度账单数据
   const fetchMonthlyData = async (monthParam?: string) => {
@@ -234,13 +234,13 @@ export default function BillHistoryPage() {
     
     // 处理年度账单中的时间格式 (YYYY-MM)
     if (time.match(/^\d{4}-\d{2}$/)) {
-      const [year, month] = time.split('-');
+      const [month] = time.split('-');
       return `${month}月`;
     }
     
     // 处理月度账单中的时间格式 (YYYY-MM-DD)
     if (time.match(/^\d{4}-\d{2}-\d{2}$/)) {
-      const [year, month, day] = time.split('-');
+      const [day] = time.split('-');
       return `${day}日`;
     }
     
@@ -252,7 +252,7 @@ export default function BillHistoryPage() {
     
     // 处理最近消费中的时间格式 (YYYY-MM-DD HH:MM:SS)
     if (time.includes(' ')) {
-      const [date, timeStr] = time.split(' ');
+      const [date] = time.split(' ');
       return date;
     }
     
@@ -342,7 +342,7 @@ export default function BillHistoryPage() {
     } else {
       fetchRecentData();
     }
-  }, []);
+  }, [activeTab, fetchRecentData, fetchYearlyData]);
 
   return (
     <div className="bg-[#020617] min-h-screen text-white pb-16">

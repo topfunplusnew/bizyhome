@@ -28,7 +28,6 @@ export function usePaymentStatus({
   const [loading, setLoading] = useState(false);
   const [paymentData, setPaymentData] = useState<PaymentData | null>(null);
   const [status, setStatus] = useState<PaymentStatus>('not_pay');
-  const [checkCount, setCheckCount] = useState(0);
   const [showQrCode, setShowQrCode] = useState(false);
   const [showResult, setShowResult] = useState(false);
   const [remainingTime, setRemainingTime] = useState('');
@@ -39,7 +38,7 @@ export function usePaymentStatus({
   const countdownTimerRef = useRef<number | null>(null);
   const orderNoRef = useRef<string>('');
   const checkCountRef = useRef<number>(0);
-
+  console.log(isPolling)
   // 清理所有定时器和本地存储
   const cleanup = useCallback(() => {
     // 清理状态检查定时器

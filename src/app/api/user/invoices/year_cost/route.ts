@@ -2,7 +2,6 @@ import { NextRequest } from 'next/server';
 import { apiClient } from '@/lib/apiClient';
 import { withAuth, createResponse, extractArrayData } from '@/lib/routeHandler';
 import { AppError } from '@/lib/errorHandler';
-import { cookies } from 'next/headers';
 
 async function handler(request: NextRequest) {
   // 获取查询参数
