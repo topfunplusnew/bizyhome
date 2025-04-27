@@ -464,7 +464,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                     </header>
 
                     {/* 主内容区域 */}
-                    <div className="flex flex-col md:flex-row gap-8 w-full">
+                    <div className="flex flex-col md:flex-row gap-8 mx-auto max-w-[1000px]  ">
                         {/* 左侧图片和介绍区域 */}
                         <section className="md:w-[65%]">
                             {currentVersion?.cover_urls?.[0] && (
@@ -526,6 +526,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                                             <Image src={starIcon} alt="Fork Icon" width={20} height={20} className="mr-1" />
                                             {currentVersion.forked ? '取消收藏' : '收藏'}
                                         </Button>
+                                        {model.type === 'Workflow' && (
                                         <Button
                                             className="flex-1 text-white rounded-full bg-slate-800 hover:bg-slate-800/60"
                                             onClick={handleDownload}
@@ -533,6 +534,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                                             <Image src={downloadIcon} alt="Download Icon" width={20} height={20} className="mr-1" />
                                             下载({formatSize(currentVersion.file_size)})
                                         </Button>
+                                        )}
                                     </div>
 
                                     {/* 模型属性表格 */}

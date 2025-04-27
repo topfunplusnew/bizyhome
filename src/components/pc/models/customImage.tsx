@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import defaultPic from '@/assets/images/default-pic.png';
 
 interface ImageProps {
   picUrl?: any;
@@ -12,7 +13,8 @@ interface ImageProps {
 const DefaultImage = ({width}: {width: number}) => {
   const calculatedHeight = width * 1.2;
   return (
-    <div style={{height: `${calculatedHeight}px`}} className="w-full flex items-center justify-center bg-gray-100">
+    <div style={{height: `${calculatedHeight}px`}} className="w-full flex flex-col items-center pt-[24%] box-border bg-gray-900/30">
+      <Image src={defaultPic} alt="暂无图片" width={width/2} height={calculatedHeight/2} />
       <p className="text-gray-400">暂无图片</p>
     </div>
   );
@@ -27,7 +29,7 @@ const CustomImage: React.FC<ImageProps> = ({
   
   if (!picUrl) {
     return <DefaultImage width={width} />;
-  } else if (Array.isArray(picUrl) && picUrl.length > 0) {
+  } else if (Array.isArray(picUrl) && picUrl.length > 0 && picUrl[0] !== '') {
     const finalPicUrl = picUrl[0];
     const imageUrl = typeof finalPicUrl === 'string' && finalPicUrl.startsWith('https') 
       ? finalPicUrl 
@@ -47,7 +49,7 @@ const CustomImage: React.FC<ImageProps> = ({
         />
       </div>
     );
-  } else if (typeof picUrl === 'string') {
+  } else if (typeof picUrl === 'string' && picUrl !== '') {
     const finalPicUrl = picUrl;
     const imageUrl = finalPicUrl.startsWith('https') 
       ? finalPicUrl 

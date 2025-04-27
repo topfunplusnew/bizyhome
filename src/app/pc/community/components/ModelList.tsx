@@ -640,45 +640,7 @@ export default function ModelList({
   }
 
   return (
-    <div
-      ref={containerRef}
-      className="p-4 pr-0 h-full box-border flex flex-col overflow-hidden relative overflow-y-auto scrollbar-custom"
-      onScroll={(e) => {
-        // 保存状态
-        debouncedSaveStateToCache();
-        // 滚动加载逻辑
-        const container = e.currentTarget;
-        const { scrollTop, scrollHeight, clientHeight } = container;
-
-        if (
-          !loadingRef.current &&
-          !loading &&
-          !pageLoading &&
-          hasMore &&
-          isComponentMounted.current
-        ) {
-          // 放宽触发条件，距离底部300px就开始加载
-          if (scrollHeight - scrollTop - clientHeight <= 300) {
-            // 检查最近一次加载的页码是否与当前页码相同
-            if (lastLoadedPageRef.current === currentPage) {
-              // 计算下一页页码
-              const nextPage = currentPage + 1;
-
-              // 先设置加载标志，防止重复触发
-              loadingRef.current = true;
-
-              // 更新状态并加载下一页
-              setCurrentPage(nextPage);
-              updatePageState(pageName, {
-                currentPage: nextPage,
-                scrollPosition: scrollTop // 同时更新滚动位置
-              });
-              lastLoadedPageRef.current = nextPage;
-              fetchModels(nextPage, selectedModelTypes, selectedBaseModels);
-            }
-          }
-        }
-      }}>
+    <div className="p-4 pr-0 h-full box-border flex flex-col overflow-hidden relative">
 
       {pageLoading && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -688,7 +650,7 @@ export default function ModelList({
           </div>
         </div>
       )}
-
+  
       <div className="mb-6 space-y-4">
         <div className="flex flex-wrap items-center gap-4 pr-4">
           <div className='flex items-center flex-1'>
@@ -719,19 +681,6 @@ export default function ModelList({
               </select>
             </div>
             <div className='bg-[#2A2A2A] px-4 rounded'>
-
-              {/* <select
-                className="py-2 bg-[#2A2A2A] text-white"
-                value={baseModel}
-                onChange={(e) => setBaseModel(e.target.value)}
-              >
-                <option value="">所有基础模型</option>
-                {baseModels.map((model, i) => (
-
-                  <option key={i} value={model.value}>{model.label}</option>
-                ))}
-              </select> */}
-
               <Popover>
                 <PopoverTrigger asChild>
                   <Button variant="outline">筛选</Button>
@@ -771,7 +720,46 @@ export default function ModelList({
           </div>
         </div>
       </div>
-      <div className="flex-1 pr-4">
+
+      <div 
+        ref={containerRef}
+        className="flex-1 pr-4 overflow-y-auto scrollbar-custom"
+        onScroll={(e) => {
+          // 保存状态
+          debouncedSaveStateToCache();
+          // 滚动加载逻辑
+          const container = e.currentTarget;
+          const { scrollTop, scrollHeight, clientHeight } = container;
+  
+          if (
+            !loadingRef.current &&
+            !loading &&
+            !pageLoading &&
+            hasMore &&
+            isComponentMounted.current
+          ) {
+            // 放宽触发条件，距离底部300px就开始加载
+            if (scrollHeight - scrollTop - clientHeight <= 300) {
+              // 检查最近一次加载的页码是否与当前页码相同
+              if (lastLoadedPageRef.current === currentPage) {
+                // 计算下一页页码
+                const nextPage = currentPage + 1;
+  
+                // 先设置加载标志，防止重复触发
+                loadingRef.current = true;
+  
+                // 更新状态并加载下一页
+                setCurrentPage(nextPage);
+                updatePageState(pageName, {
+                  currentPage: nextPage,
+                  scrollPosition: scrollTop // 同时更新滚动位置
+                });
+                lastLoadedPageRef.current = nextPage;
+                fetchModels(nextPage, selectedModelTypes, selectedBaseModels);
+              }
+            }
+          }
+        }}>
         {models.length === 0 && !loading ? (
           <div className="flex flex-col items-center justify-center h-64">
             <p className="text-gray-400 mb-4">没有找到相关内容</p>
