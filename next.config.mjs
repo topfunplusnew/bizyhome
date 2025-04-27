@@ -17,6 +17,7 @@ const nextConfig = {
         pathname: '/**',
       },
     ],
+    unoptimized: false,
   },
   reactStrictMode: true,
   transpilePackages: ["@acme/ui", "lodash-es"],
@@ -60,9 +61,6 @@ const nextConfig = {
   env: {
     APP_VERSION: process.env.npm_package_version,
     BUILD_TIME: new Date().toISOString()
-  },
-  devServer: {
-    host: '0.0.0.0',
   }
 }
 
