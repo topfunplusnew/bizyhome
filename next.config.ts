@@ -3,14 +3,19 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    domains: [
-      'bizyair-prod.oss-cn-shanghai.aliyuncs.com',
-      'bizyair-dev.oss-cn-shanghai.aliyuncs.com'
-    ],
+    // domains: [
+    //   'bizyair-prod.oss-cn-shanghai.aliyuncs.com',
+    //   'bizyair-dev.oss-cn-shanghai.aliyuncs.com'
+    // ],
     remotePatterns: [
       {
         protocol: 'https',
         hostname: 'bizyair-prod.oss-cn-shanghai.aliyuncs.com',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'bizyair-dev.oss-cn-shanghai.aliyuncs.com',
         pathname: '/**',
       },
     ],

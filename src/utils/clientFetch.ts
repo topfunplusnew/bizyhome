@@ -42,8 +42,9 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
     }
   }
   const data = await response.json();
+  console.log('data', data)
   if (data && data.data && data.data.code == '401') {
-    // window.location.href = '/home'; // 重定向到登录页面
+    window.location.href = '/login';
   }
   return data;
 }
