@@ -1,7 +1,5 @@
-// next.config.ts
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
+// next.config.mjs
+const nextConfig = {
   images: {
     // domains: [
     //   'bizyair-prod.oss-cn-shanghai.aliyuncs.com',
