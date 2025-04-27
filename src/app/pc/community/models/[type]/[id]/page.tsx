@@ -474,6 +474,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                                     width={620}
                                     height={512}
                                     className="object-cover rounded-lg mb-4"
+                                    unoptimized
                                 />
                             )}
 
@@ -500,6 +501,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                                                     width={48}
                                                     height={48}
                                                     className="object-cover"
+                                                    unoptimized
                                                 />
                                             ) : (
                                                 <span className="text-white text-lg">

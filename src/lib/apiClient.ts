@@ -9,10 +9,6 @@ import { whiteUrls } from "./whiteList"
 const BIZYAIR_Y_SERVER_ADDRESS = process.env.NEXT_PUBLIC_API_BASE_URL_Y || "http://localhost:3000/api";
 const BIZYAIR_SERVER_ADDRESS = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api";
 
-console.log('--------------------------------')
-console.log(BIZYAIR_Y_SERVER_ADDRESS)
-console.log(BIZYAIR_SERVER_ADDRESS)
-console.log('--------------------------------')
 
 const BIZYAIR_PRODUCTION_TEST = process.env.NEXT_PUBLIC_BIZYAIR_PRODUCTION_TEST;
 const CLIENT_VERSION = process.env.NEXT_PUBLIC_CLIENT_VERSION || "1.0.0";
