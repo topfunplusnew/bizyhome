@@ -1,5 +1,7 @@
-// next.config.mjs
-const nextConfig = {
+// next.config.ts
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
   images: {
     // domains: [
     //   'bizyair-prod.oss-cn-shanghai.aliyuncs.com',
@@ -16,8 +18,11 @@ const nextConfig = {
         hostname: 'bizyair-dev.oss-cn-shanghai.aliyuncs.com',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: '**.aliyuncs.com', // 匹配所有子域名
+      },
     ],
-    unoptimized: false,
   },
   reactStrictMode: true,
   transpilePackages: ["@acme/ui", "lodash-es"],
@@ -61,6 +66,9 @@ const nextConfig = {
   env: {
     APP_VERSION: process.env.npm_package_version,
     BUILD_TIME: new Date().toISOString()
+  },
+  devServer: {
+    host: '0.0.0.0',
   }
 }
 
