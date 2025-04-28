@@ -265,7 +265,9 @@ export default function ModelDetailPage({ params }: PageProps) {
 
         if (result?.data?.url) {
             console.log('result.data.url', result.data.url)
-            window.open(result.data.url, '_blank');
+            setTimeout(() => {
+                window.open(result.data.url, '_blank');
+            }, 300)
         }
     };
 
