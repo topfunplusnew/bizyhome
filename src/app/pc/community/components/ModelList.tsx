@@ -636,6 +636,57 @@ export default function ModelList({
       return tagId;
     }
   }
+
+  // 修改搜索框的onChange
+  const handleKeywordChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const newKeyword = e.target.value;
+    setKeyword(newKeyword);
+    // 使用新的值直接更新状态和发送请求
+    setCurrentPage(1);
+    setModels([]);
+    setHasMore(true);
+    updatePageState(pageName, { 
+      currentPage: 1,
+      keyword: newKeyword,
+      sort,
+      baseModel
+    });
+    fetchModels(1, selectedModelTypes, selectedBaseModels);
+  }, [pageName, sort, baseModel, selectedModelTypes, selectedBaseModels]);
+
+  // 修改排序的onChange
+  const handleSortChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newSort = e.target.value;
+    setSort(newSort);
+    // 使用新的值直接更新状态和发送请求
+    setCurrentPage(1);
+    setModels([]);
+    setHasMore(true);
+    updatePageState(pageName, { 
+      currentPage: 1,
+      keyword,
+      sort: newSort,
+      baseModel
+    });
+    fetchModels(1, selectedModelTypes, selectedBaseModels);
+  }, [pageName, keyword, baseModel, selectedModelTypes, selectedBaseModels]);
+
+  // 修改基础模型的onChange
+  const handleBaseModelChange = useCallback((value: string) => {
+    setSelectedBaseModels([value]);
+    // 使用新的值直接更新状态和发送请求
+    setCurrentPage(1);
+    setModels([]);
+    setHasMore(true);
+    updatePageState(pageName, { 
+      currentPage: 1,
+      keyword,
+      sort,
+      baseModel: value
+    });
+    fetchModels(1, selectedModelTypes, [value]);
+  }, [pageName, keyword, sort, selectedModelTypes]);
+
   if (loading && models.length === 0) {
     return (
       <div className="flex justify-center items-center h-full">
@@ -670,7 +721,7 @@ export default function ModelList({
                 placeholder={searchPlaceholder}
                 className="pl-8 pr-4 py-2 bg-[#2A2A2A] text-white rounded-full w-[70%] min-w-[300px]"
                 value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
+                onChange={handleKeywordChange}
               />
               <Image className='absolute left-2 top-1/2 -translate-y-1/2' src={iconamoonSearchLight} alt='search' width={20} height={20} />
             </div>
@@ -681,11 +732,11 @@ export default function ModelList({
               <select
                 className="py-2 bg-[#2A2A2A] text-white outline-none"
                 value={sort}
-                onChange={(e) => setSort(e.target.value)}
+                onChange={handleSortChange}
               >
                 <option value="Recently">最近</option>
                 <option value="Most Used">最多使用</option>
-                <option value="Downloads">最多下载</option>
+                <option value="Most Downloaded">最多下载</option>
                 <option value="Most Liked">最多点赞</option>
               </select>
             </div>
@@ -716,7 +767,7 @@ export default function ModelList({
                         <div 
                           key={i} 
                           className={`px-2 py-1 cursor-pointer ${selectedBaseModels.includes(baseModel.value) ? 'bg-[#6D28D9]' : 'hover:bg-[#3A3A3A]'}`}
-                          onClick={() => handleBaseModelClick(baseModel.value)}
+                          onClick={() => handleBaseModelChange(baseModel.value)}
                         >
                           {baseModel.label}
                         </div>

@@ -3,7 +3,7 @@ import Cookies from 'js-cookie';
 import { useState } from 'react';
 import clientHttpApi from '@/lib/clientHttpApi';
 import { useToast } from "@/components/ui/use-toast"
-import { formatCoinAmount } from "@/lib/utils";
+// import { formatCoinAmount } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import { useAuthStore } from '@/store/authStore';
 
@@ -140,9 +140,9 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
     }
   };
 
-  const formatBalance = (balance: string) => {
-    return formatCoinAmount(balance);
-  };
+  // const formatBalance = (balance: string) => {
+  //   return formatCoinAmount(balance);
+  // };
 
   return (
     <>
@@ -254,7 +254,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
                             赠送银币
                           </span>
                           <span className="block text-lg text-[#B45309] text-center cursor-pointer">
-                            {formatBalance(userWallet?.gift_balance || "0")}
+                            {userWallet?.gift_balance || "0"}
                           </span>
                         </div>
                         <div>
@@ -267,7 +267,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
                             充值金币
                           </span>
                           <span className="block text-lg text-[#B45309] text-center cursor-pointer">
-                            {formatBalance(userWallet?.charge_balance || "0")}
+                            {userWallet?.charge_balance || "0"}
                           </span>
                         </div>
                       </div>
