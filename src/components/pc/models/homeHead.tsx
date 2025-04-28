@@ -2,9 +2,10 @@
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
 import logo from '@/assets/images/logo.png';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { clientFetch } from '@/utils/clientFetch';
+import { useAuthStore } from '@/store/authStore';
 
 import Cookies from 'js-cookie';
 
@@ -16,15 +17,12 @@ import { usePathname } from 'next/navigation';
 
 import { SplashCursor } from "./splash-cursor"
 import UserInfoDialog from "./userInfo"
+import { useState } from "react";
 
-interface HomeHeadProps {
-  showLogo?: boolean;
-}
-
-export default function HomeHead({ showLogo = true }: HomeHeadProps) {
+export default function HomeHead() {
   const router = useRouter();
   const pathname = usePathname();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const { isAuthenticated, setAuthenticated } = useAuthStore();
   const [isShowCurser, setIsShowCurser] = useState(false);
 
   const toCommunity = () => {
@@ -34,13 +32,15 @@ export default function HomeHead({ showLogo = true }: HomeHeadProps) {
       router.push('/login');
     }
   }
+  
   useEffect(() => {
     const authToken = Cookies.get('auth_token');
-    setIsAuthenticated(!!authToken);
+    setAuthenticated(!!authToken);
+    
     if (window.clarity && window.clarity.event) {
       window.clarity.event("page_load", { page: pathname });
     }
-  }, [pathname]);
+  }, [pathname, setAuthenticated]);
 
   useEffect(() => {
     // 获取字典数据并存入sessionStorage
@@ -67,9 +67,7 @@ export default function HomeHead({ showLogo = true }: HomeHeadProps) {
       }
       <div className="fixed  bg-slate-950/90 z-50 left-1/2 -translate-x-1/2 top-0 h-16 px-6 flex w-full mx-auto justify-between items-center">
         <h1 onClick={() => setIsShowCurser(!isShowCurser)}>
-          {showLogo && (
-            <Image aria-hidden src={logo} alt="" width={96} height={28} />
-          )}
+          <Image aria-hidden src={logo} alt="" width={96} height={28} />
         </h1>
         <ul className="flex gap-8">
           <li className={

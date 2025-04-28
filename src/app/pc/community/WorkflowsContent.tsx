@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { usePageState } from './usePageStore';
+import { usePageState } from '../../../store/usePageStore';
 import ModelList from './components/ModelList';
 import { PageCacheData } from './types';
 

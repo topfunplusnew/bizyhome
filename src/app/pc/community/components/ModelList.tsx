@@ -627,6 +627,15 @@ export default function ModelList({
     fetchModels(1, selectedModelTypes, newSelectedBaseModels);
   };
 
+  const tagname = (tagId: string) => {
+    try {
+      const dictData = JSON.parse(sessionStorage.getItem('dictData') || '{}');
+      const tag = dictData.tags?.find((tag: any) => tag.id === tagId);
+      return tag?.label || tagId;
+    } catch {
+      return tagId;
+    }
+  }
   if (loading && models.length === 0) {
     return (
       <div className="flex justify-center items-center h-full">
@@ -791,7 +800,12 @@ export default function ModelList({
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger className="w-full text-left">
-                          <h3 className="text-white font-medium mb-2 truncate w-full">{model.name}</h3>
+                          <h3 className="text-white mb-2 truncate w-full">
+                            {model.tags && (
+                              <span className='text-xs text-white bg-[#c60003] px-1 inline-block h-5 rounded'>{tagname(model.tags[0])}</span>
+                            )}
+                            <span className='ml-2'>{model.name}</span>
+                          </h3>
                         </TooltipTrigger>
                         <TooltipContent>
                           <p>{model.name}</p>

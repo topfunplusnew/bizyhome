@@ -388,33 +388,37 @@ export default function ModelDetailPage({ params }: PageProps) {
                                 <StatItem icon={likeIcon} count={model.counter?.liked_count} alt="Like Count" />
                             </div>
                         </div>
-
-                        {/* 标签展示 */}
-                        {model.tags && model.tags.length > 0 && (
-                            <div className="flex flex-wrap gap-2 mb-2">
-                                {model.tags.slice(0, 6).map(tagId => (
-                                    <Tag key={tagId} onClick={() => handleTagClick(tagId)}>
-                                        {tagname(tagId)}
-                                    </Tag>
-                                ))}
-
-                                {model.tags.length > 6 && !showAllTags && (
-                                    <div
-                                        className="px-2 py-0.5 text-xs bg-[rgb(105,109,118)]/80 text-white rounded cursor-pointer hover:bg-[#5B21B6] hover:scale-105 transition-colors"
-                                        onClick={handleShowAllTags}
-                                    >
-                                        +{model.tags.length - 6}
-                                    </div>
-                                )}
-
-                                {showAllTags && model.tags.slice(6).map(tagId => (
-                                    <Tag key={tagId} onClick={() => handleTagClick(tagId)}>
-                                        {tagname(tagId)}
-                                    </Tag>
-                                ))}
+                        <div className='flex gap-2'>
+                            <div className='text-xs text-slate-500 mt-1 w-56'>
+                                <span>创建: {currentVersion?.created_at}</span>
+                                <span className='ml-5'>更新: {currentVersion?.updated_at}</span>
                             </div>
-                        )}
+                            {/* 标签展示 */}
+                            {model.tags && model.tags.length > 0 && (
+                                <div className="flex-1 flex flex-wrap gap-2 mb-2">
+                                    {model.tags.slice(0, 6).map(tagId => (
+                                        <Tag key={tagId} onClick={() => handleTagClick(tagId)}>
+                                            {tagname(tagId)}
+                                        </Tag>
+                                    ))}
 
+                                    {model.tags.length > 6 && !showAllTags && (
+                                        <div
+                                            className="px-2 py-0.5 text-xs bg-[rgb(105,109,118)]/80 text-white rounded cursor-pointer hover:bg-[#5B21B6] hover:scale-105 transition-colors"
+                                            onClick={handleShowAllTags}
+                                        >
+                                            +{model.tags.length - 6}
+                                        </div>
+                                    )}
+
+                                    {showAllTags && model.tags.slice(6).map(tagId => (
+                                        <Tag key={tagId} onClick={() => handleTagClick(tagId)}>
+                                            {tagname(tagId)}
+                                        </Tag>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
                         {/* 版本选择 */}
                         <div className='border-b border-slate-700 w-full'>
                             <div className="flex items-center">
@@ -510,13 +514,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                                                 </span>
                                             )}
                                         </div>
-                                        <div>
-                                            <div>{currentVersion.user_name}</div>
-                                            <div className='text-xs text-slate-500'>
-                                                <span>创建: {currentVersion.created_at}</span>
-                                                <span className='ml-5'>更新: {currentVersion.updated_at}</span>
-                                            </div>
-                                        </div>
+                                        <div>{currentVersion.user_name}</div>
                                     </div>
 
                                     {/* 操作按钮 */}

@@ -5,6 +5,7 @@ import clientHttpApi from '@/lib/clientHttpApi';
 import { useToast } from "@/components/ui/use-toast"
 import { formatCoinAmount } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
+import { useAuthStore } from '@/store/authStore';
 
 // 导入独立组件
 import ProfileButtons, { ModalContentType } from './userProfileModals/ProfileButtons';
@@ -45,6 +46,7 @@ interface UserInfoDialogProps {
 const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
   
   const { toast } = useToast();
+  const { setAuthenticated } = useAuthStore();
   // 用户数据状态
   const [userMetadata, setUserMetadata] = useState<UserMetadata | null>(null);
   const [userWallet, setUserWallet] = useState<UserWallet | null>(null);
@@ -110,6 +112,8 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
 
   const logout = async () => {
         Cookies.remove('auth_token');
+        // 使用 Zustand store 更新认证状态
+        setAuthenticated(false);
         toast({
           title: "登出成功",
           description: "您已成功退出账号",
