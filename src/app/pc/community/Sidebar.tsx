@@ -8,11 +8,14 @@ import modelsIcon from '@/assets/images/models.svg';
 import myfolderIcon from '@/assets/images/myfolder.svg';
 import sidebarCutOff from '@/assets/images/sidebar-cut-off.svg';
 import sidebarBorder from '@/assets/images/sidebar-border.svg';
+import logo from '@/assets/images/logo.png';
+
 interface SidebarProps {
   currentPath: string;
+  showLogo?: boolean;
 }
 
-export default function Sidebar({ currentPath }: SidebarProps) {
+export default function Sidebar({ currentPath, showLogo = false }: SidebarProps) {
   const searchParams = useSearchParams();
   // 获取当前URL中的path参数，如果没有则使用传入的currentPath
   const urlPath = searchParams?.get('path');
@@ -32,6 +35,12 @@ export default function Sidebar({ currentPath }: SidebarProps) {
 
   return (
     <div className="h-full text-white p-4 box-border relative">
+      {showLogo && (
+        <div className="mb-6 pl-3">
+          <Image src={logo} alt="BizyAir" width={100} height={30} />
+        </div>
+      )}
+      
       {menuItems.map((item) => (
         <Link
           key={item.path}

@@ -18,12 +18,14 @@ export default function LoginPage() {
   const [isCheckedAgreement, setIsCheckedAgreement] = useState(false)
   const [isCheckedKeep, setIsCheckedKeep] = useState(false)
   const router = useRouter();
-  
+
   const handleGithubLogin = () => {
     if (!isCheckedAgreement) {
       showErrorToast('请先同意用户协议和隐私协议');
       return
     }
+    const keepLoginDays = isCheckedKeep ? 30 : 1;
+    Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
     window.location.href = '/api/x/v1/auth?provider=github'
   }
   const handleWechatLogin = () => {
@@ -31,6 +33,8 @@ export default function LoginPage() {
       showErrorToast('请先同意用户协议和隐私协议');
       return
     }
+    const keepLoginDays = isCheckedKeep ? 30 : 1;
+    Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
     window.location.href = '/api/x/v1/auth?provider=wechat'
   }
   const handleGoogleLogin = () => {
@@ -38,6 +42,8 @@ export default function LoginPage() {
       showErrorToast('请先同意用户协议和隐私协议');
       return
     }
+    const keepLoginDays = isCheckedKeep ? 30 : 1;
+    Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
     window.location.href = '/api/x/v1/auth?provider=google'
   }
   const handleDiscordLogin = () => {
@@ -45,6 +51,8 @@ export default function LoginPage() {
       showErrorToast('请先同意用户协议和隐私协议');
       return
     }
+    const keepLoginDays = isCheckedKeep ? 30 : 1;
+    Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
     window.location.href = '/api/x/v1/auth?provider=discord'
   }
   const handleSiliconflowLogin = () => {
@@ -64,7 +72,7 @@ export default function LoginPage() {
           expires: keepLoginDays,
           Secure: false
         });
-        
+
         if (popup) {
           popup.close();
           router.push('/')
@@ -103,9 +111,9 @@ export default function LoginPage() {
           <Checkbox id="terms-user" onCheckedChange={checked => setIsCheckedAgreement(checked as boolean)} />
           <label htmlFor="terms-user" className="text-sm text-gray-300">
             我同意
-            <a href='' className="text-blue-400 hover:text-blue-300">用户协议</a>
+            <a href='/user-agreement' target='_blank' className="text-blue-400 hover:text-blue-300">用户协议</a>
             和
-            <a href='' className="text-blue-400 hover:text-blue-300">隐私协议</a>
+            <a href='/privacy-policy' target='_blank' className="text-blue-400 hover:text-blue-300">隐私协议</a>
           </label>
         </div>
         <div className="flex items-center space-x-2 w-48 mx-auto">

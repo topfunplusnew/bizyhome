@@ -15,7 +15,11 @@ declare global {
   }
 }
 
-export default function HomeHead() {
+interface HomeHeadProps {
+  showLogo?: boolean;
+}
+
+export default function HomeHead({ showLogo = true }: HomeHeadProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -47,7 +51,9 @@ export default function HomeHead() {
     <div className="relative">
       <div className="h-14 px-4 flex justify-between items-center border border-gray-700 rounded-full mx-3 my-3">
         <h1 className="m-0 flex items-center">
-          <Image aria-hidden src={logo} alt="BizyAir" width={80} height={24} />
+          {showLogo && (
+            <Image aria-hidden src={logo} alt="BizyAir" width={80} height={24} />
+          )}
         </h1>
         
         <div className="flex items-center">

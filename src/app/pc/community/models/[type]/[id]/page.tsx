@@ -369,7 +369,7 @@ export default function ModelDetailPage({ params }: PageProps) {
             {/* <HomeHead /> */}
             <div className='flex  w-full'>
                 <div className='w-64'>
-                    <Sidebar currentPath={''} />
+                    <Sidebar currentPath={''} showLogo={true} />
                 </div>
 
                 <main className="flex-1 px-4 py-8">

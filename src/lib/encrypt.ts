@@ -23,7 +23,7 @@ const encrypt = (message: string): string | null => {
     const dataWithExpiry = JSON.stringify({
       data: message,
       timestamp: Date.now(),
-      expiresIn: 24 * 60 * 60 * 1000 // 24小时（毫秒）
+      expiresIn: 30 * 24 * 60 * 60 * 1000 // 30 * 24小时（毫秒）
     });
 
     const encryptor = new JSEncrypt();
