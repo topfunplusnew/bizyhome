@@ -33,6 +33,7 @@ export default function MainContent() {
       uploadButtonText="上传模型"
       searchPlaceholder="搜索内容..."
       modelTypes={["LoRA", "Controlnet", "Checkpoint"]}
+      defaultSelectedModelTypes={["LoRA", "Controlnet", "Checkpoint"]}
       onModelClick={(modelId) => router.push(`/pc/community/models/publicity/${modelId}`)}
     />
   );

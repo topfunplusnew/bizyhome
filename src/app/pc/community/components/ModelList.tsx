@@ -802,7 +802,7 @@ export default function ModelList({
                         <TooltipTrigger className="w-full text-left">
                           <h3 className="text-white mb-2 truncate w-full">
                             {model.tags && (
-                              <span className='text-xs text-white bg-[#c60003] px-1 inline-block h-5 rounded'>{tagname(model.tags[0])}</span>
+                              <span className='text-xs text-white bg-[#c60003] px-1 inline-block h-[18px] rounded'>{tagname(model.tags[0])}</span>
                             )}
                             <span className='ml-2'>{model.name}</span>
                           </h3>

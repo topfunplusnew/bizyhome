@@ -13,7 +13,6 @@ export async function GET(
     const modelId = params?.modelId as string;
     const source = url.searchParams.get('source') as string || 'publicity'
     const { data, error } = await apiClient.getModelDetail(modelId, source)
-    
     if (error || !data) {
       return NextResponse.json(
         { code: 4040, message: 'Model not found' },

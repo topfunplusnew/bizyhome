@@ -18,6 +18,8 @@ import downloadIcon from '@/assets/images/icon-model-download.svg';
 import starIcon from '@/assets/images/icon-model-star.svg';
 import likeIcon from '@/assets/images/icon-model-like.svg';
 import copyIcon from '@/assets/images/icon-model-copy.svg';
+import reviewState1 from '@/assets/images/review_state1.svg';
+import reviewState2 from '@/assets/images/review_state2.svg';
 // import riShareLine from '@/assets/images/ri--share-line.svg'
 import { Button } from '@/components/ui/button';
 
@@ -554,7 +556,34 @@ export default function ModelDetailPage({ params }: PageProps) {
                                             <TableRow label="发布时间">
                                                 {currentVersion.created_at}
                                             </TableRow>
-
+                                            { model?.type === 'LoRA' || model?.type === 'Checkpoint' && (
+                                                <TableRow label="审查结果">
+                                                    <VTooltip content={
+                                                        currentVersion?.review_result !== 'Unknown' &&
+                                                        currentVersion?.review_state !== -1 ?
+                                                        currentVersion?.review_result
+                                                        : '未知基础模型类型'
+                                                    }>
+                                                        {
+                                                            currentVersion?.review_state === 1 ?
+                                                                <Image src={reviewState1} alt="审查结果" width={20} height={20} />
+                                                                : 
+                                                                <Image src={reviewState2} alt="审查结果" width={20} height={20} />
+                                                        }
+                                                    </VTooltip>
+                                                    {
+                                                        currentVersion?.review_state === 1 ?
+                                                        <div className="flex items-center gap-1">
+                                                            <span className="text-green-500">已验证</span>
+                                                            <span className="text-gray-500">
+                                                                {currentVersion?.review_at ? currentVersion.review_at.replace(/-/g, '') : ''}
+                                                            </span>
+                                                        </div>
+                                                            :
+                                                        <span className="text-red-500">未验证</span>
+                                                    }
+                                                </TableRow>
+                                            ) }
                                             <TableRow label="Hash">
                                                 <span>{currentVersion.sign ? sliceString(currentVersion.sign, 15) : ''}</span>
                                                 {currentVersion.sign && (
