@@ -31,7 +31,7 @@ export default function Sidebar({ currentPath }: SidebarProps) {
   };
 
   return (
-    <div className="min-h-[100vh-100px] text-white p-4 box-border relative">
+    <div className="h-full text-white p-4 box-border relative">
       {menuItems.map((item) => (
         <Link
           key={item.path}
@@ -63,9 +63,9 @@ export default function Sidebar({ currentPath }: SidebarProps) {
           </span>
         </span>
       </Link>
-      <div className='w-1 absolute top-0 right-0'>
-        <Image className='h-[100vh] w-1' src={sidebarBorder} alt={'sidebarBorder'} width={10} height={6} />
-      </div>
+      
+      <Image className='h-full w-1 absolute top-0 right-0' src={sidebarBorder} alt={'sidebarBorder'} width={10} height={6} />
+      
       
     </div>
   );

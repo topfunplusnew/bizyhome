@@ -12,7 +12,7 @@ import iconDiscord from '@/assets/images/btn-icon-discord.svg'
 import iconGithub from '@/assets/images/btn-icon-github.svg'
 import iconGoogle from '@/assets/images/btn-icon-google.svg'
 import iconSiliconflow from '@/assets/images/btn-icon-siliconflow.svg'
-import iconWechat from '@/assets/images/btn-icon-wechat.svg'
+import iconWechat from '@/assets/images/hugeicons--wechat.svg'
 
 export default function LoginPage() {
   const [isCheckedAgreement, setIsCheckedAgreement] = useState(false)

@@ -33,7 +33,7 @@ export async function GET(
 
   // 获取下载URL
   const { data: urlData, error } = await apiClient.getDownloadUrl(sign, modelVersionId);
-  console.log(urlData, error);
+  // console.log(urlData, error);
   if (error || !urlData || !urlData.data || !urlData.data.url) {
     return NextResponse.json({
       code: 500,

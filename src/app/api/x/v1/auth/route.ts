@@ -5,7 +5,7 @@ import { NextRequest } from 'next/server'
 
 export async function GET(request: NextRequest) {
     console.log('request.nextUrl.pathname', request.nextUrl.searchParams.get('provider'))
-    const targetUrl = `http://192.168.20.10:8008/x/v1/auth/${request.nextUrl.searchParams.get('provider')}`
+    const targetUrl = `${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/${request.nextUrl.searchParams.get('provider')}`
     // 获取目标URL的响应
     const targetResponse = await fetch(targetUrl, {
         method: 'GET',

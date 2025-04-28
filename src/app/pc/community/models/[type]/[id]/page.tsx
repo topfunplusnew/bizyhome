@@ -3,8 +3,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { clientFetch } from '@/utils/clientFetch';
 import Image from 'next/image';
-import HomeHead from "@/components/pc/models/homeHead";
-import HomeFoot from "@/components/pc/models/homeFoot";
+// import HomeHead from "@/components/pc/models/homeHead";
+// import HomeFoot from "@/components/pc/models/homeFoot";
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
@@ -262,6 +262,7 @@ export default function ModelDetailPage({ params }: PageProps) {
         );
 
         if (result?.data?.url) {
+            console.log('result.data.url', result.data.url)
             window.open(result.data.url, '_blank');
         }
     };
@@ -365,8 +366,8 @@ export default function ModelDetailPage({ params }: PageProps) {
 
     return (
         <>
-            <HomeHead />
-            <div className='flex mt-16 w-full'>
+            {/* <HomeHead /> */}
+            <div className='flex  w-full'>
                 <div className='w-64'>
                     <Sidebar currentPath={''} />
                 </div>
@@ -600,7 +601,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                     </div>
                 </main>
             </div>
-            <HomeFoot className="mt-0" />
+            {/* <HomeFoot className="mt-0" /> */}
 
             <style jsx>{`
                 .Checkpoint { background: rgba(109, 40, 217, 0.4); }
