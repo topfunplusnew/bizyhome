@@ -609,23 +609,23 @@ export default function ModelList({
     fetchModels(1, newSelectedTypes);
   };
 
-  const handleBaseModelClick = (baseModelValue: string) => {
-    let newSelectedBaseModels: string[];
+  // const handleBaseModelClick = (baseModelValue: string) => {
+  //   let newSelectedBaseModels: string[];
     
-    if (selectedBaseModels.includes(baseModelValue)) {
-      // 如果已选中，则移除
-      newSelectedBaseModels = selectedBaseModels.filter(value => value !== baseModelValue);
-    } else {
-      // 如果未选中，则添加
-      newSelectedBaseModels = [...selectedBaseModels, baseModelValue];
-    }
+  //   if (selectedBaseModels.includes(baseModelValue)) {
+  //     // 如果已选中，则移除
+  //     newSelectedBaseModels = selectedBaseModels.filter(value => value !== baseModelValue);
+  //   } else {
+  //     // 如果未选中，则添加
+  //     newSelectedBaseModels = [...selectedBaseModels, baseModelValue];
+  //   }
     
-    setSelectedBaseModels(newSelectedBaseModels);
+  //   setSelectedBaseModels(newSelectedBaseModels);
     
-    // 重置页面状态并请求数据
-    setCurrentPage(1);
-    fetchModels(1, selectedModelTypes, newSelectedBaseModels);
-  };
+  //   // 重置页面状态并请求数据
+  //   setCurrentPage(1);
+  //   fetchModels(1, selectedModelTypes, newSelectedBaseModels);
+  // };
 
   const tagname = (tagId: string) => {
     try {
