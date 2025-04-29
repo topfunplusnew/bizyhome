@@ -128,6 +128,7 @@ export default function ModelDetailPage({ params }: PageProps) {
     const [model, setModel] = useState<Model | null>(null);
     const [currentVersion, setCurrentVersion] = useState<ModelVersion | null>(null);
     const [loading, setLoading] = useState(true);
+    const [downloading, setDownloading] = useState(false);
     const [activeTab, setActiveTab] = useState<string>("");
     const [showAllTags, setShowAllTags] = useState(false);
     const [showAllVersions, setShowAllVersions] = useState(false);
@@ -248,7 +249,8 @@ export default function ModelDetailPage({ params }: PageProps) {
     };
 
     const handleDownload = async () => {
-        if (!currentVersion) return;
+        if (!currentVersion || downloading) return;
+        setDownloading(true);
 
         const sign = currentVersion.sign;
         const model_version_id = currentVersion.id;
@@ -260,6 +262,7 @@ export default function ModelDetailPage({ params }: PageProps) {
             (error) => {
                 console.error('下载失败:', error);
                 showErrorToast("获取下载链接失败，请稍后重试");
+                setDownloading(false);
             }
         );
 
@@ -267,8 +270,8 @@ export default function ModelDetailPage({ params }: PageProps) {
             console.log('result.data.url', result.data.url)
             const downloadUrl = result.data.url.replace('http://bizyair-prod.oss-cn-shanghai.aliyuncs.com', 'https://storage.bizyair.cn');
             
-            fetch(downloadUrl)
-                .then(response => {
+            await fetch(downloadUrl)
+                .then((response: any) => {
                     if (!response.ok) {
                         throw new Error('下载失败');
                     }
@@ -283,11 +286,15 @@ export default function ModelDetailPage({ params }: PageProps) {
                     link.click();
                     window.URL.revokeObjectURL(url);
                     document.body.removeChild(link);
+                    setDownloading(false);
                 })
                 .catch(error => {
                     console.error('下载失败:', error);
                     showErrorToast("下载失败，请稍后重试");
+                    setDownloading(false);
                 });
+        } else {
+            setDownloading(false);
         }
     };
 
@@ -555,9 +562,10 @@ export default function ModelDetailPage({ params }: PageProps) {
                                         <Button
                                             className="flex-1 text-white rounded-full bg-slate-800 hover:bg-slate-800/60"
                                             onClick={handleDownload}
+                                            disabled={downloading}
                                         >
                                             <Image src={downloadIcon} alt="Download Icon" width={20} height={20} className="mr-1" />
-                                            下载({formatSize(currentVersion.file_size)})
+                                            {downloading ? '下载中...' : `下载(${formatSize(currentVersion.file_size)})`}
                                         </Button>
                                         )}
                                     </div>
@@ -606,7 +614,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                                                     }
                                                 </TableRow>
                                             ) }
-                                            <TableRow label="Hash">
+                                            <TableRow label="文件签名">
                                                 <span>{currentVersion.sign ? sliceString(currentVersion.sign, 15) : ''}</span>
                                                 {currentVersion.sign && (
                                                     <Image
