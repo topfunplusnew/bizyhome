@@ -39,7 +39,7 @@ export async function customFetch(url: string, options?: Options): Promise<any> 
     // throw new Error(`HTTP error! status: ${response.status}`);
   }
   const data = await response.json();
-  if (data.data.code == '401') {
+  if (data.data.code == '401' || data.error.code == '401') {
     redirect('./login') // 后面改成跳转登录页面
   }
   return data;

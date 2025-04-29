@@ -42,8 +42,10 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
     }
   }
   const data = await response.json();
-  console.log('data', data)
   if (data && data.data && data.data.code == '401') {
+    window.location.href = '/login';
+  }
+  if (data && data.data && data.data.error && data.data.error.code == '401') {
     window.location.href = '/login';
   }
   return data;

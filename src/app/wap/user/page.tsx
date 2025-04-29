@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { eventManager } from "@/lib/eventManager";
-
+import { useAuthStore } from '@/store/authStore';
 interface UserMetadata {
   id: string;
   name: string;
@@ -63,6 +63,7 @@ export default function UserPage() {
   // 加载用户数据
   const loadUserData = useCallback(async () => {
     setLoading(true);
+    const { setAuthenticated } = useAuthStore();
     try {
       // 检查是否已登录
       const authToken = Cookies.get('auth_token');
@@ -89,10 +90,10 @@ export default function UserPage() {
     } catch (error) {
       console.error('获取用户数据失败:', error);
       toast({
-        title: "加载失败",
-        description: "无法获取用户数据，请稍后再试。",
+        title: "获取用户数据失败",
         variant: "destructive",
       });
+      setAuthenticated(false);
     } finally {
       setLoading(false);
     }

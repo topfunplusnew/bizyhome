@@ -266,14 +266,9 @@ export default function ModelDetailPage({ params }: PageProps) {
         if (result?.data?.url) {
             console.log('result.data.url', result.data.url)
             setTimeout(() => {
-                // window.open(result.data.url);
-                // window.location.href = result.data.url
-
-                const link = document.createElement('a');
-                link.href = result.data.url; // 确保是 HTTPS
-                link.rel = 'noopener noreferrer';
-                link.click();
-            }, 300)
+                const url = result.data.url.replace('http://bizyair-prod.oss-cn-shanghai.aliyuncs.com', 'https://storage.bizyair.cn');
+                window.open(url);
+            }, 1)
         }
     };
 
