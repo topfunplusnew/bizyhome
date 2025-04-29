@@ -36,6 +36,7 @@ export default function Mine() {
           uploadButtonText="上传模型"
           searchPlaceholder="搜索内容..."
           modelTypes={["LoRA", "Controlnet", "Checkpoint", "Workflow"]}
+          defaultSelectedModelTypes={["LoRA", "Controlnet", "Checkpoint", "Workflow"]}
           onModelClick={(modelId) => router.push(`/pc/community/models/my/${modelId}`)}
         />
     )

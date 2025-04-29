@@ -609,23 +609,23 @@ export default function ModelList({
     fetchModels(1, newSelectedTypes);
   };
 
-  // const handleBaseModelClick = (baseModelValue: string) => {
-  //   let newSelectedBaseModels: string[];
+  const handleBaseModelChange = useCallback((value: string) => {
+    let newSelectedBaseModels: string[];
     
-  //   if (selectedBaseModels.includes(baseModelValue)) {
-  //     // 如果已选中，则移除
-  //     newSelectedBaseModels = selectedBaseModels.filter(value => value !== baseModelValue);
-  //   } else {
-  //     // 如果未选中，则添加
-  //     newSelectedBaseModels = [...selectedBaseModels, baseModelValue];
-  //   }
+    if (selectedBaseModels.includes(value)) {
+      // 如果已选中，则移除
+      newSelectedBaseModels = selectedBaseModels.filter(model => model !== value);
+    } else {
+      // 如果未选中，则添加
+      newSelectedBaseModels = [...selectedBaseModels, value];
+    }
     
-  //   setSelectedBaseModels(newSelectedBaseModels);
+    setSelectedBaseModels(newSelectedBaseModels);
     
-  //   // 重置页面状态并请求数据
-  //   setCurrentPage(1);
-  //   fetchModels(1, selectedModelTypes, newSelectedBaseModels);
-  // };
+    // 重置页面状态并请求数据
+    setCurrentPage(1);
+    fetchModels(1, selectedModelTypes, newSelectedBaseModels);
+  }, [selectedModelTypes, selectedBaseModels]);
 
   const tagname = (tagId: string) => {
     try {
@@ -641,17 +641,23 @@ export default function ModelList({
   const handleKeywordChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const newKeyword = e.target.value;
     setKeyword(newKeyword);
-    // 使用新的值直接更新状态和发送请求
-    setCurrentPage(1);
-    setModels([]);
-    setHasMore(true);
-    updatePageState(pageName, { 
-      currentPage: 1,
-      keyword: newKeyword,
-      sort,
-      baseModel
-    });
-    fetchModels(1, selectedModelTypes, selectedBaseModels);
+    
+    // 使用防抖函数包装搜索逻辑
+    const debouncedSearch = debounce(() => {
+      // 使用新的值直接更新状态和发送请求
+      setCurrentPage(1);
+      setModels([]);
+      setHasMore(true);
+      updatePageState(pageName, { 
+        currentPage: 1,
+        keyword: newKeyword,
+        sort,
+        baseModel
+      });
+      fetchModels(1, selectedModelTypes, selectedBaseModels);
+    }, 500);
+
+    debouncedSearch();
   }, [pageName, sort, baseModel, selectedModelTypes, selectedBaseModels]);
 
   // 修改排序的onChange
@@ -670,22 +676,6 @@ export default function ModelList({
     });
     fetchModels(1, selectedModelTypes, selectedBaseModels);
   }, [pageName, keyword, baseModel, selectedModelTypes, selectedBaseModels]);
-
-  // 修改基础模型的onChange
-  const handleBaseModelChange = useCallback((value: string) => {
-    setSelectedBaseModels([value]);
-    // 使用新的值直接更新状态和发送请求
-    setCurrentPage(1);
-    setModels([]);
-    setHasMore(true);
-    updatePageState(pageName, { 
-      currentPage: 1,
-      keyword,
-      sort,
-      baseModel: value
-    });
-    fetchModels(1, selectedModelTypes, [value]);
-  }, [pageName, keyword, sort, selectedModelTypes]);
 
   if (loading && models.length === 0) {
     return (
@@ -736,30 +726,39 @@ export default function ModelList({
               >
                 <option value="Recently">最近</option>
                 <option value="Most Used">最多使用</option>
-                <option value="Most Downloaded">最多下载</option>
+                <option value="Most Forked">最多收藏</option>
+                {
+                  (pageName === 'official' || pageName === 'workflows') && (
+                    <option value="Most Downloaded">最多下载</option>
+                  )
+                }
                 <option value="Most Liked">最多点赞</option>
               </select>
             </div>
             <div className='bg-[#2A2A2A] px-4 rounded'>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="outline">筛选</Button>
+                  <Button variant="outline" className='text-base'>筛选</Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-60">
-                  <div className='text-sm font-bold mb-2'>模型类型</div>
-                  <div className='flex gap-1 flex-wrap'>
-                    {
-                      modelTypes.map((modelType, i) => (
-                        <div 
-                          key={i} 
-                          className={`px-2 py-1 cursor-pointer ${selectedModelTypes.includes(modelType) ? 'bg-[#6D28D9]' : 'hover:bg-[#3A3A3A]'}`}
-                          onClick={() => handleModelTypeClick(modelType)}
-                        >
-                          {modelType}
-                        </div>
-                      ))
-                    }
-                  </div>
+                <PopoverContent className="w-60" onPointerDownOutside={(e) => e.preventDefault()}>
+                  {
+                    (pageName === 'models' || pageName === 'my') && (<>
+                      <div className='text-sm font-bold mb-2'>模型类型</div>
+                      <div className='flex gap-1 flex-wrap'>
+                        {
+                          modelTypes.map((modelType, i) => (
+                            <div 
+                              key={i} 
+                              className={`px-2 py-1 cursor-pointer ${selectedModelTypes.includes(modelType) ? 'bg-[#6D28D9]' : 'hover:bg-[#3A3A3A]'}`}
+                              onClick={() => handleModelTypeClick(modelType)}
+                            >
+                              {modelType}
+                            </div>
+                          ))
+                        }
+                      </div>
+                    </>)
+                  }
                   <div className='text-sm font-bold my-4'>基础模型</div>
                   <div className='flex gap-1 flex-wrap'>
                     {
