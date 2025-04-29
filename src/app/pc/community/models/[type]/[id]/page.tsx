@@ -267,11 +267,10 @@ export default function ModelDetailPage({ params }: PageProps) {
             console.log('result.data.url', result.data.url)
             setTimeout(() => {
                 // window.open(result.data.url);
-                window.location.href = result.data.url
+                // window.location.href = result.data.url
 
                 const link = document.createElement('a');
                 link.href = result.data.url; // 确保是 HTTPS
-                link.target = '_blank';
                 link.rel = 'noopener noreferrer';
                 link.click();
             }, 300)

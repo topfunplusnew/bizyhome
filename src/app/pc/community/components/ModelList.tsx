@@ -145,7 +145,7 @@ export default function ModelList({
 
       lastSaveTimeRef.current = Date.now();
     }
-  }, 200), [pageName, currentPage, keyword, sort, baseModel, updatePageState, selectedModelTypes, selectedBaseModels, models, hasMore, updatePageCache]);
+  }, 200), [pageName, currentPage, sort, baseModel, updatePageState, selectedModelTypes, selectedBaseModels, models, hasMore, updatePageCache]);
 
 
   // 组件挂载和卸载处理
@@ -240,49 +240,48 @@ export default function ModelList({
   };
 
   // 关键字、排序方式或基础模型变化时，重置页码，但不重置滚动位置
-  useEffect(() => {
-    const handleFilterChange = () => {
-      // 比较当前值和ref中的值，避免首次渲染触发
-      const keywordChanged = prevKeywordRef.current !== keyword && prevKeywordRef.current !== undefined;
-      const sortChanged = prevSortRef.current !== sort && prevSortRef.current !== undefined;
-      const baseModelChanged = prevBaseModelRef.current !== baseModel && prevBaseModelRef.current !== undefined;
+  // useEffect(() => {
+  //   const handleFilterChange = () => {
+  //     // 比较当前值和ref中的值，避免首次渲染触发
+  //     const keywordChanged = prevKeywordRef.current !== keyword && prevKeywordRef.current !== undefined;
+  //     const sortChanged = prevSortRef.current !== sort && prevSortRef.current !== undefined;
+  //     const baseModelChanged = prevBaseModelRef.current !== baseModel && prevBaseModelRef.current !== undefined;
 
-      // 更新ref中的值
-      prevKeywordRef.current = keyword;
-      prevSortRef.current = sort;
-      prevBaseModelRef.current = baseModel;
+  //     // 更新ref中的值
+  //     prevKeywordRef.current = keyword;
+  //     prevSortRef.current = sort;
+  //     prevBaseModelRef.current = baseModel;
 
-      // 只有当值确实变化且组件已挂载时执行更新
-      if (initialLoadRef.current && (keywordChanged || sortChanged || baseModelChanged)) {
-        // 使用setTimeout避免在渲染周期中触发更新
-        setTimeout(() => {
-          if (isComponentMounted.current) {
-            // 批量更新
-            setCurrentPage(1);
-            setModels([]);
-            setHasMore(true);
+  //     // 只有当值确实变化且组件已挂载时执行更新
+  //     if (initialLoadRef.current && (keywordChanged || sortChanged || baseModelChanged)) {
+  //       // 使用setTimeout避免在渲染周期中触发更新
+  //       setTimeout(() => {
+  //         if (isComponentMounted.current) {
+  //           // 批量更新
+  //           setCurrentPage(1);
+  //           setModels([]);
+  //           setHasMore(true);
 
-            // 更新页面状态
-            updatePageState(pageName, { currentPage: 1 });
+  //           // 更新页面状态
+  //           updatePageState(pageName, { currentPage: 1 });
 
-            // 直接触发fetch
-            fetchModels(1);
-          }
-        }, 0);
-      }
-    };
+  //           // 直接触发fetch
+  //           fetchModels(1);
+  //         }
+  //       }, 0);
+  //     }
+  //   };
 
-    // 使用setTimeout延迟函数调用，避免在渲染期间触发更新
-    const timerId = setTimeout(handleFilterChange, 0);
+  //   // 使用setTimeout延迟函数调用，避免在渲染期间触发更新
+  //   const timerId = setTimeout(handleFilterChange, 0);
 
-    // 清理定时器
-    return () => clearTimeout(timerId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keyword, sort, baseModel]);
+  //   // 清理定时器
+  //   return () => clearTimeout(timerId);
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [keyword, sort, baseModel]);
 
   // 获取模型数据
-  const fetchModels = useCallback(async (page = 1, modelTypes: string[] = [], baseModels: string[] = [] ) => {
-
+  const fetchModels = useCallback(debounce(async (page = 1, modelTypes: string[] = [], baseModels: string[] = [], keyword: string = '') => {
     // 如果组件已卸载，不执行任何操作
     if (!isComponentMounted.current) return;
 
@@ -344,7 +343,9 @@ export default function ModelList({
     const newModels = res?.data?.data?.list || [];
     const totalCount = res?.data?.data?.total || 0;
 
-    if (newModels.length === 0) {
+    // 如果没有数据，更新状态并返回
+    if (!newModels || newModels.length === 0) {
+      setModels([]);
       setHasMore(false);
       resetLoadingState();
       return;
@@ -392,8 +393,7 @@ export default function ModelList({
       // 重置加载状态
       resetLoadingState();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, modelTypes, pageName]);
+  }, 300), [mode, modelTypes, pageName]);
 
   // 初始加载数据
   useEffect(() => {
@@ -476,7 +476,7 @@ export default function ModelList({
       setTimeout(() => {
         if (isComponentMounted.current) {
           // 使用默认选中的模型类型和基础模型
-          fetchModels(pageToLoad, selectedModelTypes, selectedBaseModels);
+          fetchModels(pageToLoad, selectedModelTypes, selectedBaseModels, keyword);
         }
       }, 100);
     };
@@ -624,7 +624,7 @@ export default function ModelList({
     
     // 重置页面状态并请求数据
     setCurrentPage(1);
-    fetchModels(1, selectedModelTypes, newSelectedBaseModels);
+    fetchModels(1, selectedModelTypes, newSelectedBaseModels, keyword);
   }, [selectedModelTypes, selectedBaseModels]);
 
   const tagname = (tagId: string) => {
@@ -638,38 +638,32 @@ export default function ModelList({
   }
 
   // 修改搜索框的onChange
-  // const handleKeywordChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-  //   const newKeyword = e.target.value;
-  //   setKeyword(newKeyword);
-  //   // 使用新的值直接更新状态和发送请求
-  //   setCurrentPage(1);
-  //   setModels([]);
-  //   setHasMore(true);
-  //   updatePageState(pageName, { 
-  //     currentPage: 1,
-  //     keyword: newKeyword,
-  //     sort,
-  //     baseModel
+  const handleKeywordChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const newKeyword = e.target.value;
+    setKeyword(newKeyword);
+    // 使用新的值直接更新状态和发送请求
+    setCurrentPage(1);
+    // setModels([]);
+    setHasMore(true);
+    updatePageState(pageName, { 
+      currentPage: 1,
+      keyword: newKeyword,
+      sort,
+      baseModel
+    });
+    fetchModels(1, selectedModelTypes, selectedBaseModels, newKeyword);
+  }, [pageName, sort, baseModel, selectedModelTypes, selectedBaseModels]);
+
+  // const handleKeywordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   setKeyword(e.target.value);
+  // };
+  // useEffect(() => {
+  //   console.log('keyword', keyword);
+  //   updatePageState(pageName, {
+  //     keyword
   //   });
   //   fetchModels(1, selectedModelTypes, selectedBaseModels);
-  // }, [pageName, sort, baseModel, selectedModelTypes, selectedBaseModels]);
-
-  const handleKeywordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // const newKeyword = e.target.value;
-    // setKeyword(newKeyword);
-    // // 使用防抖处理搜索请求
-    // const debouncedSearch = debounce(() => {
-    //   fetchModels(1, selectedModelTypes, selectedBaseModels);
-    // }, 300);
-    // debouncedSearch();
-    
-    
-    setKeyword(e.target.value);
-    
-    // 重置页面状态并请求数据
-    setCurrentPage(1);
-    fetchModels(1, selectedModelTypes, selectedBaseModels);
-  };
+  // }, [keyword]);
 
   // 修改排序的onChange
   const handleSortChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -685,7 +679,7 @@ export default function ModelList({
       sort: newSort,
       baseModel
     });
-    fetchModels(1, selectedModelTypes, selectedBaseModels);
+    fetchModels(1, selectedModelTypes, selectedBaseModels, keyword);
   }, [pageName, keyword, baseModel, selectedModelTypes, selectedBaseModels]);
 
   if (loading && models.length === 0) {
@@ -825,7 +819,7 @@ export default function ModelList({
                   scrollPosition: scrollTop // 同时更新滚动位置
                 });
                 lastLoadedPageRef.current = nextPage;
-                fetchModels(nextPage, selectedModelTypes, selectedBaseModels);
+                fetchModels(nextPage, selectedModelTypes, selectedBaseModels, keyword);
               }
             }
           }
