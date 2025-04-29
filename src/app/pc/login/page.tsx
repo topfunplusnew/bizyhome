@@ -8,9 +8,9 @@ import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie'
 import { encrypt } from '@/lib/encrypt';
 import { showErrorToast } from '@/components/pc/models/toast-utils'
-import iconDiscord from '@/assets/images/btn-icon-discord.svg'
-import iconGithub from '@/assets/images/btn-icon-github.svg'
-import iconGoogle from '@/assets/images/btn-icon-google.svg'
+// import iconDiscord from '@/assets/images/btn-icon-discord.svg'
+// import iconGithub from '@/assets/images/btn-icon-github.svg'
+// import iconGoogle from '@/assets/images/btn-icon-google.svg'
 import iconSiliconflow from '@/assets/images/btn-icon-siliconflow.svg'
 import iconWechat from '@/assets/images/hugeicons--wechat.svg'
 
