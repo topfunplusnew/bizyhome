@@ -281,7 +281,7 @@ export default function ModelList({
   // }, [keyword, sort, baseModel]);
 
   // 获取模型数据
-  const fetchModels = useCallback(debounce(async (page = 1, modelTypes: string[] = [], baseModels: string[] = [], keyword: string = '') => {
+  const fetchModels = useCallback(debounce(async (page = 1, modelTypes: string[] = [], baseModels: string[] = [], sort: string = 'Recently', keyword: string = '') => {
     // 如果组件已卸载，不执行任何操作
     if (!isComponentMounted.current) return;
 
@@ -476,7 +476,7 @@ export default function ModelList({
       setTimeout(() => {
         if (isComponentMounted.current) {
           // 使用默认选中的模型类型和基础模型
-          fetchModels(pageToLoad, selectedModelTypes, selectedBaseModels, keyword);
+          fetchModels(pageToLoad, selectedModelTypes, selectedBaseModels, sort, keyword);
         }
       }, 100);
     };
@@ -624,7 +624,7 @@ export default function ModelList({
     
     // 重置页面状态并请求数据
     setCurrentPage(1);
-    fetchModels(1, selectedModelTypes, newSelectedBaseModels, keyword);
+    fetchModels(1, selectedModelTypes, newSelectedBaseModels, sort, keyword);
   }, [selectedModelTypes, selectedBaseModels]);
 
   const tagname = (tagId: string) => {
@@ -644,6 +644,9 @@ export default function ModelList({
     // 使用新的值直接更新状态和发送请求
     setCurrentPage(1);
     // setModels([]);
+    if (containerRef.current) {
+      containerRef.current.scrollTop = 0;
+    }
     setHasMore(true);
     updatePageState(pageName, { 
       currentPage: 1,
@@ -651,19 +654,8 @@ export default function ModelList({
       sort,
       baseModel
     });
-    fetchModels(1, selectedModelTypes, selectedBaseModels, newKeyword);
+    fetchModels(1, selectedModelTypes, selectedBaseModels, sort, newKeyword);
   }, [pageName, sort, baseModel, selectedModelTypes, selectedBaseModels]);
-
-  // const handleKeywordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   setKeyword(e.target.value);
-  // };
-  // useEffect(() => {
-  //   console.log('keyword', keyword);
-  //   updatePageState(pageName, {
-  //     keyword
-  //   });
-  //   fetchModels(1, selectedModelTypes, selectedBaseModels);
-  // }, [keyword]);
 
   // 修改排序的onChange
   const handleSortChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -671,15 +663,18 @@ export default function ModelList({
     setSort(newSort);
     // 使用新的值直接更新状态和发送请求
     setCurrentPage(1);
-    setModels([]);
+    // setModels([]);
     setHasMore(true);
+    if (containerRef.current) {
+      containerRef.current.scrollTop = 0;
+    }
     updatePageState(pageName, { 
       currentPage: 1,
       keyword,
       sort: newSort,
       baseModel
     });
-    fetchModels(1, selectedModelTypes, selectedBaseModels, keyword);
+    fetchModels(1, selectedModelTypes, selectedBaseModels, newSort, keyword);
   }, [pageName, keyword, baseModel, selectedModelTypes, selectedBaseModels]);
 
   if (loading && models.length === 0) {
@@ -819,7 +814,7 @@ export default function ModelList({
                   scrollPosition: scrollTop // 同时更新滚动位置
                 });
                 lastLoadedPageRef.current = nextPage;
-                fetchModels(nextPage, selectedModelTypes, selectedBaseModels, keyword);
+                fetchModels(nextPage, selectedModelTypes, selectedBaseModels, sort, keyword);
               }
             }
           }
