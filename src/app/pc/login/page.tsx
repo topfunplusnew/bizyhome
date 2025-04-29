@@ -19,15 +19,15 @@ export default function LoginPage() {
   const [isCheckedKeep, setIsCheckedKeep] = useState(false)
   const router = useRouter();
 
-  const handleGithubLogin = () => {
-    if (!isCheckedAgreement) {
-      showErrorToast('请先同意用户协议和隐私协议');
-      return
-    }
-    const keepLoginDays = isCheckedKeep ? 30 : 1;
-    Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
-    window.location.href = '/api/x/v1/auth?provider=github'
-  }
+  // const handleGithubLogin = () => {
+  //   if (!isCheckedAgreement) {
+  //     showErrorToast('请先同意用户协议和隐私协议');
+  //     return
+  //   }
+  //   const keepLoginDays = isCheckedKeep ? 30 : 1;
+  //   Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
+  //   window.location.href = '/api/x/v1/auth?provider=github'
+  // }
   const handleWechatLogin = () => {
     if (!isCheckedAgreement) {
       showErrorToast('请先同意用户协议和隐私协议');
@@ -37,24 +37,24 @@ export default function LoginPage() {
     Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
     window.location.href = '/api/x/v1/auth?provider=wechat'
   }
-  const handleGoogleLogin = () => {
-    if (!isCheckedAgreement) {
-      showErrorToast('请先同意用户协议和隐私协议');
-      return
-    }
-    const keepLoginDays = isCheckedKeep ? 30 : 1;
-    Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
-    window.location.href = '/api/x/v1/auth?provider=google'
-  }
-  const handleDiscordLogin = () => {
-    if (!isCheckedAgreement) {
-      showErrorToast('请先同意用户协议和隐私协议');
-      return
-    }
-    const keepLoginDays = isCheckedKeep ? 30 : 1;
-    Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
-    window.location.href = '/api/x/v1/auth?provider=discord'
-  }
+  // const handleGoogleLogin = () => {
+  //   if (!isCheckedAgreement) {
+  //     showErrorToast('请先同意用户协议和隐私协议');
+  //     return
+  //   }
+  //   const keepLoginDays = isCheckedKeep ? 30 : 1;
+  //   Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
+  //   window.location.href = '/api/x/v1/auth?provider=google'
+  // }
+  // const handleDiscordLogin = () => {
+  //   if (!isCheckedAgreement) {
+  //     showErrorToast('请先同意用户协议和隐私协议');
+  //     return
+  //   }
+  //   const keepLoginDays = isCheckedKeep ? 30 : 1;
+  //   Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
+  //   window.location.href = '/api/x/v1/auth?provider=discord'
+  // }
   const handleSiliconflowLogin = () => {
     if (!isCheckedAgreement) {
       showErrorToast('请先同意用户协议和隐私协议');
@@ -94,7 +94,7 @@ export default function LoginPage() {
             <Image src={iconWechat} alt="google" className='w-4 h-4' />
             微信登录
           </Button>
-          <Button className='mx-2 bg-[#5AA65A] hover:bg-[#5AA65A]/80 text-white rounded-full h-10' onClick={() => handleGoogleLogin()}>
+          {/* <Button className='mx-2 bg-[#5AA65A] hover:bg-[#5AA65A]/80 text-white rounded-full h-10' onClick={() => handleGoogleLogin()}>
             <Image src={iconGoogle} alt="google" className='w-4 h-4' />
             Google
           </Button>
@@ -105,7 +105,7 @@ export default function LoginPage() {
           <Button className='mx-2 bg-[#5B64EC] hover:bg-[#5B64EC]/80 text-white rounded-full h-10' onClick={() => handleDiscordLogin()}>
             <Image src={iconDiscord} alt="discord" className='w-4 h-4' />
             Discord
-          </Button>
+          </Button> */}
         </div>
         <div className="flex items-center space-x-2 w-48 mx-auto mt-4">
           <Checkbox id="terms-user" onCheckedChange={checked => setIsCheckedAgreement(checked as boolean)} />

@@ -30,13 +30,13 @@ export default function LoginPage() {
     });
   };
 
-  const handleGithubLogin = () => {
-    if (!isCheckedAgreement) {
-      showErrorToast('请先同意用户协议和隐私协议');
-      return
-    }
-    window.location.href = '/api/x/v1/auth?provider=github'
-  }
+  // const handleGithubLogin = () => {
+  //   if (!isCheckedAgreement) {
+  //     showErrorToast('请先同意用户协议和隐私协议');
+  //     return
+  //   }
+  //   window.location.href = '/api/x/v1/auth?provider=github'
+  // }
   
   const handleWechatLogin = () => {
     if (!isCheckedAgreement) {
@@ -46,21 +46,21 @@ export default function LoginPage() {
     window.location.href = '/api/x/v1/auth?provider=wechat'
   }
   
-  const handleGoogleLogin = () => {
-    if (!isCheckedAgreement) {
-      showErrorToast('请先同意用户协议和隐私协议');
-      return
-    }
-    window.location.href = '/api/x/v1/auth?provider=google'
-  }
+  // const handleGoogleLogin = () => {
+  //   if (!isCheckedAgreement) {
+  //     showErrorToast('请先同意用户协议和隐私协议');
+  //     return
+  //   }
+  //   window.location.href = '/api/x/v1/auth?provider=google'
+  // }
   
-  const handleDiscordLogin = () => {
-    if (!isCheckedAgreement) {
-      showErrorToast('请先同意用户协议和隐私协议');
-      return
-    }
-    window.location.href = '/api/x/v1/auth?provider=discord'
-  }
+  // const handleDiscordLogin = () => {
+  //   if (!isCheckedAgreement) {
+  //     showErrorToast('请先同意用户协议和隐私协议');
+  //     return
+  //   }
+  //   window.location.href = '/api/x/v1/auth?provider=discord'
+  // }
   
   const handleSiliconflowLogin = () => {
     if (!isCheckedAgreement) {
@@ -128,7 +128,7 @@ export default function LoginPage() {
             SiliconCloud 登录
           </Button>
           
-          <Button 
+          {/* <Button 
             className="w-full h-12 bg-[#5AA65A] hover:bg-[#5AA65A]/80 text-white rounded-lg"
             onClick={handleGoogleLogin}
           >
@@ -150,7 +150,7 @@ export default function LoginPage() {
           >
             <Image src={iconDiscord} alt="Discord" width={20} height={20} className="mr-2" />
             Discord 登录
-          </Button>
+          </Button> */}
         </div>
         
         {/* 协议勾选和记住登录 */}

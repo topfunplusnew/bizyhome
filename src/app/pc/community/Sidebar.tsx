@@ -37,7 +37,9 @@ export default function Sidebar({ currentPath, showLogo = false }: SidebarProps)
     <div className="h-full text-white p-4 box-border relative">
       {showLogo && (
         <div className="mb-6 pl-3">
-          <Image src={logo} alt="BizyAir" width={100} height={30} />
+          <Link href='/'>
+            <Image src={logo} alt="BizyAir" width={100} height={30} />
+          </Link>
         </div>
       )}
       
