@@ -265,10 +265,29 @@ export default function ModelDetailPage({ params }: PageProps) {
 
         if (result?.data?.url) {
             console.log('result.data.url', result.data.url)
-            setTimeout(() => {
-                const url = result.data.url.replace('http://bizyair-prod.oss-cn-shanghai.aliyuncs.com', 'https://storage.bizyair.cn');
-                window.open(url);
-            }, 1)
+            const downloadUrl = result.data.url.replace('http://bizyair-prod.oss-cn-shanghai.aliyuncs.com', 'https://storage.bizyair.cn');
+            
+            fetch(downloadUrl)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('下载失败');
+                    }
+                    return response.blob();
+                })
+                .then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = currentVersion?.file_name || 'download';
+                    document.body.appendChild(link);
+                    link.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(link);
+                })
+                .catch(error => {
+                    console.error('下载失败:', error);
+                    showErrorToast("下载失败，请稍后重试");
+                });
         }
     };
 
