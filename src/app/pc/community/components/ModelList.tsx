@@ -638,27 +638,38 @@ export default function ModelList({
   }
 
   // 修改搜索框的onChange
-  const handleKeywordChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const newKeyword = e.target.value;
-    setKeyword(newKeyword);
-    
-    // 使用防抖函数包装搜索逻辑
-    const debouncedSearch = debounce(() => {
-      // 使用新的值直接更新状态和发送请求
-      setCurrentPage(1);
-      setModels([]);
-      setHasMore(true);
-      updatePageState(pageName, { 
-        currentPage: 1,
-        keyword: newKeyword,
-        sort,
-        baseModel
-      });
-      fetchModels(1, selectedModelTypes, selectedBaseModels);
-    }, 500);
+  // const handleKeywordChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+  //   const newKeyword = e.target.value;
+  //   setKeyword(newKeyword);
+  //   // 使用新的值直接更新状态和发送请求
+  //   setCurrentPage(1);
+  //   setModels([]);
+  //   setHasMore(true);
+  //   updatePageState(pageName, { 
+  //     currentPage: 1,
+  //     keyword: newKeyword,
+  //     sort,
+  //     baseModel
+  //   });
+  //   fetchModels(1, selectedModelTypes, selectedBaseModels);
+  // }, [pageName, sort, baseModel, selectedModelTypes, selectedBaseModels]);
 
-    debouncedSearch();
-  }, [pageName, sort, baseModel, selectedModelTypes, selectedBaseModels]);
+  const handleKeywordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // const newKeyword = e.target.value;
+    // setKeyword(newKeyword);
+    // // 使用防抖处理搜索请求
+    // const debouncedSearch = debounce(() => {
+    //   fetchModels(1, selectedModelTypes, selectedBaseModels);
+    // }, 300);
+    // debouncedSearch();
+    
+    
+    setKeyword(e.target.value);
+    
+    // 重置页面状态并请求数据
+    setCurrentPage(1);
+    fetchModels(1, selectedModelTypes, selectedBaseModels);
+  };
 
   // 修改排序的onChange
   const handleSortChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
