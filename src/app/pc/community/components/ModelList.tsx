@@ -107,10 +107,10 @@ export default function ModelList({
   const baseModelsLoadedRef = useRef(false);
   const lastLoadedPageRef = useRef<number>(initialPage);
 
-  // 追踪上一次的筛选值
-  const prevKeywordRef = useRef(keyword);
-  const prevSortRef = useRef(sort);
-  const prevBaseModelRef = useRef(baseModel);
+  // // 追踪上一次的筛选值
+  // const prevKeywordRef = useRef(keyword);
+  // const prevSortRef = useRef(sort);
+  // const prevBaseModelRef = useRef(baseModel);
 
   // 防抖处理的保存状态函数
   const debouncedSaveStateToCache = useMemo(() => debounce(() => {
