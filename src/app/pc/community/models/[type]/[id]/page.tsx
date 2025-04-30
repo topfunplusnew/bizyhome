@@ -9,7 +9,7 @@ import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import { useToast } from "@/components/ui/use-toast"
-import Sidebar from '@/app/pc/community/Sidebar';
+import Sidebar from '@/components/pc/models/Sidebar';
 import VTooltip from '@/components/pc/models/vTooltip';
 
 // 导入SVG图标
@@ -586,7 +586,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                                             <TableRow label="发布时间">
                                                 {currentVersion.created_at}
                                             </TableRow>
-                                            { model?.type === 'LoRA' || model?.type === 'Checkpoint' && (
+                                            { (model?.type === 'LoRA' || model?.type === 'Checkpoint') && (
                                                 <TableRow label="审查结果">
                                                     <VTooltip content={
                                                         currentVersion?.review_result !== 'Unknown' &&

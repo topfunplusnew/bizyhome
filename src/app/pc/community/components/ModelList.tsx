@@ -820,7 +820,7 @@ export default function ModelList({
           }
         }}>
         {models.length === 0 && !loading ? (
-          <div className="flex flex-col items-center justify-center h-64">
+          <div className="flex flex-col items-center justify-center h-full">
             <p className="text-gray-400 mb-4">没有找到相关内容</p>
           </div>
         ) : (

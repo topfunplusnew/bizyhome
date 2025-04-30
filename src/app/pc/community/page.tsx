@@ -2,7 +2,7 @@
 
 import HomeHead from "@/components/pc/models/homeHead";
 import MainContent from './MainContent';
-import Sidebar from './Sidebar';
+import Sidebar from '../../../components/pc/models/Sidebar';
 import { useSearchParams } from 'next/navigation';
 
 // 导入所需组件

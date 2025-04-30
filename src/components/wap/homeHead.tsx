@@ -77,6 +77,10 @@ export default function HomeHead() {
               setIsMenuOpen(false);
             }}>首页</li>
             <li className="px-4 py-2 cursor-pointer hover:bg-gray-700" onClick={() => {
+              router.push('/community');
+              setIsMenuOpen(false);
+            }}>社区</li>
+            <li className="px-4 py-2 cursor-pointer hover:bg-gray-700" onClick={() => {
               router.push('https://bizyair-price.siliconflow.com/');
               setIsMenuOpen(false);
             }}>价格</li>

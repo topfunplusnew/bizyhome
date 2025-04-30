@@ -1,7 +1,7 @@
 'use client';
 
 import Image from "next/image";
-import Sidebar from "./Sidebar";
+import Sidebar from "../../../components/pc/models/Sidebar";
 import MainContent from "./MainContent";
 import QuickStartContent from "./QuickStartContent";
 import WorkflowsContent from "./WorkflowsContent";
