@@ -621,7 +621,7 @@ export default function ModelList({
         <Input
           type="text"
           placeholder={searchPlaceholder}
-          className={`p-4 bg-[#2A2A2A] text-white rounded-full transition-all duration-300 ${isFocused ? 'w-[500px]' : 'w-[4rem]'}`}
+          className={`p-4 bg-[#2A2A2A] text-white rounded-full transition-all duration-300 ${isFocused ? 'w-[400px]' : 'w-[4rem]'}`}
           value={keyword}
           onChange={handleKeywordChange}
           onFocus={() => setIsFocused(true)}
