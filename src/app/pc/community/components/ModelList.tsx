@@ -586,7 +586,8 @@ export default function ModelList({
       if (onModelClick) {
         onModelClick(modelId);
       } else {
-        router.push(`/community/models/${modelType}/${modelId}`);
+        // router.push(`/community/models/${modelType}/${modelId}`);
+        window.open(`/community/models/${modelType}/${modelId}`, '_blank');
       }
     }, 50);
   };

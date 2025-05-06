@@ -1,14 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { usePageState } from '../../../store/usePageStore';
 import ModelList from './components/ModelList';
 import { PageCacheData } from './types';
 import { Button } from '@/components/ui/button';
 
 export default function Mine() {
-  const router = useRouter();
   const pathname = usePathname();
   const { pageStates, updatePageState, getCachedData, updatePageCache } = usePageState();
   
@@ -37,7 +36,7 @@ export default function Mine() {
           searchPlaceholder="搜索内容..."
           modelTypes={["LoRA", "Controlnet", "Checkpoint", "Workflow"]}
           defaultSelectedModelTypes={["LoRA", "Controlnet", "Checkpoint", "Workflow"]}
-          onModelClick={(modelId) => router.push(`/pc/community/models/my/${modelId}`)}
+          onModelClick={(modelId) => window.open(`/community/models/my/${modelId}`, '_blank')}
         />
     )
   }

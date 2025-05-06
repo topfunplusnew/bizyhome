@@ -1,13 +1,12 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { usePageState } from '../../../store/usePageStore';
 import ModelList from './components/ModelList';
 import { PageCacheData } from './types';
 
 export default function QuickStartContent() {
-  const router = useRouter();
   const pathname = usePathname();
   const { pageStates, updatePageState, getCachedData, updatePageCache } = usePageState();
   
@@ -33,7 +32,7 @@ export default function QuickStartContent() {
       uploadButtonText="上传模型"
       searchPlaceholder="搜索内容..."
       modelTypes={["LoRA", "Controlnet", "Checkpoint", "Workflow"]}
-      onModelClick={(modelId) => router.push(`/pc/community/models/official/${modelId}`)}
+      onModelClick={(modelId) => window.open(`/community/models/official/${modelId}`, '_blank')}
     />
   );
 } 

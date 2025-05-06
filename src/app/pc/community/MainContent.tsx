@@ -1,13 +1,12 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { usePageState } from '../../../store/usePageStore';
 import ModelList from './components/ModelList';
 import { PageCacheData } from './types';
 
 export default function MainContent() {
-  const router = useRouter();
   const pathname = usePathname();
   const { pageStates, updatePageState, getCachedData, updatePageCache } = usePageState();
   
@@ -34,7 +33,7 @@ export default function MainContent() {
       searchPlaceholder="搜索内容..."
       modelTypes={["LoRA", "Controlnet", "Checkpoint"]}
       defaultSelectedModelTypes={["LoRA", "Controlnet", "Checkpoint"]}
-      onModelClick={(modelId) => router.push(`/pc/community/models/publicity/${modelId}`)}
+      onModelClick={(modelId) => window.open(`/community/models/publicity/${modelId}`, '_blank')}
     />
   );
 } 
