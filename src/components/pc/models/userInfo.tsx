@@ -112,13 +112,14 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
   };
 
   const logout = async () => {
-        Cookies.remove('auth_token');
-        // 使用 Zustand store 更新认证状态
-        setAuthenticated(false);
-        toast({
-          title: "登出成功",
-          description: "您已成功退出账号",
-        });
+      await clientHttpApi.post('/api/user/logout');
+      Cookies.remove('auth_token');
+      setAuthenticated(false);
+      toast({
+        title: "登出成功",
+        description: "您已成功退出账号",
+      });
+      window.location.reload();
   };
 
   const handleButtonClick = (content: ModalContentType) => {
@@ -168,12 +169,12 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
                         src={userMetadata?.avatar || "https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp"}
                         alt="User Avatar"
                       />
-                      {userMetadata?.level === 2 && (
+                      {/* {userMetadata?.level === 2 && (
                         <svg className="crown-icon absolute -bottom-2 left-1/2 transform -translate-x-1/2" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="4359" width="24" height="24">
                           <path d="M510.955102 831.738776c-23.510204 0-45.453061-9.926531-61.64898-27.167347L138.971429 468.114286c-28.734694-31.346939-29.779592-79.412245-1.567347-111.804082l117.55102-135.314286c15.673469-18.285714 38.661224-28.734694 63.216327-28.734694H705.306122c24.032653 0 47.020408 10.44898 62.693878 28.734694l118.073469 135.314286c28.212245 32.391837 27.689796 80.457143-1.567347 111.804082L572.081633 804.571429c-15.673469 17.240816-38.138776 27.167347-61.126531 27.167347z" fill="#F2CB51" p-id="4360"></path>
                           <path d="M506.77551 642.612245c-5.22449 0-10.971429-2.089796-15.15102-6.269388l-203.755102-208.979592c-7.836735-8.359184-7.836735-21.420408 0.522449-29.779592 8.359184-7.836735 21.420408-7.836735 29.779592 0.522449l189.12653 193.828572 199.053061-194.351021c8.359184-7.836735 21.420408-7.836735 29.779592 0.522449 7.836735 8.359184 7.836735 21.420408-0.522449 29.779592l-214.204081 208.979592c-4.179592 3.657143-9.404082 5.746939-14.628572 5.746939z" fill="#FFF7E1" p-id="4361"></path>
                         </svg>
-                      )}
+                      )} */}
                     </div>
                     <div className="flex-1">
                       <p className="text-lg font-semibold leading-6 truncate w-[194px] flex items-center">
@@ -298,7 +299,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
           <DialogHeader>
             <DialogTitle className="sr-only">我的 BZ 币</DialogTitle>
           </DialogHeader>
-          <WalletModal onBack={() => setWalletOpen(false)} />
+          <WalletModal expiringGoldAmount={userWallet?.charge_balance_amount || 0} expiringSilverAmount={userWallet?.gift_balance_amount || 0} onBack={() => setWalletOpen(false)} />
         </DialogContent>
       </Dialog>
 
@@ -324,7 +325,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
       </Dialog>
 
       <Dialog open={apiKeyOpen} onOpenChange={setApiKeyOpen}>
-        <DialogContent className="w-[720px] max-w-[720px] bg-[#020617] p-0 overflow-hidden">
+        <DialogContent className="w-[720px] max-w-[720px] bg-[#0a0e1c] p-0 overflow-hidden">
           <DialogHeader>
             <DialogTitle className="sr-only">API密钥管理</DialogTitle>
           </DialogHeader>

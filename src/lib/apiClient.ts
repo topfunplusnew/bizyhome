@@ -172,9 +172,11 @@ class APIClient {
     }
   }
 
-  setApiKey(apiKey: string): void {
+  setApiKey(apiKey: string | null): void {
     if (apiKey) {
       this.ClientApiKey = apiKey.replace('Bearer ', '')
+    } else {
+      this.ClientApiKey = ''
     }
   }
   

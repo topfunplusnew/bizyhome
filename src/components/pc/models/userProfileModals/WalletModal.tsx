@@ -7,6 +7,8 @@ import { formatCoinAmount } from "@/lib/utils";
 
 interface WalletModalProps {
     onBack: () => void;
+    expiringGoldAmount: number | string;
+    expiringSilverAmount: number | string;
 }
 
 // BZ币数据类型定义
@@ -31,7 +33,7 @@ const expireDaysOptions = [
     { label: '1年内', value: '365' }
 ];
 
-const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
+const WalletModal: React.FC<WalletModalProps> = ({ onBack, expiringGoldAmount = 0, expiringSilverAmount = 0 }) => {
     // 状态
     const [activeTab, setActiveTab] = useState<'all' | '1' | '2'>('all');
     const [expireDays, setExpireDays] = useState<string>('365');
@@ -80,7 +82,9 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
                 if (coins && typeof coins === 'object') {
                     // 确保list字段存在且为数组
                     const list = Array.isArray(coins.list) ? coins.list : [];
-                    const total = typeof coins.total === 'number' ? coins.total : list.length;
+                    const total = currentPage === 1 || !coinsData.total 
+                        ? (typeof coins.total === 'number' ? coins.total : list.length)
+                        : coinsData.total;
                     
                     setCoinsData({
                         total: total,
@@ -133,37 +137,6 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
             return false;
         }
     };
-
-    // 计算即将过期的币种总额
-    const calculateExpiringAmount = (type: number) => {
-        let total = 0;
-        // 确保coinsData和list存在
-        if (!coinsData || !coinsData.list || !Array.isArray(coinsData.list)) {
-            return "0";
-        }
-        
-        try {
-            const items = coinsData.list.filter(item => item && item.coin_type === type);
-            items.forEach(item => {
-                if (item && item.amount) {
-                    const amount = parseFloat(item.amount);
-                    if (!isNaN(amount)) {
-                        total += amount;
-                    }
-                }
-            });
-        } catch (e) {
-            console.error('计算币种总额错误:', e);
-        }
-        
-        return formatCoinAmount(total);
-    };
-
-    // 计算即将过期的金币总额
-    const expiringGoldAmount = calculateExpiringAmount(2);
-    
-    // 计算即将过期的银币总额
-    const expiringSilverAmount = calculateExpiringAmount(1);
 
     // 分页处理
     const handlePageChange = (page: number) => {
@@ -294,25 +267,28 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
 
             {/* 表格标题 */}
             <div className="grid grid-cols-2 bg-[#1e293b] text-gray-400 text-xs px-6 py-2 mx-4 rounded-t-md">
-                <div>数额</div>
-                <div>过期时间</div>
+                <div className="text-left">数额</div>
+                <div className="text-right">过期时间</div>
             </div>
 
             {/* 表格内容 */}
-            <div className="min-h-[200px] overflow-hidden px-4 pb-4">
-                {loading ? (
-                    <div className="flex items-center justify-center h-[150px]">
+            <div className="min-h-[200px] overflow-hidden px-4">
+                {loading && (
+                    <div key="loading-state" className="flex items-center justify-center h-[150px]">
                         <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-violet-600"></div>
                     </div>
-                ) : error ? (
-                    <div className="flex items-center justify-center h-[150px] text-red-400 text-sm">
+                )}
+                
+                {!loading && error && (
+                    <div key="error-state" className="flex items-center justify-center h-[150px] text-red-400 text-sm">
                         {error}
                     </div>
-                ) : coinsData.list && coinsData.list.length > 0 ? (
-                    <>
-                        {coinsData.list.map((item, index) => (
+                )}
+                {!loading && !error && coinsData.list && coinsData.list.length > 0 && (
+                    <div key="data-state" className="pb-2">
+                        {coinsData.list.map((item) => (
                             <div
-                                key={index}
+                                key={item.id || `item-${Math.random()}`}
                                 className={`grid grid-cols-2 px-6 py-3 border-b border-[#1e293b] ${isExpiringSoon(item.expired_at) ? 'text-red-400' : ''}`}
                             >
                                 <div className="flex items-center">
@@ -327,39 +303,41 @@ const WalletModal: React.FC<WalletModalProps> = ({ onBack }) => {
                                         </div>
                                     )}
                                 </div>
-                                <div className="text-sm">{item.expired_at}</div>
+                                <div className="text-sm text-right">{item.expired_at}</div>
                             </div>
                         ))}
-
-                        {/* 分页组件 */}
-                        {totalPages > 1 && (
-                            <div className="flex justify-center items-center gap-2 mt-4">
-                                <button
-                                    className="w-6 h-6 rounded flex items-center justify-center text-xs disabled:opacity-50 disabled:cursor-not-allowed"
-                                    disabled={currentPage === 1}
-                                    onClick={() => handlePageChange(currentPage - 1)}
-                                >
-                                    &lt;
-                                </button>
-                                <span className="text-xs">
-                                    {currentPage} / {totalPages}
-                                </span>
-                                <button
-                                    className="w-6 h-6 rounded flex items-center justify-center text-xs disabled:opacity-50 disabled:cursor-not-allowed"
-                                    disabled={currentPage === totalPages}
-                                    onClick={() => handlePageChange(currentPage + 1)}
-                                >
-                                    &gt;
-                                </button>
-                            </div>
-                        )}
-                    </>
-                ) : (
-                    <div className="flex items-center justify-center h-[150px] text-gray-500 text-sm">
+                    </div>
+                )}
+                
+                {!loading && !error && (!coinsData.list || coinsData.list.length === 0) && (
+                    <div key="empty-state" className="flex items-center justify-center h-[150px] text-gray-500 text-sm">
                         暂无数据
                     </div>
                 )}
             </div>
+            {!loading && totalPages > 1 && (
+                <div className="px-4 pb-4">
+                    <div className="flex justify-center items-center gap-2 mt-4">
+                        <button
+                            className="w-6 h-6 rounded flex items-center justify-center text-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                            disabled={currentPage === 1}
+                            onClick={() => handlePageChange(currentPage - 1)}
+                        >
+                            &lt;
+                        </button>
+                        <span className="text-xs">
+                            {currentPage} / {totalPages}
+                        </span>
+                        <button
+                            className="w-6 h-6 rounded flex items-center justify-center text-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                            disabled={currentPage === totalPages}
+                            onClick={() => handlePageChange(currentPage + 1)}
+                        >
+                            &gt;
+                        </button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

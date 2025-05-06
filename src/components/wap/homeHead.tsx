@@ -7,6 +7,7 @@ import Cookies from 'js-cookie';
 import { usePathname } from 'next/navigation';
 import { IconMenu2 } from '@tabler/icons-react';
 import avatar from '@/assets/images/avatar.svg';
+import clientHttpApi from '@/lib/clientHttpApi';
 // import { encrypt } from '@/lib/encrypt';
 
 declare global {
@@ -90,7 +91,19 @@ export default function HomeHead() {
             }}>文档</li>
             {isAuthenticated && (
               <li className="px-4 py-2 cursor-pointer hover:bg-gray-700" onClick={() => {
-                Cookies.remove('auth_token');
+                // 调用登出API
+                clientHttpApi.get('/api/user/logout')
+                  .then(response => {
+                    console.log('登出接口调用成功');
+                  })
+                  .catch(error => {
+                    console.log('登出接口调用失败');
+                  });
+                
+                // 删除客户端cookie
+                Cookies.remove('auth_token', { path: '/' });
+                
+                // 更新状态
                 setIsAuthenticated(false);
                 setIsMenuOpen(false);
               }}>退出登录</li>

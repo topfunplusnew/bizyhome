@@ -27,7 +27,7 @@ export default function HomeHead() {
 
   const toCommunity = () => {
     if (isAuthenticated) {
-      window.open('/community', '_blank');
+      router.push('/community');
     } else {
       router.push('/login');
     }

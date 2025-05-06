@@ -7,8 +7,7 @@ import clientHttpApi from '@/lib/clientHttpApi';
 interface ApiKey {
   id: string;
   description: string;
-  created_at: string;
-  last_used_at: string;
+  secret_key: string;
 }
 
 interface ApiKeyModalProps {
@@ -100,6 +99,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
   const [totalItems, setTotalItems] = useState(0);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [deleteConfirmDialog, setDeleteConfirmDialog] = useState({ show: false, id: '', description: '' });
+  const [visibleKeys, setVisibleKeys] = useState<{[key: string]: boolean}>({});
   const pageSize = 10;
   const { toast } = useToast();
 
@@ -243,6 +243,14 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
     });
   };
 
+  // 切换密钥可见性
+  const toggleKeyVisibility = (id: string) => {
+    setVisibleKeys(prev => ({
+      ...prev,
+      [id]: !prev[id]
+    }));
+  };
+
   // 组件加载时获取列表
   useEffect(() => {
     fetchApiKeys();
@@ -302,20 +310,36 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
                 apiKeys.map((key) => (
                   <tr key={key.id} className="border-b border-[#2a3349]">
                     <td className="p-3">
-                      <span className="flex items-center justify-center text-gray-400">
+                      <button 
+                        onClick={() => toggleKeyVisibility(key.id)}
+                        className="flex items-center justify-center text-gray-400 hover:text-violet-400 transition-colors"
+                        title={visibleKeys[key.id] ? "隐藏密钥" : "显示密钥"}
+                      >
                         <svg className="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                          <circle cx="12" cy="12" r="3"></circle>
+                          {visibleKeys[key.id] ? (
+                            <>
+                              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                              <circle cx="12" cy="12" r="3"></circle>
+                            </>
+                          ) : (
+                            <>
+                              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                              <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </>
+                          )}
                         </svg>
-                      </span>
+                      </button>
                     </td>
                     <td className="p-3 font-mono text-sm">
                       <button 
-                        onClick={() => copyApiKey(key.id)}
+                        onClick={() => copyApiKey(key.secret_key)}
                         className="hover:text-violet-400 transition-colors truncate max-w-[200px] inline-block"
                         title="点击复制"
                       >
-                        {`sk-${String(key.id).substring(0, 4)}${'*'.repeat(32)}${String(key.id).slice(-4)}`}
+                        {visibleKeys[key.id] 
+                          ? `${key.secret_key}` 
+                          : `${String(key.secret_key).substring(0, 4)}${'*'.repeat(32)}${String(key.secret_key).slice(-4)}`
+                        }
                       </button>
                     </td>
                     <td className="p-3 text-sm">{key.description || '无描述'}</td>
