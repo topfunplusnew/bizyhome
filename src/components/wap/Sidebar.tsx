@@ -27,13 +27,13 @@ export default function Sidebar({ currentPath }: SidebarProps) {
   };
 
   return (
-    <div className="text-white p-4 box-border relative flex">
+    <div className="text-white p-4 pr-0 box-border relative flex">
       
       {menuItems.map((item) => (
         <Link
           key={item.path}
           href={`/community?${createQueryString(item.path)}`}
-          className={`block cursor-pointer px-2.5 py-1 rounded-full ${
+          className={`block cursor-pointer px-2 py-1 rounded-full ${
             effectivePath === item.path ? 'bg-[#6D28D9]' : ''
           }`}
         >

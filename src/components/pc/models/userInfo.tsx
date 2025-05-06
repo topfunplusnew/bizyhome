@@ -118,6 +118,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
       toast({
         title: "登出成功",
         description: "您已成功退出账号",
+        className: "bg-[#6D28D9]"
       });
       window.location.reload();
   };

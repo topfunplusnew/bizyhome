@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie'
 import { encrypt } from '@/lib/encrypt';
 import { showErrorToast } from '@/components/pc/models/toast-utils'
+import { vConfirm } from '@/components/vConfirm'
 // import iconDiscord from '@/assets/images/btn-icon-discord.svg'
 // import iconGithub from '@/assets/images/btn-icon-github.svg'
 // import iconGoogle from '@/assets/images/btn-icon-google.svg'
@@ -18,7 +19,7 @@ export default function LoginPage() {
   const [isCheckedAgreement, setIsCheckedAgreement] = useState(false)
   const [isCheckedKeep, setIsCheckedKeep] = useState(false)
   const router = useRouter();
-
+  
   // const handleGithubLogin = () => {
   //   if (!isCheckedAgreement) {
   //     showErrorToast('请先同意用户协议和隐私协议');
@@ -28,10 +29,16 @@ export default function LoginPage() {
   //   Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
   //   window.location.href = '/api/x/v1/auth?provider=github'
   // }
-  const handleWechatLogin = () => {
+  const handleWechatLogin = async () => {
     if (!isCheckedAgreement) {
-      showErrorToast('请先同意用户协议和隐私协议');
-      return
+      const res = await vConfirm('请先同意用户协议和隐私协议', {
+        confirmText: '同意',
+        cancelText: '不同意'
+      })
+      if (!res) {
+        return
+      }
+      setIsCheckedAgreement(true)
     }
     const keepLoginDays = isCheckedKeep ? 30 : 1;
     Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
@@ -55,15 +62,22 @@ export default function LoginPage() {
   //   Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
   //   window.location.href = '/api/x/v1/auth?provider=discord'
   // }
-  const handleSiliconflowLogin = () => {
+  const handleSiliconflowLogin = async () => {
     if (!isCheckedAgreement) {
-      showErrorToast('请先同意用户协议和隐私协议');
-      return
+      const res = await vConfirm('请先同意用户协议和隐私协议', {
+        confirmText: '同意',
+        cancelText: '不同意'
+      })
+      if (!res) {
+        return
+      }
+      setIsCheckedAgreement(true)
     }
     const keepLoginDays = isCheckedKeep ? 30 : 1;
     const clientId = 'SFIW4myD4HvRT9u9HF12hk';
     const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
     const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}`;
+    console.log(authUrl)
     const popup = window.open(authUrl, 'oauthPopup', 'width=600,height=600');
     window.addEventListener('message', async event => {
       if (event.data.length > 0 && event.data[0]['secretKey'] !== undefined) {

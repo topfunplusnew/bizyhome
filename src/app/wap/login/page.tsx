@@ -15,6 +15,7 @@ import iconWechat from '@/assets/images/btn-icon-wechat.svg'
 import { IconChevronLeft } from '@tabler/icons-react'
 import logo from '@/assets/images/logo.png'
 import ParticleEffect from '@/components/pc/models/ParticleEffect'
+import { vConfirm } from '@/components/vConfirm'
 
 export default function LoginPage() {
   const [isCheckedAgreement, setIsCheckedAgreement] = useState(false)
@@ -38,11 +39,19 @@ export default function LoginPage() {
   //   window.location.href = '/api/x/v1/auth?provider=github'
   // }
   
-  const handleWechatLogin = () => {
+  const handleWechatLogin = async () => {
     if (!isCheckedAgreement) {
-      showErrorToast('请先同意用户协议和隐私协议');
-      return
+      const res = await vConfirm('请先同意用户协议和隐私协议', {
+        confirmText: '同意',
+        cancelText: '不同意'
+      })
+      if (!res) {
+        return
+      }
+      setIsCheckedAgreement(true)
     }
+    const keepLoginDays = isCheckedKeep ? 30 : 1;
+    Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
     window.location.href = '/api/x/v1/auth?provider=wechat'
   }
   
@@ -62,30 +71,63 @@ export default function LoginPage() {
   //   window.location.href = '/api/x/v1/auth?provider=discord'
   // }
   
-  const handleSiliconflowLogin = () => {
+  const handleSiliconflowLogin = async () => {
     if (!isCheckedAgreement) {
-      showErrorToast('请先同意用户协议和隐私协议');
-      return
+      const res = await vConfirm('请先同意用户协议和隐私协议', {
+        confirmText: '同意',
+        cancelText: '不同意'
+      })
+      if (!res) {
+        return
+      }
+      setIsCheckedAgreement(true)
     }
     const keepLoginDays = isCheckedKeep ? 30 : 1;
     const clientId = 'SFIW4myD4HvRT9u9HF12hk';
     const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
-    const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}`;
+    const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}&redirect_uri=${encodeURIComponent(window.location.origin + '/auth/callback')}`;
+    
+    // 在移动端直接重定向而不是使用弹窗
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    if (isMobile) {
+      // 在本地存储中保存登录保持天数信息
+      localStorage.setItem('keep_login_days', keepLoginDays.toString());
+      window.location.href = authUrl;
+      return;
+    }
+    // 桌面端仍使用弹窗方式
     const popup = window.open(authUrl, 'oauthPopup', 'width=600,height=600');
-    window.addEventListener('message', async event => {
-      if (event.data.length > 0 && event.data[0]['secretKey'] !== undefined) {
+    
+    // 创建一个事件监听器的引用以便后续移除
+    const messageHandler = async (event: MessageEvent) => {
+      if (event.data && typeof event.data === 'object' && 
+          Array.isArray(event.data) && 
+          event.data.length > 0 && 
+          event.data[0]['secretKey'] !== undefined) {
         const authToken = encrypt(event.data[0]['secretKey']);
         Cookies.set('auth_token', authToken as string, {
           expires: keepLoginDays,
-          Secure: false
+          secure: window.location.protocol === 'https:'
         });
+        
+        // 移除事件监听器
+        window.removeEventListener('message', messageHandler);
         
         if (popup) {
           popup.close();
           router.push('/')
         }
       }
-    });
+    };
+    
+    // 添加事件监听器
+    window.addEventListener('message', messageHandler);
+    
+    // 如果弹窗被阻止或关闭，确保清理监听器
+    if (!popup) {
+      showErrorToast('弹窗被阻止，请允许弹窗或尝试使用其他登录方式');
+      window.removeEventListener('message', messageHandler);
+    }
   }
 
   return (

@@ -56,8 +56,9 @@ export default function OAuthCallbackPage() {
 
             // 加密token并设置cookie
             const authToken = encrypt(secretKey)
+            const keepLoginDays = Cookies.get('keep_login') ? 30 : 1;
             Cookies.set('auth_token', authToken as string, {
-                expires: 30,
+                expires: keepLoginDays,
                 Secure: false
             })
             // 跳转到登录成功页面

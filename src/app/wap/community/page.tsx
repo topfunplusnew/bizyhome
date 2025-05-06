@@ -47,7 +47,7 @@ export default function CommunityPage() {
   return (
     <>
       <HomeHead />
-      <div className="flex w-full h-[calc(100vh-200px)] overflow-hidden">
+      <div className="flex w-full h-[calc(100vh-100px)] overflow-hidden">
         <div className="flex-1 h-full">
           {renderContent()}
         </div>

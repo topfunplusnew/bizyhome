@@ -90,6 +90,8 @@ export default function ModelList({
   const [selectedModelTypes, setSelectedModelTypes] = useState<string[]>(cachedData?.selectedModelTypes || defaultSelectedModelTypes);
   const [selectedBaseModels, setSelectedBaseModels] = useState<string[]>(cachedData?.selectedBaseModels || defaultSelectedBaseModels);
   const [baseModels, setBaseModels] = useState<{ label: string; value: string }[]>([]);
+  const [sortPopoverOpen, setSortPopoverOpen] = useState(false);
+  const [modelFilterPopoverOpen, setModelFilterPopoverOpen] = useState(false);
 
   // 使用保存的状态初始化
   const [currentPage, setCurrentPage] = useState(initialPage);
@@ -104,7 +106,11 @@ export default function ModelList({
   const lastLoadedPageRef = useRef<number>(initialPage);
   const [isFocused, setIsFocused] = useState(false);
 
-  
+  // 关闭所有弹窗的函数
+  const closeAllPopovers = useCallback(() => {
+    setSortPopoverOpen(false);
+    setModelFilterPopoverOpen(false);
+  }, []);
 
   // 防抖处理的保存状态函数
   const debouncedSaveStateToCache = useMemo(() => debounce(() => {
@@ -501,7 +507,7 @@ export default function ModelList({
     }, 50);
   };
 
-  const handleModelTypeClick = (modelType: string) => {
+  const handleModelTypeClick = useCallback((modelType: string) => {
     let newSelectedTypes: string[];
     
     if (selectedModelTypes.includes(modelType)) {
@@ -516,8 +522,10 @@ export default function ModelList({
     
     // 重置页面状态并请求数据
     setCurrentPage(1);
-    fetchModels(1, newSelectedTypes);
-  };
+    fetchModels(1, newSelectedTypes, selectedBaseModels, sort, keyword);
+    
+    // 不自动关闭筛选Popover，因为用户可能需要选择多个选项
+  }, [selectedModelTypes, selectedBaseModels, sort, keyword]);
 
   const handleBaseModelChange = useCallback((value: string) => {
     let newSelectedBaseModels: string[];
@@ -535,7 +543,9 @@ export default function ModelList({
     // 重置页面状态并请求数据
     setCurrentPage(1);
     fetchModels(1, selectedModelTypes, newSelectedBaseModels, sort, keyword);
-  }, [selectedModelTypes, selectedBaseModels]);
+    
+    // 不自动关闭筛选Popover，因为用户可能需要选择多个选项
+  }, [selectedModelTypes, selectedBaseModels, sort, keyword]);
 
   const tagname = (tagId: string) => {
     try {
@@ -585,7 +595,10 @@ export default function ModelList({
       baseModel
     });
     fetchModels(1, selectedModelTypes, selectedBaseModels, newSort, keyword);
-  }, [pageName, keyword, baseModel, selectedModelTypes, selectedBaseModels]);
+    
+    // 关闭Popover
+    closeAllPopovers();
+  }, [pageName, keyword, baseModel, selectedModelTypes, selectedBaseModels, closeAllPopovers]);
 
   if (loading && models.length === 0) {
     return (
@@ -612,29 +625,31 @@ export default function ModelList({
       )}
   
       <div className='flex items-center justify-between'>
-        <h3 className='font-bold text-xl w-32'>{title}</h3>
+        <h3 className='font-bold text-xl'>{title}</h3>
         <div>
           <Sidebar currentPath={pageName} />
         </div>
       </div>
-      <div className='flex items-center justify-between'>
-        <Input
-          type="text"
-          placeholder={searchPlaceholder}
-          className={`p-4 bg-[#2A2A2A] text-white rounded-full transition-all duration-300 ${isFocused ? 'w-[400px]' : 'w-[4rem]'}`}
-          value={keyword}
-          onChange={handleKeywordChange}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
-        />
+      <div className='flex items-center justify-between gap-2'>
+        <div className='flex-1'>
+          <Input
+            type="text"
+            placeholder={searchPlaceholder}
+            className={`p-4 bg-[#2A2A2A] text-base text-white rounded-full transition-all duration-300 ${isFocused ? 'w-full' : 'w-[66px]'}`}
+            value={keyword}
+            onChange={handleKeywordChange}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
+          />
+        </div>
         <div className='flex items-center gap-2'>
-          <Popover>
+          <Popover open={sortPopoverOpen} onOpenChange={setSortPopoverOpen}>
             <PopoverTrigger asChild>
               <Button className='bg-[#2A2A2A] rounded-lg hover:bg-[#3A3A3A]'>
                 <Image src={sortFilter} alt='sortFilter' width={20} height={20} />
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-36" onPointerDownOutside={(e) => e.preventDefault()}>
+            <PopoverContent className="w-36">
               <div 
                 className={`p-1 px-4 rounded ${sort === 'Recently' ? 'bg-[#6D28D9]' : ''}`} 
                 onClick={() => handleSortChange('Recently')}
@@ -662,7 +677,7 @@ export default function ModelList({
             </PopoverContent>
           </Popover>
 
-          <Popover>
+          <Popover open={modelFilterPopoverOpen} onOpenChange={setModelFilterPopoverOpen}>
             <PopoverTrigger asChild>
               <Button className='bg-[#2A2A2A] rounded-lg hover:bg-[#3A3A3A]'>
                 <Image src={modelFilter} alt='sortFilter' width={20} height={20} />

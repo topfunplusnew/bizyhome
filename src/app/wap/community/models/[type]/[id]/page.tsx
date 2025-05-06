@@ -35,7 +35,7 @@ const StatItem = ({ icon, count, alt }: { icon: any; count?: number; alt: string
 // 表格行组件
 const TableRow = ({ label, children }: { label: string; children: React.ReactNode }) => (
     <div className="flex w-full">
-        <div className="w-[300px] bg-[#FFF]/20 p-4 border-b border-[rgba(78,78,78,0.50)] whitespace-nowrap">
+        <div className="w-[120px] bg-[#FFF]/20 p-4 border-b border-[rgba(78,78,78,0.50)] whitespace-nowrap">
             {label}
         </div>
         <div className="flex-1 p-4 border-b border-[rgba(78,78,78,0.50)] flex items-center">
@@ -450,7 +450,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                             <div className="flex items-center">
                                 <div className="flex-1 flex items-center justify-between w-full">
                                     <div className='flex justify-start'>
-                                        <div className='max-w-[calc(100vw-540px)] scrollbar-thin overflow-x-auto'>
+                                        <div className='scrollbar-thin overflow-x-auto'>
                                             <ul className='flex gap-4'>
                                                 {visibleVersions.map(version => (
                                                     <li
