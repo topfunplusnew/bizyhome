@@ -3,7 +3,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 // import { Dialog } from "@/components/ui/dialog";
 import clientHttpApi from '@/lib/clientHttpApi';
 import { useToast } from "@/components/ui/use-toast"
-import { formatCoinAmount } from "@/lib/utils";
 
 interface WalletModalProps {
     onBack: () => void;

@@ -3,7 +3,6 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { clientFetch } from '@/utils/clientFetch';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
 import CustomImage from '@/components/pc/models/customImage'
 import { debounce } from '@/utils/utils';
 import {
@@ -76,7 +75,6 @@ export default function ModelList({
   defaultSelectedModelTypes = [],
   defaultSelectedBaseModels = []
 }: ModelListProps) {
-  const router = useRouter();
 
   // 从缓存或初始状态获取数据
   const cachedData = getCachedData(pageName);

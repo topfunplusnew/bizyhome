@@ -93,12 +93,6 @@ export default function HomeHead() {
               <li className="px-4 py-2 cursor-pointer hover:bg-gray-700" onClick={() => {
                 // 调用登出API
                 clientHttpApi.get('/api/user/logout')
-                  .then(response => {
-                    console.log('登出接口调用成功');
-                  })
-                  .catch(error => {
-                    console.log('登出接口调用失败');
-                  });
                 
                 // 删除客户端cookie
                 Cookies.remove('auth_token', { path: '/' });
