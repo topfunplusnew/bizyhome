@@ -39,6 +39,7 @@ export async function GET(request: NextRequest, context: any) {
 
         return Response.json({ status: true, message: '', data: apiKeysData })
       } catch (error) {
+        console.log('error', error)
         return Response.json({ status: false, message: 'fetch error', }, { status: 500 });
       }
     } else {
