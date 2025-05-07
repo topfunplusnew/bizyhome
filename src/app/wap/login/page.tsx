@@ -39,7 +39,7 @@ export default function LoginPage() {
   //   window.location.href = '/api/x/v1/auth?provider=github'
   // }
   const isWeChatBrowser = () => {
-    var ua = navigator.userAgent.toLowerCase();
+    const ua = navigator.userAgent.toLowerCase();
     return (/micromessenger/.test(ua) && !/wxwork\//.test(ua));
   }
   const handleWechatLogin = async () => {
