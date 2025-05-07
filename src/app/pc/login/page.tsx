@@ -7,7 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie'
 import { encrypt } from '@/lib/encrypt';
-import { showErrorToast } from '@/components/pc/models/toast-utils'
+// import { showErrorToast } from '@/components/pc/models/toast-utils'
 import { vConfirm } from '@/components/vConfirm'
 // import iconDiscord from '@/assets/images/btn-icon-discord.svg'
 // import iconGithub from '@/assets/images/btn-icon-github.svg'

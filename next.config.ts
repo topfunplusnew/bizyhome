@@ -27,6 +27,16 @@ const nextConfig: NextConfig = {
         hostname: 'avatars.githubusercontent.com',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: '**.thirdwx.qlog',
+        pathname: '/**',
+      },
+      {
+        protocol: 'http',
+        hostname: '**.thirdwx.qlog',
+        pathname: '/**',
+      },
     ],
   },
   reactStrictMode: true,

@@ -52,7 +52,7 @@ export default function LoginPage() {
     }
     const keepLoginDays = isCheckedKeep ? 30 : 1;
     Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
-    window.location.href = '/api/x/v1/auth?provider=wechat'
+    window.location.href = '/api/x/v1/auth?provider=h5wechat'
   }
   
   // const handleGoogleLogin = () => {

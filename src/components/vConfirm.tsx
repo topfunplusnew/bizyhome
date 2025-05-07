@@ -16,7 +16,7 @@ const ConfirmModal = ({ message, onConfirm, onCancel, confirmText = '确认', ca
   return createPortal(
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-[#2A2A2A] p-4 pt-6 rounded-lg w-[90%] sm:w-[80%] max-w-md">
-        <p className="text-white text-center mb-6 text-sm sm:text-base">{message}</p>
+        <p className="text-white mb-6 text-sm sm:text-base">{message}</p>
         <div className="flex justify-end gap-3">
           <Button 
             onClick={onCancel}
