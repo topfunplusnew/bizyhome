@@ -5,6 +5,7 @@ import { clientFetch } from '@/utils/clientFetch';
 import Image from 'next/image';
 import CustomImage from '@/components/pc/models/customImage'
 import { debounce } from '@/utils/utils';
+import { formatCoinAmount } from '@/lib/utils';
 import {
   Tooltip,
   TooltipContent,
@@ -864,15 +865,15 @@ export default function ModelList({
                     <div className="flex gap-3 text-sm text-gray-400">
                       <span className='flex items-center gap-2'>
                         <Image src={iconUsedCount} alt='used' width={16} height={16} />
-                        {model.counter?.used_count || 0}
+                        {formatCoinAmount(model.counter?.used_count || 0)}
                       </span>
                       <span className='flex items-center gap-2'>
                         <Image src={iconForkedCount} alt='forked' width={16} height={16} />
-                        {model.counter?.forked_count || 0}
+                        {formatCoinAmount(model.counter?.forked_count || 0)}
                       </span>
                       <span className='flex items-center gap-2'>
                         <Image src={iconLikedCount} alt='liked' width={16} height={16} />
-                        {model.counter?.liked_count || 0}
+                        {formatCoinAmount(model.counter?.liked_count || 0)}
                       </span>
                     </div>
                   </div>

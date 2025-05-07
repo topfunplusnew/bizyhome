@@ -74,6 +74,7 @@ export default function LoginPage() {
       setIsCheckedAgreement(true)
     }
     const keepLoginDays = isCheckedKeep ? 30 : 1;
+    // SFtNABXGEb5rZxogl8p3cM
     const clientId = 'SFIW4myD4HvRT9u9HF12hk';
     const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
     const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}`;
