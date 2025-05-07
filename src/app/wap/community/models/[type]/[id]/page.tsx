@@ -35,7 +35,7 @@ const StatItem = ({ icon, count, alt }: { icon: any; count?: number; alt: string
 // 表格行组件
 const TableRow = ({ label, children }: { label: string; children: React.ReactNode }) => (
     <div className="flex w-full">
-        <div className="w-[120px] bg-[#FFF]/20 p-4 border-b border-[rgba(78,78,78,0.50)] whitespace-nowrap">
+        <div className="w-[240px] bg-[#FFF]/20 p-4 border-b border-[rgba(78,78,78,0.50)] whitespace-nowrap">
             {label}
         </div>
         <div className="flex-1 p-4 border-b border-[rgba(78,78,78,0.50)] flex items-center">
@@ -543,7 +543,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                                             onClick={handleFork}
                                         >
                                             <Image src={starIcon} alt="Fork Icon" width={20} height={20} className="mr-1" />
-                                            {currentVersion.forked ? '取消收藏' : '收藏'}
+                                            {currentVersion.forked ? '取消克隆' : '克隆'}
                                         </Button>
                                         {model.type === 'Workflow' && (
                                         <Button

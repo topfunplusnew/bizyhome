@@ -247,14 +247,14 @@ export default function TopupPage() {
           }
         }}
       >
-        <DialogContent className="max-w-[300px] bg-[#0f172a] border-[#1e293b]">
+        <DialogContent className="max-w-[600px] bg-[#0f172a] border-[#1e293b]">
           <DialogTitle className="text-xl font-bold mb-4 text-center">微信支付</DialogTitle>
           <div className="flex flex-col items-center">
             {payment.paymentData?.codeUrl && (
               <QrCodeDisplay 
                 codeUrl={payment.paymentData.codeUrl} 
                 loading={payment.loading}
-                size={200}
+                size={600}
               />
             )}
             <p className="text-sm text-center my-3">

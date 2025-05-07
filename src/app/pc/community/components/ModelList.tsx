@@ -726,7 +726,7 @@ export default function ModelList({
               >
                 <option value="Recently">最近</option>
                 <option value="Most Used">最多使用</option>
-                <option value="Most Forked">最多收藏</option>
+                <option value="Most Forked">最多克隆</option>
                 {
                   (pageName === 'official' || pageName === 'workflows') && (
                     <option value="Most Downloaded">最多下载</option>

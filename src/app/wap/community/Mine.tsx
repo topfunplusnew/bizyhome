@@ -27,7 +27,7 @@ export default function Mine() {
     return (
       <ModelList 
         pageName={mode}
-        title={mode === "my" ? "我发布的" : "我收藏的"}
+        title={mode === "my" ? "我发布的" : "我克隆的"}
         mode={mode}
         pageState={pageStates}
         updatePageState={updatePageState}
@@ -65,7 +65,7 @@ export default function Mine() {
               ${activeTab === 'my_fork' ? 'bg-slate-200/30 hover:bg-slate-200/40' : ''}
             `}
             onClick={() => setActiveTab('my_fork')}>
-            我收藏的
+            我克隆的
           </Button>
         </div>
       </div>

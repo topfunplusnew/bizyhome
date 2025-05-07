@@ -556,7 +556,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                                             onClick={handleFork}
                                         >
                                             <Image src={starIcon} alt="Fork Icon" width={20} height={20} className="mr-1" />
-                                            {currentVersion.forked ? '取消收藏' : '收藏'}
+                                            {currentVersion.forked ? '取消克隆' : '克隆'}
                                         </Button>
                                         {model.type === 'Workflow' && (
                                         <Button

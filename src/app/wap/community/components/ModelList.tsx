@@ -635,7 +635,7 @@ export default function ModelList({
           <Input
             type="text"
             placeholder={searchPlaceholder}
-            className={`p-4 bg-[#2A2A2A] text-base text-white rounded-full transition-all duration-300 ${isFocused ? 'w-full' : 'w-[66px]'}`}
+            className={`p-4 bg-[#2A2A2A] text-base text-white rounded-full transition-all duration-300 ${isFocused ? 'w-full' : 'w-[160px]'}`}
             value={keyword}
             onChange={handleKeywordChange}
             onFocus={() => setIsFocused(true)}
@@ -661,7 +661,7 @@ export default function ModelList({
               <div 
                 className={`p-1 px-4 rounded ${sort === 'Most Forked' ? 'bg-[#6D28D9]' : ''}`} 
                 onClick={() => handleSortChange('Most Forked')}
-              >最多收藏</div>
+              >最多克隆</div>
               {
                 (pageName === 'official' || pageName === 'workflows') && (
                   <div 

@@ -38,7 +38,10 @@ export default function LoginPage() {
   //   }
   //   window.location.href = '/api/x/v1/auth?provider=github'
   // }
-  
+  const isWeChatBrowser = () => {
+    var ua = navigator.userAgent.toLowerCase();
+    return (/micromessenger/.test(ua) && !/wxwork\//.test(ua));
+  }
   const handleWechatLogin = async () => {
     if (!isCheckedAgreement) {
       const res = await vConfirm('请先同意用户协议和隐私协议', {
@@ -154,13 +157,17 @@ export default function LoginPage() {
         <h1 className="text-2xl font-bold mb-8 text-white">登录账号</h1>
         
         <div className="w-full space-y-4 mb-8">
-          <Button 
-            className="w-full h-12 bg-[#5AA65A] hover:bg-[#5AA65A]/80 text-white rounded-lg"
-            onClick={handleWechatLogin}
-          >
-            <Image src={iconWechat} alt="微信" width={20} height={20} className="mr-2" />
-            微信登录
-          </Button>
+          {
+            isWeChatBrowser() ? 
+            <Button 
+              className="w-full h-12 bg-[#5AA65A] hover:bg-[#5AA65A]/80 text-white rounded-lg"
+              onClick={handleWechatLogin}
+            >
+              <Image src={iconWechat} alt="微信" width={20} height={20} className="mr-2" />
+              微信登录
+            </Button>
+            : null
+          }
           
           <Button 
             className="w-full h-12 bg-[#6D28D9] hover:bg-[#6D28D9]/80 text-white rounded-lg"
