@@ -20,7 +20,7 @@ import likeIcon from '@/assets/images/icon-model-like.svg';
 import copyIcon from '@/assets/images/icon-model-copy.svg';
 import reviewState1 from '@/assets/images/review_state1.svg';
 import reviewState2 from '@/assets/images/review_state2.svg';
-// import riShareLine from '@/assets/images/ri--share-line.svg'
+import riShareLine from '@/assets/images/ri--share-line.svg'
 import { Button } from '@/components/ui/button';
 
 // 复用的统计项组件
@@ -357,6 +357,30 @@ export default function ModelDetailPage({ params }: PageProps) {
         }
     };
 
+    const handleShare = async () => {
+        console.log('handleShare')
+        if (!navigator.clipboard) {
+            showErrorToast("浏览器不支持自动复制");
+            return;
+        }
+        const res = await clientFetch(`/community/share`, {
+            method: 'POST',
+            body: {
+                type: 'bizy_model_version',
+                biz_id: currentVersion?.id
+            }
+        })
+        if (res.data.data.code) {
+            const text = `快来看看 【${currentVersion?.user_name}】 的 Bizyair 精彩工作流吧 【${location.origin}/community/models/${type}/${id}?share_code=${res.data.data.code}】`
+            navigator.clipboard.writeText(text)
+                .then(() => showSuccessToast("复制成功"))
+                .catch(error => {
+                    console.error('复制失败:', error);
+                    showErrorToast("复制失败");
+                });
+        }
+    }
+
     const handleLike = async () => {
         if (!currentVersion) return
         await clientFetch(`/community/models/like`, {
@@ -480,11 +504,13 @@ export default function ModelDetailPage({ params }: PageProps) {
                                         )}
                                     </div>
                                     <div className='flex gap-4 pl-8'>
-                                        {/* <VTooltip content="分享">
-                                            <div className='cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700'>
+                                        <VTooltip content="分享">
+                                            <div 
+                                                onClick={() => handleShare()}
+                                                className='cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700'>
                                                 <Image src={riShareLine} alt='分享' width={20} height={20} />
                                             </div>
-                                        </VTooltip> */}
+                                        </VTooltip>
                                         <VTooltip content="点赞">
                                             <div 
                                                 onClick={() => handleLike()}
