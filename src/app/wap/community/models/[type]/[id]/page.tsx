@@ -524,6 +524,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                                                     width={48}
                                                     height={48}
                                                     className="object-cover"
+                                                    priority
                                                     unoptimized
                                                 />
                                             ) : (

@@ -231,6 +231,8 @@ export default function UserPage() {
                     className="w-16 h-16 rounded-full"
                     src={userMetadata?.avatar || "https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp"}
                     alt="用户头像"
+                    priority
+                    unoptimized
                   />
                   {userMetadata?.level === 2 && (
                     <svg className="crown-icon absolute -bottom-2 left-1/2 transform -translate-x-1/2" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="4359" width="24" height="24">
@@ -250,7 +252,7 @@ export default function UserPage() {
                     {userMetadata?.introduction || "BizyAir用户"}
                   </p>
                   <p className="text-xs mt-1 leading-[22px] text-[#94A3B8] flex items-center gap-1.5">
-                    ID: <span className="text-[10px]  truncate max-w-[380px]">{userMetadata?.id || "未知ID"}</span>
+                    ID: <span className="truncate">{userMetadata?.id || "未知ID"}</span>
                     <IconCopy 
                       size={16} 
                       className="cursor-pointer text-gray-500"
@@ -270,6 +272,8 @@ export default function UserPage() {
                   className="w-6 h-6"
                   src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250310/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
                   alt="Coin Icon"
+                  priority
+                  unoptimized
                 />
                 <span className="text-sm">BZ币余额</span>
               </div>
@@ -295,6 +299,8 @@ export default function UserPage() {
                         className="w-5 h-5"
                         src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/FLrDPYmbuUnXSygQF1iePicnQwbPSWXD.webp"
                         alt="Silver Coin"
+                        priority
+                        unoptimized
                       />
                       赠送银币
                     </span>
@@ -310,6 +316,8 @@ export default function UserPage() {
                         className="w-5 h-5"
                         src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/AdLFMb6DyYnpsJArdSpbPz8P7SzMFw3u.webp"
                         alt="Gold Coin"
+                        priority
+                        unoptimized
                       />
                       充值金币
                     </span>

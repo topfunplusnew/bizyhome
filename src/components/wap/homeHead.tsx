@@ -55,7 +55,15 @@ export default function HomeHead() {
           {/* 用户头像/登录按钮 */}
           <div className="mr-4 cursor-pointer" onClick={handleUserClick}>
             {isAuthenticated ? (
-              <Image src={avatar} alt="用户头像" width={28} height={28} className="rounded-full" />
+              <Image 
+                src={avatar} 
+                alt="用户头像" 
+                width={28} 
+                height={28} 
+                className="rounded-full" 
+                priority
+                unoptimized
+              />
             ) : (
               <div className="h-8 px-3 py-1 rounded-full border border-slate-700 flex justify-center items-center text-xs text-slate-300">
                 登录
