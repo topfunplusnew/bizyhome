@@ -1,6 +1,6 @@
 'use client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import Image from "next/image";
+// import Image from "next/image";
 import { useState } from "react";
 
 interface SelectAvatarModalProps {

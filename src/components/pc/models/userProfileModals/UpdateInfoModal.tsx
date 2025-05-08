@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast"
 import clientHttpApi from "@/lib/clientHttpApi";
-import Image from "next/image";
+// import Image from "next/image";
 import SelectAvatarModal from "./SelectAvatarModal";
 import { eventManager } from "@/lib/eventManager";
 
