@@ -385,7 +385,7 @@ export default function UserPage() {
           <div className="space-y-5">
             <div className="flex justify-center">
               <div className="relative w-20 h-20 group cursor-pointer" onClick={() => setShowAvatarModal(true)}>
-                <Image
+                <img
                   width={80}
                   height={80}
                   src={editAvatar || "https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp"}
