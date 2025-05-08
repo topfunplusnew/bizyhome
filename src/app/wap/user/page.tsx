@@ -456,7 +456,7 @@ export default function UserPage() {
                 }`}
                 onClick={() => handleAvatarSelect(avatarUrl)}
               >
-                <Image
+                <img
                   width={100}
                   height={100}
                   src={avatarUrl}

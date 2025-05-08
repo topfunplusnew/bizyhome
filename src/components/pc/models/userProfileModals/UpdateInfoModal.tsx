@@ -90,14 +90,12 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
           
           <div className="p-4">
             <div className="relative w-20 h-20 mx-auto mb-6 group">
-              <Image
+              <img
                 src={avatar || "https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp"}
                 alt="Avatar"
                 width={80}
                 height={80}
                 className="rounded-full"
-                priority
-                unoptimized
               />
               <div 
                 className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"

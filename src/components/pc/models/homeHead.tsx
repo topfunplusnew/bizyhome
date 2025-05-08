@@ -11,7 +11,7 @@ import Cookies from 'js-cookie';
 
 // import mdiLightBell from '@/assets/images/mdi-light--bell.svg';
 import logIn from '@/assets/images/ic--twotone-log-in.svg';
-import avatar from '@/assets/images/avatar.svg';
+// import avatar from '@/assets/images/avatar.svg';
 import { usePathname } from 'next/navigation';
 // import { useUser } from '@/hooks/useUser';
 
@@ -24,6 +24,7 @@ export default function HomeHead() {
   const pathname = usePathname();
   const { isAuthenticated, setAuthenticated } = useAuthStore();
   const [isShowCurser, setIsShowCurser] = useState(false);
+  const [avatarPic, setAvatarPic] = useState('');
 
   const toCommunity = () => {
     if (isAuthenticated) {
@@ -33,6 +34,12 @@ export default function HomeHead() {
     }
   }
   
+  const getAvatarPic = async () => {
+    const metadataResponse = await clientFetch('/user/metadata');
+    if (metadataResponse.data && metadataResponse.data.data && metadataResponse.data.data.avatar) {
+      setAvatarPic(metadataResponse.data.data.avatar)
+    }
+  }
   useEffect(() => {
     const authToken = Cookies.get('auth_token');
     setAuthenticated(!!authToken);
@@ -40,6 +47,7 @@ export default function HomeHead() {
     if (window.clarity && window.clarity.event) {
       window.clarity.event("page_load", { page: pathname });
     }
+    getAvatarPic()
   }, [pathname, setAuthenticated]);
 
   useEffect(() => {
@@ -50,8 +58,7 @@ export default function HomeHead() {
       if (!cachedDict) {
         // 如果没有缓存数据，则请求接口
         const dictData = await clientFetch('/dict');
-        console.log('dictData', dictData.data.data)
-        if (dictData.data.data) {
+        if (dictData.data && dictData.data.data) {
           sessionStorage.setItem('dictData', JSON.stringify(dictData.data.data));
         }
       }
@@ -85,13 +92,15 @@ export default function HomeHead() {
           {isAuthenticated ? (
             <UserInfoDialog 
               triggerElement={
-                <Image 
-                  className="cursor-pointer rounded-full" 
-                  src={avatar} 
-                  alt="用户头像" 
-                  width={32} 
-                  height={32} 
-                />
+                (
+                  avatarPic ? <img 
+                    className="cursor-pointer rounded-full" 
+                    src={avatarPic} 
+                    alt="" 
+                    width={32} 
+                    height={32} 
+                  /> : null
+                )
               } 
             />
           ) : (

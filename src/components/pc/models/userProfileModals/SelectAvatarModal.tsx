@@ -50,13 +50,10 @@ const SelectAvatarModal = ({ open, onOpenChange, onSelect }: SelectAvatarModalPr
               }`}
               onClick={() => handleSelect(avatarUrl)}
             >
-              <Image
+              <img
                 src={avatarUrl}
                 alt={`Avatar ${index + 1}`}
-                fill
                 className="object-cover"
-                priority
-                unoptimized
               />
             </div>
           ))}

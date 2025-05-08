@@ -8,6 +8,7 @@ import { usePathname } from 'next/navigation';
 import { IconMenu2 } from '@tabler/icons-react';
 import avatar from '@/assets/images/avatar.svg';
 import clientHttpApi from '@/lib/clientHttpApi';
+import { clientFetch } from '@/utils/clientFetch';
 // import { encrypt } from '@/lib/encrypt';
 
 declare global {
@@ -21,15 +22,40 @@ export default function HomeHead() {
   const pathname = usePathname();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
+  const [avatarPic, setAvatarPic] = useState(avatar);
+  
+  const getAvatarPic = async () => {
+    const metadataResponse = await clientFetch('/user/metadata');
+    if (metadataResponse.data && metadataResponse.data.data && metadataResponse.data.data.avatar) {
+      setAvatarPic(metadataResponse.data.data.avatar)
+    }
+  }
   useEffect(() => {
     const authToken = Cookies.get('auth_token');
     setIsAuthenticated(!!authToken);
     if (window.clarity && window.clarity.event) {
       window.clarity.event("page_load", { page: pathname });
     }
+    getAvatarPic()
   }, [pathname]);
 
+  useEffect(() => {
+    // 获取字典数据并存入sessionStorage
+    const getDictData = async () => {
+      // 检查sessionStorage中是否已有字典数据
+      const cachedDict = sessionStorage.getItem('dictData');
+      if (!cachedDict) {
+        // 如果没有缓存数据，则请求接口
+        const dictData = await clientFetch('/dict');
+        if (dictData.data && dictData.data.data) {
+          sessionStorage.setItem('dictData', JSON.stringify(dictData.data.data));
+        }
+      }
+    };
+
+    getDictData();
+  }, []);
+  
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
@@ -55,14 +81,12 @@ export default function HomeHead() {
           {/* 用户头像/登录按钮 */}
           <div className="mr-4 cursor-pointer" onClick={handleUserClick}>
             {isAuthenticated ? (
-              <Image 
-                src={avatar} 
-                alt="用户头像" 
+              <img 
+                src={avatarPic} 
+                alt="" 
                 width={28} 
                 height={28} 
                 className="rounded-full" 
-                priority
-                unoptimized
               />
             ) : (
               <div className="h-8 px-3 py-1 rounded-full border border-slate-700 flex justify-center items-center text-xs text-slate-300">
