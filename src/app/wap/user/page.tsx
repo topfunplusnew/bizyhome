@@ -377,7 +377,7 @@ export default function UserPage() {
 
       {/* 编辑个人信息模态框 */}
       <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
-        <DialogContent className="w-[90%] max-w-[380px] bg-[#1E1E2F] p-4 rounded-lg">
+        <DialogContent className="w-[80%] bg-[#1E1E2F] p-4 rounded-lg">
           <DialogHeader>
             <DialogTitle className="text-lg font-medium mb-4">编辑个人信息</DialogTitle>
           </DialogHeader>
@@ -442,7 +442,7 @@ export default function UserPage() {
 
       {/* 选择头像模态框 */}
       <Dialog open={showAvatarModal} onOpenChange={setShowAvatarModal}>
-        <DialogContent className="w-[90%] max-w-[380px] bg-[#1E1E2F] p-4 rounded-lg">
+        <DialogContent className="w-[60%] bg-[#1E1E2F] p-4 rounded-lg">
           <DialogHeader>
             <DialogTitle className="text-lg font-medium mb-4">选择头像</DialogTitle>
           </DialogHeader>
@@ -451,14 +451,12 @@ export default function UserPage() {
             {avatarList.map((avatarUrl, index) => (
               <div
                 key={index}
-                className={`relative w-[100px] h-[100px] rounded-full overflow-hidden cursor-pointer transition-all ${
+                className={`relative w-[160px] h-[160px] rounded-full overflow-hidden cursor-pointer transition-all ${
                   editAvatar === avatarUrl ? 'ring-2 ring-violet-500' : ''
                 }`}
                 onClick={() => handleAvatarSelect(avatarUrl)}
               >
                 <img
-                  width={100}
-                  height={100}
                   src={avatarUrl}
                   alt={`Avatar ${index + 1}`}
                   className="w-full h-full object-cover"

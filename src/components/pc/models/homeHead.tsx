@@ -24,7 +24,7 @@ export default function HomeHead() {
   const pathname = usePathname();
   const { isAuthenticated, setAuthenticated } = useAuthStore();
   const [isShowCurser, setIsShowCurser] = useState(false);
-  const [avatarPic, setAvatarPic] = useState('');
+  const [avatarPic, setAvatarPic] = useState('https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp');
 
   const toCommunity = () => {
     if (isAuthenticated) {

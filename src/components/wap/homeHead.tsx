@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import Cookies from 'js-cookie';
 import { usePathname } from 'next/navigation';
 import { IconMenu2 } from '@tabler/icons-react';
-import avatar from '@/assets/images/avatar.svg';
+// import avatar from '@/assets/images/avatar.svg';
 import clientHttpApi from '@/lib/clientHttpApi';
 import { clientFetch } from '@/utils/clientFetch';
 // import { encrypt } from '@/lib/encrypt';
@@ -22,7 +22,7 @@ export default function HomeHead() {
   const pathname = usePathname();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [avatarPic, setAvatarPic] = useState(avatar);
+  const [avatarPic, setAvatarPic] = useState('https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp');
   
   const getAvatarPic = async () => {
     const metadataResponse = await clientFetch('/user/metadata');
