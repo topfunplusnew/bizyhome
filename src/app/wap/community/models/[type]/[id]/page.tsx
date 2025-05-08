@@ -21,7 +21,7 @@ import copyIcon from '@/assets/images/icon-model-copy.svg';
 import reviewState1 from '@/assets/images/review_state1.svg';
 import reviewState2 from '@/assets/images/review_state2.svg';
 import backIcon from '@/assets/images/arrow-back-ios-rounded.svg';
-// import riShareLine from '@/assets/images/ri--share-line.svg'
+import riShareLine from '@/assets/images/ri--share-line.svg'
 import { Button } from '@/components/ui/button';
 
 // 复用的统计项组件
@@ -362,6 +362,30 @@ export default function ModelDetailPage({ params }: PageProps) {
         }
     };
 
+    const handleShare = async () => {
+        if (!navigator.clipboard) {
+            showErrorToast("浏览器不支持自动复制");
+            return;
+        }
+        const res = await clientFetch(`/community/share`, {
+            method: 'POST',
+            body: {
+                type: 'bizy_model_version',
+                biz_id: currentVersion?.id
+            }
+        })
+        if (res.data.data.code) {
+            console.log(model?.type)
+            const text = `快来看看 【${currentVersion?.user_name}】 的 BizyAir 精彩${model?.type === 'Workflow' ? '工作流' : '模型'}吧 【${location.origin}/community/models/${type}/${id}?share_code=${res.data.data.code}】`
+            navigator.clipboard.writeText(text)
+                .then(() => showSuccessToast("复制成功"))
+                .catch(error => {
+                    console.error('复制失败:', error);
+                    showErrorToast("复制失败");
+                });
+        }
+    }
+
     const handleLike = async () => {
         if (!currentVersion) return
         await clientFetch(`/community/models/like`, {
@@ -410,7 +434,14 @@ export default function ModelDetailPage({ params }: PageProps) {
                         {/* 标题和统计信息 */}
                         <div className="flex items-center gap-2 mb-2">
                             <h1 className="text-lg font-semibold flex items-center">
-                                <Image onClick={() => router.back()} src={backIcon} alt='' width={20} height={20} />
+                                <Image onClick={() => {
+                                    if (window.history.length > 1) {
+                                        router.back()
+                                    } else {
+                                        router.push('/community')
+                                    }
+                                    router.push('/community')
+                                }} src={backIcon} alt='' width={20} height={20} />
                                 {sliceString(model.name, 60)}
                             </h1>
                         </div>
@@ -475,11 +506,13 @@ export default function ModelDetailPage({ params }: PageProps) {
                                         )}
                                     </div>
                                     <div className='flex gap-4 pl-8'>
-                                        {/* <VTooltip content="分享">
-                                            <div className='cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700'>
+                                        <VTooltip content="分享">
+                                            <div 
+                                                onClick={() => handleShare()}
+                                                className='cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700'>
                                                 <Image src={riShareLine} alt='分享' width={20} height={20} />
                                             </div>
-                                        </VTooltip> */}
+                                        </VTooltip>
                                         <VTooltip content="点赞">
                                             <div 
                                                 onClick={() => handleLike()}

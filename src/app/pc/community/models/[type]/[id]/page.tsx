@@ -358,7 +358,6 @@ export default function ModelDetailPage({ params }: PageProps) {
     };
 
     const handleShare = async () => {
-        console.log('handleShare')
         if (!navigator.clipboard) {
             showErrorToast("浏览器不支持自动复制");
             return;
@@ -371,7 +370,8 @@ export default function ModelDetailPage({ params }: PageProps) {
             }
         })
         if (res.data.data.code) {
-            const text = `快来看看 【${currentVersion?.user_name}】 的 Bizyair 精彩工作流吧 【${location.origin}/community/models/${type}/${id}?share_code=${res.data.data.code}】`
+            console.log(model?.type)
+            const text = `快来看看 【${currentVersion?.user_name}】 的 BizyAir 精彩${model?.type === 'Workflow' ? '工作流' : '模型'}吧 【${location.origin}/community/models/${type}/${id}?share_code=${res.data.data.code}】`
             navigator.clipboard.writeText(text)
                 .then(() => showSuccessToast("复制成功"))
                 .catch(error => {

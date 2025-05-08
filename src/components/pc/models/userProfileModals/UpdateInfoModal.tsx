@@ -96,6 +96,8 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
                 width={80}
                 height={80}
                 className="rounded-full"
+                priority
+                unoptimized
               />
               <div 
                 className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"

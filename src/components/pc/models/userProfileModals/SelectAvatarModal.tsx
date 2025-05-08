@@ -55,6 +55,8 @@ const SelectAvatarModal = ({ open, onOpenChange, onSelect }: SelectAvatarModalPr
                 alt={`Avatar ${index + 1}`}
                 fill
                 className="object-cover"
+                priority
+                unoptimized
               />
             </div>
           ))}
