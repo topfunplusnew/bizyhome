@@ -36,7 +36,7 @@ export default function CommunityPage() {
         return <MainContent />;
       case 'my':
         return (
-          <Suspense fallback={<div className="flex justify-center items-center h-[100% - 48px] overflow-hidden">加载中...</div>}>
+          <Suspense fallback={<div className="flex justify-center items-center h-full overflow-hidden">加载中...</div>}>
             <Mine />
           </Suspense>
         );

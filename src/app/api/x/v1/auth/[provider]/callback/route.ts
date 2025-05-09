@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
 import { NextRequest } from 'next/server'
+import { apiClient } from '@/lib/apiClient';
+import { encrypt } from '@/lib/encrypt'
 
 export async function GET(request: NextRequest, context: any) {
   const url = new URL(request.url)
@@ -35,8 +37,9 @@ export async function GET(request: NextRequest, context: any) {
           }
         });
         const apiKeysData = await apiKey.json();
-        console.log('apiKeysData', apiKeysData);
-
+        const secretKey = apiKeysData.data[0].secretKey;
+        const encryptedSecretKey = encrypt(secretKey);
+        apiClient.setApiKey(encryptedSecretKey);
         return Response.json({ status: true, message: '', data: apiKeysData })
       } catch (error) {
         console.log('error', error)
@@ -71,6 +74,10 @@ export async function GET(request: NextRequest, context: any) {
           htmlContent: text.substring(0, 500) + '...' // 只返回HTML的前500个字符作为示例
         }
       }
+      
+      const secretKey = responseData.data.secret_key;
+      const encryptedSecretKey = encrypt(secretKey);
+      apiClient.setApiKey(encryptedSecretKey);
 
       // 返回包含cookie信息的响应
       return NextResponse.json({

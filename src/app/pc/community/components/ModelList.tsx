@@ -183,11 +183,13 @@ export default function ModelList({
 
     window.addEventListener('beforeunload', handleBeforeUnload);
 
+    document.documentElement.style.overflow = 'hidden';
     // 返回清理函数
     return () => {
       // 标记组件为已卸载，阻止任何后续的异步更新
       isComponentMounted.current = false;
 
+      document.documentElement.style.overflowY = 'auto';
       // 移除事件监听器
       window.removeEventListener('beforeunload', handleBeforeUnload);
 
@@ -690,7 +692,7 @@ export default function ModelList({
   }
 
   return (
-    <div className="p-4 pr-0 h-full box-border flex flex-col overflow-hidden relative">
+    <div className="p-4 pr-0 h-[calc(100vh-100px)] box-border flex flex-col overflow-hidden relative">
 
       {pageLoading && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
