@@ -51,7 +51,6 @@ export default function LoginPage() {
       if (!res) {
         return
       }
-      setIsCheckedAgreement(true)
     }
     const keepLoginDays = isCheckedKeep ? 30 : 1;
     Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
@@ -83,7 +82,6 @@ export default function LoginPage() {
       if (!res) {
         return
       }
-      setIsCheckedAgreement(true)
     }
     const keepLoginDays = isCheckedKeep ? 30 : 1;
     const clientId = 'SFtNABXGEb5rZxogl8p3cM';

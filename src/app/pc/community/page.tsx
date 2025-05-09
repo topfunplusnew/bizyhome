@@ -22,13 +22,13 @@ export default function CommunityPage() {
     switch (currentPath) {
       case 'official':
         return (
-          <Suspense fallback={<div className="flex justify-center items-center h-full overflow-y-auto">加载中...</div>}>
+          <Suspense fallback={<div className="flex justify-center items-center h-full overflow-hidden">加载中...</div>}>
             <QuickStartContent />
           </Suspense>
         );
       case 'publicity':
         return (
-          <Suspense fallback={<div className="flex justify-center items-center h-full overflow-y-auto">加载中...</div>}>
+          <Suspense fallback={<div className="flex justify-center items-center h-full overflow-hidden">加载中...</div>}>
             <WorkflowsContent />
           </Suspense>
         );
@@ -36,7 +36,7 @@ export default function CommunityPage() {
         return <MainContent />;
       case 'my':
         return (
-          <Suspense fallback={<div className="flex justify-center items-center h-full overflow-y-auto">加载中...</div>}>
+          <Suspense fallback={<div className="flex justify-center items-center h-[100% - 48px] overflow-hidden">加载中...</div>}>
             <Mine />
           </Suspense>
         );
@@ -52,7 +52,7 @@ export default function CommunityPage() {
         <div className="w-64 flex-shrink-0">
           <Sidebar currentPath={currentPath} />
         </div>
-        <div className="flex-1 h-full overflow-y-auto">
+        <div className="flex-1 h-full overflow-hidden">
           {renderContent()}
         </div>
       </div>

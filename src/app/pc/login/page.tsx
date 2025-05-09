@@ -38,7 +38,6 @@ export default function LoginPage() {
       if (!res) {
         return
       }
-      setIsCheckedAgreement(true)
     }
     const keepLoginDays = isCheckedKeep ? 30 : 1;
     Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
@@ -71,7 +70,6 @@ export default function LoginPage() {
       if (!res) {
         return
       }
-      setIsCheckedAgreement(true)
     }
     const keepLoginDays = isCheckedKeep ? 30 : 1;
     // SFtNABXGEb5rZxogl8p3cM
@@ -136,7 +134,7 @@ export default function LoginPage() {
             Discord
           </Button> */}
         </div>
-        <div className="flex items-center space-x-2 w-48 mx-auto mt-4">
+        <div className="flex items-center space-x-2 mx-auto mt-4" style={{ width: '200px' }}>
           <Checkbox id="terms-user" onCheckedChange={checked => setIsCheckedAgreement(checked as boolean)} />
           <label htmlFor="terms-user" className="text-sm text-gray-300">
             我同意
@@ -145,9 +143,9 @@ export default function LoginPage() {
             <a href='/privacy-policy' target='_blank' className="text-blue-400 hover:text-blue-300">隐私协议</a>
           </label>
         </div>
-        <div className="flex items-center space-x-2 w-48 mx-auto">
+        <div className="flex items-center space-x-2 w-48 mx-auto" style={{ width: '200px' }}>
           <Checkbox id="terms-keep" onCheckedChange={checked => setIsCheckedKeep(checked as boolean)} />
-          <label htmlFor="terms-keep">30天内保持登录</label>
+          <label htmlFor="terms-keep" className="text-sm text-gray-300">30天内保持登录</label>
         </div>
       </div>
     </div>

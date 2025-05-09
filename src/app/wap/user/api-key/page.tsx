@@ -97,13 +97,13 @@ export default function ApiKeyPage() {
     
     if (response.success) {
       // 复制密钥到剪贴板
-      await navigator.clipboard.writeText(response.data.key).catch(() => {
-        toast({
-          title: "复制失败",
-          description: '无法复制密钥到剪贴板，请手动复制',
-          variant: "destructive",
-        });
-      });
+      // await navigator.clipboard.writeText(response.data.key).catch(() => {
+      //   toast({
+      //     title: "复制失败",
+      //     description: '无法复制密钥到剪贴板，请手动复制',
+      //     variant: "destructive",
+      //   });
+      // });
       toast({
         title: "创建成功",
         description: 'API密钥已创建并复制到剪贴板',
