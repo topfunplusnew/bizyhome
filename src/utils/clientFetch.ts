@@ -43,10 +43,16 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
   }
   const data = await response.json();
   if (data && data.data && data.data.code == '401') {
-    window.location.href = '/login';
+    sessionStorage.setItem('previousPage', window.location.href)
+    setTimeout(() => {
+      window.location.href = '/login';
+    }, 100)
   }
   if (data && data.data && data.data.error && data.data.error.code == '401') {
-    window.location.href = '/login';
+    sessionStorage.setItem('previousPage', window.location.href)
+    setTimeout(() => {
+      window.location.href = '/login';
+    }, 100)
   }
   return data;
 }

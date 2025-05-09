@@ -75,25 +75,39 @@ export default function LoginPage() {
     }
     const keepLoginDays = isCheckedKeep ? 30 : 1;
     // SFtNABXGEb5rZxogl8p3cM
-    const clientId = 'SFIW4myD4HvRT9u9HF12hk';
+    
+    const clientId = 'SFtNABXGEb5rZxogl8p3cM';
     const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
-    const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}`;
-    console.log(authUrl)
-    const popup = window.open(authUrl, 'oauthPopup', 'width=600,height=600');
-    window.addEventListener('message', async event => {
-      if (event.data.length > 0 && event.data[0]['secretKey'] !== undefined) {
-        const authToken = encrypt(event.data[0]['secretKey']);
-        Cookies.set('auth_token', authToken as string, {
-          expires: keepLoginDays,
-          Secure: false
-        });
+    const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}&redirect_uri=${encodeURIComponent(window.location.origin + '/auth/callback')}`;
 
-        if (popup) {
-          popup.close();
-          router.push('/')
-        }
-      }
-    });
+    localStorage.setItem('keep_login_days', keepLoginDays.toString());
+    window.location.href = authUrl;
+
+    
+    // const clientId = 'SFIW4myD4HvRT9u9HF12hk';
+    // const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
+    // const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}`;
+    // console.log(authUrl)
+    // const popup = window.open(authUrl, 'oauthPopup', 'width=600,height=600');
+    // window.addEventListener('message', async event => {
+    //   if (event.data.length > 0 && event.data[0]['secretKey'] !== undefined) {
+    //     const authToken = encrypt(event.data[0]['secretKey']);
+    //     Cookies.set('auth_token', authToken as string, {
+    //       expires: keepLoginDays,
+    //       Secure: false
+    //     });
+
+    //     if (popup) {
+    //       popup.close();
+    //       // router.push('/')
+    //       if (sessionStorage.getItem('previousPage')) {
+    //         location.href = sessionStorage.getItem('previousPage') as string
+    //       } else {
+    //         location.href = '/'
+    //       }
+    //     }
+    //   }
+    // });
   }
 
   return (
