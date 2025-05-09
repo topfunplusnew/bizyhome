@@ -66,6 +66,7 @@ export default function HomeHead() {
     if (isAuthenticated) {
       router.push('/wap/user');
     } else {
+      sessionStorage.setItem('previousPage', window.location.href)
       router.push('/wap/login');
     }
   };

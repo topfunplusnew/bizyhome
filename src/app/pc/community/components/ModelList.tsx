@@ -740,7 +740,7 @@ export default function ModelList({
                 <PopoverTrigger asChild>
                   <Button variant="outline" className='text-base'>筛选</Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-60" onPointerDownOutside={(e) => e.preventDefault()}>
+                <PopoverContent className="w-60 z-10">
                   {
                     (pageName === 'models' || pageName === 'my') && (<>
                       <div className='text-sm font-bold mb-2'>模型类型</div>
