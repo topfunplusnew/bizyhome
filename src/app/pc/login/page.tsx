@@ -4,9 +4,9 @@ import { useState } from 'react'
 import ParticleEffect from '@/components/pc/models/ParticleEffect'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { useRouter } from 'next/navigation';
+// import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie'
-import { encrypt } from '@/lib/encrypt';
+// import { encrypt } from '@/lib/encrypt';
 // import { showErrorToast } from '@/components/pc/models/toast-utils'
 import { vConfirm } from '@/components/vConfirm'
 // import iconDiscord from '@/assets/images/btn-icon-discord.svg'
@@ -18,7 +18,7 @@ import iconWechat from '@/assets/images/hugeicons--wechat.svg'
 export default function LoginPage() {
   const [isCheckedAgreement, setIsCheckedAgreement] = useState(false)
   const [isCheckedKeep, setIsCheckedKeep] = useState(false)
-  const router = useRouter();
+  // const router = useRouter();
   
   // const handleGithubLogin = () => {
   //   if (!isCheckedAgreement) {

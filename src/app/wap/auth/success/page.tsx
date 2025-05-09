@@ -27,7 +27,7 @@ export default function LoginSuccessPage() {
 
         // 设置路由跳转定时器
         const redirectTimer = setTimeout(toPreviousPage, 2000)
-
+        setPreviousPage(sessionStorage.getItem('previousPage') || '/')
         return () => {
             clearInterval(timer)
             clearTimeout(redirectTimer)
