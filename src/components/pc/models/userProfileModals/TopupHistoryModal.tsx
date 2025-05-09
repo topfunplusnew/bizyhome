@@ -249,14 +249,6 @@ const TopupHistoryModal: React.FC<TopupHistoryModalProps> = ({ onBack }) => {
     <div className="flex flex-col h-full bg-transparent">
       {/* 标题栏 */}
       <div className="flex items-center p-4 border-b border-slate-800">
-        <button 
-          onClick={onBack}
-          className="flex items-center justify-center w-8 h-8 mr-2 rounded-full bg-transparent hover:bg-slate-800"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-        </button>
         <h2 className="text-xl font-bold">充值记录</h2>
       </div>
       
