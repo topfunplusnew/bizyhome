@@ -300,7 +300,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
           <DialogHeader>
             <DialogTitle className="sr-only">我的 BZ 币</DialogTitle>
           </DialogHeader>
-          <WalletModal expiringGoldAmount={userWallet?.charge_balance_amount || 0} expiringSilverAmount={userWallet?.gift_balance_amount || 0} onBack={() => setWalletOpen(false)} />
+          <WalletModal expiringGoldAmount={userWallet?.charge_balance_amount || 0} expiringSilverAmount={userWallet?.gift_balance_amount || 0} />
         </DialogContent>
       </Dialog>
 
@@ -312,7 +312,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
           <DialogHeader>
             <DialogTitle className="sr-only">充值记录</DialogTitle>
           </DialogHeader>
-          <TopupHistoryModal onBack={() => setTopupHistoryOpen(false)} />
+          <TopupHistoryModal />
         </DialogContent>
       </Dialog>
 

@@ -5,7 +5,6 @@ import clientHttpApi from '@/lib/clientHttpApi';
 import { useToast } from "@/components/ui/use-toast"
 
 interface WalletModalProps {
-    onBack: () => void;
     expiringGoldAmount: number | string;
     expiringSilverAmount: number | string;
 }
@@ -32,7 +31,7 @@ const expireDaysOptions = [
     { label: '1年内', value: '365' }
 ];
 
-const WalletModal: React.FC<WalletModalProps> = ({ onBack, expiringGoldAmount = 0, expiringSilverAmount = 0 }) => {
+const WalletModal: React.FC<WalletModalProps> = ({ expiringGoldAmount = 0, expiringSilverAmount = 0 }) => {
     // 状态
     const [activeTab, setActiveTab] = useState<'all' | '1' | '2'>('all');
     const [expireDays, setExpireDays] = useState<string>('365');

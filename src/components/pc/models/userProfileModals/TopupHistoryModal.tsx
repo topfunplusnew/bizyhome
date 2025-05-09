@@ -17,9 +17,6 @@ import QrCodeDisplay from '@/components/common/QrCodeDisplay';
 import { usePaymentStatus } from '@/hooks/use-payment-status';
 import { eventManager } from '@/lib/eventManager';
 
-interface TopupHistoryModalProps {
-  onBack: () => void;
-}
 
 interface OrderData {
   order_no: string;
@@ -49,7 +46,7 @@ const orderOptions = [
   { value: 'refund_abnormal', label: '退款异常', color: '#EF4444' }
 ];
 
-const TopupHistoryModal: React.FC<TopupHistoryModalProps> = ({ onBack }) => {
+const TopupHistoryModal: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState('');
   const [currentOrder, setCurrentOrder] = useState<OrderData | null>(null);
