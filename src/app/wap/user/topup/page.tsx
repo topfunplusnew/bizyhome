@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import clientHttpApi from '@/lib/clientHttpApi';
+import { clientFetch } from '@/utils/clientFetch';
 import QrCodeDisplay from '@/components/common/QrCodeDisplay';
 import { usePaymentStatus } from '@/hooks/use-payment-status';
 import { IconChevronLeft, IconRefresh } from '@tabler/icons-react';
@@ -109,7 +109,9 @@ export default function TopupPage() {
         setLoading(true);
         
         // 使用API路由方式请求数据
-        const response = await clientHttpApi.get('/api/user/topup/products');
+        const response = await clientFetch('/user/topup/products', {
+          method: 'GET'
+        });
         
         if (response?.data?.data) {
           const productList = response.data.data.products || [];

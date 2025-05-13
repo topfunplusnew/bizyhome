@@ -11,6 +11,8 @@ import rehypeRaw from 'rehype-raw';
 import { useToast } from "@/components/ui/use-toast"
 import Sidebar from '@/components/pc/models/Sidebar';
 import VTooltip from '@/components/pc/models/vTooltip';
+import { vConfirm } from '@/components/vConfirm';
+import { useRouter } from 'next/navigation';
 
 // 导入SVG图标
 import playIcon from '@/assets/images/icon-model-play.svg';
@@ -21,6 +23,7 @@ import copyIcon from '@/assets/images/icon-model-copy.svg';
 import reviewState1 from '@/assets/images/review_state1.svg';
 import reviewState2 from '@/assets/images/review_state2.svg';
 import riShareLine from '@/assets/images/ri--share-line.svg'
+import symbolsDelete from '@/assets/images/material-symbols--delete-outline-rounded.svg'
 import { Button } from '@/components/ui/button';
 
 // 复用的统计项组件
@@ -133,6 +136,8 @@ export default function ModelDetailPage({ params }: PageProps) {
     const [showAllTags, setShowAllTags] = useState(false);
     const [showAllVersions, setShowAllVersions] = useState(false);
     const [visibleVersions, setVisibleVersions] = useState<ModelVersion[]>([]);
+    const [dictData, setDictData] = useState<any>({});
+    const router = useRouter();
 
     // 通用错误提示
     const showErrorToast = useCallback((message: string) => {
@@ -157,7 +162,7 @@ export default function ModelDetailPage({ params }: PageProps) {
     const fetchModelDetail = useCallback(async () => {
         setLoading(true);
         const source = type === 'my' ? 'my' : 'publicity';
-        
+
         const result = await safeApiCall(
             () => clientFetch(`/community/models/${id}?source=${source}`),
             (error) => {
@@ -165,26 +170,40 @@ export default function ModelDetailPage({ params }: PageProps) {
                 showErrorToast("获取模型详情失败，请稍后重试");
             }
         );
-        
+
         if (result?.data?.data) {
             const modelData = result.data.data;
-            
 
-            
             setModel(modelData);
-            
+
             if (modelData.versions?.length > 0) {
                 setCurrentVersion(modelData.versions[0]);
                 setActiveTab(modelData.versions[0].id);
                 setVisibleVersions(modelData.versions.slice(0, 5));
             }
         }
-        
+
         setLoading(false);
     }, [id, type, showErrorToast]);
 
+    // 获取字典数据，不使用try catch
+    const getDictData = async () => {
+        // 使用已有的safeApiCall函数处理异常
+        const result = await safeApiCall(
+            () => clientFetch('/dict'),
+            (error) => {
+                console.error('获取字典数据失败:', error);
+            }
+        );
+        
+        if (result?.data?.data) {
+            setDictData(result.data.data);
+        }
+    };
+
     useEffect(() => {
         fetchModelDetail();
+        getDictData(); // 获取字典数据
     }, [fetchModelDetail]);
 
     const handleTabChange = (versionId: string) => {
@@ -269,7 +288,7 @@ export default function ModelDetailPage({ params }: PageProps) {
         if (result?.data?.url) {
             console.log('result.data.url', result.data.url)
             const downloadUrl = result.data.url.replace('http://bizyair-prod.oss-cn-shanghai.aliyuncs.com', 'https://storage.bizyair.cn');
-            
+
             await fetch(downloadUrl)
                 .then((response: any) => {
                     if (!response.ok) {
@@ -333,14 +352,10 @@ export default function ModelDetailPage({ params }: PageProps) {
         return str.length > len ? str.slice(0, len) + '...' : str;
     };
 
+    // 修改tagname函数，使用state中的字典数据，不使用try catch
     const tagname = (tagId: string) => {
-        try {
-            const dictData = JSON.parse(sessionStorage.getItem('dictData') || '{}');
-            const tag = dictData.tags?.find((tag: any) => tag.id === tagId);
-            return tag?.label || tagId;
-        } catch {
-            return tagId;
-        }
+        const tag = dictData.tags?.find((tag: any) => tag.id === tagId);
+        return tag?.label || tagId;
     }
 
     const handleShowAllVersions = () => {
@@ -391,33 +406,74 @@ export default function ModelDetailPage({ params }: PageProps) {
         })
         // await like_model(currentVersion.id)
         const delta = currentVersion.liked ? -1 : 1
-    
+
         if (currentVersion.counter) {
             currentVersion.counter.liked_count = Math.max(
-            0,
-            (currentVersion.counter.liked_count || 0) + delta
+                0,
+                (currentVersion.counter.liked_count || 0) + delta
             )
             setCurrentVersion(prev => prev ? {
                 ...prev,
                 liked: !prev.liked
             } : null);
         }
-    
+
         if (model?.counter) {
             if (model.versions?.length === 1) {
-            model.counter.liked_count = currentVersion.counter?.liked_count || 0
+                model.counter.liked_count = currentVersion.counter?.liked_count || 0
             } else {
-            model.counter.liked_count =
-                model.versions?.reduce((sum, version) => {
-                return sum + (version.counter?.liked_count || 0)
-                }, 0) || 0
+                model.counter.liked_count =
+                    model.versions?.reduce((sum, version) => {
+                        return sum + (version.counter?.liked_count || 0)
+                    }, 0) || 0
             }
         }
-        
+
     };
 
-    if (loading) return <div className="p-4">加载中...</div>;
-    if (!model) return <div className="p-4 text-red-500">模型不存在</div>;
+    const delModel = async () => {
+
+        // const res = await vConfirm({
+        //     message: '确定删除该模型吗？',
+        //     onConfirm: () => {
+        //         clientFetch(`/community/models/${id}`, {
+        //             method: 'DELETE'
+        //         })
+        //     }
+        // })
+        const res = await vConfirm('确定要删除该模型吗？', {
+            confirmText: '删除',
+            cancelText: '再想想'
+        })
+        if (!res) {
+            return
+        }
+        
+        await clientFetch(`/community/models/${id}`, {
+            method: 'DELETE'
+        })
+        showSuccessToast('删除成功')
+        // 发送刷新消息
+        window.opener?.postMessage({
+            type: 'reload'
+        }, '*')
+        setTimeout(() => {
+            window.close()
+        }, 1000)
+    }
+
+    if (loading) return <div className="w-full h-screen flex items-center justify-center flex-col">
+        <span className='text-white w-full text-center'>加载中...</span>
+    </div>;
+    if (!model) return <div className="w-full h-screen flex items-center justify-center flex-col">
+        <span className='text-white w-full text-center'>模型不存在</span>
+        <Button 
+            variant="outline" 
+            onClick={() => router.push('/community')}
+            className='mt-4'>
+            返回列表
+        </Button>
+    </div>;
 
     return (
         <>
@@ -504,23 +560,39 @@ export default function ModelDetailPage({ params }: PageProps) {
                                         )}
                                     </div>
                                     <div className='flex gap-4 pl-8'>
-                                        <VTooltip content="分享">
-                                            <div 
-                                                onClick={() => handleShare()}
-                                                className='cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700'>
-                                                <Image src={riShareLine} alt='分享' width={20} height={20} />
-                                            </div>
-                                        </VTooltip>
-                                        <VTooltip content="点赞">
-                                            <div 
-                                                onClick={() => handleLike()}
-                                                className={`cursor-pointer px-4 py-1.5 rounded ${currentVersion?.liked ? 'bg-[#7C3AED] hover:bg-[#7C3AED]/80' : 'bg-slate-800 hover:bg-slate-700'}`}>
-                                                <Image src={likeIcon} alt='点赞' width={20} height={20} />
-                                            </div>
-                                        </VTooltip>
+                                        {
+                                            type !== 'my' ? (
+                                                <>
+                                                    <VTooltip content="分享">
+                                                        <div
+                                                            onClick={() => handleShare()}
+                                                            className='cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700'>
+                                                            <Image src={riShareLine} alt='分享' width={20} height={20} />
+                                                        </div>
+                                                    </VTooltip>
+                                                    <VTooltip content="点赞">
+                                                        <div
+                                                            onClick={() => handleLike()}
+                                                            className={`cursor-pointer px-4 py-1.5 rounded ${currentVersion?.liked ? 'bg-[#7C3AED] hover:bg-[#7C3AED]/80' : 'bg-slate-800 hover:bg-slate-700'}`}>
+                                                            <Image src={likeIcon} alt='点赞' width={20} height={20} />
+                                                        </div>
+                                                    </VTooltip>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <VTooltip content="删除">
+                                                        <div
+                                                            onClick={() => delModel()}
+                                                            className='cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700'>
+                                                            <Image src={symbolsDelete} alt='删除' width={20} height={20} />
+                                                        </div>
+                                                    </VTooltip>
+                                                </>
+                                            )
+                                        }
                                     </div>
                                 </div>
-                                
+
                             </div>
                         </div>
                     </header>
@@ -585,14 +657,14 @@ export default function ModelDetailPage({ params }: PageProps) {
                                             {currentVersion.forked ? '取消克隆' : '克隆'}
                                         </Button>
                                         {model.type === 'Workflow' && (
-                                        <Button
-                                            className="flex-1 text-white rounded-full bg-slate-800 hover:bg-slate-800/60"
-                                            onClick={handleDownload}
-                                            disabled={downloading}
-                                        >
-                                            <Image src={downloadIcon} alt="Download Icon" width={20} height={20} className="mr-1" />
-                                            {downloading ? '下载中...' : `下载(${formatSize(currentVersion.file_size)})`}
-                                        </Button>
+                                            <Button
+                                                className="flex-1 text-white rounded-full bg-slate-800 hover:bg-slate-800/60"
+                                                onClick={handleDownload}
+                                                disabled={downloading}
+                                            >
+                                                <Image src={downloadIcon} alt="Download Icon" width={20} height={20} className="mr-1" />
+                                                {downloading ? '下载中...' : `下载(${formatSize(currentVersion.file_size)})`}
+                                            </Button>
                                         )}
                                     </div>
 
@@ -612,34 +684,34 @@ export default function ModelDetailPage({ params }: PageProps) {
                                             <TableRow label="发布时间">
                                                 {currentVersion.created_at}
                                             </TableRow>
-                                            { (model?.type === 'LoRA' || model?.type === 'Checkpoint') && (
+                                            {(model?.type === 'LoRA' || model?.type === 'Checkpoint') && (
                                                 <TableRow label="审查结果">
                                                     <VTooltip content={
                                                         currentVersion?.review_result !== 'Unknown' &&
-                                                        currentVersion?.review_state !== -1 ?
-                                                        currentVersion?.review_result
-                                                        : '未知基础模型类型'
+                                                            currentVersion?.review_state !== -1 ?
+                                                            currentVersion?.review_result
+                                                            : '未知基础模型类型'
                                                     }>
                                                         {
                                                             currentVersion?.review_state === 1 ?
                                                                 <Image src={reviewState1} alt="审查结果" width={20} height={20} />
-                                                                : 
+                                                                :
                                                                 <Image src={reviewState2} alt="审查结果" width={20} height={20} />
                                                         }
                                                     </VTooltip>
                                                     {
                                                         currentVersion?.review_state === 1 ?
-                                                        <div className="flex items-center gap-1">
-                                                            <span className="text-green-500">已验证</span>
-                                                            <span className="text-gray-500">
-                                                                {currentVersion?.review_at ? currentVersion.review_at.replace(/-/g, '') : ''}
-                                                            </span>
-                                                        </div>
+                                                            <div className="flex items-center gap-1">
+                                                                <span className="text-green-500">已验证</span>
+                                                                <span className="text-gray-500">
+                                                                    {currentVersion?.review_at ? currentVersion.review_at.replace(/-/g, '') : ''}
+                                                                </span>
+                                                            </div>
                                                             :
-                                                        <span className="text-red-500">未验证</span>
+                                                            <span className="text-red-500">未验证</span>
                                                     }
                                                 </TableRow>
-                                            ) }
+                                            )}
                                             <TableRow label="文件签名">
                                                 <span>{currentVersion.sign ? sliceString(currentVersion.sign, 15) : ''}</span>
                                                 {currentVersion.sign && (

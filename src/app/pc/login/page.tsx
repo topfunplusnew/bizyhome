@@ -115,7 +115,7 @@ export default function LoginPage() {
         <div className='flex items-center justify-center p-4 rounded-full bg-[#334155]/60 border border-slate-600'>
           <Button className='mx-2 bg-[#6D28D9] hover:bg-[#6D28D9]/80 text-white rounded-full h-10' onClick={() => handleSiliconflowLogin()}>
             <Image src={iconSiliconflow} alt="siliconflow" className='w-4 h-4' />
-            SiliconCloud
+            硅基流动登录
           </Button>
           <Button className='mx-2 bg-[#5AA65A] hover:bg-[#5AA65A]/80 text-white rounded-full h-10' onClick={() => handleWechatLogin()}>
             <Image src={iconWechat} alt="google" className='w-4 h-4' />

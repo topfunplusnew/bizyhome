@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
-import clientHttpApi from '@/lib/clientHttpApi';
+import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from "@/components/ui/use-toast"
 import { formatCoinAmount } from "@/lib/utils";
 import { IconChevronLeft, IconCopy, IconRefresh } from '@tabler/icons-react';
@@ -87,7 +87,9 @@ export default function TopupHistoryPage() {
         url += `&status=${statusFilter}`;
       }
       
-      const response = await clientHttpApi.get(url);
+      const response = await clientFetch(url, {
+        method: 'GET'
+      });
       
       if (response?.data) {
         const { total, list } = response.data;
@@ -151,7 +153,9 @@ export default function TopupHistoryPage() {
       
       if (order.status === 'not_pay') {
         setLoading(true);
-        const response = await clientHttpApi.get(`/api/user/topup/status?order_no=${order.order_no}`);
+        const response = await clientFetch(`/api/user/topup/status?order_no=${order.order_no}`, {
+          method: 'GET'
+        });
         
         if (response?.data?.data?.url) {
           // 设置支付数据并显示二维码
@@ -191,7 +195,9 @@ export default function TopupHistoryPage() {
   // 处理退单按钮点击
   const handleCancelOrder = async (orderNo: string) => {
     try {
-      await clientHttpApi.delete(`/api/user/topup/return?order_no=${orderNo}`);
+      await clientFetch(`/api/user/topup/return?order_no=${orderNo}`, {
+        method: 'DELETE'
+      });
       toast({
         title: "退单成功",
         description: "订单已取消",

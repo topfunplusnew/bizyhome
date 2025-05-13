@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import clientHttpApi from '@/lib/clientHttpApi';
+import { clientFetch } from '@/utils/clientFetch';
 import QrCodeDisplay from '@/components/common/QrCodeDisplay';
 import { usePaymentStatus } from '@/hooks/use-payment-status';
 
@@ -80,7 +80,9 @@ export default function TopUpPage() {
     const fetchProducts = async () => {
       try {
         setLoading(true);
-        const response = await clientHttpApi.get('/api/user/topup/products');
+        const response = await clientFetch('/user/topup/products', {
+          method: 'GET'
+        });
         
         if (!mounted) return;
         

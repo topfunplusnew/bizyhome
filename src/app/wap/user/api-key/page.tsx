@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import clientHttpApi from '@/lib/clientHttpApi';
+import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from "@/components/ui/use-toast";
 import { IconChevronLeft, IconCopy, IconPlus, IconEye, IconEyeOff } from '@tabler/icons-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -32,9 +32,12 @@ export default function ApiKeyPage() {
   // 获取API密钥列表
   const fetchApiKeys = useCallback(async () => {
     setIsLoading(true);
-    const response = await clientHttpApi.get('/api/user/api_key', {
-      current: currentPage,
-      page_size: pageSize
+    const response = await clientFetch('/user/api_key', {
+      method: 'GET',
+      param: {
+        current: currentPage,
+        page_size: pageSize
+      }
     });
     
     setIsLoading(false);
@@ -75,8 +78,11 @@ export default function ApiKeyPage() {
     if (isCreating) return;
     
     setIsCreating(true);
-    const response = await clientHttpApi.post('/api/user/api_key', {
-      description: description || '未命名'
+    const response = await clientFetch('/user/api_key', {
+      method: 'POST',
+      body: {
+        description: description || '未命名'
+      }
     }).catch(() => ({
       success: false,
       error: { message: '网络错误，请稍后重试' }
@@ -128,7 +134,9 @@ export default function ApiKeyPage() {
     if (isDeleting || !deleteConfirmDialog.id) return;
     
     setIsDeleting(true);
-    const response = await clientHttpApi.delete(`/api/user/api_key/${deleteConfirmDialog.id}`).catch(() => ({
+    const response = await clientFetch(`/api/user/api_key/${deleteConfirmDialog.id}`, {
+      method: 'DELETE'
+    }).catch(() => ({
       success: false,
       error: { message: '网络错误，请稍后重试' }
     }));

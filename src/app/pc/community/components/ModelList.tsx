@@ -17,6 +17,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import iconamoonSearchLight from '@/assets/images/iconamoon--search-light.svg'
@@ -91,6 +98,7 @@ export default function ModelList({
   const [selectedModelTypes, setSelectedModelTypes] = useState<string[]>(cachedData?.selectedModelTypes || defaultSelectedModelTypes);
   const [selectedBaseModels, setSelectedBaseModels] = useState<string[]>(cachedData?.selectedBaseModels || defaultSelectedBaseModels);
   const [baseModels, setBaseModels] = useState<{ label: string; value: string }[]>([]);
+  const [dictData, setDictData] = useState<any>({});
 
   // 使用保存的状态初始化
   const [currentPage, setCurrentPage] = useState(initialPage);
@@ -150,6 +158,19 @@ export default function ModelList({
   // 组件挂载和卸载处理
   useEffect(() => {
     isComponentMounted.current = true;
+
+    // 添加消息监听器
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'reload') {
+        // 重置状态并重新加载数据
+        setCurrentPage(1);
+        setModels([]);
+        setHasMore(true);
+        fetchModels(1, selectedModelTypes, selectedBaseModels, sort, keyword);
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
 
     // 添加beforeunload事件，确保页面刷新或关闭前保存状态
     const handleBeforeUnload = () => {
@@ -485,8 +506,28 @@ export default function ModelList({
     // 执行初始化
     initializeModelList();
 
+    // 获取字典数据
+    getDictData();
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // 获取字典数据
+  const getDictData = async () => {
+    try {
+      const result = await clientFetch('/dict');
+      if (result?.data?.data) {
+        setDictData(result.data.data);
+      }
+    } catch (error) {
+      console.error('获取字典数据失败:', error);
+    }
+  };
+
+  const tagname = (tagId: string) => {
+    const tag = dictData.tags?.find((tag: any) => tag.id === tagId);
+    return tag?.label || tagId;
+  }
 
   // 响应式布局处理
   useEffect(() => {
@@ -629,16 +670,6 @@ export default function ModelList({
     fetchModels(1, selectedModelTypes, newSelectedBaseModels, sort, keyword);
   }, [selectedModelTypes, selectedBaseModels]);
 
-  const tagname = (tagId: string) => {
-    try {
-      const dictData = JSON.parse(sessionStorage.getItem('dictData') || '{}');
-      const tag = dictData.tags?.find((tag: any) => tag.id === tagId);
-      return tag?.label || tagId;
-    } catch {
-      return tagId;
-    }
-  }
-
   // 修改搜索框的onChange
   const handleKeywordChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const newKeyword = e.target.value;
@@ -660,8 +691,7 @@ export default function ModelList({
   }, [pageName, sort, baseModel, selectedModelTypes, selectedBaseModels]);
 
   // 修改排序的onChange
-  const handleSortChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
-    const newSort = e.target.value;
+  const handleSortChange = useCallback((newSort: string) => {
     setSort(newSort);
     // 使用新的值直接更新状态和发送请求
     setCurrentPage(1);
@@ -690,6 +720,12 @@ export default function ModelList({
   if (error) {
     return <div className="p-4 text-red-500">{error}</div>;
   }
+
+  // useEffect(() => {
+  //   postMessage({
+  //     type: 'reload'
+  //   })
+  // }, [models])
 
   return (
     <div className="p-4 pr-0 h-[calc(100vh-100px)] box-border flex flex-col overflow-hidden relative">
@@ -720,22 +756,30 @@ export default function ModelList({
           </div>
           <div className='flex items-center gap-2'>
             {/* <Button className='px-4 py-2 bg-[#6D28D9] text-white rounded hover:bg-[#6D28D9]/80'>{uploadButtonText}</Button> */}
-            <div className='bg-[#2A2A2A] px-4 rounded'>
-              <select
-                className="py-2 bg-[#2A2A2A] text-white outline-none"
+            <div className='bg-[#2A2A2A] py-[2px] rounded'>
+              <Select
                 value={sort}
-                onChange={handleSortChange}
+                onValueChange={(e) => handleSortChange(e)}
               >
-                <option value="Recently">最近</option>
-                <option value="Most Used">最多使用</option>
-                <option value="Most Forked">最多克隆</option>
-                {
-                  (pageName === 'official' || pageName === 'workflows') && (
-                    <option value="Most Downloaded">最多下载</option>
-                  )
-                }
-                <option value="Most Liked">最多点赞</option>
-              </select>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="排序" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Recently">最近</SelectItem>
+                  {
+                    (pageName !== 'official' && pageName !== 'workflows') && (
+                      <SelectItem value="Most Used">最多使用</SelectItem>
+                    )
+                  }
+                  <SelectItem value="Most Forked">最多克隆</SelectItem>
+                  {
+                    (pageName === 'official' || pageName === 'workflows') && (
+                      <SelectItem value="Most Downloaded">最多下载</SelectItem>
+                    )
+                  }
+                  <SelectItem value="Most Liked">最多点赞</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className='bg-[#2A2A2A] px-4 rounded'>
               <Popover>

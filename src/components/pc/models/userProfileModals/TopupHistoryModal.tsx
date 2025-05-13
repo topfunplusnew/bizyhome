@@ -8,7 +8,7 @@ import {
   TableHeader, 
   TableRow 
 } from '@/components/ui/table';
-import clientHttpApi from '@/lib/clientHttpApi';
+import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from "@/components/ui/use-toast"
 import { formatCoinAmount } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -92,7 +92,9 @@ const TopupHistoryModal: React.FC = () => {
       
       console.log('获取充值记录:', url);
       
-      const response = await clientHttpApi.get(url);
+      const response = await clientFetch(url, {
+        method: 'GET'
+      });
       console.log('充值记录响应:', response);
       
       if (response?.data) {
@@ -149,7 +151,9 @@ const TopupHistoryModal: React.FC = () => {
   const handleGetPaymentCode = async (orderNo: string) => {
     try {
       setPaymentLoading(true);
-      const response = await clientHttpApi.get(`/api/user/topup/status?order_no=${orderNo}`);
+      const response = await clientFetch(`/api/user/topup/status?order_no=${orderNo}`, {
+        method: 'GET'
+      });
       console.log('支付订单状态:', response);
       
       if (response?.data?.data?.url) {
@@ -204,7 +208,9 @@ const TopupHistoryModal: React.FC = () => {
     try {
       setCancelLoading(true);
       console.log('退单订单:', orderNo);
-      const result = await clientHttpApi.delete(`/api/user/topup/return?order_no=${orderNo}`);
+      const result = await clientFetch(`/api/user/topup/return?order_no=${orderNo}`, {
+        method: 'DELETE'
+      });
       toast({
         title: "退单成功",
         description: "订单已取消",

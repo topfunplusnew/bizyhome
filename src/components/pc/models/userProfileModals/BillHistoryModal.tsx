@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import clientHttpApi from '@/lib/clientHttpApi';
+import { clientFetch } from '@/utils/clientFetch';
 import { 
   Table, 
   TableBody, 
@@ -76,7 +76,10 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
       if (apiKey) {
         params.api_key = apiKey;
       }
-      const data = await clientHttpApi.get('/api/user/invoices/recent_cost', params);
+      const data = await clientFetch('/user/invoices/recent_cost', {
+        method: 'GET',
+        param: params
+      });
       console.log(data.data?.data?.prompt_results,'最近消费账单的数组');
 
       const fullDataList = data.data?.data?.prompt_results || [];
@@ -114,7 +117,10 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
       if (apiKey) {
         params.api_key = apiKey;
       }
-      const response = await clientHttpApi.get('/api/user/invoices/year_cost', params);
+      const response = await clientFetch('/user/invoices/year_cost', {
+        method: 'GET',
+        param: params
+      });
       console.log(response.data?.by_time_results,'年度账单数据');
       
       const yearData = response.data?.by_time_results || [];
@@ -148,7 +154,10 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
         params.api_key = apiKey;
       }
       
-      const response = await clientHttpApi.get('/api/user/invoices/month_cost', params);
+      const response = await clientFetch('/user/invoices/month_cost', {
+        method: 'GET',
+        param: params
+      });
       console.log('月度账单数据-----------', response.data?.by_time_results);
       
       const monthData = response.data?.by_time_results || [];
@@ -179,7 +188,10 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
       if (apiKey) {
         params.api_key = apiKey;
       }
-      const response = await clientHttpApi.get('/api/user/invoices/day_cost', params);
+      const response = await clientFetch('/user/invoices/day_cost', {
+        method: 'GET',
+        param: params
+      });
       console.log('日度账单数据:', response.data?.by_time_results);
       const dayData = response.data?.by_time_results || [];
   

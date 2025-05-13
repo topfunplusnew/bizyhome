@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
-import clientHttpApi from '@/lib/clientHttpApi';
+import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from "@/components/ui/use-toast"
 import { formatCoinAmount } from "@/lib/utils";
 import { IconChevronLeft, IconCalendarTime } from '@tabler/icons-react';
@@ -68,7 +68,7 @@ export default function WalletPage() {
       }
       
       // 获取钱包信息
-      const walletResponse = await clientHttpApi.get('/api/user/wallet');
+      const walletResponse = await clientFetch('/user/wallet');
       if (walletResponse.success && walletResponse.data) {
         setUserWallet(walletResponse.data.data);
       } else {
@@ -104,7 +104,10 @@ export default function WalletPage() {
       if (activeTab !== 'all') {
         params.coin_type = activeTab;
       }
-      const response = await clientHttpApi.get('/api/user/coins', params);
+      const response = await clientFetch('/user/coins', {
+        method: 'GET',
+        param: params
+      });
       if (response.success && response.data) {
         // 确保我们正确处理各种可能的数据结构
         let coins;

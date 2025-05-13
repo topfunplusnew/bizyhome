@@ -12,6 +12,8 @@ export async function DELETE(
     const body = await req.json();
     const modelVersionId = body.model_version_id;
     
+    apiClient.setApiKey(req.headers.get('Authorization') as string)
+    
     if (!modelVersionId || !Number.isInteger(Number(modelVersionId))) {
       return NextResponse.json(
         { code: 4040, message: 'Model not found', traceId },
@@ -68,6 +70,7 @@ export async function POST(
     const body = await req.json();
     const model_version_id = body.model_version_id;
 
+    apiClient.setApiKey(req.headers.get('Authorization') as string)
     // 验证 model_version_id 是否有效
     if (!model_version_id || !/^\d+$/.test(model_version_id.toString())) {
       return NextResponse.json(
@@ -79,28 +82,11 @@ export async function POST(
     // 2. 调用 API fork 模型版本
     const versionId = parseInt(model_version_id.toString(), 10);
     const response = await apiClient.forkModelVersion(versionId);
-
-    // 3. 处理 API 响应
-    if (response.error) {
-      console.error(`[TraceID:${traceId}] Fork 模型版本失败: ${response.error}`);
-      return NextResponse.json(
-        { code: 5001, message: response.error, traceId },
-        { status: 500 }
-      );
-    }
-
-    // 4. 返回成功响应
     return NextResponse.json(
-      { success: true, data: null, traceId },
-      {
-        status: 200,
-        headers: {
-          'X-Trace-ID': traceId,
-          'Cache-Control': 'no-store',
-          'X-Content-Type-Options': 'nosniff',
-        },
-      }
+      { success: true, data: response, traceId },
+      { status: 200 }
     );
+    
   } catch (error) {
     console.error(`[TraceID:${traceId}] Fork 模型版本异常: ${error}`);
     return NextResponse.json(

@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
-import clientHttpApi from '@/lib/clientHttpApi';
+import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from "@/components/ui/use-toast"
 import { formatCoinAmount } from "@/lib/utils";
 import { IconChevronLeft, IconCalendar, IconClock, IconChevronRight } from '@tabler/icons-react';
@@ -68,7 +68,9 @@ export default function BillHistoryPage() {
   const fetchRecentData = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await clientHttpApi.get('/api/user/invoices/recent_cost');
+      const response = await clientFetch('/user/invoices/recent_cost', {
+        method: 'GET'
+      });
       
       if (response?.data?.data?.prompt_results) {
         const fullDataList = response.data.data.prompt_results;
@@ -102,7 +104,10 @@ export default function BillHistoryPage() {
         year: selectedYear.toString()
       };
 
-      const response = await clientHttpApi.get('/api/user/invoices/year_cost', params);
+      const response = await clientFetch('/user/invoices/year_cost', {
+        method: 'GET',
+        param: params
+      });
       
       if (response?.data?.by_time_results) {
         setYearlyBillList(response.data.by_time_results);
@@ -131,7 +136,10 @@ export default function BillHistoryPage() {
       }
       
       const params = { month };
-      const response = await clientHttpApi.get('/api/user/invoices/month_cost', params);
+      const response = await clientFetch('/user/invoices/month_cost', {
+        method: 'GET',
+        param: params
+      });
       
       if (response?.data?.by_time_results) {
         setMonthlyBillList(response.data.by_time_results);
@@ -160,7 +168,10 @@ export default function BillHistoryPage() {
       }
       
       const params = { day };
-      const response = await clientHttpApi.get('/api/user/invoices/day_cost', params);
+      const response = await clientFetch('/user/invoices/day_cost', {
+        method: 'GET',
+        param: params
+      });
       
       if (response?.data?.by_time_results) {
         setDailyBillList(response.data?.by_time_results);

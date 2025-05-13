@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { toast } from '@/hooks/use-toast';
-import clientHttpApi from '@/lib/clientHttpApi';
+import { clientFetch } from '@/utils/clientFetch';
 
 export type PaymentStatus = 'not_pay' | 'pending' | 'paid' | 'success' | 'failed' | 'closed';
 
@@ -84,7 +84,7 @@ export function usePaymentStatus({
       checkCountRef.current += 1;
       console.log(`检查订单状态 [${orderNo}], 第${checkCountRef.current}次查询`);
       
-      const res = await clientHttpApi.get(`/api/user/topup/status?order_no=${orderNo}`);
+      const res = await clientFetch(`/api/user/topup/status?order_no=${orderNo}`);
       console.log('订单状态响应:', res.data.data.status);
       
       if (res.data.data) {
@@ -301,9 +301,12 @@ export function usePaymentStatus({
       cleanup();
       
       console.log('发送支付请求:', { product_id: productId, platform });
-      const res = await clientHttpApi.post('/api/user/topup/pay', {
-        product_id: productId,
-        platform
+      const res = await clientFetch('/user/topup/pay', {
+        method: 'POST',
+        body: {
+          product_id: productId,
+          platform
+        }
       });
       
       console.log('支付API响应:', res.data);

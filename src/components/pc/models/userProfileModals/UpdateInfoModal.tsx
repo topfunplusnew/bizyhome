@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast"
-import clientHttpApi from "@/lib/clientHttpApi";
+import { clientFetch } from '@/utils/clientFetch';
 // import Image from "next/image";
 import SelectAvatarModal from "./SelectAvatarModal";
 import { eventManager } from "@/lib/eventManager";
@@ -48,10 +48,12 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
 
     setLoading(true);
     try {
-      const response = await clientHttpApi.put('/api/user/metadata', {
-        name,
-        introduction,
-        avatar
+      const response = await clientFetch('/user/metadata', {
+        method: 'PUT',
+        body: {
+          nickname: name,
+          avatar: avatar
+        }
       });
 
       if (response.success) {

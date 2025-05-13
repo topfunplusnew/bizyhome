@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
-import clientHttpApi from '@/lib/clientHttpApi';
+import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from "@/components/ui/use-toast"
 import { formatCoinAmount } from "@/lib/utils";
 import { IconChevronLeft, IconCopy, IconCamera, IconWallet, IconHistory, IconFileInvoice, IconKey, IconEdit } from '@tabler/icons-react';
@@ -71,7 +71,9 @@ export default function UserPage() {
       }
       
       // 获取用户元数据
-      const metadataResponse = await clientHttpApi.get('/api/user/metadata');
+      const metadataResponse = await clientFetch('/user/metadata', {
+        method: 'GET'
+      });
       if (metadataResponse.success && metadataResponse.data) {
         setUserMetadata(metadataResponse.data.data);
       } else {
@@ -79,7 +81,9 @@ export default function UserPage() {
       }
       
       // 获取钱包信息
-      const walletResponse = await clientHttpApi.get('/api/user/wallet');
+      const walletResponse = await clientFetch('/user/wallet', {
+        method: 'GET'
+      });
       if (walletResponse.success && walletResponse.data) {
         setUserWallet(walletResponse.data.data);
       } else {
@@ -120,10 +124,13 @@ export default function UserPage() {
 
     setUpdating(true);
     try {
-      const response = await clientHttpApi.put('/api/user/metadata', {
-        name: editName,
-        introduction: editIntroduction,
-        avatar: editAvatar
+      const response = await clientFetch('/user/metadata', {
+        method: 'PUT',
+        body: {
+          name: editName,
+          introduction: editIntroduction,
+          avatar: editAvatar
+        }
       });
       if (response.success) {
         toast({

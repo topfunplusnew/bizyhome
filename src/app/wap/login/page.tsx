@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie'
-import { encrypt } from '@/lib/encrypt';
+import { encrypt } from '@/utils/encrypt';
 import { useToast } from "@/components/ui/use-toast"
 // import iconDiscord from '@/assets/images/btn-icon-discord.svg'
 // import iconGithub from '@/assets/images/btn-icon-github.svg'
@@ -172,7 +172,7 @@ export default function LoginPage() {
             onClick={handleSiliconflowLogin}
           >
             <Image src={iconSiliconflow} alt="SiliconCloud" width={20} height={20} className="mr-2" />
-            SiliconCloud 登录
+            硅基流动登录
           </Button>
           
           {/* <Button 

@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { DialogFooter, Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useToast } from "@/components/ui/use-toast";
-import clientHttpApi from '@/lib/clientHttpApi';
+import { clientFetch } from '@/utils/clientFetch';
 
 interface ApiKey {
   id: string;
@@ -108,9 +108,12 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
     console.log('重新获取了');
     
     setIsLoading(true);
-    const response = await clientHttpApi.get('/api/user/api_key', {
-      current: currentPage,
-      page_size: pageSize
+    const response = await clientFetch('/user/api_key', {
+      method: 'GET',
+      param: {
+        current: currentPage,
+        page_size: pageSize
+      }
     });
     console.log(response.data.data.list,'获取API密钥列表');
     console.log('API密钥示例:', response.data.data.list?.[0]);
@@ -142,8 +145,11 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
     if (isCreating) return;
     
     setIsCreating(true);
-    const response = await clientHttpApi.post('/api/user/api_key', {
-      description: description || '未命名'
+    const response = await clientFetch('/user/api_key', {
+      method: 'POST',
+      body: {
+        description: description || '未命名'
+      }
     }).catch(() => ({
       success: false,
       error: { message: '网络错误，请稍后重试' }
@@ -195,7 +201,9 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
     if (isDeleting || !deleteConfirmDialog.id) return;
     
     setIsDeleting(true);
-    const response = await clientHttpApi.delete(`/api/user/api_key/${deleteConfirmDialog.id}`).catch(() => ({
+    const response = await clientFetch(`/api/user/api_key/${deleteConfirmDialog.id}`, {
+      method: 'DELETE'
+    }).catch(() => ({
       success: false,
       error: { message: '网络错误，请稍后重试' }
     }));

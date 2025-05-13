@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
 // import { Dialog } from "@/components/ui/dialog";
-import clientHttpApi from '@/lib/clientHttpApi';
+import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from "@/components/ui/use-toast"
 
 interface WalletModalProps {
@@ -59,7 +59,10 @@ const WalletModal: React.FC<WalletModalProps> = ({ expiringGoldAmount = 0, expir
             }
             
             console.log('请求BZ币数据，参数:', params);
-            const response = await clientHttpApi.get('/api/user/coins', params);
+            const response = await clientFetch('/user/coins', {
+              method: 'GET',
+              param: params
+            });
             console.log('BZ币数据API响应:', response);
             
             if (response.success && response.data) {

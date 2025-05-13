@@ -105,6 +105,7 @@ export default function ModelList({
   const baseModelsLoadedRef = useRef(false);
   const lastLoadedPageRef = useRef<number>(initialPage);
   const [isFocused, setIsFocused] = useState(false);
+  const [dictData, setDictData] = useState<any>({});
 
   // 关闭所有弹窗的函数
   const closeAllPopovers = useCallback(() => {
@@ -443,6 +444,9 @@ export default function ModelList({
     // 执行初始化
     initializeModelList();
 
+    // 获取字典数据
+    getDictData();
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   
@@ -547,15 +551,21 @@ export default function ModelList({
     // 不自动关闭筛选Popover，因为用户可能需要选择多个选项
   }, [selectedModelTypes, selectedBaseModels, sort, keyword]);
 
-  const tagname = (tagId: string) => {
+  // 获取字典数据
+  const getDictData = async () => {
     try {
-      const dictData = JSON.parse(sessionStorage.getItem('dictData') || '{}');
-      const tag = dictData.tags?.find((tag: any) => tag.id === tagId);
-      console.log('tag', tag)
-      return tag?.label || tagId;
-    } catch {
-      return tagId;
+      const result = await clientFetch('/dict');
+      if (result?.data?.data) {
+        setDictData(result.data.data);
+      }
+    } catch (error) {
+      console.error('获取字典数据失败:', error);
     }
+  };
+
+  const tagname = (tagId: string) => {
+    const tag = dictData.tags?.find((tag: any) => tag.id === tagId);
+    return tag?.label || tagId;
   }
 
   // 修改搜索框的onChange

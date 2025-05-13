@@ -1,6 +1,9 @@
 import Cookies from 'js-cookie';
 // import { toast } from "@/hooks/use-toast" 
 
+const witeList = [
+  '/user/metadata'
+]
 // 获取host的函数
 const getHost = () => {
   return `${window.location.origin}/api`;
@@ -44,12 +47,18 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
   const data = await response.json();
   if (data && data.data && data.data.code == '401') {
     sessionStorage.setItem('previousPage', window.location.href)
+    if (witeList.includes(url)) {
+      return
+    }
     setTimeout(() => {
       window.location.href = '/login';
     }, 100)
   }
   if (data && data.data && data.data.error && data.data.error.code == '401') {
     sessionStorage.setItem('previousPage', window.location.href)
+    if (witeList.includes(url)) {
+      return
+    }
     setTimeout(() => {
       window.location.href = '/login';
     }, 100)

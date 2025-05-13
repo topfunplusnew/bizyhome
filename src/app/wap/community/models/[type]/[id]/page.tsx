@@ -134,6 +134,7 @@ export default function ModelDetailPage({ params }: PageProps) {
     const [showAllTags, setShowAllTags] = useState(false);
     const [showAllVersions, setShowAllVersions] = useState(false);
     const [visibleVersions, setVisibleVersions] = useState<ModelVersion[]>([]);
+    const [dictData, setDictData] = useState<any>({});
 
     const router = useRouter();
 
@@ -186,8 +187,21 @@ export default function ModelDetailPage({ params }: PageProps) {
         setLoading(false);
     }, [id, type, showErrorToast]);
 
+    // 获取字典数据
+    const getDictData = async () => {
+        try {
+            const result = await clientFetch('/dict');
+            if (result?.data?.data) {
+                setDictData(result.data.data);
+            }
+        } catch (error) {
+            console.error('获取字典数据失败:', error);
+        }
+    };
+
     useEffect(() => {
         fetchModelDetail();
+        getDictData(); // 获取字典数据
     }, [fetchModelDetail]);
 
     const handleTabChange = (versionId: string) => {
@@ -339,13 +353,8 @@ export default function ModelDetailPage({ params }: PageProps) {
     };
 
     const tagname = (tagId: string) => {
-        try {
-            const dictData = JSON.parse(sessionStorage.getItem('dictData') || '{}');
-            const tag = dictData.tags?.find((tag: any) => tag.id === tagId);
-            return tag?.label || tagId;
-        } catch {
-            return tagId;
-        }
+        const tag = dictData.tags?.find((tag: any) => tag.id === tagId);
+        return tag?.label || tagId;
     }
 
     const handleShowAllVersions = () => {
@@ -421,8 +430,18 @@ export default function ModelDetailPage({ params }: PageProps) {
         
     };
 
-    if (loading) return <div className="p-4">加载中...</div>;
-    if (!model) return <div className="p-4 text-red-500">模型不存在</div>;
+    if (loading) return <div className="w-full h-full flex items-center justify-center flex-col">
+        <span className='text-white w-full text-center mt-48'>加载中...</span>
+    </div>;
+    if (!model) return <div className="w-full h-full flex items-center justify-center flex-col">
+        <span className='text-white w-full text-center mt-48'>模型不存在</span>
+        <Button 
+            variant="outline" 
+            onClick={() => router.push('/community')}
+            className='mt-4 text-white'>
+            返回列表
+        </Button>
+    </div>;
 
     return (
         <>

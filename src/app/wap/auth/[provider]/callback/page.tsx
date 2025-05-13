@@ -2,7 +2,7 @@
 import { useEffect } from 'react'
 import { useRouter, useSearchParams, useParams } from 'next/navigation'
 import Cookies from 'js-cookie'
-import { encrypt } from '@/lib/encrypt'
+import { encrypt } from '@/utils/encrypt'
 import { useToast } from "@/components/ui/use-toast"
 
 export default function OAuthCallbackPage() {

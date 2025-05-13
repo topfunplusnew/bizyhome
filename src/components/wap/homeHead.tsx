@@ -7,7 +7,6 @@ import Cookies from 'js-cookie';
 import { usePathname } from 'next/navigation';
 import { IconMenu2 } from '@tabler/icons-react';
 // import avatar from '@/assets/images/avatar.svg';
-import clientHttpApi from '@/lib/clientHttpApi';
 import { clientFetch } from '@/utils/clientFetch';
 // import { encrypt } from '@/lib/encrypt';
 
@@ -26,7 +25,7 @@ export default function HomeHead() {
   
   const getAvatarPic = async () => {
     const metadataResponse = await clientFetch('/user/metadata');
-    if (metadataResponse.data && metadataResponse.data.data && metadataResponse.data.data.avatar) {
+    if (metadataResponse && metadataResponse.data && metadataResponse.data.data && metadataResponse.data.data.avatar) {
       setAvatarPic(metadataResponse.data.data.avatar)
     }
   }
@@ -39,22 +38,7 @@ export default function HomeHead() {
     getAvatarPic()
   }, [pathname]);
 
-  useEffect(() => {
-    // 获取字典数据并存入sessionStorage
-    const getDictData = async () => {
-      // 检查sessionStorage中是否已有字典数据
-      const cachedDict = sessionStorage.getItem('dictData');
-      if (!cachedDict) {
-        // 如果没有缓存数据，则请求接口
-        const dictData = await clientFetch('/dict');
-        if (dictData.data && dictData.data.data) {
-          sessionStorage.setItem('dictData', JSON.stringify(dictData.data.data));
-        }
-      }
-    };
 
-    getDictData();
-  }, []);
   
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -125,7 +109,7 @@ export default function HomeHead() {
             {isAuthenticated && (
               <li className="px-4 py-2 cursor-pointer hover:bg-gray-700" onClick={() => {
                 // 调用登出API
-                clientHttpApi.get('/api/user/logout')
+                clientFetch('/user/logout')
                 
                 // 删除客户端cookie
                 Cookies.remove('auth_token', { path: '/' });

@@ -1,7 +1,7 @@
 'use client';
 import Cookies from 'js-cookie';
 import { useState } from 'react';
-import clientHttpApi from '@/lib/clientHttpApi';
+import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from "@/components/ui/use-toast"
 // import { formatCoinAmount } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
@@ -68,8 +68,8 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
     setLoading(true);
     try {
       // 获取用户元数据
-      const metadataResponse = await clientHttpApi.get('/api/user/metadata');
-      
+      const metadataResponse = await clientFetch('/user/metadata');
+      console.log('metadataResponse', metadataResponse);
       if (metadataResponse.success && metadataResponse.data) {
         // 从响应中提取真实数据，注意是data.data
         setUserMetadata(metadataResponse.data.data);
@@ -78,7 +78,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
       }
       
       // 获取钱包信息
-      const walletResponse = await clientHttpApi.get('/api/user/wallet');
+      const walletResponse = await clientFetch('/user/wallet');
       if (walletResponse.success && walletResponse.data) {
         // 从响应中提取真实数据，注意是data.data
         setUserWallet(walletResponse.data.data);
@@ -112,7 +112,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
   };
 
   const logout = async () => {
-      await clientHttpApi.post('/api/user/logout');
+      await clientFetch('/user/logout', { method: 'POST' });
       Cookies.remove('auth_token');
       setAuthenticated(false);
       toast({

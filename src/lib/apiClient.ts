@@ -40,7 +40,14 @@ class APIClient {
 
   // 检查是否在白名单中的辅助方法
   private isInWhiteList(url: string): boolean {
-    return this.whiteList.some(path => url.includes(path));
+    return this.whiteList.some(pattern => {
+      // 将模式中的 {id} 等占位符转换为正则表达式
+      const regexPattern = pattern.replace(/{[^/]+}/g, '[^/]+');
+      const regex = new RegExp(regexPattern);
+      
+      const isMatch = regex.test(url) || url.includes(pattern);
+      return isMatch;
+    });
   }
 
   // 获取认证头
@@ -52,24 +59,26 @@ class APIClient {
         'x-Header-From': 'website',
       };
 
-      // 如果在白名单中，直接返回基础headers
-      if (this.isInWhiteList(url)) {
+      // 先获取token
+      const decryptedToken = this.ClientApiKey ? decrypt(this.ClientApiKey) : '';
+      
+      // 有token则正常授权
+      if (decryptedToken) {
+        headers.authorization = `Bearer ${decryptedToken as string}`;
+        if (BIZYAIR_PRODUCTION_TEST) {
+          headers["x-bizyair-production-test"] = BIZYAIR_PRODUCTION_TEST;
+        }
         return { headers };
       }
-
-      // 不在白名单中才验证token
-      const decryptedToken = this.ClientApiKey ? decrypt(this.ClientApiKey) : '';
-      if (!decryptedToken) {
-        return { error: new ErrorNoSmg(401, "UNAUTHORIZED", null, "无效token") };
+      
+      // 没有token则判断是否在白名单中
+      if (this.isInWhiteList(url)) {
+        return { headers }; // 在白名单中直接返回基础headers
       }
       
-      headers.authorization = `Bearer ${decryptedToken as string}`;
-      // headers.authorization = `Bearer sk-mhovixvsjqanincuvwvjqmijqbuhnftnwyqxpyfcntxcqwsq`;
-      if (BIZYAIR_PRODUCTION_TEST) {
-        headers["x-bizyair-production-test"] = BIZYAIR_PRODUCTION_TEST;
-      }
-
-      return { headers };
+      // 没有token且不在白名单，返回401错误
+      return { error: new ErrorNoSmg(401, "UNAUTHORIZED", null, "无效token") };
+      
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Invalid API key";
       return { error: new ErrorNoSmg(401, "UNAUTHORIZED", null, errorMessage) };

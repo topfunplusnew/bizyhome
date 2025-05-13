@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { NextRequest } from 'next/server'
 import { apiClient } from '@/lib/apiClient';
-import { encrypt } from '@/lib/encrypt'
+import { encrypt } from '@/utils/encrypt'
 
 export async function GET(request: NextRequest, context: any) {
   const url = new URL(request.url)
@@ -74,7 +74,7 @@ export async function GET(request: NextRequest, context: any) {
           htmlContent: text.substring(0, 500) + '...' // 只返回HTML的前500个字符作为示例
         }
       }
-      
+
       const secretKey = responseData.data.secret_key;
       const encryptedSecretKey = encrypt(secretKey);
       apiClient.setApiKey(encryptedSecretKey);
