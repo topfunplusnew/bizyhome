@@ -16,8 +16,6 @@ export async function POST(
         { status: 400 }
       )
     }
-
-
     // 校验点赞类型
     const { likeType = 'model_version' } = body
     if (likeType !== 'model_version') {
@@ -29,27 +27,15 @@ export async function POST(
     console.log('modelVersionId', modelVersionId)
 
     // 2. 调用服务端API
-    const {data, error} = await apiClient.toggleUserLike(
+    const data = await apiClient.toggleUserLike(
       likeType,
       modelVersionId
     )
-    console.log('data', data)
-    console.log('error', error)
-    // 3. 处理业务错误
-    if (error) {
-      return NextResponse.json(
-        { 
-          code:  5001,
-          message: '点赞操作失败'
-        },
-        { status:  500 }
-      )
-    }
-
+    
     // 4. 返回标准成功响应
     return NextResponse.json({
       success: true,
-      data: data || { liked: true } // 根据实际接口返回调整
+      data
     })
 
   } catch (error) {

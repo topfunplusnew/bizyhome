@@ -45,7 +45,8 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
     }
   }
   const data = await response.json();
-  if (data && data.data && data.data.code == '401') {
+  
+  const toLogin = () => {
     sessionStorage.setItem('previousPage', window.location.href)
     if (witeList.includes(url)) {
       return
@@ -54,14 +55,15 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
       window.location.href = '/login';
     }, 100)
   }
+
+  if (data && data.code == '401') {
+    toLogin()
+  }
+  if (data && data.data && data.data.code == '401') {
+    toLogin()
+  }
   if (data && data.data && data.data.error && data.data.error.code == '401') {
-    sessionStorage.setItem('previousPage', window.location.href)
-    if (witeList.includes(url)) {
-      return
-    }
-    setTimeout(() => {
-      window.location.href = '/login';
-    }, 100)
+    toLogin()
   }
   return data;
 }

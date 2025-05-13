@@ -262,3 +262,7 @@
 .markdown-content th {
   background-color: #2e2e2e;
 }
+
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
+}

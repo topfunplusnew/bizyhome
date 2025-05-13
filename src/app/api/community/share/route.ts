@@ -25,7 +25,7 @@ function OKResponse(data: any) {
 export async function POST(request: Request) {
     try {
         const jsonData = await request.json()
-
+        apiClient.setApiKey(request.headers.get('Authorization') as string)
         // 检查 biz_id
         if (!('biz_id' in jsonData)) {
             return ErrResponse(ERRNO.INVALID_SHARE_BIZ_ID)
@@ -47,15 +47,7 @@ export async function POST(request: Request) {
 
         // 调用API创建分享
         const response = await apiClient.createShare(jsonData)
-        
-        if (!response.success) {
-            return NextResponse.json(
-                { success: false, error: response.error },
-                { status: 400 }
-            )
-        }
-
-        return OKResponse(response.data)
+        return OKResponse(response)
     } catch (error) {
         console.error('Create share error:', error)
         return NextResponse.json(

@@ -134,7 +134,7 @@ export default function ApiKeyPage() {
     if (isDeleting || !deleteConfirmDialog.id) return;
     
     setIsDeleting(true);
-    const response = await clientFetch(`/api/user/api_key/${deleteConfirmDialog.id}`, {
+    const response = await clientFetch(`/user/api_key/${deleteConfirmDialog.id}`, {
       method: 'DELETE'
     }).catch(() => ({
       success: false,

@@ -84,7 +84,7 @@ export function usePaymentStatus({
       checkCountRef.current += 1;
       console.log(`检查订单状态 [${orderNo}], 第${checkCountRef.current}次查询`);
       
-      const res = await clientFetch(`/api/user/topup/status?order_no=${orderNo}`);
+      const res = await clientFetch(`/user/topup/status?order_no=${orderNo}`);
       console.log('订单状态响应:', res.data.data.status);
       
       if (res.data.data) {

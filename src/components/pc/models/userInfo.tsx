@@ -72,7 +72,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
       console.log('metadataResponse', metadataResponse);
       if (metadataResponse.success && metadataResponse.data) {
         // 从响应中提取真实数据，注意是data.data
-        setUserMetadata(metadataResponse.data.data);
+        setUserMetadata(metadataResponse.data.data.data);
       } else {
         console.error('用户元数据请求失败:', metadataResponse.error);
       }

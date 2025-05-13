@@ -82,7 +82,7 @@ export default function TopupHistoryPage() {
         return;
       }
       
-      let url = `/api/user/topup/orders?current=${currentPage}&page_size=${pageSize}`;
+      let url = `/user/topup/orders?current=${currentPage}&page_size=${pageSize}`;
       if (statusFilter) {
         url += `&status=${statusFilter}`;
       }
@@ -153,7 +153,7 @@ export default function TopupHistoryPage() {
       
       if (order.status === 'not_pay') {
         setLoading(true);
-        const response = await clientFetch(`/api/user/topup/status?order_no=${order.order_no}`, {
+        const response = await clientFetch(`/user/topup/status?order_no=${order.order_no}`, {
           method: 'GET'
         });
         
@@ -195,7 +195,7 @@ export default function TopupHistoryPage() {
   // 处理退单按钮点击
   const handleCancelOrder = async (orderNo: string) => {
     try {
-      await clientFetch(`/api/user/topup/return?order_no=${orderNo}`, {
+      await clientFetch(`/user/topup/return?order_no=${orderNo}`, {
         method: 'DELETE'
       });
       toast({

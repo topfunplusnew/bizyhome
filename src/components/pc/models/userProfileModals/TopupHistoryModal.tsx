@@ -85,7 +85,7 @@ const TopupHistoryModal: React.FC = () => {
       setLoading(true);
       setError(null);
       
-      let url = `/api/user/topup/orders?current=${currentPage}&page_size=${pageSize}`;
+      let url = `/user/topup/orders?current=${currentPage}&page_size=${pageSize}`;
       if (statusFilter) {
         url += `&status=${statusFilter}`;
       }
@@ -151,7 +151,7 @@ const TopupHistoryModal: React.FC = () => {
   const handleGetPaymentCode = async (orderNo: string) => {
     try {
       setPaymentLoading(true);
-      const response = await clientFetch(`/api/user/topup/status?order_no=${orderNo}`, {
+      const response = await clientFetch(`/user/topup/status?order_no=${orderNo}`, {
         method: 'GET'
       });
       console.log('支付订单状态:', response);
@@ -208,7 +208,7 @@ const TopupHistoryModal: React.FC = () => {
     try {
       setCancelLoading(true);
       console.log('退单订单:', orderNo);
-      const result = await clientFetch(`/api/user/topup/return?order_no=${orderNo}`, {
+      const result = await clientFetch(`/user/topup/return?order_no=${orderNo}`, {
         method: 'DELETE'
       });
       toast({

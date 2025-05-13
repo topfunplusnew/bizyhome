@@ -14,7 +14,7 @@ export async function GET(
 ) {
   const params = await context.params;
   const modelVersionId = parseInt(params.modelId);
-  
+  apiClient.setApiKey(request.headers.get('Authorization') as string)
   // 检查model_version_id是否合法
   if (!modelVersionId || modelVersionId <= 0) {
     return NextResponse.json({
@@ -32,21 +32,8 @@ export async function GET(
   }
 
   // 获取下载URL
-  const { data: urlData, error } = await apiClient.getDownloadUrl(sign, modelVersionId);
-  // console.log(urlData, error);
-  if (error || !urlData || !urlData.data || !urlData.data.url) {
-    return NextResponse.json({
-      code: 500,
-      message: "获取下载URL失败",
-      error
-    }, { status: 500 });
-  }
-
-  // 直接返回下载URL，而不是获取并解析内容
-  return NextResponse.json({ 
-    code: 0, 
-    data: {
-      url: urlData.data.url
-    }
-  });
+  const data = await apiClient.getDownloadUrl(sign, modelVersionId);
+  
+  
+  return NextResponse.json(data);
 }

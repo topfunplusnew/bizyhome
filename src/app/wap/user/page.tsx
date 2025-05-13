@@ -75,7 +75,7 @@ export default function UserPage() {
         method: 'GET'
       });
       if (metadataResponse.success && metadataResponse.data) {
-        setUserMetadata(metadataResponse.data.data);
+        setUserMetadata(metadataResponse.data.data.data);
       } else {
         console.error('用户元数据请求失败:', metadataResponse.error);
       }
