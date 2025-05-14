@@ -8,6 +8,7 @@ import CustomImage from '@/components/pc/models/customImage'
 import { debounce } from '@/utils/utils';
 import VTooltip from '@/components/pc/models/vTooltip';
 import Sidebar from '@/components/wap/Sidebar';
+import { formatCoinAmount } from '@/lib/utils';
 import {
   Popover,
   PopoverContent,
@@ -22,6 +23,7 @@ import iconLikedCount from '@/assets/images/icon-liked-count.svg'
 
 import modelFilter from '@/assets/images/model-filter.svg'
 import sortFilter from '@/assets/images/sort-filter.svg'
+import downloadIcon from '@/assets/images/icon-model-download.svg';
 
 import { Model, PageCacheData, PageState } from '../types';
 
@@ -806,17 +808,25 @@ export default function ModelList({
                       </h3>
                     </VTooltip>
                     <div className="flex gap-3 text-sm text-gray-400">
-                      <span className='flex items-center gap-2'>
-                        <Image src={iconUsedCount} alt='used' width={16} height={16} />
-                        {model.counter?.used_count || 0}
-                      </span>
+                    {
+                        model.type === 'Workflow' ?
+                        <span className='flex items-center gap-2'>
+                          <Image src={downloadIcon} alt='used' width={16} height={16} />
+                          {formatCoinAmount(model.counter?.downloaded_count || 0)}
+                        </span>
+                        :
+                        <span className='flex items-center gap-2'>
+                          <Image src={iconUsedCount} alt='used' width={16} height={16} />
+                          {formatCoinAmount(model.counter?.used_count || 0)}
+                        </span>
+                      }
                       <span className='flex items-center gap-2'>
                         <Image src={iconForkedCount} alt='forked' width={16} height={16} />
-                        {model.counter?.forked_count || 0}
+                        {formatCoinAmount(model.counter?.forked_count || 0)}
                       </span>
                       <span className='flex items-center gap-2'>
                         <Image src={iconLikedCount} alt='liked' width={16} height={16} />
-                        {model.counter?.liked_count || 0}
+                        {formatCoinAmount(model.counter?.liked_count || 0)}
                       </span>
                     </div>
                   </div>

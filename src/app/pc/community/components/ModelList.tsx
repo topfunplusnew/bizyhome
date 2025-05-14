@@ -31,6 +31,7 @@ import iconamoonSearchLight from '@/assets/images/iconamoon--search-light.svg'
 import iconUsedCount from '@/assets/images/icon-used-count.svg'
 import iconForkedCount from '@/assets/images/icon-forked-count.svg'
 import iconLikedCount from '@/assets/images/icon-liked-count.svg'
+import downloadIcon from '@/assets/images/icon-model-download.svg';
 
 import { Model, PageCacheData, PageState } from '../types';
 
@@ -909,10 +910,18 @@ export default function ModelList({
                       </Tooltip>
                     </TooltipProvider>
                     <div className="flex gap-3 text-sm text-gray-400">
-                      <span className='flex items-center gap-2'>
-                        <Image src={iconUsedCount} alt='used' width={16} height={16} />
-                        {formatCoinAmount(model.counter?.used_count || 0)}
-                      </span>
+                      {
+                        model.type === 'Workflow' ?
+                        <span className='flex items-center gap-2'>
+                          <Image src={downloadIcon} alt='used' width={16} height={16} />
+                          {formatCoinAmount(model.counter?.downloaded_count || 0)}
+                        </span>
+                        :
+                        <span className='flex items-center gap-2'>
+                          <Image src={iconUsedCount} alt='used' width={16} height={16} />
+                          {formatCoinAmount(model.counter?.used_count || 0)}
+                        </span>
+                      }
                       <span className='flex items-center gap-2'>
                         <Image src={iconForkedCount} alt='forked' width={16} height={16} />
                         {formatCoinAmount(model.counter?.forked_count || 0)}

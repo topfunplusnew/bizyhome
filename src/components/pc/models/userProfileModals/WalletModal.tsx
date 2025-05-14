@@ -254,7 +254,7 @@ const WalletModal: React.FC<WalletModalProps> = ({ expiringGoldAmount = 0, expir
             </div>
 
             {/* 表格内容 */}
-            <div className="min-h-[200px] overflow-hidden px-4">
+            <div className="min-h-[200px] max-h-[30vh] overflow-y-auto px-4 scrollbar-custom">
                 {loading && (
                     <div key="loading-state" className="flex items-center justify-center h-[150px]">
                         <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-violet-600"></div>

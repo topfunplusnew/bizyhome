@@ -49,7 +49,7 @@ const TableRow = ({ label, children }: { label: string; children: React.ReactNod
 // 标签组件
 const Tag = ({ onClick, children, active = false }: { onClick: () => void; children: React.ReactNode; active?: boolean }) => (
     <div
-        className={`px-2 py-0.5 text-xs rounded cursor-pointer hover:scale-105 transition-colors text-[#F9FAFB] ${active ? 'bg-[#6D28D9] hover:bg-[#5B21B6]' : 'bg-[rgba(105,109,118,0.8)] hover:bg-[#6D28D9]'
+        className={`px-2 py-0.5 text-xs rounded cursor-pointer hover:scale-105 transition-colors text-[#F9FAFB] ${active ? 'bg-[#c60003] hover:bg-[#c60003]' : 'bg-[#c60003] hover:bg-[#c60003]'
             }`}
         onClick={onClick}
     >
