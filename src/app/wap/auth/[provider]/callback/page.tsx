@@ -47,7 +47,7 @@ export default function OAuthCallbackPage() {
             console.log('认证成功:', data)
 
             // 获取secretKey
-            const secretKey = data.data.data[0] ? data.data.data[0].secretKey : data.data.data.secret_key
+            const secretKey = (data.data && data.data.data && data.data.data[0]) ? data.data.data[0].secretKey : data.data.data.secret_key
             console.log('secretKey', secretKey)
             if (!secretKey) {
                 showErrorAndRedirect('未获取到认证信息')
