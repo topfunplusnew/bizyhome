@@ -11,6 +11,7 @@ import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import { useToast } from "@/components/ui/use-toast";
 import VTooltip from '@/components/pc/models/vTooltip';
+import { vConfirm } from '@/components/vConfirm';
 
 // 导入SVG图标
 import playIcon from '@/assets/images/icon-model-play.svg';
@@ -22,6 +23,7 @@ import reviewState1 from '@/assets/images/review_state1.svg';
 import reviewState2 from '@/assets/images/review_state2.svg';
 import backIcon from '@/assets/images/arrow-back-ios-rounded.svg';
 import riShareLine from '@/assets/images/ri--share-line.svg'
+import symbolsDelete from '@/assets/images/material-symbols--delete-outline-rounded.svg'
 import { Button } from '@/components/ui/button';
 
 // 复用的统计项组件
@@ -430,6 +432,29 @@ export default function ModelDetailPage({ params }: PageProps) {
         
     };
 
+    const delModel = async () => {
+        const res = await vConfirm('确定要删除该模型吗？', {
+            confirmText: '删除',
+            cancelText: '再想想'
+        })
+        if (!res) {
+            return
+        }
+        
+        const resData = await clientFetch(`/community/models/${id}`, {
+            method: 'DELETE'
+        })
+        if (resData.data.code == '409') {
+            showErrorToast(resData.data.message)
+            return
+        }
+        showSuccessToast('删除成功')
+        
+        setTimeout(() => {
+            router.push('/community?path=my')
+        }, 1000)
+    }
+
     if (loading) return <div className="w-full h-full flex items-center justify-center flex-col">
         <span className='text-white w-full text-center mt-48'>加载中...</span>
     </div>;
@@ -525,20 +550,36 @@ export default function ModelDetailPage({ params }: PageProps) {
                                         )}
                                     </div>
                                     <div className='flex gap-4 pl-8'>
-                                        <VTooltip content="分享">
-                                            <div 
-                                                onClick={() => handleShare()}
-                                                className='cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700'>
-                                                <Image src={riShareLine} alt='分享' width={20} height={20} />
-                                            </div>
-                                        </VTooltip>
-                                        <VTooltip content="点赞">
-                                            <div 
-                                                onClick={() => handleLike()}
-                                                className={`cursor-pointer px-4 py-1.5 rounded ${currentVersion?.liked ? 'bg-[#7C3AED] hover:bg-[#7C3AED]/80' : 'bg-slate-800 hover:bg-slate-700'}`}>
-                                                <Image src={likeIcon} alt='点赞' width={20} height={20} />
-                                            </div>
-                                        </VTooltip>
+                                        {
+                                            type !== 'my' ? (
+                                                <>
+                                                    <VTooltip content="分享">
+                                                        <div 
+                                                            onClick={() => handleShare()}
+                                                            className='cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700'>
+                                                            <Image src={riShareLine} alt='分享' width={20} height={20} />
+                                                        </div>
+                                                    </VTooltip>
+                                                    <VTooltip content="点赞">
+                                                        <div 
+                                                            onClick={() => handleLike()}
+                                                            className={`cursor-pointer px-4 py-1.5 rounded ${currentVersion?.liked ? 'bg-[#7C3AED] hover:bg-[#7C3AED]/80' : 'bg-slate-800 hover:bg-slate-700'}`}>
+                                                            <Image src={likeIcon} alt='点赞' width={20} height={20} />
+                                                        </div>
+                                                    </VTooltip>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <VTooltip content="删除">
+                                                        <div
+                                                            onClick={() => delModel()}
+                                                            className='cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700'>
+                                                            <Image src={symbolsDelete} alt='删除' width={20} height={20} />
+                                                        </div>
+                                                    </VTooltip>
+                                                </>
+                                            )
+                                        }
                                     </div>
                                 </div>
                                 
@@ -589,27 +630,28 @@ export default function ModelDetailPage({ params }: PageProps) {
                                     </div>
 
                                     {/* 操作按钮 */}
-                                    <div className="flex gap-2">
-                                        <Button
-                                            className={`flex-1 text-white rounded-full ${currentVersion.forked ? 'bg-[#6D28D9] hover:bg-[#6D28D9]/80' : 'bg-slate-800 hover:bg-slate-800/60'
-                                                }`}
-                                            onClick={handleFork}
-                                        >
-                                            <Image src={starIcon} alt="Fork Icon" width={20} height={20} className="mr-1" />
-                                            {currentVersion.forked ? '取消克隆' : '克隆'}
-                                        </Button>
-                                        {model.type === 'Workflow' && (
-                                        <Button
-                                            className="flex-1 text-white rounded-full bg-slate-800 hover:bg-slate-800/60"
-                                            onClick={handleDownload}
-                                            disabled={downloading}
-                                        >
-                                            <Image src={downloadIcon} alt="Download Icon" width={20} height={20} className="mr-1" />
-                                            {downloading ? '下载中...' : `下载(${formatSize(currentVersion.file_size)})`}
-                                        </Button>
-                                        )}
-                                    </div>
-
+                                    {
+                                        type !== 'my' && <div className="flex gap-2">
+                                            <Button
+                                                className={`flex-1 text-white rounded-full ${currentVersion.forked ? 'bg-[#6D28D9] hover:bg-[#6D28D9]/80' : 'bg-slate-800 hover:bg-slate-800/60'
+                                                    }`}
+                                                onClick={handleFork}
+                                            >
+                                                <Image src={starIcon} alt="Fork Icon" width={20} height={20} className="mr-1" />
+                                                {currentVersion.forked ? '取消克隆' : '克隆'}
+                                            </Button>
+                                            {model.type === 'Workflow' && (
+                                            <Button
+                                                className="flex-1 text-white rounded-full bg-slate-800 hover:bg-slate-800/60"
+                                                onClick={handleDownload}
+                                                disabled={downloading}
+                                            >
+                                                <Image src={downloadIcon} alt="Download Icon" width={20} height={20} className="mr-1" />
+                                                {downloading ? '下载中...' : `下载(${formatSize(currentVersion.file_size)})`}
+                                            </Button>
+                                            )}
+                                        </div>
+                                    }
                                     {/* 模型属性表格 */}
                                     <div className='bg-slate-800 rounded-md p-4'>
                                         <div className="rounded-md border border-[rgba(78,78,78,0.50)] text-[#F9FAFB] text-sm">

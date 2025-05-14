@@ -38,17 +38,16 @@ export async function DELETE(
     // const url = new URL(req.url)
     const params = await context.params;
     const modelId = params?.modelId as string;
+    apiClient.setApiKey(req.headers.get('Authorization') as string)
     // const source = url.searchParams.get('source') as string || 'publicity'
-    const { data, error } = await apiClient.deleteBizyModel(Number(modelId))
+    const data = await apiClient.deleteBizyModel(Number(modelId))
     
-    if (error || !data) {
-      return NextResponse.json(
-        { code: 4040, message: 'Model not found' },
-        { status: 404 }
-      )
+    
+    if (data && data.error && (data.error as any).code == '409') {
+      return NextResponse.json({ data: { code: 409, message: '模型已被使用，无法删除' } })
     }
 
-    return NextResponse.json({ code: 0, data })
+    return NextResponse.json(data)
   } catch (err) {
     return NextResponse.json(
       { code: 5000, message: `Internal server error:${err}` },

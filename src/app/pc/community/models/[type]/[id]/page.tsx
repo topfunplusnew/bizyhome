@@ -432,15 +432,6 @@ export default function ModelDetailPage({ params }: PageProps) {
     };
 
     const delModel = async () => {
-
-        // const res = await vConfirm({
-        //     message: '确定删除该模型吗？',
-        //     onConfirm: () => {
-        //         clientFetch(`/community/models/${id}`, {
-        //             method: 'DELETE'
-        //         })
-        //     }
-        // })
         const res = await vConfirm('确定要删除该模型吗？', {
             confirmText: '删除',
             cancelText: '再想想'
@@ -449,9 +440,13 @@ export default function ModelDetailPage({ params }: PageProps) {
             return
         }
         
-        await clientFetch(`/community/models/${id}`, {
+        const resData = await clientFetch(`/community/models/${id}`, {
             method: 'DELETE'
         })
+        if (resData.data.code == '409') {
+            showErrorToast(resData.data.message)
+            return
+        }
         showSuccessToast('删除成功')
         // 发送刷新消息
         window.opener?.postMessage({
@@ -647,26 +642,28 @@ export default function ModelDetailPage({ params }: PageProps) {
                                     </div>
 
                                     {/* 操作按钮 */}
-                                    <div className="flex gap-2">
-                                        <Button
-                                            className={`flex-1 text-white rounded-full ${currentVersion.forked ? 'bg-[#6D28D9] hover:bg-[#6D28D9]/80' : 'bg-slate-800 hover:bg-slate-800/60'
-                                                }`}
-                                            onClick={handleFork}
-                                        >
-                                            <Image src={starIcon} alt="Fork Icon" width={20} height={20} className="mr-1" />
-                                            {currentVersion.forked ? '取消克隆' : '克隆'}
-                                        </Button>
-                                        {model.type === 'Workflow' && (
+                                    {
+                                        type !== 'my' && <div className="flex gap-2">
                                             <Button
-                                                className="flex-1 text-white rounded-full bg-slate-800 hover:bg-slate-800/60"
-                                                onClick={handleDownload}
-                                                disabled={downloading}
+                                                className={`flex-1 text-white rounded-full ${currentVersion.forked ? 'bg-[#6D28D9] hover:bg-[#6D28D9]/80' : 'bg-slate-800 hover:bg-slate-800/60'
+                                                    }`}
+                                                onClick={handleFork}
                                             >
-                                                <Image src={downloadIcon} alt="Download Icon" width={20} height={20} className="mr-1" />
-                                                {downloading ? '下载中...' : `下载(${formatSize(currentVersion.file_size)})`}
+                                                <Image src={starIcon} alt="Fork Icon" width={20} height={20} className="mr-1" />
+                                                {currentVersion.forked ? '取消克隆' : '克隆'}
                                             </Button>
-                                        )}
-                                    </div>
+                                            {model.type === 'Workflow' && (
+                                                <Button
+                                                    className="flex-1 text-white rounded-full bg-slate-800 hover:bg-slate-800/60"
+                                                    onClick={handleDownload}
+                                                    disabled={downloading}
+                                                >
+                                                    <Image src={downloadIcon} alt="Download Icon" width={20} height={20} className="mr-1" />
+                                                    {downloading ? '下载中...' : `下载(${formatSize(currentVersion.file_size)})`}
+                                                </Button>
+                                            )}
+                                        </div>
+                                    }
 
                                     {/* 模型属性表格 */}
                                     <div className='bg-slate-800 rounded-md p-4'>
