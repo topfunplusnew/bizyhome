@@ -6,6 +6,7 @@ import logo from '@/assets/images/logo.png';
 // import appIcon4 from '@/assets/images/app-icon4.svg';
 // import appIcon5 from '@/assets/images/app-icon5.svg';
 import codeIcon from '@/assets/images/code.png';
+import qqIcon from '@/assets/images/qq-code.jpg';
 // import footIcon from '@/assets/images/foot-icon.png';
 
 export default function HomeFoot() {
@@ -59,9 +60,15 @@ export default function HomeFoot() {
               <a className="text-slate-400" href="mailto:contact@siliconflow.cn" target="_blank">contact@siliconflow.cn</a>
             </p>
           </div>
+        </div>
+        <div className="flex gap-4 mb-8 px-4">
           <div className="text-center">
-            <p className="text-slate-400 text-sm mb-4">关注官方公众号</p>
-            <Image className="mx-auto" src={codeIcon} alt="" width={100} height={100} />
+            <p className="text-slate-400 text-xs mb-4">关注官方公众号</p>
+            <Image className="mx-auto w-24 h-24" src={codeIcon} alt="" width={100} height={100} />
+          </div>
+          <div className="text-center">
+            <p className="text-slate-400 text-xs mb-4">加入BizyAir QQ群</p>
+            <Image className="mx-auto w-24 h-24" src={qqIcon} alt="" width={100} height={100} />
           </div>
         </div>
         <div className="border-t border-slate-700 pt-4 text-center">
