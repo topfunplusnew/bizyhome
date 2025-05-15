@@ -37,7 +37,7 @@ export default function Mine() {
         searchPlaceholder="搜索"
         modelTypes={["LoRA", "Controlnet", "Checkpoint", "Workflow"]}
         defaultSelectedModelTypes={["LoRA", "Controlnet", "Checkpoint", "Workflow"]}
-        onModelClick={(modelId) => router.push(`/wap/community/models/my/${modelId}`)}
+        onModelClick={(modelId) => router.push(`/wap/community/models/my/${modelId}?type=${mode}`)}
       />
     )
   }

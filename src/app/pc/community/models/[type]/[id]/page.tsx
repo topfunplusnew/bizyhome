@@ -12,7 +12,7 @@ import { useToast } from "@/components/ui/use-toast"
 import Sidebar from '@/components/pc/models/Sidebar';
 import VTooltip from '@/components/pc/models/vTooltip';
 import { vConfirm } from '@/components/vConfirm';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 // 导入SVG图标
 import playIcon from '@/assets/images/icon-model-play.svg';
@@ -138,6 +138,9 @@ export default function ModelDetailPage({ params }: PageProps) {
     const [visibleVersions, setVisibleVersions] = useState<ModelVersion[]>([]);
     const [dictData, setDictData] = useState<any>({});
     const router = useRouter();
+
+    const searchParams = useSearchParams();
+    const mode = searchParams?.get('type');
 
     // 通用错误提示
     const showErrorToast = useCallback((message: string) => {
@@ -432,6 +435,10 @@ export default function ModelDetailPage({ params }: PageProps) {
     };
 
     const delModel = async () => {
+        if (currentVersion?.public) {
+            showErrorToast(`该${model?.type === 'Workflow' ? '工作流' : '模型'}已发布为公开，无法删除`)
+            return
+        }
         const res = await vConfirm('确定要删除该模型吗？', {
             confirmText: '删除',
             cancelText: '再想想'
@@ -573,7 +580,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                                                         </div>
                                                     </VTooltip>
                                                 </>
-                                            ) : (
+                                            ) : mode === 'my' ? (
                                                 <>
                                                     <VTooltip content="删除">
                                                         <div
@@ -583,7 +590,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                                                         </div>
                                                     </VTooltip>
                                                 </>
-                                            )
+                                            ): null
                                         }
                                     </div>
                                 </div>
@@ -643,7 +650,7 @@ export default function ModelDetailPage({ params }: PageProps) {
 
                                     {/* 操作按钮 */}
                                     {
-                                        type !== 'my' && <div className="flex gap-2">
+                                        (type !== 'my' ) && <div className="flex gap-2">
                                             <Button
                                                 className={`flex-1 text-white rounded-full ${currentVersion.forked ? 'bg-[#6D28D9] hover:bg-[#6D28D9]/80' : 'bg-slate-800 hover:bg-slate-800/60'
                                                     }`}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { clientFetch } from '@/utils/clientFetch';
 import Image from 'next/image';
 // import HomeHead from "@/components/pc/models/homeHead";
@@ -139,6 +139,8 @@ export default function ModelDetailPage({ params }: PageProps) {
     const [dictData, setDictData] = useState<any>({});
 
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const mode = searchParams?.get('type');
 
     // 通用错误提示
     const showErrorToast = useCallback((message: string) => {
@@ -433,6 +435,10 @@ export default function ModelDetailPage({ params }: PageProps) {
     };
 
     const delModel = async () => {
+        if (currentVersion?.public) {
+            showErrorToast(`该${model?.type === 'Workflow' ? '工作流' : '模型'}已发布为公开，无法删除`)
+            return
+        }
         const res = await vConfirm('确定要删除该模型吗？', {
             confirmText: '删除',
             cancelText: '再想想'
@@ -549,6 +555,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                                             </Button>
                                         )}
                                     </div>
+                                    
                                     <div className='flex gap-4 pl-8'>
                                         {
                                             type !== 'my' ? (
@@ -568,7 +575,8 @@ export default function ModelDetailPage({ params }: PageProps) {
                                                         </div>
                                                     </VTooltip>
                                                 </>
-                                            ) : (
+                                            ) : mode === 'my' ? (
+                                                
                                                 <>
                                                     <VTooltip content="删除">
                                                         <div
@@ -578,7 +586,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                                                         </div>
                                                     </VTooltip>
                                                 </>
-                                            )
+                                            ) : null
                                         }
                                     </div>
                                 </div>

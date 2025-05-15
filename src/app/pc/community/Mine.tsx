@@ -36,7 +36,7 @@ export default function Mine() {
           searchPlaceholder="搜索内容..."
           modelTypes={["LoRA", "Controlnet", "Checkpoint", "Workflow"]}
           defaultSelectedModelTypes={["LoRA", "Controlnet", "Checkpoint", "Workflow"]}
-          onModelClick={(modelId) => window.open(`/community/models/my/${modelId}`, '_blank')}
+          onModelClick={(modelId) => window.open(`/community/models/my/${modelId}?type=${mode}`, '_blank')}
         />
     )
   }
