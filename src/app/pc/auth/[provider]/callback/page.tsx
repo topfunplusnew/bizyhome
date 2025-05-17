@@ -45,7 +45,9 @@ export default function OAuthCallbackPage() {
             if (!data) return
 
             console.log('认证成功:', data)
-            window.opener.postMessage(data, '*')
+            if (window.opener) {
+                window.opener.postMessage(data.data.data, '*')
+            }
             // 获取secretKey
             const secretKey = data.data.data[0] ? data.data.data[0].secretKey : data.data.data.secret_key
 
