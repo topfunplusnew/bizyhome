@@ -15,6 +15,7 @@ interface Options {
   body?: any;
   headers?: any;
   credentials?: RequestCredentials;
+  type?: 'json' | 'stream';
 }
 
 export async function clientFetch(url: string, options?: Options): Promise<any> {
@@ -44,7 +45,13 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
       statusText: response
     }
   }
-  const data = await response.json();
+
+  let data = null;
+  if (options.type === 'stream') {
+    data = response.body;
+  } else {
+    data = await response.json();
+  }
   
   const toLogin = () => {
     sessionStorage.setItem('previousPage', window.location.href)

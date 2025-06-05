@@ -1,0 +1,167 @@
+import { create } from 'zustand';
+import { clientFetch } from '@/utils/clientFetch';
+
+interface TaskState {
+  tasksList: any[];
+  selectedStatuses: string[];
+  currentPage: number;
+  hasMore: boolean;
+  loading: boolean;
+  pageSize: number;
+  setTasksList: (tasksList: any[]) => void;
+  setSelectedStatuses: (statuses: string[]) => void;
+  setCurrentPage: (page: number) => void;
+  setHasMore: (hasMore: boolean) => void;
+  setLoading: (loading: boolean) => void;
+  getData: (page?: number, append?: boolean) => Promise<void>;
+  loadMoreTasks: () => void;
+  toggleStatus: (value: string) => void;
+  cancelTask: (taskId: string, index: number) => Promise<void>;
+  interruptTask: (taskId: string, index: number) => Promise<void>;
+  removeTask: (taskId: string, index: number) => Promise<void>;
+  updateTaskById: (taskId: string | number) => Promise<void>;
+}
+
+export const useTaskStore = create<TaskState>((set, get) => ({
+  tasksList: [],
+  selectedStatuses: ['Running', 'Queuing', 'Failed', 'Success'],
+  currentPage: 1,
+  hasMore: true,
+  loading: false,
+  pageSize: 20,
+  
+  setTasksList: (tasksList) => set({ tasksList }),
+  setSelectedStatuses: (selectedStatuses) => set({ selectedStatuses }),
+  setCurrentPage: (currentPage) => set({ currentPage }),
+  setHasMore: (hasMore) => set({ hasMore }),
+  setLoading: (loading) => set({ loading }),
+  
+  getData: async (page = 1, append = false) => {
+    set({ loading: true });
+    
+    const res = await clientFetch('/comfy/task/list', {
+      method: 'POST',
+      body: {
+        status: get().selectedStatuses,
+        page_size: get().pageSize,
+        current: page,
+        type: ['ONLINE_COMFYUI']
+      }
+    });
+    
+    const newList = res.data?.data?.list || [];
+    set({ hasMore: newList.length >= get().pageSize });
+
+    if (append) {
+      set(state => ({ tasksList: [...state.tasksList, ...newList] }));
+    } else {
+      set({ tasksList: newList });
+    }
+    
+    set({ loading: false });
+  },
+  
+  loadMoreTasks: () => {
+    const { loading, hasMore, currentPage, getData } = get();
+    if (!loading && hasMore) {
+      const nextPage = currentPage + 1;
+      set({ currentPage: nextPage });
+      getData(nextPage, true);
+    }
+  },
+  
+  toggleStatus: (value) => {
+    set(state => {
+      const prevStatuses = state.selectedStatuses;
+      if (prevStatuses.includes(value)) {
+        return { 
+          selectedStatuses: prevStatuses.length > 1 ? prevStatuses.filter(s => s !== value) : prevStatuses 
+        };
+      } else {
+        return { 
+          selectedStatuses: [...prevStatuses, value] 
+        };
+      }
+    });
+  },
+  
+  cancelTask: async (taskId, index) => {
+    const res = await clientFetch(`/comfy/task/${taskId}/cancel`, {
+      method: 'PUT'
+    });
+    console.log(res);
+    set(state => {
+      const newList = [...state.tasksList];
+      newList.splice(index, 1);
+      return { tasksList: newList };
+    });
+  },
+
+  interruptTask: async (taskId, index) => {
+    const res = await clientFetch(`/comfy/task/${taskId}/interrupt`, {
+      method: 'PUT'
+    });
+    console.log(res);
+    set(state => {
+      const newList = [...state.tasksList];
+      newList.splice(index, 1);
+      return { tasksList: newList };
+    });
+  },
+
+  removeTask: async (taskId, index) => {
+    const res = await clientFetch(`/comfy/task/${taskId}`, {
+      method: 'DELETE'
+    });
+    console.log(res);
+    set(state => {
+      const newList = [...state.tasksList];
+      newList.splice(index, 1);
+      return { tasksList: newList };
+    });
+  },
+  
+  updateTaskById: async (taskId) => {
+    const { tasksList, pageSize } = get();
+    
+    // 查找任务在当前列表中的索引
+    const taskIndex = tasksList.findIndex(task => task.id === taskId || task.taskId === taskId);
+    
+    if (taskIndex !== -1) {
+      // 如果找到任务，计算该任务所在的页数
+      const pageNumber = Math.floor(taskIndex / pageSize) + 1;
+      
+      // 获取该页的数据
+      const res = await clientFetch('/comfy/task/list', {
+        method: 'POST',
+        body: {
+          status: get().selectedStatuses,
+          page_size: pageSize,
+          current: pageNumber,
+          type: ['ONLINE_COMFYUI']
+        }
+      });
+      
+      const newPageData = res.data?.data?.list || [];
+      
+      // 更新状态
+      set(state => {
+        const newList = [...state.tasksList];
+        // 计算该页在整个列表中的起始索引
+        const pageStartIndex = (pageNumber - 1) * pageSize;
+        
+        // 替换该页的数据，保持其他页数据不变
+        for (let i = 0; i < newPageData.length; i++) {
+          if (pageStartIndex + i < newList.length) {
+            newList[pageStartIndex + i] = newPageData[i];
+          }
+        }
+        
+        return { tasksList: newList };
+      });
+    } else {
+      // 如果未找到任务，获取第一页数据
+      await get().getData(1, false);
+    }
+  }
+})); 

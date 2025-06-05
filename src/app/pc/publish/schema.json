@@ -1,0 +1,105 @@
+{
+  "fields": [
+    {
+      "id": "modelName",
+      "type": "input",
+      "label": "模型名称",
+      "value": "test",
+      "placeholder": "请输入模型名称",
+      "required": true,
+      "minLength": 2,
+      "maxLength": 50,
+      "errorMessage": "模型名称至少需要2个字符"
+    },
+    {
+      "id": "modelType",
+      "type": "select",
+      "label": "模型类型",
+      "placeholder": "请选择模型类型",
+      "required": true,
+      "options": [
+        { "value": "text", "label": "文本模型" },
+        { "value": "image", "label": "图像模型" },
+        { "value": "audio", "label": "音频模型" },
+        { "value": "video", "label": "视频模型" },
+        { "value": "3d", "label": "3D模型" },
+        { "value": "multimodal", "label": "多模态模型" }
+      ],
+      "errorMessage": "请选择模型类型"
+    },
+    {
+      "id": "modelDescription",
+      "type": "textarea",
+      "label": "模型描述",
+      "placeholder": "请输入模型描述",
+      "required": true,
+      "minLength": 10,
+      "maxLength": 1000,
+      "errorMessage": "模型描述至少需要10个字符"
+    },
+    {
+      "id": "modelVersions",
+      "type": "array",
+      "label": "模型版本",
+      "description": "添加模型的不同版本",
+      "required": true,
+      "minItems": 1,
+      "errorMessage": "至少需要添加一个模型版本",
+      "itemSchema": {
+        "fields": [
+          {
+            "id": "versionNumber",
+            "type": "input",
+            "label": "版本号",
+            "placeholder": "例如: 1.0.0",
+            "required": true,
+            "errorMessage": "请输入版本号"
+          },
+          {
+            "id": "baseModel",
+            "type": "select",
+            "label": "基础模型",
+            "placeholder": "请选择基础模型",
+            "required": true,
+            "options": [
+              { "value": "llama2", "label": "Llama 2" },
+              { "value": "llama3", "label": "Llama 3" },
+              { "value": "mistral", "label": "Mistral" },
+              { "value": "qwen", "label": "通义千问" },
+              { "value": "glm", "label": "智谱GLM" },
+              { "value": "baichuan", "label": "百川" },
+              { "value": "other", "label": "其他" }
+            ],
+            "errorMessage": "请选择基础模型"
+          },
+          {
+            "id": "versionDescription",
+            "type": "textarea",
+            "label": "版本描述",
+            "placeholder": "请描述此版本的特点和变化",
+            "required": true,
+            "minLength": 10,
+            "errorMessage": "版本描述至少需要10个字符"
+          },
+          {
+            "id": "coverImage",
+            "type": "uploadImage",
+            "label": "封面图片",
+            "value": "https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250508/PnI0eJZh8kLtu473WAonby9ptyLWu7kA.webp?t=1747882127015",
+            "accept": "image/*",
+            "required": true,
+            "errorMessage": "请上传封面图片"
+          },
+          {
+            "id": "modelFile",
+            "type": "file",
+            "label": "模型文件",
+            "accept": ".zip,.safetensors,.bin,.gguf",
+            "required": true,
+            "errorMessage": "请上传模型文件"
+          }
+        ]
+      }
+    }
+  ]
+} 

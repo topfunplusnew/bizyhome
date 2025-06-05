@@ -7,12 +7,6 @@ import CustomImage from '@/components/pc/models/customImage'
 import { debounce } from '@/utils/utils';
 import { formatCoinAmount } from '@/lib/utils';
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
-import {
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -32,8 +26,11 @@ import iconUsedCount from '@/assets/images/icon-used-count.svg'
 import iconForkedCount from '@/assets/images/icon-forked-count.svg'
 import iconLikedCount from '@/assets/images/icon-liked-count.svg'
 import downloadIcon from '@/assets/images/icon-model-download.svg';
+// import iconPlay from '@/assets/images/solar--play-outline.svg';
 
 import { Model, PageCacheData, PageState } from '../types';
+import VTooltip from '@/components/pc/models/vTooltip';
+// import { useRouter } from 'next/navigation';
 
 interface ModelListProps {
   pageName: string;                      // 页面名称，用于缓存
@@ -114,11 +111,7 @@ export default function ModelList({
   const lastSaveTimeRef = useRef<number>(Date.now());
   const baseModelsLoadedRef = useRef(false);
   const lastLoadedPageRef = useRef<number>(initialPage);
-
-  // // 追踪上一次的筛选值
-  // const prevKeywordRef = useRef(keyword);
-  // const prevSortRef = useRef(sort);
-  // const prevBaseModelRef = useRef(baseModel);
+  // const router = useRouter();
 
   // 防抖处理的保存状态函数
   const debouncedSaveStateToCache = useMemo(() => debounce(() => {
@@ -261,47 +254,6 @@ export default function ModelList({
     baseModelsLoadedRef.current = true;
 
   };
-
-  // 关键字、排序方式或基础模型变化时，重置页码，但不重置滚动位置
-  // useEffect(() => {
-  //   const handleFilterChange = () => {
-  //     // 比较当前值和ref中的值，避免首次渲染触发
-  //     const keywordChanged = prevKeywordRef.current !== keyword && prevKeywordRef.current !== undefined;
-  //     const sortChanged = prevSortRef.current !== sort && prevSortRef.current !== undefined;
-  //     const baseModelChanged = prevBaseModelRef.current !== baseModel && prevBaseModelRef.current !== undefined;
-
-  //     // 更新ref中的值
-  //     prevKeywordRef.current = keyword;
-  //     prevSortRef.current = sort;
-  //     prevBaseModelRef.current = baseModel;
-
-  //     // 只有当值确实变化且组件已挂载时执行更新
-  //     if (initialLoadRef.current && (keywordChanged || sortChanged || baseModelChanged)) {
-  //       // 使用setTimeout避免在渲染周期中触发更新
-  //       setTimeout(() => {
-  //         if (isComponentMounted.current) {
-  //           // 批量更新
-  //           setCurrentPage(1);
-  //           setModels([]);
-  //           setHasMore(true);
-
-  //           // 更新页面状态
-  //           updatePageState(pageName, { currentPage: 1 });
-
-  //           // 直接触发fetch
-  //           fetchModels(1);
-  //         }
-  //       }, 0);
-  //     }
-  //   };
-
-  //   // 使用setTimeout延迟函数调用，避免在渲染期间触发更新
-  //   const timerId = setTimeout(handleFilterChange, 0);
-
-  //   // 清理定时器
-  //   return () => clearTimeout(timerId);
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [keyword, sort, baseModel]);
 
   // 获取模型数据
   const fetchModels = useCallback(debounce(async (page = 1, modelTypes: string[] = [], baseModels: string[] = [], sort: string = 'Recently', keyword: string = '') => {
@@ -710,6 +662,9 @@ export default function ModelList({
     fetchModels(1, selectedModelTypes, selectedBaseModels, newSort, keyword);
   }, [pageName, keyword, baseModel, selectedModelTypes, selectedBaseModels]);
 
+
+
+
   if (loading && models.length === 0) {
     return (
       <div className="flex justify-center items-center h-full">
@@ -748,16 +703,16 @@ export default function ModelList({
               <Input
                 type="text"
                 placeholder={searchPlaceholder}
-                className="pl-8 pr-4 py-2 bg-[#2A2A2A] text-white rounded-full w-[70%] min-w-[300px]"
+                className="pl-8 pr-4 py-2 bg-slate-900 text-white rounded-full w-[70%] min-w-[300px]"
                 value={keyword}
                 onChange={handleKeywordChange}
               />
-              <Image className='absolute left-2 top-1/2 -translate-y-1/2' src={iconamoonSearchLight} alt='search' width={20} height={20} />
+              <Image className='absolute left-3 top-1/2 -translate-y-1/2' src={iconamoonSearchLight} alt='search' width={20} height={20} />
             </div>
           </div>
           <div className='flex items-center gap-2'>
             {/* <Button className='px-4 py-2 bg-[#6D28D9] text-white rounded hover:bg-[#6D28D9]/80'>{uploadButtonText}</Button> */}
-            <div className='bg-[#2A2A2A] py-[2px] rounded'>
+            <div className='bg-slate-900 py-[2px] rounded'>
               <Select
                 value={sort}
                 onValueChange={(e) => handleSortChange(e)}
@@ -782,10 +737,10 @@ export default function ModelList({
                 </SelectContent>
               </Select>
             </div>
-            <div className='bg-[#2A2A2A] px-4 rounded'>
+            <div className='bg-slate-900 px-4 rounded box-border border border-slate-800'>
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" className='text-base'>筛选</Button>
+                  <Button className='h-9 text-base bg-slate-900 hover:bg-slate-900 text-white'>筛选</Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-60 z-10">
                   {
@@ -880,7 +835,7 @@ export default function ModelList({
               <div
                 key={i}
                 data-model-item
-                className="bg-[#2A2A2A] rounded-lg overflow-hidden cursor-pointer hover:bg-[#3A3A3A] transition-colors"
+                className="bg-slate-900 rounded-lg overflow-hidden cursor-pointer hover:bg-[#3A3A3A] transition-colors"
                 onClick={() => handleModelClick(model.id)}
               >
                 <div className="relative aspect-[4/3]">
@@ -894,21 +849,14 @@ export default function ModelList({
                     {model.type}
                   </div>
                   <div className="p-4 absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent">
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger className="w-full text-left">
-                          <h3 className="text-white mb-2 truncate w-full">
-                            {model.tags && (
-                              <span className='text-xs text-white bg-[#c60003] px-1 inline-block h-[18px] rounded'>{tagname(model.tags[0])}</span>
-                            )}
-                            <span className='ml-2'>{model.name}</span>
-                          </h3>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>{model.name}</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
+                    <VTooltip content={model.name} >
+                      <h3 className="text-white mb-2 truncate w-full">
+                        {model.tags && (
+                          <span className='text-xs text-white bg-[#c60003] px-1 inline-block h-[18px] rounded'>{tagname(model.tags[0])}</span>
+                        )}
+                        <span className='ml-2'>{model.name}</span>
+                      </h3>
+                    </VTooltip>
                     <div className="flex gap-3 text-sm text-gray-400">
                       {
                         model.type === 'Workflow' ?
@@ -932,6 +880,16 @@ export default function ModelList({
                       </span>
                     </div>
                   </div>
+                  {/* {
+                    model.type === 'Workflow' && (
+                      <div onClick={(e) => {
+                        e.stopPropagation();
+                        loadModel(model);
+                      }} className='absolute top-2 right-4 w-10 h-10 transition-all bg-[#6D28D9]/50 hover:bg-[#6D28D9]/100 rounded-full flex items-center justify-center'>
+                        <Image src={iconPlay} alt='play' width={16} height={16} />
+                      </div>
+                    )
+                  } */}
                 </div>
               </div>
             ))}

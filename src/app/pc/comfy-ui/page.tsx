@@ -1,0 +1,374 @@
+"use client";
+import { useRef, useEffect, useState } from 'react';
+import Image from 'next/image';
+import Cookies from 'js-cookie'
+import { clientFetch } from '@/utils/clientFetch';
+import { useSearchParams } from 'next/navigation';
+import { useLocalFile } from '@/store/loadingWorkflow';
+import { useTaskStore } from '@/store/taskStore';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useRouter } from 'next/navigation';
+import { downloadJson } from '@/utils/downloadJson';
+import HomeHead from '@/components/pc/models/homeHead';
+import editTwotone from '@/assets/images/line-md--edit-twotone.svg'
+import tdesignEnter from '@/assets/images/tdesign--enter.svg'
+import downloadCloud from '@/assets/images/download-cloud.svg'
+import uploadCloud from '@/assets/images/upload-cloud.svg'
+import reloadIcon from '@/assets/images/reload.svg'
+import deleteIcon from "@/assets/images/material-symbols--delete-outline-rounded.svg";
+// import componentIcon from '@/assets/images/component.svg'
+import iconPlay from '@/assets/images/solar--play-outline.svg';
+import chevronLeft from '@/assets/images/chevron-left.svg'
+import VTooltip from '@/components/pc/models/vTooltip';
+
+import { imageToOss } from '@/components/common/upload/imageToOss';
+import { useToast } from "@/components/ui/use-toast"
+import TaskList from '@/components/pc/models/TaskList';
+import { WebSocketClient } from '@/utils/socket'
+
+import { ChevronsRight } from 'lucide-react';
+
+// 将秒数转换为"MM:SS"格式的时间字符串
+// const formatSeconds = (seconds: number) => {
+//   const minutes = Math.floor(seconds / 60);
+//   const remainingSeconds = Math.floor(seconds % 60);
+//   return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+// };
+
+export default function ComfyUiPage() {
+  const ref = useRef<HTMLIFrameElement>(null)
+  const [iframeSrc, setIframeSrc] = useState('');
+  const searchParams = useSearchParams();
+  const [iframeReady, setIframeReady] = useState(false);
+  const [iframeLoaded, setIframeLoaded] = useState(false);
+  const [pendingWorkflow, setPendingWorkflow] = useState<any>(null);
+  // const [workflowName, setWorkflowName] = useState('未命名工作流');
+  const [isEditName, setIsEditName] = useState(false);
+  const { workflowJson, workflowJsonName, setWorkflowJsonName } = useLocalFile();
+  const router = useRouter();
+  const { toast } = useToast()
+  const workflowId = searchParams?.get('id');
+  const [showRightSidebar, setShowRightSidebar] = useState(false);
+  const [clientId, setClientId] = useState('');
+  // 添加监听来自iframe的消息
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      
+      // 收到消息时，标记iframe已准备好接收消息
+      if (!iframeReady) {
+        setIframeReady(true);
+        postMessage('setCookie', {
+          name: 'bizy_token',
+          value: Cookies.get('auth_token'),
+          days: 30
+        });
+        clientFetch('/user/metadata').then(res => {
+          postMessage('setCookie', {
+            name: 'user_id',
+            value: res.data.data.data.id,
+            days: 30
+          });
+        });
+        
+      }
+      
+      // 处理iframe返回的结果
+      if (event.data && event.data.type === 'functionResult') {
+        if (event.data.method === 'saveWorkflow') {
+          downloadJson(event.data.result);
+        }
+        if (event.data.method === 'saveApiJson') {
+          downloadJson(event.data.result);
+        }
+        if (event.data.method === 'getWorkflow') {
+          const file = new File([JSON.stringify(event.data.result)], 'workflow.json', { type: 'application/json' });
+          imageToOss(file, 'drafts').then(async res => {
+            await clientFetch(`/comfy/draft/${workflowId}/save`, {
+              method: 'PUT',
+              body: {
+                id: workflowId,
+                content_key: res.ossTokenFile.object_key
+              }
+            })
+            toast({
+              title: "保存成功",
+              className: "bg-green-500/60 text-white border-green-600",
+              duration: 3000
+            })
+          });
+        }
+        if (event.data.method === 'runWorkflow') {
+          clientFetch('/comfy/task/create', {
+            method: 'POST',
+            body: {
+              client_id: event.data.result.clientId,
+              draft_id: Number(workflowId),
+              prompt_content: event.data.result.workflow
+            }
+          })
+        }
+        if (event.data.method === 'getClientId') {
+          console.log(event.data.result);
+          setClientId(event.data.result);
+        }
+        console.log(event.data.method);
+      }
+    };
+    
+    window.addEventListener('message', handleMessage);
+    
+    return () => {
+      window.removeEventListener('message', handleMessage);
+    };
+  }, []);
+  
+  // 当iframe加载完成且准备好接收消息时，处理待加载的工作流
+  useEffect(() => {
+    if (iframeReady && iframeLoaded && pendingWorkflow) {
+      loadWorkflow(pendingWorkflow);
+      setPendingWorkflow(null);
+    }
+  }, [iframeReady, iframeLoaded, pendingWorkflow]);
+  
+  useEffect(() => {
+    // setIframeSrc(`http://localhost:5173/?t=${new Date().getTime()}`);
+    setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
+    const socket = new WebSocketClient(`/comfy/draft/ws?clientId=${'b64b11f608e8422d9acd23446ef8a994'}&userId=${Cookies.get("user_id")}`);
+    socket.onMessage = (message) => {
+      const data = JSON.parse(message.data);
+      if (data.status) {
+        // 当收到消息且有taskId时，更新对应任务
+        if (data.taskId) {
+          useTaskStore.getState().updateTaskById(data.taskId);
+        }
+      }
+      if (data.status == "Running") {
+        postMessage('customSocket', {
+          url: data.wsUrl
+        })
+      }
+    }
+    return () => {
+      socket.close();
+    }
+  }, []);
+
+  const postMessage = (method: string, params: any) => {
+    if (ref.current?.contentWindow) {
+      ref.current.contentWindow.postMessage({ 
+        type: 'callMethod', 
+        method,
+        params
+      }, '*');
+    }
+  }
+  
+  const loadWorkflow = (json: any) => {
+    postMessage('loadWorkflow', { json });
+  }
+  const saveWorkflow = () => {
+    postMessage('saveWorkflow', {});
+  }
+  const clearCavas = () => {
+    postMessage('clearCanvas', {});
+  }
+  // const callCustomSocket = () => {
+  //   postMessage('runWorkflow', {})
+  //   // postMessage('customSocket', {url: 'ws://47.116.194.87:8189/ws?clientId=ec593fac55e8437eb506801dcdbbb793'});
+  // }
+  const callCustomSocket = () => {
+    postMessage('runWorkflow', {})
+    // postMessage('customSocket', {url: 'ws://47.116.194.87:8188/ws?clientId=18cc096d4d214a5d9812d357d59d0bf7'})
+  }
+  const saveApiJson = () => {
+    postMessage('saveApiJson', {});
+  }
+  const fitView = () => {
+    postMessage('fitView', {});
+  }
+  const handleSetWorkflowName = async (value: string) => {
+    if (value.length > 0) {
+      setWorkflowJsonName(value);
+    } else {
+      setWorkflowJsonName('未命名工作流');
+    }
+    
+    await clientFetch(`/comfy/draft/${workflowId}/rename`, {
+      method: 'PUT',
+      body: {
+          name: value
+      }
+  });
+  }
+
+  const uploadWorkflow = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = (e: any) => {
+      if (e.target?.files?.[0]) {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const json = JSON.parse(e.target?.result as string);
+          loadWorkflow(json);
+        };
+        reader.readAsText(file);
+      }
+    }
+    input.click();
+  }
+
+  const saveAmendWorkflow = async () => {
+    postMessage('getWorkflow', {});
+  }
+  // iframe加载完成时的处理函数
+  const handleIframeLoad = async () => {
+    setIframeLoaded(true);
+    if (searchParams) {
+      const loadParam = searchParams.get('load');
+      
+      // 检查是否需要加载本地工作流
+      if (loadParam === 'local' && workflowJson && Object.keys(workflowJson).length > 0) {
+        // 如果iframe已准备好接收消息，直接加载工作流
+        if (iframeReady) {
+          loadWorkflow(workflowJson);
+        } else {
+          setPendingWorkflow(workflowJson);
+        }
+        return;
+      }
+    }
+  }
+  
+  return (
+    <div className="w-screen h-screen flex flex-col">
+      <div className='w-screen h-14 flex justify-between items-center px-1 box-border bg-slate-950 border-b border-slate-800'>
+        <div className='flex gap-2 items-center'>
+          <Button className='w-10 h-10 p-0 bg-slate-900 hover:bg-slate-950 text-white' variant='outline' onClick={() => router.back()}>
+            <Image src={chevronLeft} alt='user' className='w-4 h-4 cursor-pointer' />
+          </Button>
+          <div className='w-56'>
+            {
+              isEditName ? (
+                <span className='relative w-full h-6 block'>
+                  <Input 
+                    value={workflowJsonName} 
+                    onChange={(e) => setWorkflowJsonName(e.target.value)} 
+                    type='text' 
+                    className='w-full h-6 pr-6' 
+                    placeholder='请输入工作流名称' 
+                  />
+                  <Image 
+                    src={tdesignEnter} 
+                    onClick={() => {
+                      if (workflowJsonName.trim().length === 0) {
+                        handleSetWorkflowName('未命名工作流');
+                      } else {
+                        handleSetWorkflowName(workflowJsonName);
+                      }
+                      setIsEditName(false);
+                    }} 
+                    alt='save' 
+                    className='w-4 h-4 cursor-pointer absolute right-2 top-1/2 -translate-y-1/2' 
+                  />
+                </span>
+              ) : (
+                <span className='flex gap-2 items-center pl-2 w-full overflow-hidden text-ellipsis whitespace-nowrap'>
+                  <span className='w-full overflow-hidden text-ellipsis whitespace-nowrap'>{workflowJsonName || '未命名工作流'}</span>
+                  <Image src={editTwotone} onClick={() => setIsEditName(true)} alt='edit' className='w-4 h-4 cursor-pointer' />
+                </span>
+              )
+            }
+            <Button className='text-white w-12 h-6' variant={'secondary'} onClick={() => saveAmendWorkflow()}>保存</Button>
+          </div>
+        </div>
+        <div className='flex gap-2 items-center'>
+          <VTooltip content='上传'>
+            <Button onClick={() => uploadWorkflow()} className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
+              <Image src={uploadCloud} alt='user' className='w-4 h-4 cursor-pointer' />
+            </Button>
+          </VTooltip>
+          {/* <Popover>
+            <PopoverTrigger asChild> */}
+              <VTooltip content={
+                <div className='w-40 flex flex-col gap-2'>
+                  <Button onClick={() => saveWorkflow()} className='rounded-sm h-8 bg-slate-950 hover:bg-slate-900 text-white flex gap-2 items-center'>
+                    导出工作流
+                  </Button>
+                  <Button onClick={() => saveApiJson()} className='rounded-sm h-8 bg-slate-950 hover:bg-slate-900 text-white flex gap-2 items-center'>
+                    导出工作流API
+                  </Button>
+                </div>
+              }>
+                <Button className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
+                  <Image src={downloadCloud} alt='user' className='w-4 h-4 cursor-pointer' />            
+                </Button>
+              </VTooltip>
+            {/* </PopoverTrigger>
+            <PopoverContent className="w-60 z-10">
+              <Button onClick={() => {}} className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
+                上传
+              </Button>
+            </PopoverContent> */}
+          {/* </Popover> */}
+          <VTooltip content='清空'>
+            <Button onClick={clearCavas} className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
+              <Image src={deleteIcon} alt='user' className='w-4 h-4 cursor-pointer' />            
+            </Button>
+          </VTooltip>
+          <VTooltip content='重置'>
+            <Button onClick={fitView} className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
+                <Image src={reloadIcon} alt='user' className='w-4 h-4 cursor-pointer' />            
+            </Button>
+          </VTooltip>
+          {/* <VTooltip content='组件'>
+            <Button className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
+              <Image src={componentIcon} alt='user' className='w-4 h-4 cursor-pointer' />            
+            </Button>
+          </VTooltip> */}
+          <Button onClick={() => callCustomSocket()} className='rounded-full h-8 bg-purple-700 hover:bg-purple-600 text-white flex gap-2 items-center'>
+            <Image src={iconPlay} alt='user' className='w-3 h-3 cursor-pointer' />            
+            运行
+          </Button>
+          <HomeHead isMini={true} />
+        </div>
+      </div>
+      <div className='w-full flex-1 flex gap-2 overflow-hidden'>
+        <div className='h-full flex-1 transition-all duration-300'>
+          {iframeSrc && <iframe ref={ref} width="100%" height="100%" src={iframeSrc} onLoad={handleIframeLoad} />}
+        </div>
+        <div className={`relative h-full transition-all duration-300 overflow-hidden ${showRightSidebar ? 'w-72' : 'w-8'}`}>
+          <div className="h-full w-72 flex flex-col bg-[#232734] text-white p-3 pr-0 box-border">
+            <div className='h-12 p-3'>
+              <div className="flex items-center justify-between">
+                <div className="font-bold text-base">任务例表</div>
+                <ChevronsRight onClick={() => setShowRightSidebar(!showRightSidebar)} className="w-6 h-6 cursor-pointer" />
+              </div>
+              <p className="text-xs text-gray-400 mt-1">预览节点出图不显示在任务列表中</p>
+            </div>
+            <div className='flex-1 overflow-hidden'>
+              {
+                // clientId={clientId}
+                clientId && <TaskList />
+              }
+            </div>
+          </div>
+          <div className={`absolute right-0 top-0 w-8 h-full bg-slate-800 transition-all duration-300 ${showRightSidebar ? '-left-8' : 'left-0'}`}>
+            <ChevronsRight onClick={() => {
+              setShowRightSidebar(!showRightSidebar);
+              postMessage('getClientId', {})
+            }} className="w-6 h-6 cursor-pointer rotate-180 mx-auto mt-3" />
+            <div className='absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col gap-4'>
+              <div className='w-4 h-4 rounded-full bg-[#0F516A]' />
+              <div className='w-4 h-4 rounded-full bg-green-700' />
+              <div className='w-4 h-4 rounded-full bg-[#DC2626]' />
+              <div className='w-4 h-4 rounded-full bg-slate-600' />
+            </div>
+          </div>
+        </div>      
+      </div>
+    </div>
+  );
+}

@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { apiClient } from '@/lib/apiClient';
+import axios from 'axios';
 
 /**
- * GET 请求处理函数 - 获取模型版本的工作流JSON下载URL
+ * GET 请求处理函数 - 获取模型版本的工作流JSON内容
  * 
  * @param request - 请求对象
  * @param context - 上下文对象，包含路由参数
- * @returns 响应对象，包含可下载JSON的URL
+ * @returns 响应对象，包含工作流JSON内容
  */
 export async function GET(
   request: NextRequest,
@@ -31,9 +32,38 @@ export async function GET(
     }, { status: 400 });
   }
 
-  // 获取下载URL
-  const data = await apiClient.getDownloadUrl(sign, modelVersionId);
-  
-  
-  return NextResponse.json(data);
+  try {
+    // 获取下载URL
+    const result = await apiClient.getDownloadUrl(sign, modelVersionId);
+    
+    if (!result.success || !result.data || !result.data.data || !result.data.data.url) {
+      return NextResponse.json({
+        code: 500,
+        message: "获取下载链接失败"
+      }, { status: 500 });
+    }
+    
+    const url = result.data.data.url;
+    
+    // 请求该URL，获取文件内容
+    const jsonResponse = await axios.get(url);
+    if (jsonResponse.status !== 200) {
+      return NextResponse.json({
+        code: 500,
+        message: "获取工作流JSON失败"
+      }, { status: 500 });
+    }
+    console.log(jsonResponse.data);
+    // 返回JSON内容
+    return NextResponse.json({
+      code: 200,
+      data: jsonResponse.data
+    });
+  } catch (error) {
+    console.error('Error fetching workflow JSON:', error);
+    return NextResponse.json({
+      code: 500,
+      message: "获取工作流JSON失败"
+    }, { status: 500 });
+  }
 }

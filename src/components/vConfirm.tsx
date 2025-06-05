@@ -1,8 +1,7 @@
 'use client';
-import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { Button } from '@/components/ui/button';
-// import { useState, useEffect } from 'react';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
 interface ConfirmProps {
   message: string;
@@ -10,12 +9,14 @@ interface ConfirmProps {
   onCancel: () => void;
   confirmText?: string;
   cancelText?: string;
+  open: boolean;
 }
 
-const ConfirmModal = ({ message, onConfirm, onCancel, confirmText = '确认', cancelText = '取消' }: ConfirmProps) => {
-  return createPortal(
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-[#2A2A2A] p-4 pt-6 rounded-lg w-[90%] sm:w-[80%] max-w-md">
+const ConfirmModal = ({ message, onConfirm, onCancel, confirmText = '确认', cancelText = '取消', open }: ConfirmProps) => {
+  return (
+    <Dialog open={open} onOpenChange={(open) => !open && onCancel()}>
+      <DialogContent className="bg-[#2A2A2A] w-[90%] sm:w-[80%] max-w-md p-4 pt-6" hideCloseButton>
+        <DialogTitle className="sr-only">确认框</DialogTitle>
         <p className="text-white mb-6 text-sm sm:text-base">{message}</p>
         <div className="flex justify-end gap-3">
           <Button 
@@ -33,9 +34,8 @@ const ConfirmModal = ({ message, onConfirm, onCancel, confirmText = '确认', ca
             {confirmText}
           </Button>
         </div>
-      </div>
-    </div>,
-    document.body
+      </DialogContent>
+    </Dialog>
   );
 };
 
@@ -73,6 +73,7 @@ export const vConfirm = (message: string, options: ConfirmOptions = {}): Promise
           onCancel={handleCancel}
           confirmText={options.confirmText}
           cancelText={options.cancelText}
+          open={true}
         />
       );
     };

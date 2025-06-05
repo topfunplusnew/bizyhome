@@ -23,8 +23,10 @@ import copyIcon from '@/assets/images/icon-model-copy.svg';
 import reviewState1 from '@/assets/images/review_state1.svg';
 import reviewState2 from '@/assets/images/review_state2.svg';
 import riShareLine from '@/assets/images/ri--share-line.svg'
+import loadWorkflow from '@/assets/images/load-workflow.svg'
 import symbolsDelete from '@/assets/images/material-symbols--delete-outline-rounded.svg'
 import { Button } from '@/components/ui/button';
+import { useLocalFile } from '@/store/loadingWorkflow';
 
 // 复用的统计项组件
 const StatItem = ({ icon, count, alt }: { icon: any; count?: number; alt: string }) => (
@@ -138,6 +140,7 @@ export default function ModelDetailPage({ params }: PageProps) {
     const [visibleVersions, setVisibleVersions] = useState<ModelVersion[]>([]);
     const [dictData, setDictData] = useState<any>({});
     const router = useRouter();
+    const { setWorkflowJson, setWorkflowJsonName } = useLocalFile();
 
     const searchParams = useSearchParams();
     const mode = searchParams?.get('type');
@@ -463,6 +466,25 @@ export default function ModelDetailPage({ params }: PageProps) {
             window.close()
         }, 1000)
     }
+    const loadModel = async () => {
+        if (!currentVersion || !currentVersion.sign) {
+          console.error('模型未签名，无法使用');
+          return;
+        }
+        const result = await clientFetch(`/community/models/versions/${currentVersion.id}/workflow_json/${currentVersion.sign}`);
+        if (!result.data) return
+        setWorkflowJson(result.data);
+        const resDraft = await clientFetch('/comfy/draft', {
+            method: 'POST',
+            body: {
+                "name": model?.name,
+                "create_mode": "COMMUNITY", // 创建模式：LOCAL 本地上传，使用前端给的content_key；BLANK 创建空的，content_key=固定空工作流；DEFAULT 创建默认的，content_key=固定默认工作流；COMMUNITY 社区，需要查bizyModelVersion  
+                "bizy_model_version_id": currentVersion.id
+            }
+        });
+        setWorkflowJsonName(model?.name as string);        
+        router.push(`/comfy-ui?id=${resDraft.data.data.data.id}&load=local`);
+    }
 
     if (loading) return <div className="w-full h-screen flex items-center justify-center flex-col">
         <span className='text-white w-full text-center'>加载中...</span>
@@ -481,7 +503,7 @@ export default function ModelDetailPage({ params }: PageProps) {
         <>
             {/* <HomeHead /> */}
             <div className='flex  w-full'>
-                <div className='w-64'>
+                <div>
                     <Sidebar currentPath={''} showLogo={true} />
                 </div>
 
@@ -671,7 +693,12 @@ export default function ModelDetailPage({ params }: PageProps) {
                                             )}
                                         </div>
                                     }
-
+                                    {model.type === 'Workflow' && (
+                                        <Button onClick={() => loadModel()} variant="outline" className='w-full bg-[#F43F5E] hover:bg-[#F43F5E]/90 rounded-full'>
+                                            <Image src={loadWorkflow} alt="Download Icon" width={20} height={20} className="mr-1" />
+                                            运行工作流
+                                        </Button>
+                                    )}
                                     {/* 模型属性表格 */}
                                     <div className='bg-slate-800 rounded-md p-4'>
                                         <div className="rounded-md border border-[rgba(78,78,78,0.50)] text-[#F9FAFB] text-sm">
