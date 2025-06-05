@@ -134,7 +134,8 @@ export default function ComfyUiPage() {
   useEffect(() => {
     // setIframeSrc(`http://localhost:5173/?t=${new Date().getTime()}`);
     setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
-    const socket = new WebSocketClient(`/comfy/draft/ws?clientId=${'b64b11f608e8422d9acd23446ef8a994'}&userId=${Cookies.get("user_id")}`);
+    const userId = JSON.parse(sessionStorage.getItem('userInfo') || '{}').id
+    const socket = new WebSocketClient(`/comfy/draft/ws?clientId=${'b64b11f608e8422d9acd23446ef8a994'}&userId=${userId}`);
     socket.onMessage = (message) => {
       const data = JSON.parse(message.data);
       if (data.status) {
