@@ -605,7 +605,7 @@ export default function WorkbenchPage() {
                                                     )
                                                 )} />
                                         ) : (
-                                            <h3 className="h-8 text-lg font-semibold truncate max-w-[70%]">{workflow.name}</h3>
+                                            <h3 className="h-8 text-lg font-semibold truncate max-w-[95%]">{workflow.name}</h3>
                                         )
                                     }
                                     

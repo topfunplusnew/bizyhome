@@ -133,7 +133,8 @@ export default function ComfyUiPage() {
   
   useEffect(() => {
     // setIframeSrc(`http://localhost:5173/?t=${new Date().getTime()}`);
-    setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
+    // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
+    setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
     const userId = JSON.parse(sessionStorage.getItem('userInfo') || '{}').id
     const socket = new WebSocketClient(`/comfy/draft/ws?clientId=${'b64b11f608e8422d9acd23446ef8a994'}&userId=${userId}`);
     socket.onMessage = (message) => {
@@ -277,7 +278,7 @@ export default function ComfyUiPage() {
                 </span>
               ) : (
                 <span className='flex gap-2 items-center pl-2 w-full overflow-hidden text-ellipsis whitespace-nowrap'>
-                  <span className='w-full overflow-hidden text-ellipsis whitespace-nowrap'>{workflowJsonName || '未命名工作流'}</span>
+                  <span className='max-w-full overflow-hidden text-ellipsis whitespace-nowrap'>{workflowJsonName || '未命名工作流'}</span>
                   <Image src={editTwotone} onClick={() => setIsEditName(true)} alt='edit' className='w-4 h-4 cursor-pointer' />
                 </span>
               )
