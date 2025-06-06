@@ -58,6 +58,10 @@ export default function OAuthCallbackPage() {
 
             // 加密token并设置cookie
             const authToken = encrypt(secretKey)
+            Cookies.set('bizy_secret_key', secretKey, {
+                expires: 30,
+                Secure: false
+            })
             Cookies.set('auth_token', authToken as string, {
                 expires: 30,
                 Secure: false

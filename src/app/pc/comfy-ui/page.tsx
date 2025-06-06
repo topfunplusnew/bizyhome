@@ -57,10 +57,11 @@ export default function ComfyUiPage() {
       
       // 收到消息时，标记iframe已准备好接收消息
       if (!iframeReady) {
+        console.log('Cookies.get(bizy_secret_key)', Cookies.get('bizy_secret_key'))
         setIframeReady(true);
         postMessage('setCookie', {
           name: 'bizy_token',
-          value: Cookies.get('auth_token'),
+          value: Cookies.get('bizy_secret_key'),
           days: 30
         });
         clientFetch('/user/metadata').then(res => {
@@ -132,7 +133,7 @@ export default function ComfyUiPage() {
   }, [iframeReady, iframeLoaded, pendingWorkflow]);
   
   useEffect(() => {
-    // setIframeSrc(`http://localhost:5173/?t=${new Date().getTime()}`);
+    // setIframeSrc(`http://192.168.21.27:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
     setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
     const userId = JSON.parse(sessionStorage.getItem('userInfo') || '{}').id
