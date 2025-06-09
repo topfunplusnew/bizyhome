@@ -16,6 +16,24 @@ export async function POST(request: Request) {
   })
 }
 
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url)
+  const urlArg = searchParams.get('url')
+  const ext = searchParams.get('ext')
+  const current = searchParams.get('current')
+  const pageSize = searchParams.get('page_size')
+  
+  const data = await apiClient.getInputResource(urlArg as string, ext as string, parseInt(current as string), parseInt(pageSize as string))
+  return new NextResponse(JSON.stringify({ success: true, data }), {
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Content-Type': 'application/json'
+    }
+  })
+}
+
 export async function OPTIONS() {
   return new NextResponse(null, {
     status: 204,

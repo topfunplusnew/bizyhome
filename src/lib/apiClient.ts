@@ -327,6 +327,12 @@ class APIClient {
     return this.doPost(url, payload);
   }
 
+  // 获取输入资源
+  async getInputResource(urlArg: string, ext: string, current: number, pageSize: number): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/input_resource?url=${urlArg}&ext=${ext}&current=${current}&page_size=${pageSize}`;
+    return this.doGet(url);
+  }
+
   // 提交模型
   async commitBizyModel(payload: any): Promise<ApiResponse<{
     id(id: any, version_ids: any, clientId: string): unknown;
