@@ -321,6 +321,11 @@ class APIClient {
     const payload = { sign: signature, object_key: objectKey, md5_hash: md5Hash, type };
     return this.doPost(url, payload);
   }
+  // 提交文件(loadImage节点上传用的)
+  async commitInputResource(payload: any): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/input_resource/commit`;
+    return this.doPost(url, payload);
+  }
 
   // 提交模型
   async commitBizyModel(payload: any): Promise<ApiResponse<{
