@@ -60,11 +60,11 @@ export default function OAuthCallbackPage() {
             const authToken = encrypt(secretKey)
             Cookies.set('bizy_secret_key', secretKey, {
                 expires: 30,
-                Secure: false
+                domain: '.bizyair.cn'
             })
             Cookies.set('auth_token', authToken as string, {
                 expires: 30,
-                Secure: false
+                domain: '.bizyair.cn'
             })
             // 跳转到登录成功页面，而不是直接跳转到首页
             router.push('/auth/success')
