@@ -17,6 +17,7 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
+  apiClient.setApiKey(request.headers.get('Authorization') as string)
   const { searchParams } = new URL(request.url)
   const urlArg = searchParams.get('url')
   const ext = searchParams.get('ext')
@@ -24,6 +25,7 @@ export async function GET(request: Request) {
   const pageSize = searchParams.get('page_size')
   
   const data = await apiClient.getInputResource(urlArg as string, ext as string, parseInt(current as string), parseInt(pageSize as string))
+  console.log(data)
   return new NextResponse(JSON.stringify({ success: true, data }), {
     headers: {
       'Access-Control-Allow-Origin': '*',
