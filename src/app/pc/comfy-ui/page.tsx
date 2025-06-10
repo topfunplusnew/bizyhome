@@ -63,11 +63,11 @@ export default function ComfyUiPage() {
       
       // 收到消息时，标记iframe已准备好接收消息
       if (!iframeReady) {
-        console.log('Cookies.get(bizy_secret_key)', Cookies.get('bizy_secret_key'))
+        console.log('Cookies.get(auth_token)', Cookies.get('auth_token'))
         setIframeReady(true);
         postMessage('setCookie', {
           name: 'bizy_token',
-          value: Cookies.get('bizy_secret_key'),
+          value: Cookies.get('auth_token'),
           days: 30
         });
         clientFetch('/user/metadata').then(res => {
