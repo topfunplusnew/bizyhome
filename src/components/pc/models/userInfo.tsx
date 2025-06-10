@@ -120,7 +120,8 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
         description: "您已成功退出账号",
         className: "bg-[#6D28D9]"
       });
-      window.location.reload();
+      // window.location.reload();
+      window.location.href = '/';
   };
 
   const handleButtonClick = (content: ModalContentType) => {

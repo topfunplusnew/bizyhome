@@ -140,7 +140,6 @@ export default function ModelDetailPage({ params }: PageProps) {
     const [visibleVersions, setVisibleVersions] = useState<ModelVersion[]>([]);
     const [dictData, setDictData] = useState<any>({});
     const router = useRouter();
-    const { setWorkflowJson, setWorkflowJsonName } = useLocalFile();
 
     const searchParams = useSearchParams();
     const mode = searchParams?.get('type');
@@ -471,9 +470,6 @@ export default function ModelDetailPage({ params }: PageProps) {
           console.error('模型未签名，无法使用');
           return;
         }
-        const result = await clientFetch(`/community/models/versions/${currentVersion.id}/workflow_json/${currentVersion.sign}`);
-        if (!result.data) return
-        setWorkflowJson(result.data);
         const resDraft = await clientFetch('/comfy/draft', {
             method: 'POST',
             body: {
@@ -482,7 +478,6 @@ export default function ModelDetailPage({ params }: PageProps) {
                 "bizy_model_version_id": currentVersion.id
             }
         });
-        setWorkflowJsonName(model?.name as string);        
         router.push(`/comfy-ui?id=${resDraft.data.data.data.id}&load=local`);
     }
 

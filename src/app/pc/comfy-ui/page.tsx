@@ -4,7 +4,6 @@ import Image from 'next/image';
 import Cookies from 'js-cookie'
 import { clientFetch } from '@/utils/clientFetch';
 import { useSearchParams } from 'next/navigation';
-import { useLocalFile } from '@/store/loadingWorkflow';
 import { useTaskStore } from '@/store/taskStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,13 +28,6 @@ import { WebSocketClient } from '@/utils/socket'
 
 import { ChevronsRight } from 'lucide-react';
 
-// 将秒数转换为"MM:SS"格式的时间字符串
-// const formatSeconds = (seconds: number) => {
-//   const minutes = Math.floor(seconds / 60);
-//   const remainingSeconds = Math.floor(seconds % 60);
-//   return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
-// };
-
 export default function ComfyUiPage() {
   const ref = useRef<HTMLIFrameElement>(null)
   const [iframeSrc, setIframeSrc] = useState('');
@@ -45,12 +37,26 @@ export default function ComfyUiPage() {
   const [pendingWorkflow, setPendingWorkflow] = useState<any>(null);
   // const [workflowName, setWorkflowName] = useState('未命名工作流');
   const [isEditName, setIsEditName] = useState(false);
-  const { workflowJson, workflowJsonName, setWorkflowJsonName } = useLocalFile();
+  const [workflowJsonName, setWorkflowJsonName] = useState<any>(null);
   const router = useRouter();
   const { toast } = useToast()
   const workflowId = searchParams?.get('id');
   const [showRightSidebar, setShowRightSidebar] = useState(false);
   const [clientId, setClientId] = useState('');
+
+  // community/commit_input_resource
+  const getInputResource = async () => {
+    const res = await clientFetch('/community/commit_input_resource', {
+      method: 'GET',
+      param: {
+        url: '',
+        ext: '',
+        current: 1,
+        page_size: 200
+      }
+    })
+    return res.data.data.data
+  }
   // 添加监听来自iframe的消息
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -100,13 +106,26 @@ export default function ComfyUiPage() {
           });
         }
         if (event.data.method === 'runWorkflow') {
-          clientFetch('/comfy/task/create', {
-            method: 'POST',
-            body: {
-              client_id: event.data.result.clientId,
-              draft_id: Number(workflowId),
-              prompt_content: event.data.result.workflow
-            }
+          getInputResource().then(res => {
+            console.log(res.list);
+            const workflow = event.data.result.workflow;
+            Object.keys(workflow).forEach(key => {
+              const node = workflow[key];
+              if (node.class_type === 'LoadImage') {
+                const matchedFile = res.list.find((file: any) => file.name === node.inputs.image);
+                if (matchedFile) {
+                  node.inputs.image = matchedFile.url;
+                }
+              }
+            });
+            clientFetch('/comfy/task/create', {
+              method: 'POST',
+              body: {
+                client_id: event.data.result.clientId,
+                draft_id: Number(workflowId),
+                prompt_content: workflow 
+              }
+            })
           })
         }
         if (event.data.method === 'getClientId') {
@@ -123,7 +142,6 @@ export default function ComfyUiPage() {
       window.removeEventListener('message', handleMessage);
     };
   }, []);
-  
   // 当iframe加载完成且准备好接收消息时，处理待加载的工作流
   useEffect(() => {
     if (iframeReady && iframeLoaded && pendingWorkflow) {
@@ -137,7 +155,7 @@ export default function ComfyUiPage() {
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
     setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
     const userId = JSON.parse(sessionStorage.getItem('userInfo') || '{}').id
-    const socket = new WebSocketClient(`/comfy/draft/ws?clientId=${'b64b11f608e8422d9acd23446ef8a994'}&userId=${userId}`);
+    const socket = new WebSocketClient(`/comfy/draft/ws?userId=${userId}`);
     socket.onMessage = (message) => {
       const data = JSON.parse(message.data);
       if (data.status) {
@@ -181,6 +199,7 @@ export default function ComfyUiPage() {
   //   // postMessage('customSocket', {url: 'ws://47.116.194.87:8189/ws?clientId=ec593fac55e8437eb506801dcdbbb793'});
   // }
   const callCustomSocket = () => {
+    saveAmendWorkflow()
     postMessage('runWorkflow', {})
     // postMessage('customSocket', {url: 'ws://47.116.194.87:8188/ws?clientId=18cc096d4d214a5d9812d357d59d0bf7'})
   }
@@ -231,14 +250,21 @@ export default function ComfyUiPage() {
     setIframeLoaded(true);
     if (searchParams) {
       const loadParam = searchParams.get('load');
+      const idParam = searchParams.get('id');
       
       // 检查是否需要加载本地工作流
-      if (loadParam === 'local' && workflowJson && Object.keys(workflowJson).length > 0) {
+      if (loadParam === 'local' && idParam) {
         // 如果iframe已准备好接收消息，直接加载工作流
         if (iframeReady) {
-          loadWorkflow(workflowJson);
+          const res = await clientFetch(`/comfy/draft/${idParam}/detail`)
+          handleSetWorkflowName(res.data.data.data.name);
+          const workflowJsonData = await clientFetch(`/comfy/ossjson?url=${res.data.data.data.content_url}`)
+          loadWorkflow(workflowJsonData.data);
         } else {
-          setPendingWorkflow(workflowJson);
+          const res = await clientFetch(`/comfy/draft/${idParam}/detail`)
+          handleSetWorkflowName(res.data.data.data.name);
+          const workflowJsonData = await clientFetch(`/comfy/ossjson?url=${res.data.data.data.content_url}`)
+          setPendingWorkflow(workflowJsonData.data);
         }
         return;
       }
@@ -247,7 +273,7 @@ export default function ComfyUiPage() {
   
   return (
     <div className="w-screen h-screen flex flex-col">
-      <div className='w-screen h-14 flex justify-between items-center px-1 box-border bg-slate-950 border-b border-slate-800'>
+      <div className='w-screen h-14 flex justify-between items-center pl-1 pr-6 box-border bg-slate-950 border-b border-slate-800'>
         <div className='flex gap-2 items-center'>
           <Button className='w-10 h-10 p-0 bg-slate-900 hover:bg-slate-950 text-white' variant='outline' onClick={() => router.back()}>
             <Image src={chevronLeft} alt='user' className='w-4 h-4 cursor-pointer' />
@@ -287,35 +313,26 @@ export default function ComfyUiPage() {
             <Button className='text-white w-12 h-6' variant={'secondary'} onClick={() => saveAmendWorkflow()}>保存</Button>
           </div>
         </div>
-        <div className='flex gap-2 items-center'>
+        <div>
           <VTooltip content='上传'>
             <Button onClick={() => uploadWorkflow()} className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
               <Image src={uploadCloud} alt='user' className='w-4 h-4 cursor-pointer' />
             </Button>
           </VTooltip>
-          {/* <Popover>
-            <PopoverTrigger asChild> */}
-              <VTooltip content={
-                <div className='w-40 flex flex-col gap-2'>
-                  <Button onClick={() => saveWorkflow()} className='rounded-sm h-8 bg-slate-950 hover:bg-slate-900 text-white flex gap-2 items-center'>
-                    导出工作流
-                  </Button>
-                  <Button onClick={() => saveApiJson()} className='rounded-sm h-8 bg-slate-950 hover:bg-slate-900 text-white flex gap-2 items-center'>
-                    导出工作流API
-                  </Button>
-                </div>
-              }>
-                <Button className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
-                  <Image src={downloadCloud} alt='user' className='w-4 h-4 cursor-pointer' />            
-                </Button>
-              </VTooltip>
-            {/* </PopoverTrigger>
-            <PopoverContent className="w-60 z-10">
-              <Button onClick={() => {}} className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
-                上传
+          <VTooltip content={
+            <div className='w-40 flex flex-col gap-2'>
+              <Button onClick={() => saveWorkflow()} className='rounded-sm h-8 bg-slate-950 hover:bg-slate-900 text-white flex gap-2 items-center'>
+                导出工作流
               </Button>
-            </PopoverContent> */}
-          {/* </Popover> */}
+              <Button onClick={() => saveApiJson()} className='rounded-sm h-8 bg-slate-950 hover:bg-slate-900 text-white flex gap-2 items-center'>
+                导出工作流API
+              </Button>
+            </div>
+          }>
+            <Button className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
+              <Image src={downloadCloud} alt='user' className='w-4 h-4 cursor-pointer' />            
+            </Button>
+          </VTooltip>
           <VTooltip content='清空'>
             <Button onClick={clearCavas} className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
               <Image src={deleteIcon} alt='user' className='w-4 h-4 cursor-pointer' />            
@@ -331,6 +348,8 @@ export default function ComfyUiPage() {
               <Image src={componentIcon} alt='user' className='w-4 h-4 cursor-pointer' />            
             </Button>
           </VTooltip> */}
+        </div>
+        <div className='flex gap-2 items-center w-64 justify-between'>
           <Button onClick={() => callCustomSocket()} className='rounded-full h-8 bg-purple-700 hover:bg-purple-600 text-white flex gap-2 items-center'>
             <Image src={iconPlay} alt='user' className='w-3 h-3 cursor-pointer' />            
             运行

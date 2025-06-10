@@ -98,7 +98,7 @@ export default function WorkbenchPage() {
 
             lastSaveTimeRef.current = Date.now();
         }
-    }, 200), [pageName, currentPage, searchKeyword, updatePageState, workflows, hasMore, updatePageCache]);
+    }, 200), []);
 
     // 组件挂载和卸载处理
     useEffect(() => {
@@ -440,18 +440,7 @@ export default function WorkbenchPage() {
         router.push(`/comfy-ui?id=${result.data.data.data.id}`);
     }
     
-    const toComfyUI = async ({id, content_url, name}: {id: number, content_url: string, name: string}) => {
-        const [error, result] = await safeAwait(clientFetch(`/comfy/ossjson?url=${content_url}`, {
-            method: 'GET',
-        }));
-        
-        if (error || !result) {
-            console.error('获取工作流JSON失败:', error);
-            return;
-        }
-        
-        setWorkflowJson(result.data);
-        setWorkflowJsonName(name);
+    const toComfyUI = async ({id}: {id: number, content_url: string, name: string}) => {
         router.push(`/comfy-ui?load=local&id=${id}`);
     }
     const renameWorkflow = debounce(

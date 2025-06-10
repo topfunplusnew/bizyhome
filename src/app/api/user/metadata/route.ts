@@ -7,7 +7,7 @@ export const GET = withAuth(async () => {
   try {
     // 转发请求到bizyair后端获取用户元数据
     const response = await apiClient.getUserMetadata();
-    
+    console.log(response);
     return NextResponse.json({
       success: true,
       data: response

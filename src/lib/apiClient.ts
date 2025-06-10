@@ -609,6 +609,11 @@ class APIClient {
     const url = `${BIZYAIR_SERVER_ADDRESS}/comfy/draft/${draft_id}/copy`;
     return this.doPost(url);
   }
+  // 获取画布详情
+  async getComfyDraftDetail(draft_id: number): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/comfy/draft/${draft_id}/detail`;
+    return this.doGet(url);
+  }
   // 创建任务
   async createComfyTask(payload: any): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_W_SERVER_ADDRESS}/comfy/task/create`;

@@ -95,7 +95,7 @@ export class WebSocketClient {
   }
 
   onError(error: Event) {
-    console.error('WebSocket Error: ', error)
+    console.log('WebSocket Error: ', error)
   }
 
   onClose() {
