@@ -21,7 +21,7 @@ export default function OAuthCallbackPage() {
                 return
             }
 
-            const response = await fetch(`/api/x/v1/auth/${provider}/callback?${queryString}`, {
+            const response = await fetch(`/api/x/v1/auth/${provider}/callback?${queryString}&redirect_uri=${window.location.origin}`, {
                 method: 'GET',
                 credentials: 'include'
             }).catch(() => {

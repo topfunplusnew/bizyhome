@@ -582,10 +582,11 @@ class APIClient {
     return this.doPost(url, payload);
   }
   // 保存画布
-  async saveComfyDraft(draft_id: number, content_key: string): Promise<ApiResponse<{ data: any }>> {
+  async saveComfyDraft(draft_id: number, content_key: string, checksum: string): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/comfy/draft/${draft_id}/save`;
     const payload = {
-      content_key
+      content_key,
+      checksum
     }
     return this.doPut(url, payload);
   }

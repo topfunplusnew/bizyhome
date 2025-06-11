@@ -15,19 +15,28 @@ export async function GET(request: NextRequest, context: any) {
         return Response.json({ status: false, message: 'code invalid', }, { status: 403 })
       }
       try {
+        const redirect_uri = searchParams.get('redirect_uri')
+        const bodyData = {
+          clientId: 'SFtNABXGEb5rZxogl8p3cM',
+          secret: '4nM8rGQO5HYNaRgJbNkfvz1D81zKd4BBGWfTKpcp',
+          code,
+        }
+        if (redirect_uri && redirect_uri == 'http://localhost:3000') {
+          bodyData.clientId = 'SF1RAE3KAmVBGTTHRkAL87';
+          bodyData.secret = 'tjBCvLTwX9Frt1rZoK9Dgwl5uwyQK5pEwDCLBryW';
+        }
+        if (redirect_uri && redirect_uri == 'https://uat87.bizyair.cn') {
+          bodyData.clientId = 'SFa3AZe1W4bGz1HjM4xMt5';
+          bodyData.secret = 'ElJGfepvvN58zpJseJvt5XnVal7SHyowtvnAQviE';
+        }
         const tokenFetch = await fetch('https://account.siliconflow.cn/api/open/oauth', {
           method: 'POST',
-          body: JSON.stringify({
-            clientId: 'SFtNABXGEb5rZxogl8p3cM',
-            secret: '4nM8rGQO5HYNaRgJbNkfvz1D81zKd4BBGWfTKpcp',
-            code,
-          }),
+          body: JSON.stringify(bodyData),
         });
 
         if (!tokenFetch.ok) return Response.json({ status: false, message: 'fetch error', }, { status: 500 });
         const tokenJson = await tokenFetch.json();
         const access_token = tokenJson.status ? tokenJson.data?.access_token : null;
-        console.log('access_token', access_token);
         // uat  https://cloud-uat.siliconflow.cn
         // prod https://cloud.siliconflow.cn
         const apiKey = await fetch('https://cloud.siliconflow.cn/api/oauth/apikeys', {

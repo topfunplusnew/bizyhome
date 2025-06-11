@@ -6,7 +6,7 @@ import Sidebar from "@/components/pc/models/Sidebar";
 import HomeHeader from "@/components/pc/models/homeHead";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Plus, ArrowUpFromLine, Clock3 } from "lucide-react";
+import { Search, Plus, ArrowUpFromLine, Clock3, X } from "lucide-react";
 import { clientFetch } from "@/utils/clientFetch";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { imageToOss } from '@/components/common/upload/imageToOss';
@@ -98,7 +98,7 @@ export default function WorkbenchPage() {
 
             lastSaveTimeRef.current = Date.now();
         }
-    }, 200), []);
+    }, 200), [pageName, currentPage, searchKeyword, updatePageState, workflows, hasMore, updatePageCache]);
 
     // 组件挂载和卸载处理
     useEffect(() => {
@@ -422,12 +422,12 @@ export default function WorkbenchPage() {
         input.click();
     }
     
-    const createWorkflowBlank = async() => {
+    const createWorkflowBlank = async(create_mode: string) => {
         const [error, result] = await safeAwait(clientFetch('/comfy/draft', {
             method: 'POST',
             body: {
-                "name": '未命名工作流',
-                "create_mode": "BLANK",
+                name: '未命名工作流',
+                create_mode,
             }
         }));
         
@@ -437,7 +437,7 @@ export default function WorkbenchPage() {
         }
         
         setWorkflowJsonName('未命名工作流');
-        router.push(`/comfy-ui?id=${result.data.data.data.id}`);
+        router.push(`/comfy-ui?load=blank&id=${result.data.data.data.id}`);
     }
     
     const toComfyUI = async ({id}: {id: number, content_url: string, name: string}) => {
@@ -553,11 +553,11 @@ export default function WorkbenchPage() {
                                 />
                                 <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
                             </div>
-                            <Button onClick={() => createWorkflowLocal()} className="rounded-full bg-purple-700 hover:bg-purple-600 text-white">
+                            {/* <Button onClick={() => createWorkflowLocal()} className="rounded-full bg-purple-700 hover:bg-purple-600 text-white">
                                 <ArrowUpFromLine className="w-4 h-4 mr-2" />
                                 从本地上传
-                            </Button>
-                            <Button onClick={() => createWorkflowBlank()} className="rounded-full text-white bg-purple-700 hover:bg-purple-600 px-6">
+                            </Button> */}
+                            <Button onClick={() => setShowCreateWorkflowDialog(true)} className="rounded-full text-white bg-purple-700 hover:bg-purple-600 px-6">
                                 <Plus className="w-4 h-4 mr-2" />
                                 新建工作流
                             </Button>
@@ -678,19 +678,17 @@ export default function WorkbenchPage() {
             >
                 <DialogContent className="bg-slate-900 -mt-20 py-16" hideCloseButton disableOverlayClose>
                     <DialogTitle className="hidden text-xl font-bold mb-4 text-center">创建工作流</DialogTitle>
+                    <X className="absolute top-4 right-4 w-4 h-4 text-white cursor-pointer" onClick={() => setShowCreateWorkflowDialog(false)} />
                     <div className="flex w-full justify-center gap-4">
-                        <Button onClick={() => router.push('/comfy-ui')} className="bg-purple-700 hover:bg-purple-600 text-white">
+                        <Button onClick={() => createWorkflowBlank('BLANK')} className="bg-purple-700 hover:bg-purple-600 text-white">
                             创建空白工画布
                         </Button>
-                        <Button onClick={() => router.push('/community?handle=create')} className="bg-purple-700 hover:bg-purple-600 text-white">
-                            从社区选取
+                        <Button onClick={() => createWorkflowBlank('DEFAULT')} className="bg-purple-700 hover:bg-purple-600 text-white">
+                            创建默认工画布
                         </Button>
-                        <div className="relative">
-                            <Button className="bg-purple-700 hover:bg-purple-600 text-white">
-                                从本地上传
-                            </Button>
-                            <input type="file" className="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer" onChange={(e) => createWorkflow(e)} />
-                        </div>
+                        <Button onClick={() => createWorkflowLocal()} className="bg-purple-700 hover:bg-purple-600 text-white">
+                            从本地上传
+                        </Button>
 
                     </div>
                 </DialogContent>

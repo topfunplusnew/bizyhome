@@ -26,7 +26,8 @@ import { useToast } from "@/components/ui/use-toast"
 import TaskList from '@/components/pc/models/TaskList';
 import { WebSocketClient } from '@/utils/socket'
 
-import { ChevronsRight } from 'lucide-react';
+import { ChevronsRight, LoaderCircle } from 'lucide-react';
+import { createMD5 } from 'hash-wasm'
 
 export default function ComfyUiPage() {
   const ref = useRef<HTMLIFrameElement>(null)
@@ -43,6 +44,7 @@ export default function ComfyUiPage() {
   const workflowId = searchParams?.get('id');
   const [showRightSidebar, setShowRightSidebar] = useState(false);
   const [clientId, setClientId] = useState('');
+  const [iframeLoadedOver, setIframeLoadedOver] = useState(false);
 
   // community/commit_input_resource
   const getInputResource = async () => {
@@ -56,6 +58,28 @@ export default function ComfyUiPage() {
       }
     })
     return res.data.data.data
+  }
+  const calculateHash = async (str: string): Promise<string> => {
+    const md5Hasher = await createMD5()
+    md5Hasher.init()
+    md5Hasher.update(str)
+    return md5Hasher.digest()
+  }
+  const alickSaveWorkflow = async (workflow: any) => {
+    const checksum = await calculateHash(JSON.stringify(workflow))
+    if (checksum == sessionStorage.getItem('workflowHash')) return;
+    sessionStorage.setItem('workflowHash', checksum);
+    const file = new File([JSON.stringify(workflow)], 'workflow.json', { type: 'application/json' });
+    const res = await imageToOss(file, 'drafts');
+    await clientFetch(`/comfy/draft/${workflowId}/save`, {
+      method: 'PUT',
+      body: {
+        id: workflowId,
+        content_key: res.ossTokenFile.object_key,
+        checksum
+      }
+    })
+    return res
   }
   // 添加监听来自iframe的消息
   useEffect(() => {
@@ -76,6 +100,7 @@ export default function ComfyUiPage() {
             value: res.data.data.data.id,
             days: 30
           });
+          setIframeLoadedOver(true);
         });
         
       }
@@ -89,25 +114,17 @@ export default function ComfyUiPage() {
           downloadJson(event.data.result);
         }
         if (event.data.method === 'getWorkflow') {
-          const file = new File([JSON.stringify(event.data.result)], 'workflow.json', { type: 'application/json' });
-          imageToOss(file, 'drafts').then(async res => {
-            await clientFetch(`/comfy/draft/${workflowId}/save`, {
-              method: 'PUT',
-              body: {
-                id: workflowId,
-                content_key: res.ossTokenFile.object_key
-              }
-            })
+          alickSaveWorkflow(event.data.result).then(() => {
             toast({
               title: "保存成功",
               className: "bg-green-500/60 text-white border-green-600",
               duration: 3000
             })
-          });
+          })
         }
         if (event.data.method === 'runWorkflow') {
-          getInputResource().then(res => {
-            console.log(res.list);
+          alickSaveWorkflow(event.data.result.workflow).then(async () => {
+            const res = await getInputResource();
             const workflow = event.data.result.workflow;
             Object.keys(workflow).forEach(key => {
               const node = workflow[key];
@@ -169,6 +186,13 @@ export default function ComfyUiPage() {
           url: data.wsUrl
         })
       }
+      if (data.status == "Finished") {
+        toast({
+          title: data.event,
+          className: "bg-red-500/60 text-white border-green-600",
+          duration: 3000
+        })
+      }
     }
     return () => {
       socket.close();
@@ -199,7 +223,6 @@ export default function ComfyUiPage() {
   //   // postMessage('customSocket', {url: 'ws://47.116.194.87:8189/ws?clientId=ec593fac55e8437eb506801dcdbbb793'});
   // }
   const callCustomSocket = () => {
-    saveAmendWorkflow()
     postMessage('runWorkflow', {})
     // postMessage('customSocket', {url: 'ws://47.116.194.87:8188/ws?clientId=18cc096d4d214a5d9812d357d59d0bf7'})
   }
@@ -253,15 +276,17 @@ export default function ComfyUiPage() {
       const idParam = searchParams.get('id');
       
       // 检查是否需要加载本地工作流
-      if (loadParam === 'local' && idParam) {
+      if (loadParam && idParam) {
         // 如果iframe已准备好接收消息，直接加载工作流
         if (iframeReady) {
           const res = await clientFetch(`/comfy/draft/${idParam}/detail`)
+          sessionStorage.setItem('workflowHash', res.data.data.data.checksum);
           handleSetWorkflowName(res.data.data.data.name);
           const workflowJsonData = await clientFetch(`/comfy/ossjson?url=${res.data.data.data.content_url}`)
           loadWorkflow(workflowJsonData.data);
         } else {
           const res = await clientFetch(`/comfy/draft/${idParam}/detail`)
+          sessionStorage.setItem('workflowHash', res.data.data.data.checksum);
           handleSetWorkflowName(res.data.data.data.name);
           const workflowJsonData = await clientFetch(`/comfy/ossjson?url=${res.data.data.data.content_url}`)
           setPendingWorkflow(workflowJsonData.data);
@@ -359,6 +384,13 @@ export default function ComfyUiPage() {
       </div>
       <div className='w-full flex-1 flex gap-2 overflow-hidden'>
         <div className='h-full flex-1 transition-all duration-300'>
+          {
+            !iframeLoadedOver && (
+              <div className='w-full h-full flex justify-center items-center'>
+                <LoaderCircle className='w-20 h-20 animate-spin stroke-white/40 stroke-1' />
+              </div>
+            )
+          }
           {iframeSrc && <iframe ref={ref} width="100%" height="100%" src={iframeSrc} onLoad={handleIframeLoad} />}
         </div>
         <div className={`relative h-full transition-all duration-300 overflow-hidden ${showRightSidebar ? 'w-72' : 'w-8'}`}>

@@ -74,7 +74,14 @@ export default function LoginPage() {
     const keepLoginDays = isCheckedKeep ? 30 : 1;
     // SFtNABXGEb5rZxogl8p3cM
     
-    const clientId = 'SFtNABXGEb5rZxogl8p3cM';
+    let clientId = 'SFtNABXGEb5rZxogl8p3cM';
+    if (location.origin == 'https://uat87.bizyair.cn') {
+      clientId = 'SFa3AZe1W4bGz1HjM4xMt5';
+    }
+    if (location.origin == 'http://localhost:3000') {
+      clientId = 'SF1RAE3KAmVBGTTHRkAL87';
+    }
+    
     const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
     const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}&redirect_uri=${encodeURIComponent(window.location.origin + '/auth/callback')}`;
 

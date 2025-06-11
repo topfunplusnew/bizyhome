@@ -1,8 +1,7 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
 import { useEffect, useRef, useCallback } from 'react';
-import { Check, Trash2 } from 'lucide-react';
+import { Check, Trash2, X, Pause } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import TaskListImage from './TaskListImage';
 import { vConfirm } from '@/components/vConfirm';
@@ -142,21 +141,17 @@ export default function TaskList() {
   const renderActionButton = (status: string, taskId: string, index: number) => {
     if (status === 'Running') {
       return (
-        <Button 
-          variant={'secondary'} 
-          className='ml-auto text-[#f87171] text-xs hover:underline bg-transparent border-none flex items-center gap-1'
-          onClick={() => handleInterruptTask(taskId, index)}>
-          中断
-        </Button>
+        <Pause 
+          className='w-4 h-4 cursor-pointer text-slate-400 hover:text-white'
+          onClick={() => handleInterruptTask(taskId, index)}
+        />
       );
     } else if (status === 'Queuing') {
       return (
-        <Button 
-          variant={'secondary'} 
-          className='ml-auto text-[#f87171] text-xs hover:underline bg-transparent border-none flex items-center gap-1'
-          onClick={() => handleCancelTask(taskId, index)}>
-          取消
-        </Button>
+        <X 
+          className='w-4 h-4 cursor-pointer text-slate-400 hover:text-white'
+          onClick={() => handleCancelTask(taskId, index)}
+        />
       );
     } else {
       return (
