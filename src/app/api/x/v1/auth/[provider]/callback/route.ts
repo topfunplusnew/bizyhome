@@ -21,7 +21,7 @@ export async function GET(request: NextRequest, context: any) {
           secret: '4nM8rGQO5HYNaRgJbNkfvz1D81zKd4BBGWfTKpcp',
           code,
         }
-        if (redirect_uri && redirect_uri == 'http://localhost:3000') {
+        if (redirect_uri && redirect_uri == 'http://192.168.20.46:3000') {
           bodyData.clientId = 'SF1RAE3KAmVBGTTHRkAL87';
           bodyData.secret = 'tjBCvLTwX9Frt1rZoK9Dgwl5uwyQK5pEwDCLBryW';
         }

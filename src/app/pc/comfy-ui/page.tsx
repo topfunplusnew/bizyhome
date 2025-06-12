@@ -87,7 +87,6 @@ export default function ComfyUiPage() {
       
       // 收到消息时，标记iframe已准备好接收消息
       if (!iframeReady) {
-        console.log('Cookies.get(auth_token)', Cookies.get('auth_token'))
         setIframeReady(true);
         postMessage('setCookie', {
           name: 'bizy_token',
@@ -123,11 +122,12 @@ export default function ComfyUiPage() {
           })
         }
         if (event.data.method === 'runWorkflow') {
+
           alickSaveWorkflow(event.data.result.workflow).then(async () => {
             const res = await getInputResource();
-            const workflow = event.data.result.workflow;
-            Object.keys(workflow).forEach(key => {
-              const node = workflow[key];
+            const jsonWorkflow = event.data.result.jsonWorkflow;
+            Object.keys(jsonWorkflow).forEach(key => {
+              const node = jsonWorkflow[key];
               if (node.class_type === 'LoadImage') {
                 const matchedFile = res.list.find((file: any) => file.name === node.inputs.image);
                 if (matchedFile) {
@@ -140,7 +140,7 @@ export default function ComfyUiPage() {
               body: {
                 client_id: event.data.result.clientId,
                 draft_id: Number(workflowId),
-                prompt_content: workflow 
+                prompt_content: jsonWorkflow 
               }
             })
           })
@@ -169,33 +169,41 @@ export default function ComfyUiPage() {
   
   useEffect(() => {
     // setIframeSrc(`http://192.168.21.27:8188/?t=${new Date().getTime()}`);
+    // setIframeSrc(`http://192.168.20.46:8188/?t=${new Date().getTime()}`);
+    
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
     setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
-    const userId = JSON.parse(sessionStorage.getItem('userInfo') || '{}').id
-    const socket = new WebSocketClient(`/comfy/draft/ws?userId=${userId}`);
-    socket.onMessage = (message) => {
-      const data = JSON.parse(message.data);
-      if (data.status) {
-        // 当收到消息且有taskId时，更新对应任务
-        if (data.taskId) {
-          useTaskStore.getState().updateTaskById(data.taskId);
+    let socket: any;
+    clientFetch('/user/metadata').then(metadataResponse => {
+      const userId = metadataResponse.data.data.data.id
+      socket = new WebSocketClient(`/comfy/draft/ws?userId=${userId}`);
+      socket.onMessage = (message: any) => {
+        const data = JSON.parse(message.data);
+        if (data.status) {
+          // 当收到消息且有taskId时，更新对应任务
+          if (data.taskId) {
+            useTaskStore.getState().updateTaskById(data.taskId);
+          }
+        }
+        if (data.status == "Running") {
+          postMessage('customSocket', {
+            url: data.wsUrl
+          })
+        }
+        if (data.status == "Failed") {
+          toast({
+            title: data.message,
+            className: "bg-red-500/60 text-white border-red-600",
+            duration: 3000
+          })
         }
       }
-      if (data.status == "Running") {
-        postMessage('customSocket', {
-          url: data.wsUrl
-        })
-      }
-      if (data.status == "Finished") {
-        toast({
-          title: data.event,
-          className: "bg-red-500/60 text-white border-green-600",
-          duration: 3000
-        })
-      }
-    }
+    });
+    
     return () => {
-      socket.close();
+      if (socket && socket.close) {
+        socket.close();
+      }
     }
   }, []);
 
@@ -281,13 +289,13 @@ export default function ComfyUiPage() {
         if (iframeReady) {
           const res = await clientFetch(`/comfy/draft/${idParam}/detail`)
           sessionStorage.setItem('workflowHash', res.data.data.data.checksum);
-          handleSetWorkflowName(res.data.data.data.name);
+          setWorkflowJsonName(res.data.data.data.name);
           const workflowJsonData = await clientFetch(`/comfy/ossjson?url=${res.data.data.data.content_url}`)
           loadWorkflow(workflowJsonData.data);
         } else {
           const res = await clientFetch(`/comfy/draft/${idParam}/detail`)
           sessionStorage.setItem('workflowHash', res.data.data.data.checksum);
-          handleSetWorkflowName(res.data.data.data.name);
+          setWorkflowJsonName(res.data.data.data.name);
           const workflowJsonData = await clientFetch(`/comfy/ossjson?url=${res.data.data.data.content_url}`)
           setPendingWorkflow(workflowJsonData.data);
         }

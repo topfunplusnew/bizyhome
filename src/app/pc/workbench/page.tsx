@@ -170,12 +170,26 @@ export default function WorkbenchPage() {
 
             const { scrollTop, scrollHeight, clientHeight } = containerRef.current;
             
-            // 滚动到底部时加载更多
+            // 滚动到底部时加载更多，优化触发条件，距离底部200px时就开始加载
             if (scrollHeight - scrollTop - clientHeight < 200) {
-                // 加载下一页
-                setCurrentPage(prev => prev + 1);
-                // 保存当前滚动位置
-                debouncedSaveStateToCache();
+                // 检查最近一次加载的页码是否与当前页码相同，避免重复加载
+                if (lastLoadedPageRef.current === currentPage) {
+                    // 加载下一页
+                    const nextPage = currentPage + 1;
+                    
+                    // 先设置加载标志，防止重复触发
+                    loadingRef.current = true;
+                    
+                    // 更新状态并加载下一页
+                    setCurrentPage(nextPage);
+                    updatePageState(pageName, {
+                        currentPage: nextPage,
+                        scrollPosition: scrollTop // 同时更新滚动位置
+                    });
+                    
+                    // 保存当前滚动位置
+                    debouncedSaveStateToCache();
+                }
             }
         };
 
@@ -189,10 +203,11 @@ export default function WorkbenchPage() {
                 currentContainer.removeEventListener('scroll', handleScroll);
             }
         };
-    }, [debouncedSaveStateToCache, hasMore]);
+    }, [debouncedSaveStateToCache, hasMore, currentPage, pageName, updatePageState]);
 
-    // 监听页码变化，加载对应页数据
+    // 监听页码变化，加载对应页数据，避免发送重复请求
     useEffect(() => {
+        // 只有当页码大于最后加载的页码时才发送请求
         if (currentPage > lastLoadedPageRef.current && hasMore) {
             fetchWorkflows(currentPage);
         }
@@ -269,12 +284,13 @@ export default function WorkbenchPage() {
                 }
             }
 
-            // 请求第一页数据
-            fetchWorkflows(1);
+            // if (isComponentMounted.current && lastLoadedPageRef.current === initialPage) {
+            //     fetchWorkflows(1);
+            // }
         };
 
         initializeWorkflowList();
-    }, [cachedData, pageStates, pageName]);
+    }, [cachedData, pageStates, pageName, initialPage]);
     
     // 处理搜索关键词变化
     useEffect(() => {
@@ -282,9 +298,21 @@ export default function WorkbenchPage() {
         const handler = setTimeout(() => {
             // 重置分页并刷新数据
             setCurrentPage(1);
-            lastLoadedPageRef.current = 0;
+            lastLoadedPageRef.current = 0; // 重置为0，确保会触发数据加载
             setWorkflows([]);
             setHasMore(true);
+            
+            // 重置滚动位置
+            if (containerRef.current) {
+                containerRef.current.scrollTop = 0;
+            }
+            
+            // 更新状态
+            updatePageState(pageName, {
+                currentPage: 1,
+                scrollPosition: 0,
+                keyword: searchKeyword
+            });
             fetchWorkflows(1);
         }, 300);
 
@@ -681,10 +709,10 @@ export default function WorkbenchPage() {
                     <X className="absolute top-4 right-4 w-4 h-4 text-white cursor-pointer" onClick={() => setShowCreateWorkflowDialog(false)} />
                     <div className="flex w-full justify-center gap-4">
                         <Button onClick={() => createWorkflowBlank('BLANK')} className="bg-purple-700 hover:bg-purple-600 text-white">
-                            创建空白工画布
+                            创建空白画布
                         </Button>
                         <Button onClick={() => createWorkflowBlank('DEFAULT')} className="bg-purple-700 hover:bg-purple-600 text-white">
-                            创建默认工画布
+                            创建默认画布
                         </Button>
                         <Button onClick={() => createWorkflowLocal()} className="bg-purple-700 hover:bg-purple-600 text-white">
                             从本地上传

@@ -852,9 +852,9 @@ export default function ModelList({
                     <VTooltip content={model.name} >
                       <h3 className="text-white mb-2 truncate w-full">
                         {model.tags && (
-                          <span className='text-xs text-white bg-[#c60003] px-1 inline-block h-[18px] rounded'>{tagname(model.tags[0])}</span>
+                          <span className='text-xs text-white bg-[#c60003] px-1 inline-block h-[18px] rounded mr-2'>{tagname(model.tags[0])}</span>
                         )}
-                        <span className='ml-2'>{model.name}</span>
+                        <span>{model.name}</span>
                       </h3>
                     </VTooltip>
                     <div className="flex gap-3 text-sm text-gray-400">

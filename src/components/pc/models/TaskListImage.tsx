@@ -66,7 +66,7 @@ export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps
       <div className="w-full grid grid-cols-2 gap-1">
         {
           localUrlArray.map((output: any, index: number) => (
-            output.object_url && (
+            output.object_url && output.output_ext != '.glb' && (
               <div
                 key={output.id}
                 className="relative cursor-pointer overflow-hidden group"

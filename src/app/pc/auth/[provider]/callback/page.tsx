@@ -54,10 +54,6 @@ export default function OAuthCallbackPage() {
             }
 
             const authToken = encrypt(secretKey)
-            Cookies.set('bizy_secret_key', secretKey, {
-                expires: 30,
-                // domain: '.bizyair.cn'
-            })
             Cookies.set('auth_token', authToken as string, {
                 expires: 30,
                 // domain: '.bizyair.cn'
