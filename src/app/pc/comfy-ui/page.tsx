@@ -26,7 +26,7 @@ import { useToast } from "@/components/ui/use-toast"
 import TaskList from '@/components/pc/models/TaskList';
 import { WebSocketClient } from '@/utils/socket'
 
-import { ChevronsRight, LoaderCircle } from 'lucide-react';
+import { ChevronsRight, LoaderCircle, Loader } from 'lucide-react';
 import { createMD5 } from 'hash-wasm'
 
 export default function ComfyUiPage() {
@@ -43,8 +43,9 @@ export default function ComfyUiPage() {
   const { toast } = useToast()
   const workflowId = searchParams?.get('id');
   const [showRightSidebar, setShowRightSidebar] = useState(false);
-  const [clientId, setClientId] = useState('');
+  // const [clientId, setClientId] = useState('');
   const [iframeLoadedOver, setIframeLoadedOver] = useState(false);
+  const [runBtnClick, setRunBtnClick] = useState(false);
 
   // community/commit_input_resource
   const getInputResource = async () => {
@@ -143,11 +144,12 @@ export default function ComfyUiPage() {
                 prompt_content: jsonWorkflow 
               }
             })
+            setShowRightSidebar(true);
           })
         }
         if (event.data.method === 'getClientId') {
           console.log(event.data.result);
-          setClientId(event.data.result);
+          // setClientId(event.data.result);
         }
         console.log(event.data.method);
       }
@@ -231,6 +233,10 @@ export default function ComfyUiPage() {
   //   // postMessage('customSocket', {url: 'ws://47.116.194.87:8189/ws?clientId=ec593fac55e8437eb506801dcdbbb793'});
   // }
   const callCustomSocket = () => {
+    setRunBtnClick(true);
+    setTimeout(() => {
+      setRunBtnClick(false);
+    }, 2000)
     postMessage('runWorkflow', {})
     // postMessage('customSocket', {url: 'ws://47.116.194.87:8188/ws?clientId=18cc096d4d214a5d9812d357d59d0bf7'})
   }
@@ -383,8 +389,10 @@ export default function ComfyUiPage() {
           </VTooltip> */}
         </div>
         <div className='flex gap-2 items-center w-64 justify-between'>
-          <Button onClick={() => callCustomSocket()} className='rounded-full h-8 bg-purple-700 hover:bg-purple-600 text-white flex gap-2 items-center'>
-            <Image src={iconPlay} alt='user' className='w-3 h-3 cursor-pointer' />            
+          <Button disabled={runBtnClick} onClick={() => callCustomSocket()} className='rounded-full h-8 bg-purple-700 hover:bg-purple-600 text-white flex gap-2 items-center'>
+            {
+              runBtnClick ? <Loader className='w-3 h-3 animate-spin stroke-white stroke-1' /> : <Image src={iconPlay} alt='user' className='w-3 h-3 cursor-pointer' />
+            }
             运行
           </Button>
           <HomeHead isMini={true} />
@@ -413,7 +421,7 @@ export default function ComfyUiPage() {
             <div className='flex-1 overflow-hidden'>
               {
                 // clientId={clientId}
-                clientId && <TaskList />
+                showRightSidebar && <TaskList />
               }
             </div>
           </div>

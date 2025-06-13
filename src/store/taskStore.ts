@@ -122,29 +122,29 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   },
   
   updateTaskById: async (taskId) => {
-    const { tasksList, pageSize } = get();
+    const { tasksList, pageSize, selectedStatuses } = get();
     
     // 查找任务在当前列表中的索引
     const taskIndex = tasksList.findIndex(task => task.id === taskId || task.taskId === taskId);
     
+    // 计算页数和获取请求参数
+    const pageNumber = taskIndex !== -1 ? Math.floor(taskIndex / pageSize) + 1 : 1;
+    
+    // 无论是否找到任务，都发送请求获取数据
+    const res = await clientFetch('/comfy/task/list', {
+      method: 'POST',
+      body: {
+        status: selectedStatuses,
+        page_size: pageSize,
+        current: pageNumber,
+        type: ['ONLINE_COMFYUI']
+      }
+    });
+    
+    const newPageData = res.data?.data?.list || [];
+    
     if (taskIndex !== -1) {
-      // 如果找到任务，计算该任务所在的页数
-      const pageNumber = Math.floor(taskIndex / pageSize) + 1;
-      
-      // 获取该页的数据
-      const res = await clientFetch('/comfy/task/list', {
-        method: 'POST',
-        body: {
-          status: get().selectedStatuses,
-          page_size: pageSize,
-          current: pageNumber,
-          type: ['ONLINE_COMFYUI']
-        }
-      });
-      
-      const newPageData = res.data?.data?.list || [];
-      
-      // 更新状态
+      // 如果找到任务，更新对应页的数据
       set(state => {
         const newList = [...state.tasksList];
         // 计算该页在整个列表中的起始索引
@@ -160,8 +160,8 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         return { tasksList: newList };
       });
     } else {
-      // 如果未找到任务，获取第一页数据
-      await get().getData(1, false);
+      // 如果未找到任务，直接替换整个列表
+      set({ tasksList: newPageData });
     }
   }
 })); 

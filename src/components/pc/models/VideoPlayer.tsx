@@ -1,0 +1,92 @@
+'use client';
+
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { ArrowDownToLine, Trash2 } from 'lucide-react';
+import VTooltip from '@/components/pc/models/vTooltip';
+import { Button } from '@/components/ui/button';
+import { vConfirm } from '@/components/vConfirm';
+import { clientFetch } from '@/utils/clientFetch';
+
+interface VideoPlayerProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  videoUrl: string;
+  output_id: number;
+  onVideoDeleted?: (deletedOutputId?: number) => void;
+}
+
+export default function VideoPlayer({ 
+  open, 
+  onOpenChange, 
+  videoUrl,
+  output_id,
+  onVideoDeleted 
+}: VideoPlayerProps) {
+  const handleClose = () => {
+    onOpenChange(false);
+  };
+
+  const downloadVideo = () => {
+    const a = document.createElement('a');
+    a.href = videoUrl;
+    a.download = `video-${output_id}.mp4`;
+    a.click();
+  };
+
+  const deleteVideo = async () => {
+    const isConfirm = await vConfirm('确定要删除该视频吗？', {
+      cancelText: '再想想',
+      confirmColor: 'bg-red-600'
+    });
+    
+    if (!isConfirm) return;
+    
+    const res = await clientFetch(`/comfy/task/output/${output_id}`, {
+      method: 'DELETE',
+    }).catch(error => {
+      console.error('删除视频失败:', error);
+      return { code: -1 };
+    });
+    
+    handleClose();
+    
+    if (res.code === 0 || res.status === 200 || res.success) {
+      if (onVideoDeleted) {
+        onVideoDeleted(output_id);
+      }
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 border-none bg-transparent shadow-none overflow-hidden">
+        <DialogTitle className="sr-only">视频播放器</DialogTitle>
+        
+        <div className="relative w-[95vw] h-[95vh] flex items-center justify-center">
+          <div className="relative max-w-full max-h-[90vh] overflow-hidden">
+            <video 
+              src={videoUrl} 
+              controls
+              className="max-w-full max-h-[90vh] object-contain"
+              autoPlay
+            />
+          </div>
+
+          {/* 视频控制按钮 */}
+          <div className="absolute bottom-4 right-4 flex space-x-2">
+            <VTooltip content="下载">
+              <Button className='bg-purple-700/90 hover:bg-purple-500/80' variant={'secondary'} onClick={downloadVideo}>
+                <ArrowDownToLine className="h-5 w-5" />
+              </Button>
+            </VTooltip>
+            <VTooltip content="删除">
+              <Button className='bg-purple-700/90 hover:bg-purple-500/80' variant={'secondary'} onClick={deleteVideo}>
+                <Trash2 className="h-5 w-5" />
+              </Button>
+            </VTooltip>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+} 

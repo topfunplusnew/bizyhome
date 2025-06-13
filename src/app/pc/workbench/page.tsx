@@ -626,10 +626,10 @@ export default function WorkbenchPage() {
                                         )
                                     }
                                     
-                                <div className="flex justify-between items-center mt-3">
-                                    <p className="text-sm text-gray-400 flex items-center">
+                                <div className="flex justify-between items-center mt-3 gap-2">
+                                    <p className="text-sm text-gray-400 flex items-center flex-1 overflow-hidden">
                                         <Clock3 className="w-4 h-4 mr-2" />
-                                        更新时间: {workflow.updated_at}
+                                        <span className="whitespace-nowrap text-ellipsis overflow-hidden flex-1">更新时间: {workflow.updated_at}</span>
                                     </p>
                                     <div className="flex items-center w-32 gap-1">
                                         {

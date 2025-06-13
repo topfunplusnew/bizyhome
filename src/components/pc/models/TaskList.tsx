@@ -37,8 +37,8 @@ export default function TaskList() {
   const statusOptions = [
     { value: 'Running', label: '生成中' },
     { value: 'Queuing', label: '排队中' },
-    { value: 'Failed', label: '生成失败' },
-    { value: 'Success', label: '生成成功' }
+    { value: 'Failed', label: '失败' },
+    { value: 'Success', label: '成功' }
   ];
   const formatSeconds = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
@@ -91,13 +91,13 @@ export default function TaskList() {
 
     const maps = {
       'Running': (
-        <span className="bg-green-700 text-xs px-2 py-0.5 rounded text-white">生成中</span>
+        <span className="bg-blue-400 text-xs px-2 py-0.5 rounded text-white">生成中</span>
       ),
       'Queuing': (
-        <span className="bg-cyan-700 text-xs px-1 py-0.5 rounded text-white">排队中</span>
+        <span className="bg-gray-400 text-xs px-1 py-0.5 rounded text-white">排队中</span>
       ),
       'Success': (
-        <span className="bg-green-700 text-xs px-2 py-0.5 rounded text-white">完成</span>
+        <span className="bg-emerald-400 text-xs px-2 py-0.5 rounded text-white">完成</span>
       ),
       'Failed': (
         <VTooltip content={
@@ -112,8 +112,9 @@ export default function TaskList() {
 
   const handleCancelTask = async (taskId: string, index: number) => {
     const isConfirm = await vConfirm('确定要取消该任务吗？', {
-      confirmText: '取消',
-      cancelText: '再想想'
+      // confirmText: '取消',
+      cancelText: '再想想',
+      confirmColor: 'bg-red-600'
     })
     if (!isConfirm) return;
     await cancelTask(taskId, index);
@@ -121,8 +122,9 @@ export default function TaskList() {
 
   const handleInterruptTask = async (taskId: string, index: number) => {
     const isConfirm = await vConfirm('确定要中断该任务吗？', {
-      confirmText: '中断',
-      cancelText: '再想想'
+      // confirmText: '中断',
+      cancelText: '再想想',
+      confirmColor: 'bg-red-600'
     })
     if (!isConfirm) return;
     await interruptTask(taskId, index);
@@ -130,8 +132,9 @@ export default function TaskList() {
 
   const handleRemoveTask = async (taskId: string, index: number) => {
     const isConfirm = await vConfirm('确定要删除该任务吗？', {
-      confirmText: '删除',
-      cancelText: '再想想'
+      // confirmText: '删除',
+      cancelText: '再想想',
+      confirmColor: 'bg-red-600'
     })
     if (!isConfirm) return;
     await removeTask(taskId, index);

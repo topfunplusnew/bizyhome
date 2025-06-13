@@ -9,10 +9,11 @@ interface ConfirmProps {
   onCancel: () => void;
   confirmText?: string;
   cancelText?: string;
+  confirmColor?: string;
   open: boolean;
 }
 
-const ConfirmModal = ({ message, onConfirm, onCancel, confirmText = '确认', cancelText = '取消', open }: ConfirmProps) => {
+const ConfirmModal = ({ message, onConfirm, onCancel, confirmColor = 'bg-[#6D28D9]', confirmText = '确认', cancelText = '取消', open }: ConfirmProps) => {
   return (
     <Dialog open={open} onOpenChange={(open) => !open && onCancel()}>
       <DialogContent className="bg-[#2A2A2A] w-[90%] sm:w-[80%] max-w-md p-4 pt-6" hideCloseButton>
@@ -28,7 +29,7 @@ const ConfirmModal = ({ message, onConfirm, onCancel, confirmText = '确认', ca
           </Button>
           <Button 
             onClick={onConfirm}
-            className="px-3 py-1.5 text-sm bg-[#6D28D9] text-white rounded hover:bg-[#6D28D9]/80"
+            className={`px-3 py-1.5 text-sm text-white rounded ${confirmColor} hover:${confirmColor}/80`}
             size="sm"
           >
             {confirmText}
@@ -42,6 +43,7 @@ const ConfirmModal = ({ message, onConfirm, onCancel, confirmText = '确认', ca
 interface ConfirmOptions {
   confirmText?: string;
   cancelText?: string;
+  confirmColor?: string;
 }
 
 export const vConfirm = (message: string, options: ConfirmOptions = {}): Promise<boolean> => {
@@ -73,6 +75,7 @@ export const vConfirm = (message: string, options: ConfirmOptions = {}): Promise
           onCancel={handleCancel}
           confirmText={options.confirmText}
           cancelText={options.cancelText}
+          confirmColor={options.confirmColor}
           open={true}
         />
       );

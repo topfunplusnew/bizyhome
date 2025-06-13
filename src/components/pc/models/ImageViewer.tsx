@@ -87,6 +87,7 @@ export default function ImageViewer({
     image.src = images[currentIndex];
     image.onload = () => {
       const a = document.createElement('a');
+      a.target = '_blank';
       a.href = image.src;
       a.download = `image-${currentIndex + 1}.jpg`;
       a.click();
@@ -98,8 +99,9 @@ export default function ImageViewer({
 
   const deleteImage = async () => {
     const isConfirm = await vConfirm('确定要删除该图片吗？', {
-      confirmText: '删除',
-      cancelText: '再想想'
+      // confirmText: '删除',
+      cancelText: '再想想',
+      confirmColor: 'bg-red-600'
     })
     if (!isConfirm) return 
     console.log('开始删除图片:', ouput_id);
@@ -208,12 +210,12 @@ export default function ImageViewer({
           {/* 图片控制按钮 */}
           <div className="absolute bottom-4 right-4 flex space-x-2">
             <VTooltip content="下载">
-              <Button variant={'secondary'} onClick={downloadImage}>
+              <Button className='bg-purple-700/90 hover:bg-purple-500/80' variant={'secondary'} onClick={downloadImage}>
                 <ArrowDownToLine className="h-5 w-5" />
               </Button>
             </VTooltip>
             <VTooltip content="删除">
-              <Button variant={'secondary'} onClick={deleteImage}>
+              <Button className='bg-purple-700/90 hover:bg-purple-500/80' variant={'secondary'} onClick={deleteImage}>
                 <Trash2 className="h-5 w-5" />
               </Button>
             </VTooltip>
