@@ -174,6 +174,8 @@ export default function ComfyUiPage() {
     // setIframeSrc(`http://192.168.20.46:8188/?t=${new Date().getTime()}`);
     
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
+    // setIframeSrc(`http://127.0.0.1:8188/?t=${new Date().getTime()}`);
+    // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
     setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
     let socket: any;
     clientFetch('/user/metadata').then(metadataResponse => {
@@ -246,6 +248,13 @@ export default function ComfyUiPage() {
   const fitView = () => {
     postMessage('fitView', {});
   }
+  const clickAssistant = () => {
+    postMessage('clickAssistant', {});
+  }
+  const clickCommunity = () => {
+    postMessage('clickCommunity', {});
+  }
+
   const handleSetWorkflowName = async (value: string) => {
     if (value.length > 0) {
       setWorkflowJsonName(value);
@@ -389,12 +398,19 @@ export default function ComfyUiPage() {
           </VTooltip> */}
         </div>
         <div className='flex gap-2 items-center w-64 justify-between'>
+          <Button disabled={runBtnClick} onClick={() => clickCommunity()} className='rounded-full h-8 bg-purple-700 hover:bg-purple-600 text-white flex gap-2 items-center'>
+            社区
+          </Button>
           <Button disabled={runBtnClick} onClick={() => callCustomSocket()} className='rounded-full h-8 bg-purple-700 hover:bg-purple-600 text-white flex gap-2 items-center'>
             {
               runBtnClick ? <Loader className='w-3 h-3 animate-spin stroke-white stroke-1' /> : <Image src={iconPlay} alt='user' className='w-3 h-3 cursor-pointer' />
             }
             运行
           </Button>
+          <Button disabled={runBtnClick} onClick={() => clickAssistant()} className='rounded-full h-8 bg-purple-700 hover:bg-purple-600 text-white flex gap-2 items-center'>
+            BizyBot
+          </Button>
+          
           <HomeHead isMini={true} />
         </div>
       </div>
