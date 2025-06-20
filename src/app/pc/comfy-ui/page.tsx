@@ -442,7 +442,7 @@ export default function ComfyUiPage() {
             </Button>
           </VTooltip>
         </div>
-        <div className='flex gap-2 items-center w-64 justify-between'>
+        <div className='flex gap-2 items-center justify-between'>
           {/* <Button disabled={runBtnClick} onClick={() => clickCommunity()} className='rounded-full h-8 bg-purple-700 hover:bg-purple-600 text-white flex gap-2 items-center'>
             社区
           </Button> */}
