@@ -26,13 +26,14 @@ import riShareLine from '@/assets/images/ri--share-line.svg'
 import loadWorkflow from '@/assets/images/load-workflow.svg'
 import symbolsDelete from '@/assets/images/material-symbols--delete-outline-rounded.svg'
 import { Button } from '@/components/ui/button';
+import { formatCoinAmount } from '@/lib/utils';
 // import { useLocalFile } from '@/store/loadingWorkflow';
 
 // 复用的统计项组件
 const StatItem = ({ icon, count, alt }: { icon: any; count?: number; alt: string }) => (
     <div className="bg-slate-800 rounded-full py-1 px-2 flex items-center gap-1 min-w-[40px]">
         <Image src={icon} alt={alt} width={12} height={12} />
-        <span className="text-xs">{count?.toLocaleString() || '0'}</span>
+        <span className="text-xs">{formatCoinAmount(count as number) || '0'}</span>
     </div>
 );
 

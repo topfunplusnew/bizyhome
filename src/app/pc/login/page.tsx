@@ -78,7 +78,7 @@ export default function LoginPage() {
     if (location.origin == 'https://uat87.bizyair.cn') {
       clientId = 'SFa3AZe1W4bGz1HjM4xMt5';
     }
-    if (location.origin == 'http://192.168.20.46:3000') {
+    if (location.origin == 'http://localhost:3000') {
       clientId = 'SF1RAE3KAmVBGTTHRkAL87';
     }
     

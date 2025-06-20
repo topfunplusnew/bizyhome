@@ -26,15 +26,44 @@ export const isNetworkError = (errorStr: string): boolean => {
   return networkErrorPatterns.some(pattern => errorStr.toLowerCase().includes(pattern))
 }
 
-export const isCredentialExpired = (expiration: string): boolean => {
+export const isCredentialExpired = (expiration: string | number): boolean => {
   try {
-    const expirationTime = new Date(expiration).getTime()
-    const currentTime = new Date().getTime()
+    if (!expiration) {
+      console.warn('过期时间为空，认为已过期')
+      return true
+    }
+
+    let expirationTime: number
+    
+    // 处理不同格式的过期时间
+    if (typeof expiration === 'number') {
+      // 如果是数字，可能是Unix时间戳（秒或毫秒）
+      expirationTime = expiration
+      // 如果时间戳看起来像是秒（小于某个阈值），转换为毫秒
+      if (expirationTime < 1e12) {
+        expirationTime = expirationTime * 1000
+      }
+    } else {
+      // 如果是字符串，尝试解析
+      expirationTime = new Date(expiration).getTime()
+    }
+    
+    const currentTime = Date.now()
+    const timeDiff = expirationTime - currentTime
+    const minutesRemaining = timeDiff / (1000 * 60)
+    
+    console.log('凭证过期检查:', {
+      expiration: expiration,
+      expirationTime: new Date(expirationTime),
+      currentTime: new Date(currentTime),
+      minutesRemaining: minutesRemaining,
+      isExpired: timeDiff < 5 * 60 * 1000
+    })
     
     // 提前5分钟判断过期
-    return expirationTime - currentTime < 5 * 60 * 1000
+    return timeDiff < 5 * 60 * 1000
   } catch (e) {
-    console.error('判断凭证过期失败', e)
+    console.error('判断凭证过期失败', e, '过期时间:', expiration)
     return true
   }
 }

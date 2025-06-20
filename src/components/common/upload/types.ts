@@ -57,6 +57,15 @@ export interface RetryTimeout {
   seconds: number
 }
 
+export interface OssCredentials {
+  accessKeyId?: string
+  accessKeySecret?: string
+  stsToken?: string
+  bucket?: string
+  region?: string
+  expiration?: string | number
+}
+
 export interface OssClientResponse {
   oss: any
   objectKey: string
@@ -69,6 +78,6 @@ export interface OssClientResponse {
     stsToken: string
     bucket: string
     region: string
-    expiration: string
+    expiration: string | number
   }
 }

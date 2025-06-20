@@ -1,13 +1,10 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { ZoomIn, Download, Trash2 } from 'lucide-react';
+import { ZoomIn, FolderCode } from 'lucide-react';
 import ImageViewer from './ImageViewer';
 import VideoPlayer from './VideoPlayer';
-import DExample from '@/assets/images/3d-example.jpg';
-import { vConfirm } from '@/components/vConfirm';
-import { clientFetch } from '@/utils/clientFetch';
-
+import UnknownFile from './UnknownFile';
 
 interface TaskListImageProps {
   urlArray: any[];
@@ -20,6 +17,7 @@ export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps
   const [isViewerOpen, setIsViewerOpen] = useState(false);
   const [isVideoPlayerOpen, setIsVideoPlayerOpen] = useState(false);
   const [localUrlArray, setLocalUrlArray] = useState(urlArray);
+  const [isUnknownFileOpen, setIsUnknownFileOpen] = useState(false);
   const isDeleting = useRef(false);
 
   useEffect(() => {
@@ -36,14 +34,15 @@ export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps
     const item = localUrlArray[index];
     setSelectedImageIndex(index);
 
-    if (item.output_ext === '.glb') {
-      
-    } else if (item.output_ext === '.mp4' || item.output_ext === '.webm') {
+    if (item.output_ext === '.mp4' || item.output_ext === '.webm') {
       // 如果是视频文件，打开视频播放器
       setIsVideoPlayerOpen(true);
-    } else {
+    } else if (item.output_ext === '.png' || item.output_ext === '.jpg' || item.output_ext === '.jpeg' || item.output_ext === '.gif' || item.output_ext === '.webp' || item.output_ext === '.heic' || item.output_ext === '.heif') {
       // 如果是图片，打开图片查看器
       setIsViewerOpen(true);
+    } else {
+      // 如果是未知文件，打开未知文件
+      setIsUnknownFileOpen(true);
     }
   };
 
@@ -73,31 +72,19 @@ export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps
   const handleVideoPlayerChange = (open: boolean) => {
     setIsVideoPlayerOpen(open);
   };
-  const del3dExample = async (id: number) => {
-    const isConfirm = await vConfirm('确定要删除吗？', {
-      // confirmText: '删除',
-      cancelText: '再想想',
-      confirmColor: 'bg-red-600'
-    })
-    if (!isConfirm) return 
-    await clientFetch(`/comfy/task/output/${id}`, {
-      method: 'DELETE',
-    })
-    handleImageDeleted(id);
-  }
+  
   const renderFileIcon = (output: any) => {
-    if (output.output_ext === '.glb') {
-      return <>
-        <Download className="text-white h-8 w-8 hover:text-white/80" onClick={() => window.open(output.object_url, '_blank')} />
-        <Trash2 className="text-white h-8 w-8 mt-4 hover:text-white/80" onClick={() => del3dExample(output.id)} />
-      </>;
-    } else if (output.output_ext === '.mp4' || output.output_ext === '.webm') {
+    if (output.output_ext === '.mp4' || output.output_ext === '.webm') {
       return <svg className="text-white h-8 w-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M8 5.14V19.14L19 12.14L8 5.14Z" fill="currentColor"/>
       </svg>;
     }
     return <ZoomIn className="text-white h-8 w-8" />;
   };
+
+  function handleUnknownFileChange(open: boolean): void {
+    setIsUnknownFileOpen(open);
+  }
 
   return (
     <>
@@ -117,8 +104,8 @@ export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps
                 />
               ) : (
                 output.output_ext == '.glb' ? (
-                  <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                    <img src={DExample.src} alt="" className="w-full h-full" />
+                  <div className="w-full h-full bg-gray-700/50 flex items-center justify-center">
+                    <FolderCode className='w-16 h-16 text-gray-400' />
                   </div>
                 ) : (
                   <img
@@ -159,6 +146,17 @@ export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps
           videoUrl={localUrlArray[selectedImageIndex].object_url}
           output_id={localUrlArray[selectedImageIndex].id}
           onVideoDeleted={handleImageDeleted}
+        />
+      )}
+
+      
+      {localUrlArray[selectedImageIndex]?.object_url && (
+        <UnknownFile
+          open={isUnknownFileOpen}
+          onOpenChange={handleUnknownFileChange}
+          fileUrl={localUrlArray[selectedImageIndex]?.object_url}
+          output_id={localUrlArray[selectedImageIndex]?.id}
+          onFileDeleted={handleImageDeleted}
         />
       )}
     </>

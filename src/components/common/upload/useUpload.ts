@@ -1,6 +1,5 @@
 import { useState, useCallback } from 'react'
 import { useToast } from '@/components/ui/use-toast'
-import { vConfirm } from '@/components/vConfirm'
 import OSS from 'ali-oss'
 import { MULTIPART_UPLOAD_CONFIG } from './constants'
 import { UploadData, UploadState } from './types'
@@ -14,15 +13,7 @@ import {
 } from './utils'
 import { useRetry } from './useRetry'
 import { creatClient } from './ossClient'
-
-// 使用fetch API代替clientFetch
-const fetchData = async (url: string, options: RequestInit) => {
-  const response = await fetch(url, options);
-  if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
-  }
-  return response.json();
-};
+import { clientFetch } from '@/utils/clientFetch'
 
 export function useUpload(
   modelType: string,
@@ -45,17 +36,14 @@ export function useUpload(
   const handleUploadSuccess = useCallback(async (data: UploadData) => {
     retry.resetRetryState()
 
-    await fetchData('/community/commit_file', {
+    await clientFetch('/community/commit_file', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        md5Hash: data.md5Hash,
-        sha256sum: data.sha256sum,
-        objectKey: data.objectKey,
+      body: {
+        md5_hash: data.md5Hash,
+        sign: data.sha256sum,
+        object_key: data.objectKey,
         type: modelType
-      })
+      }
     });
 
     emitFn('success', {
@@ -116,8 +104,8 @@ export function useUpload(
       if (!autoRetry) {
         retry.resetRetryState()
       }
-
-      const completeResult = await client.multipartUpload(objectKey, file, uploadOptions)
+      console.log('使用的client:', data.client);
+      const completeResult = await data.client.multipartUpload(objectKey, file, uploadOptions)
 
       if (completeResult.res.status === 200 && data.sha256sum) {
         clearUploadState(data.sha256sum)
@@ -129,19 +117,56 @@ export function useUpload(
       console.error('上传错误', e)
 
       const errorStr = e?.toString() || ''
+      
+      // 特别处理AccessDeniedError，可能是凭证过期或权限策略问题
+      if (errorStr.includes('AccessDeniedError') || errorStr.includes('Access denied') || errorStr.includes('AccessDenied') || errorStr.includes('403') || errorStr.includes('authorizer\'s policy')) {
+        console.error('权限错误详细信息:', {
+          errorName: e.name,
+          errorCode: e.code,
+          errorMessage: e.message,
+          errorStr: errorStr,
+          requestId: e.requestId,
+          hostId: e.hostId
+        })
+        
+        console.log('检测到权限错误，尝试刷新凭证重试')
+        
+        // 如果有sha256sum，尝试刷新凭证并重试
+        if (data.sha256sum && retryLimit > 0) {
+          try {
+            console.log('尝试刷新OSS凭证并重试上传')
+            // 等待一小段时间再重试，避免频繁请求
+            await new Promise(resolve => setTimeout(resolve, 1000))
+            
+            const { oss: newOss } = await creatClient(file, modelType)
+            
+            // 使用新的OSS客户端重试
+            return await doUpload({
+              ...data,
+              client: newOss,
+              retryLimit: retryLimit - 1,
+              checkpoint: uploadState.checkpoint,
+              uploadedParts: uploadState.uploadedParts,
+              autoRetry: true
+            })
+          } catch (refreshError: any) {
+            console.error('刷新凭证失败', refreshError)
+            e.isTokenExpired = true
+            e.refreshError = refreshError
+            throw e
+          }
+        } else {
+          e.isTokenExpired = true
+          throw e
+        }
+      }
+      
       if (isNetworkError(errorStr) && data.sha256sum) {
         if (!autoRetry) {
           retry.setupAutoRetry(data)
           return { status: 'retrying' }
         }
 
-        throw e
-      }
-
-      if (errorStr.includes('AccessDenied') || errorStr.includes('403')) {
-        if (data.sha256sum) {
-          e.isTokenExpired = true
-        }
         throw e
       }
 
@@ -160,7 +185,7 @@ export function useUpload(
         })
       }
     }
-  }, [client, emitFn, onProgress, uploadState])
+  }, [emitFn, onProgress, uploadState, modelType])
 
   const retryObject = useRetry(emitFn, doUpload, handleUploadSuccess, { current: disableUpload, set: setDisableUpload })
   const retry = retryObject
@@ -185,12 +210,28 @@ export function useUpload(
     emitFn('progress', 0)
   }, [emitFn, retry, uploadState.sha256sum])
 
+  // 处理文件已存在的情况
+  const handleExistingFile = useCallback((file: File, sha256sum: string, objectKey: string) => {
+
+    emitFn('success', {
+      sha256sum,
+      object_key: objectKey || file.name
+    })
+    setUploadSuccessful(true)
+    emitFn('uploadInfo', {
+      fileName: file.name,
+      speed: '',
+      status: '上传完成'
+    })
+  }, [emitFn])
+
   const resumeUpload = useCallback(async (file: File, state: UploadState) => {
     if (!file || !state.sha256sum || !state.checkpoint) {
       toast({
         description: '没有可恢复的上传数据',
         variant: 'destructive'
       })
+      setDisableUpload(false)
       return
     }
 
@@ -200,8 +241,11 @@ export function useUpload(
     try {
       let ossClient
       let currentObjectKey = state.objectKey || ''
+      let shouldRefreshCredentials = false
 
+      // 检查是否有有效的存储凭证
       if (state.accessKeyId && state.expiration && !isCredentialExpired(state.expiration)) {
+        console.log('使用保存的OSS凭证进行断点续传')
         ossClient = new OSS({
           accessKeyId: state.accessKeyId,
           accessKeySecret: state.accessKeySecret || '',
@@ -210,25 +254,45 @@ export function useUpload(
           region: state.region || '',
           secure: true
         })
-
-        setClient(ossClient)
       } else {
-        const { oss, objectKey, md5Hash, sha256sum } = await creatClient(file, modelType)
-        ossClient = oss
-        currentObjectKey = objectKey || ''
-        setClient(oss)
+        shouldRefreshCredentials = true
+      }
 
+      // 如果需要刷新凭证或没有有效凭证
+      if (shouldRefreshCredentials) {
+        console.log('重新获取OSS凭证')
+        const { oss, objectKey, md5Hash, sha256sum, fileId, credentials } = await creatClient(file, modelType)
+        
+        // 如果文件已存在，直接调用成功回调
+        if (fileId) {
+          handleExistingFile(file, sha256sum, objectKey)
+          return
+        }
+        
+        ossClient = oss
+        currentObjectKey = objectKey
+        
+        // 更新上传状态，保存新的凭证信息和其他必要数据
         setUploadState(prevState => saveUploadState(
           {
             objectKey,
             md5Hash,
             sha256sum,
             fileName: file.name,
-            fileSize: file.size
+            fileSize: file.size,
+            // 保存OSS凭证信息
+            accessKeyId: credentials?.accessKeyId,
+            accessKeySecret: credentials?.accessKeySecret,
+            stsToken: credentials?.stsToken,
+            bucket: credentials?.bucket,
+            region: credentials?.region,
+            expiration: credentials?.expiration
           },
           prevState
         ))
       }
+
+      setClient(ossClient)
 
       if (!currentObjectKey) {
         toast({
@@ -257,7 +321,6 @@ export function useUpload(
           md5Hash: state.md5Hash,
           sha256sum: state.sha256sum
         })
-
         setDisableUpload(false)
       } else if (result && result.status === 'retrying') {
         // 已经在重试中，不需要其他操作
@@ -266,50 +329,95 @@ export function useUpload(
       }
     } catch (e: any) {
       console.error('恢复上传失败', e)
-
       const errorStr = e?.toString?.() || ''
+      
       if (isNetworkError(errorStr)) {
-        retry.setupAutoRetry(
-          {
-            client: client,
-            file,
-            objectKey: state.objectKey || '',
-            md5Hash: state.md5Hash,
-            sha256sum: state.sha256sum,
-            checkpoint: state.checkpoint,
-            uploadedParts: state.uploadedParts
-          }
-        )
-      } else if (e.isTokenExpired) {
+        retry.setupAutoRetry({
+          client: client,
+          file,
+          objectKey: state.objectKey || '',
+          md5Hash: state.md5Hash,
+          sha256sum: state.sha256sum,
+          checkpoint: state.checkpoint,
+          uploadedParts: state.uploadedParts
+        })
+      } else if (e.isTokenExpired || errorStr.includes('AccessDenied') || errorStr.includes('403') || errorStr.includes('AccessDeniedError')) {
+        console.log('断点续传中检测到凭证过期，清除状态并重新开始上传')
         clearUploadState(state.sha256sum)
+        
+        // 根据错误类型显示不同的提示
+        const errorMessage = '认证已过期，正在重新开始上传'
+        
         toast({
-          description: '认证已过期，请重新上传',
-          variant: 'destructive'
+          description: errorMessage,
+          variant: 'default'
         })
         setDisableUpload(false)
+        // 重新开始完整的上传流程，避免循环引用
+        setTimeout(async () => {
+          try {
+            setDisableUpload(true)
+            emitFn('path', file.name)
+            emitFn('start')
+            
+            const { oss, objectKey, md5Hash, sha256sum, fileId } = await creatClient(file, modelType)
+            
+            if (fileId) {
+              handleExistingFile(file, sha256sum, objectKey)
+              return
+            }
+
+            setClient(oss)
+            setUploadState(prevState => saveUploadState(
+              {
+                objectKey,
+                md5Hash,
+                sha256sum,
+                fileName: file.name,
+                fileSize: file.size
+              },
+              prevState
+            ))
+
+            const result = await doUpload({
+              client: oss,
+              file,
+              objectKey: objectKey || '',
+              md5Hash,
+              sha256sum
+            })
+
+            if (result && result.res && result.res.status === 200) {
+              await handleUploadSuccess({
+                client: oss,
+                file,
+                objectKey: objectKey || '',
+                md5Hash,
+                sha256sum
+              })
+            }
+          } catch (retryError: any) {
+            console.error('重新上传失败', retryError)
+            
+            toast({
+              description: '重新上传失败',
+              variant: 'destructive'
+            })
+            setDisableUpload(false)
+          }
+        }, 100)
       } else {
+        // 根据错误类型显示不同的提示
+        const generalErrorMessage = '上传失败'
+        
         toast({
-          description: '上传失败',
+          description: generalErrorMessage,
           variant: 'destructive'
         })
         setDisableUpload(false)
       }
     }
-  }, [client, doUpload, emitFn, handleUploadSuccess, modelType, retry.setupAutoRetry, toast])
-
-  // 临时计算哈希函数
-  const calculateTempHash = useCallback(async (file: File): Promise<string> => {
-    // 这里使用文件名和大小的组合作为临时哈希
-    return `${file.name}-${file.size}`
-  }, [])
-
-  // 显示确认对话框
-  const showConfirmDialog = useCallback(async (): Promise<boolean> => {
-    return vConfirm('检测到未完成的上传，是否继续？', {
-      confirmText: '继续上传',
-      cancelText: '重新上传'
-    })
-  }, [])
+  }, [client, doUpload, emitFn, handleExistingFile, handleUploadSuccess, modelType, retry.setupAutoRetry, toast])
 
   const uploadFile = useCallback(async (file: File) => {
     if (!file) {
@@ -329,98 +437,90 @@ export function useUpload(
     emitFn('start')
 
     try {
-      // 使用临时哈希值处理
-      const tempSha256 = await calculateTempHash(file)
-      const existingState = getUploadState(file, tempSha256)
+      const { oss, objectKey, md5Hash, sha256sum, fileId, credentials } = await creatClient(file, modelType)
       
-      if (existingState && existingState.sha256sum && existingState.checkpoint) {
-        const userChoice = await showConfirmDialog()
-
-        if (userChoice) {
-          await resumeUpload(file, existingState)
-          return
-        }
+      // 如果文件已存在，直接处理
+      if (fileId) {
+        handleExistingFile(file, sha256sum, objectKey)
+        return
       }
 
-      calculateSHA256ForFile(file)
-    } catch (e) {
-      console.error('上传初始化失败', e)
-      toast({
-        description: '上传初始化失败',
-        variant: 'destructive'
+      // 检查是否有未完成的上传
+      const existingState = getUploadState(file, sha256sum)
+      if (existingState && existingState.checkpoint) {
+        toast({
+          description: '检测到未完成的上传，自动恢复上传',
+          variant: 'default'
+        })
+
+        // 自动恢复上传
+        setUploadState(prevState => ({ ...prevState, ...existingState }))
+        await resumeUpload(file, existingState)
+        return
+      }
+
+      // 开始新的上传
+      setClient(oss)
+      setUploadState(prevState => saveUploadState(
+        {
+          objectKey,
+          md5Hash,
+          sha256sum,
+          fileName: file.name,
+          fileSize: file.size,
+          // 保存OSS凭证信息
+          accessKeyId: credentials?.accessKeyId,
+          accessKeySecret: credentials?.accessKeySecret,
+          stsToken: credentials?.stsToken,
+          bucket: credentials?.bucket,
+          region: credentials?.region,
+          expiration: credentials?.expiration
+        },
+        prevState
+      ))
+
+      const result = await doUpload({
+        client: oss,
+        file,
+        objectKey: objectKey || '',
+        md5Hash,
+        sha256sum
       })
-      setDisableUpload(false)
-    }
-  }, [calculateTempHash, disableUpload, emitFn, resumeUpload, showConfirmDialog, toast])
 
-  const calculateSHA256ForFile = useCallback((file: File) => {
-    emitFn('uploadInfo', {
-      fileName: file.name,
-      speed: '',
-      status: '计算文件哈希值'
-    })
-
-    setTimeout(async () => {
-      try {
-        const { oss, objectKey, md5Hash, sha256sum } = await creatClient(file, modelType)
-        setClient(oss)
-
-        setUploadState(prevState => saveUploadState(
-          {
-            objectKey,
-            md5Hash,
-            sha256sum,
-            fileName: file.name,
-            fileSize: file.size
-          },
-          prevState
-        ))
-
-        const result = await doUpload({
+      if (result && result.res && result.res.status === 200) {
+        await handleUploadSuccess({
           client: oss,
           file,
           objectKey: objectKey || '',
           md5Hash,
           sha256sum
         })
-
-        if (result && result.res && result.res.status === 200) {
-          await handleUploadSuccess({
-            client: oss,
-            file,
-            objectKey: objectKey || '',
-            md5Hash,
-            sha256sum
-          })
-        } else if (result && result.status === 'retrying') {
-          // 已经在重试中，不需要其他操作
-        } else {
-          throw new Error('上传失败')
-        }
-      } catch (e: any) {
-        console.error('上传失败', e)
-
-        const errorStr = e?.toString?.() || ''
-        if (isNetworkError(errorStr)) {
-          retry.setupAutoRetry(
-            {
-              client: client,
-              file,
-              objectKey: uploadState.objectKey || '',
-              md5Hash: uploadState.md5Hash,
-              sha256sum: uploadState.sha256sum
-            }
-          )
-        } else {
-          toast({
-            description: '上传失败',
-            variant: 'destructive'
-          })
-          setDisableUpload(false)
-        }
+      } else if (result && result.status === 'retrying') {
+        // 已经在重试中，不需要其他操作
+      } else {
+        throw new Error('上传失败')
       }
-    }, 100)
-  }, [client, doUpload, emitFn, handleUploadSuccess, modelType, retry.setupAutoRetry, toast, uploadState.md5Hash, uploadState.objectKey, uploadState.sha256sum])
+    } catch (e: any) {
+      console.error('上传失败', e)
+
+      const errorStr = e?.toString?.() || ''
+      if (isNetworkError(errorStr)) {
+        retry.setupAutoRetry({
+          client: client,
+          file,
+          objectKey: uploadState.objectKey || '',
+          md5Hash: uploadState.md5Hash,
+          sha256sum: uploadState.sha256sum
+        })
+      } else {
+        toast({
+          description: '上传失败',
+          variant: 'destructive'
+        })
+        setDisableUpload(false)
+      }
+    }
+  }, [client, disableUpload, doUpload, emitFn, handleExistingFile, handleUploadSuccess, modelType, resumeUpload, retry.setupAutoRetry, toast, uploadState.md5Hash, uploadState.objectKey, uploadState.sha256sum])
 
   return {
     uploadFile,

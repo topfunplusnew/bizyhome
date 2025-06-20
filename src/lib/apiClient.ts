@@ -2,7 +2,6 @@
 import axios, { AxiosResponse, AxiosError } from "axios";
 import qs from 'qs';
 import { ErrorNo, ErrorNoSmg, errnos, ErrorHandler } from "@/lib/errorHandler";
-import { isStringValid } from "../utils/utils";
 import { decrypt } from "../lib/decode"
 import { whiteUrls } from "./whiteList"
 // 环境变量配置
@@ -58,6 +57,7 @@ class APIClient {
         "content-type": "application/json",
         "x-bizyair-client-version": CLIENT_VERSION,
         'x-Header-From': 'website',
+        'lang': 'zh',
       };
 
       // 先获取token
@@ -311,14 +311,16 @@ class APIClient {
   // 签名
   async sign(signature: string, type: string): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/files/${signature}`;
-    const params = isStringValid(type) ? { type } : undefined;
-    return this.doGet(url, params);
+    console.log(type);
+    // const params = isStringValid(type) ? { type } : undefined;
+    // console.log(url, params);
+    return this.doGet(url, {type});
   }
 
   // 提交文件
-  async commitFile(signature: string, objectKey: string, md5Hash: string, type: string): Promise<ApiResponse<{ data: any }>> {
+  async commitFile(payload: any): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/files`;
-    const payload = { sign: signature, object_key: objectKey, md5_hash: md5Hash, type };
+    console.log(payload);
     return this.doPost(url, payload);
   }
   // 提交文件(loadImage节点上传用的)
@@ -582,12 +584,14 @@ class APIClient {
     return this.doPost(url, payload);
   }
   // 保存画布
-  async saveComfyDraft(draft_id: number, content_key: string, checksum: string): Promise<ApiResponse<{ data: any }>> {
+  async saveComfyDraft(draft_id: number, content_key: string, checksum: string, node_num: number): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/comfy/draft/${draft_id}/save`;
     const payload = {
       content_key,
-      checksum
+      checksum,
+      node_num
     }
+    console.log(payload);
     return this.doPut(url, payload);
   }
 

@@ -8,6 +8,8 @@ import { vConfirm } from '@/components/vConfirm';
 import { useTaskStore } from '@/store/taskStore';
 import VTooltip from './vTooltip';
 
+import { Progress } from "@/components/pc/models/progress"
+
 export default function TaskList() {
   const { 
     tasksList, 
@@ -91,19 +93,19 @@ export default function TaskList() {
 
     const maps = {
       'Running': (
-        <span className="bg-blue-400 text-xs px-2 py-0.5 rounded text-white">生成中</span>
+        <span className="bg-blue-400 text-xs px-2 py-0.5 rounded text-white mr-1">生成中</span>
       ),
       'Queuing': (
-        <span className="bg-gray-400 text-xs px-1 py-0.5 rounded text-white">排队中</span>
+        <span className="bg-gray-400 text-xs px-1 py-0.5 rounded text-white mr-1">排队中</span>
       ),
       'Success': (
-        <span className="bg-emerald-400 text-xs px-2 py-0.5 rounded text-white">完成</span>
+        <span className="bg-emerald-400 text-xs px-2 py-0.5 rounded text-white mr-1">完成</span>
       ),
       'Failed': (
         <VTooltip content={
           task.outputs && task.outputs[0] && task.outputs[0].error_msg
         } >
-          <span className="bg-red-600 text-xs px-2 py-0.5 rounded text-white cursor-pointer">失败</span>
+          <span className="bg-red-600 text-xs px-2 py-0.5 rounded text-white mr-1 cursor-pointer">失败</span>
         </VTooltip>
       )
     }
@@ -213,11 +215,16 @@ export default function TaskList() {
                 {renderActionButton(task.status, task.id, index)}
               </div>
               <div className="text-xs text-gray-500 break-all flex items-center gap-1">
-                ID:{task.id}
                 {
                   statusMap(task)
                 }
+                ID:{task.id}
               </div>
+              {
+                task.status === 'Running' && (
+                  <Progress value={task.progress_info.progress/task.progress_info.total * 100} className="w-full" />
+                )
+              }
               <div className="text-xs text-gray-400">{task.created_at}</div>
               <div className="flex items-center gap-1 justify-between">
                 {

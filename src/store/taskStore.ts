@@ -29,13 +29,11 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   hasMore: true,
   loading: false,
   pageSize: 20,
-  
   setTasksList: (tasksList) => set({ tasksList }),
   setSelectedStatuses: (selectedStatuses) => set({ selectedStatuses }),
   setCurrentPage: (currentPage) => set({ currentPage }),
   setHasMore: (hasMore) => set({ hasMore }),
   setLoading: (loading) => set({ loading }),
-  
   getData: async (page = 1, append = false) => {
     set({ loading: true });
     

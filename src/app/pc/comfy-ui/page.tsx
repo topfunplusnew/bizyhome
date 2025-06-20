@@ -26,8 +26,10 @@ import { useToast } from "@/components/ui/use-toast"
 import TaskList from '@/components/pc/models/TaskList';
 import { WebSocketClient } from '@/utils/socket'
 
-import { ChevronsRight, LoaderCircle, Loader } from 'lucide-react';
-import { createMD5 } from 'hash-wasm'
+import { ChevronsRight, LoaderCircle, Loader, Plus } from 'lucide-react';
+// import { createMD5 } from 'hash-wasm'
+import { calculateHash } from '@/components/common/upload/computeHash'
+import { vConfirm } from '@/components/vConfirm';
 
 export default function ComfyUiPage() {
   const ref = useRef<HTMLIFrameElement>(null)
@@ -60,14 +62,20 @@ export default function ComfyUiPage() {
     })
     return res.data.data.data
   }
-  const calculateHash = async (str: string): Promise<string> => {
-    const md5Hasher = await createMD5()
-    md5Hasher.init()
-    md5Hasher.update(str)
-    return md5Hasher.digest()
-  }
+  // const calculateHash = async (str: string): Promise<string> => {
+  //   const md5Hasher = await createMD5()
+  //   md5Hasher.init()
+  //   md5Hasher.update(str)
+  //   return md5Hasher.digest()
+  // }
   const alickSaveWorkflow = async (workflow: any) => {
-    const checksum = await calculateHash(JSON.stringify(workflow))
+    let node_num = 0;
+    if (workflow.nodes && workflow.nodes.length) {
+      node_num = workflow.nodes.length;
+    }
+    const hashObj = await calculateHash(new File([JSON.stringify(workflow)], 'workflow.json', { type: 'application/json' }));
+    const checksum = hashObj.sha256sum
+    
     if (checksum == sessionStorage.getItem('workflowHash')) return;
     sessionStorage.setItem('workflowHash', checksum);
     const file = new File([JSON.stringify(workflow)], 'workflow.json', { type: 'application/json' });
@@ -77,6 +85,7 @@ export default function ComfyUiPage() {
       body: {
         id: workflowId,
         content_key: res.ossTokenFile.object_key,
+        node_num,
         checksum
       }
     })
@@ -141,7 +150,7 @@ export default function ComfyUiPage() {
               body: {
                 client_id: event.data.result.clientId,
                 draft_id: Number(workflowId),
-                prompt_content: jsonWorkflow 
+                prompt_content: jsonWorkflow
               }
             })
             setShowRightSidebar(true);
@@ -151,7 +160,40 @@ export default function ComfyUiPage() {
           console.log(event.data.result);
           // setClientId(event.data.result);
         }
-        console.log(event.data.method);
+        if (event.data.method === 'progress_info_change') {
+          const state = useTaskStore.getState();
+          const stateTaskList = state.tasksList;
+          const index = stateTaskList.findIndex((task: any) => task.id === event.data.result.task_id);
+          if (index !== -1) {
+            stateTaskList[index].progress_info = event.data.result;
+            state.setTasksList(stateTaskList);
+          }
+        }
+        if (event.data.method === 'toPublish') {
+          if (sessionStorage.getItem('workflowHash') == 'undefined') {
+            // 先运行工作流
+            toast({
+              title: '工作流没有运行过，请先运行工作流。',
+              className: "bg-red-500/60 text-white border-red-600",
+              duration: 3000
+            })
+            return
+          }
+          calculateHash(new File([JSON.stringify(event.data.result)], 'workflow.json', { type: 'application/json' })).then(async (res) => {
+            if (res.sha256sum == sessionStorage.getItem('workflowHash')) {
+              router.push(`/publish?workflowid=${workflowId}`);
+            } else {
+              const isConfirm = await vConfirm('工作流未保存，是否保存？', {
+                confirmText: '保存工作流并发布',
+                cancelText: '再想想'
+              })
+              if (isConfirm) {
+                await alickSaveWorkflow(event.data.result)
+                router.push(`/publish?workflowid=${workflowId}`);
+              }
+            }
+          })
+        }
       }
     };
     
@@ -171,14 +213,14 @@ export default function ComfyUiPage() {
   
   useEffect(() => {
     // setIframeSrc(`http://192.168.21.27:8188/?t=${new Date().getTime()}`);
-    // setIframeSrc(`http://192.168.20.46:8188/?t=${new Date().getTime()}`);
+    setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
     
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
-    setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
+    // setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
     let socket: any;
     clientFetch('/user/metadata').then(metadataResponse => {
       const userId = metadataResponse.data.data.data.id
-      socket = new WebSocketClient(`/comfy/draft/ws?userId=${userId}`);
+      socket = new WebSocketClient(`/comfy/draft/ws?userId=${userId}&type=ONLINE_COMFYUI`);
       socket.onMessage = (message: any) => {
         const data = JSON.parse(message.data);
         if (data.status) {
@@ -281,6 +323,9 @@ export default function ComfyUiPage() {
 
   const saveAmendWorkflow = async () => {
     postMessage('getWorkflow', {});
+  }
+  const toPublish = () => {
+    postMessage('toPublish', {});
   }
   // iframe加载完成时的处理函数
   const handleIframeLoad = async () => {
@@ -394,6 +439,10 @@ export default function ComfyUiPage() {
               runBtnClick ? <Loader className='w-3 h-3 animate-spin stroke-white stroke-1' /> : <Image src={iconPlay} alt='user' className='w-3 h-3 cursor-pointer' />
             }
             运行
+          </Button>
+          <Button onClick={() => toPublish()} className='rounded-full h-8 bg-purple-700 hover:bg-purple-600 text-white flex gap-2 items-center'>
+            <Plus className='w-3 h-3' />
+            发布
           </Button>
           <HomeHead isMini={true} />
         </div>
