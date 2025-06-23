@@ -1,11 +1,12 @@
 'use client';
 import Cookies from 'js-cookie';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from "@/components/ui/use-toast"
 // import { formatCoinAmount } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import { useAuthStore } from '@/store/authStore';
+import { useUserStore, UserMetadata, UserWallet } from '@/store/userStore';
 
 // 导入独立组件
 import ProfileButtons, { ModalContentType } from './userProfileModals/ProfileButtons';
@@ -16,29 +17,6 @@ import ApiKeyModal from './userProfileModals/ApiKeyModal';
 import TopupModal from './userProfileModals/TopupModal';
 import UpdateInfoModal from './userProfileModals/UpdateInfoModal';
 
-// 用户数据类型定义
-interface UserMetadata {
-  id: string;
-  name: string;
-  status: 'normal' | 'disable';
-  avatar?: string;
-  introduction?: string;
-  auth: 0 | 1 | 2;
-  auth_type: 0 | 1;
-  level: number;
-}
-
-interface UserWallet {
-  charge_balance: string;
-  gift_balance: string;
-  total_balance: string;
-  charge_today_expired: boolean;
-  gift_today_expired: boolean;
-  total_balance_amount: string;
-  charge_balance_amount: string;
-  gift_balance_amount: string;
-}
-
 interface UserInfoDialogProps {
   triggerElement?: React.ReactNode;
 }
@@ -47,10 +25,15 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
   
   const { toast } = useToast();
   const { setAuthenticated } = useAuthStore();
+  const { 
+    metadata: userMetadata, 
+    wallet: userWallet,
+    isLoading: loading,
+    fetchUserMetadata,
+    fetchUserWallet
+  } = useUserStore();
+  
   // 用户数据状态
-  const [userMetadata, setUserMetadata] = useState<UserMetadata | null>(null);
-  const [userWallet, setUserWallet] = useState<UserWallet | null>(null);
-  const [loading, setLoading] = useState(false);
   const [dataLoaded, setDataLoaded] = useState(false);
   
   // 子模态框状态
@@ -61,30 +44,25 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
   const [topupOpen, setTopupOpen] = useState(false);
   const [updateInfoOpen, setUpdateInfoOpen] = useState(false);
   
+  // 组件加载时预加载用户数据
+  useEffect(() => {
+    // 如果当前有认证token，则预加载用户数据
+    const authToken = Cookies.get('auth_token');
+    if (authToken) {
+      // 静默加载数据，使用缓存
+      fetchUserMetadata(false);
+      fetchUserWallet(false);
+    }
+  }, [fetchUserMetadata, fetchUserWallet]);
+  
   // 加载用户数据
   const loadUserData = async () => {
     if (dataLoaded) return; // 如果已加载过数据，则不重复加载
     
-    setLoading(true);
     try {
-      // 获取用户元数据
-      const metadataResponse = await clientFetch('/user/metadata');
-      console.log('metadataResponse', metadataResponse);
-      if (metadataResponse.success && metadataResponse.data) {
-        // 从响应中提取真实数据，注意是data.data
-        setUserMetadata(metadataResponse.data.data.data);
-      } else {
-        console.error('用户元数据请求失败:', metadataResponse.error);
-      }
-      
-      // 获取钱包信息
-      const walletResponse = await clientFetch('/user/wallet');
-      if (walletResponse.success && walletResponse.data) {
-        // 从响应中提取真实数据，注意是data.data
-        setUserWallet(walletResponse.data.data);
-      } else {
-        console.error('钱包信息请求失败:', walletResponse.error);
-      }
+      // 使用userStore获取数据，第一次获取时强制刷新
+      await fetchUserMetadata(!dataLoaded);
+      await fetchUserWallet(!dataLoaded);
       
       setDataLoaded(true);
     } catch (error) {
@@ -95,8 +73,6 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
         duration: 3000,
       });
       setAuthenticated(false);
-    } finally {
-      setLoading(false);
     }
   };
   

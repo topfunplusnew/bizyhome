@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { eventManager } from "@/lib/eventManager";
+import { useUserStore } from '@/store/userStore';
+
 interface UserMetadata {
   id: string;
   name: string;
@@ -37,9 +39,15 @@ interface UserWallet {
 export default function UserPage() {
   const router = useRouter();
   const { toast } = useToast();
-  // 用户数据状态
-  const [userMetadata, setUserMetadata] = useState<UserMetadata | null>(null);
-  const [userWallet, setUserWallet] = useState<UserWallet | null>(null);
+  // 使用userStore
+  const { 
+    metadata: userMetadata, 
+    wallet: userWallet, 
+    isLoading: storeLoading,
+    fetchUserMetadata,
+    fetchUserWallet
+  } = useUserStore();
+  // 本地加载状态
   const [loading, setLoading] = useState(false);
 
   // 编辑相关状态
@@ -70,25 +78,10 @@ export default function UserPage() {
         return;
       }
       
-      // 获取用户元数据
-      const metadataResponse = await clientFetch('/user/metadata', {
-        method: 'GET'
-      });
-      if (metadataResponse.success && metadataResponse.data) {
-        setUserMetadata(metadataResponse.data.data.data);
-      } else {
-        console.error('用户元数据请求失败:', metadataResponse.error);
-      }
+      // 使用userStore获取用户数据，当页面首次加载时强制刷新
+      await fetchUserMetadata(true);
+      await fetchUserWallet(true);
       
-      // 获取钱包信息
-      const walletResponse = await clientFetch('/user/wallet', {
-        method: 'GET'
-      });
-      if (walletResponse.success && walletResponse.data) {
-        setUserWallet(walletResponse.data.data);
-      } else {
-        console.error('钱包信息请求失败:', walletResponse.error);
-      }
     } catch (error) {
       console.error('获取用户数据失败:', error);
       toast({
@@ -98,7 +91,7 @@ export default function UserPage() {
     } finally {
       setLoading(false);
     }
-  }, [router, toast]);
+  }, [router, toast, fetchUserMetadata, fetchUserWallet]);
   
   // 页面加载时获取数据
   useEffect(() => {
