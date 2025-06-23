@@ -62,10 +62,16 @@ const VUploadImage = ({
 
       try {
         if (currentFileType === 'image') {
-          const { file: webpFile } = await formatToWebp(file);
-          const { url } = await imageToOss(webpFile, "Image");
-          setFileSrc(url);
-          onChange?.(url);
+          if (file.type === 'image/gif') {
+            const { url } = await imageToOss(file, "Image");
+            setFileSrc(url);
+            onChange?.(url);
+          } else {
+            const { file: webpFile } = await formatToWebp(file);
+            const { url } = await imageToOss(webpFile, "Image");
+            setFileSrc(url);
+            onChange?.(url);
+          }
         } else if (currentFileType === 'video') {
           const { url } = await imageToOss(file, "Video");
           setFileSrc(url);

@@ -445,9 +445,9 @@ export default function PublishPage() {
                                         <Button
                                             onClick={handleSubmit}
                                             disabled={isPublishDisabled || showLoading}
-                                            className="flex items-center gap-2 min-w-[120px]"
+                                            className="flex items-center gap-2 min-w-[120px] rounded-full bg-purple-700 hover:bg-purple-600 text-white"
                                         >
-                                            {showLoading ? "发布中..." : "发布"}
+                                            {showLoading ? "发布中..." : "确定"}
                                         </Button>
                                     </div>
                                 </div>

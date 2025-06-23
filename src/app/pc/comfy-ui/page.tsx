@@ -170,25 +170,35 @@ export default function ComfyUiPage() {
           }
         }
         if (event.data.method === 'toPublish') {
-          if (sessionStorage.getItem('workflowHash') == 'undefined') {
-            // 先运行工作流
-            toast({
-              title: '工作流没有运行过，请先运行工作流。',
-              className: "bg-red-500/60 text-white border-red-600",
-              duration: 3000
-            })
-            return
-          }
-          calculateHash(new File([JSON.stringify(event.data.result)], 'workflow.json', { type: 'application/json' })).then(async (res) => {
-            if (res.sha256sum == sessionStorage.getItem('workflowHash')) {
-              router.push(`/publish?workflowid=${workflowId}`);
-            } else {
+          clientFetch(`/comfy/draft/${workflowId}/detail`).then(async res => {
+            if (!res.data.data.data.run_succeed_at) {
+              toast({
+                title: '工作流没有运行过，请先运行工作流。',
+                className: "bg-red-500/60 text-white border-red-600",
+                duration: 3000
+              })
+              return
+            };
+            const runSucceedAt = new Date(res.data.data.data.run_succeed_at);
+            const saveAt = new Date(res.data.data.data.save_at);
+            if (runSucceedAt < saveAt) {
+             const resConfirm = await vConfirm('工作流修改过之后没有运行过，是否强行发布？', {
+                confirmText: '强行发布',
+                cancelText: '再想想'
+              })
+              if (resConfirm) {
+                router.push(`/publish?workflowid=${workflowId}`);
+              }
+              return
+            }
+            const hashObj = await calculateHash(new File([JSON.stringify(res.data.data.data)], 'workflow.json', { type: 'application/json' }));
+            if (hashObj.sha256sum != res.data.data.data.checksum) {
               const isConfirm = await vConfirm('工作流未保存，是否保存？', {
                 confirmText: '保存工作流并发布',
                 cancelText: '再想想'
               })
               if (isConfirm) {
-                await alickSaveWorkflow(event.data.result)
+                await alickSaveWorkflow(res.data.data.data)
                 router.push(`/publish?workflowid=${workflowId}`);
               }
             }
