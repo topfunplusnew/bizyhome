@@ -491,7 +491,7 @@ export default function ComfyUiPage() {
                 <div className="font-bold text-base">任务例表</div>
                 <ChevronsRight onClick={() => setShowRightSidebar(!showRightSidebar)} className="w-6 h-6 cursor-pointer" />
               </div>
-              <p className="text-xs text-gray-400 mt-1">预览节点出图不显示在任务列表中</p>
+              {/* <p className="text-xs text-gray-400 mt-1">预览节点出图不显示在任务列表中</p> */}
             </div>
             <div className='flex-1 overflow-hidden'>
               {

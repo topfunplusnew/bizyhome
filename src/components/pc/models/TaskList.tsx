@@ -263,6 +263,13 @@ export default function TaskList() {
             没有更多数据了
           </div>
         )}
+        {
+          tasksList.length === 0 && (
+            <div className="py-4 text-center text-gray-400 text-sm">
+              没有数据
+            </div>
+          )
+        }
       </div>
     </div>
   );
