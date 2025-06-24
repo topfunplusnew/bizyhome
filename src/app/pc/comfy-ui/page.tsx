@@ -19,6 +19,7 @@ import deleteIcon from "@/assets/images/material-symbols--delete-outline-rounded
 import componentIcon from '@/assets/images/component.svg'
 import iconPlay from '@/assets/images/solar--play-outline.svg';
 import chevronLeft from '@/assets/images/chevron-left.svg'
+import communityIcon from '@/assets/images/community.svg'
 import VTooltip from '@/components/pc/models/vTooltip';
 
 import { imageToOss } from '@/components/common/upload/imageToOss';
@@ -228,7 +229,7 @@ export default function ComfyUiPage() {
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://127.0.0.1:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
-    setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
+    setIframeSrc(`https://comfy.bizyair.cn/?t=${new Date().getTime()}`);
     let socket: any;
     clientFetch('/user/metadata').then(metadataResponse => {
       const userId = metadataResponse.data.data.data.id
@@ -376,6 +377,13 @@ export default function ComfyUiPage() {
   
   return (
     <div className="w-screen h-screen flex flex-col">
+      {
+        !iframeLoadedOver && (
+          <div className='w-screen h-screen flex justify-center items-center fixed top-0 left-0 z-50 bg-black'>
+            <LoaderCircle className='w-20 h-20 animate-spin stroke-white/40 stroke-1' />
+          </div>
+        )
+      }
       <div className='w-screen h-14 flex justify-between items-center pl-1 pr-6 box-border bg-slate-950 border-b border-slate-800'>
         <div className='flex gap-2 items-center'>
           <Button className='w-10 h-10 p-0 bg-slate-900 hover:bg-slate-950 text-white' variant='outline' onClick={() => router.back()}>
@@ -446,9 +454,9 @@ export default function ComfyUiPage() {
                 <Image src={reloadIcon} alt='user' className='w-4 h-4 cursor-pointer' />            
             </Button>
           </VTooltip>
-          <VTooltip content='组件'>
+          <VTooltip content='社区'>
             <Button className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'  onClick={() => clickCommunity()}>
-              <Image src={componentIcon} alt='user' className='w-4 h-4 cursor-pointer' />            
+              <Image src={communityIcon} alt='user' className='w-4 h-4 cursor-pointer' />            
             </Button>
           </VTooltip>
         </div>
@@ -475,13 +483,6 @@ export default function ComfyUiPage() {
       </div>
       <div className='w-full flex-1 flex gap-2 overflow-hidden'>
         <div className='h-full flex-1 transition-all duration-300'>
-          {
-            !iframeLoadedOver && (
-              <div className='w-full h-full flex justify-center items-center'>
-                <LoaderCircle className='w-20 h-20 animate-spin stroke-white/40 stroke-1' />
-              </div>
-            )
-          }
           {iframeSrc && <iframe ref={ref} width="100%" height="100%" src={iframeSrc} onLoad={handleIframeLoad} />}
         </div>
         <div className={`relative h-full transition-all duration-300 overflow-hidden ${showRightSidebar ? 'w-72' : 'w-8'}`}>

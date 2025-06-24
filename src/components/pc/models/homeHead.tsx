@@ -50,6 +50,20 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
       setAvatarPic(metadataResponse.data.data.data.avatar)
     }
   }
+
+  const aaaaa = async () => {
+    const response = await clientFetch('/health/88377395D1524F8694D81ECD577CF3A8', {
+      method: 'POST'
+    })
+    console.log(response)
+  }
+  const bbbbb = async () => {
+    const response = await clientFetch('/health', {
+      method: 'GET'
+    })
+    console.log(response)
+  }
+
   useEffect(() => {
     const authToken = Cookies.get('auth_token');
     setAuthenticated(!!authToken);
@@ -79,6 +93,8 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
         
         {!isMini && (
           <ul className="flex gap-8">
+            <li onClick={aaaaa}>aaaaa</li>
+            <li onClick={bbbbb}>bbbbb</li>
             <li className={
               cn("cursor-pointer text-slate-400 hover:text-white", pathname?.includes('/home') ? 'text-white' : '')
             } onClick={() => router.push('/home')}>首页</li>

@@ -6,7 +6,7 @@ import Sidebar from "@/components/pc/models/Sidebar";
 import HomeHeader from "@/components/pc/models/homeHead";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, Plus, Clock3, X } from "lucide-react";
+import { Search, Plus, Clock3, X, Sparkles, FolderUp } from "lucide-react";
 import { clientFetch } from "@/utils/clientFetch";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { imageToOss } from '@/components/common/upload/imageToOss';
@@ -698,7 +698,32 @@ export default function WorkbenchPage() {
                     </div>
                 </div>
             </div>
-            <Dialog
+            {
+                showCreateWorkflowDialog && (
+                    <div className="w-screen h-screen flex justify-center items-center fixed top-0 left-0 z-50 bg-black/90">
+                        <div className="w-96">
+                            <h2 className="text-center text-2xl font-bold">创建新的工作流</h2>
+                            <p className="text-center text-sm text-gray-400 mt-4">选择你想要的开始的方式</p>
+                            <div className="flex justify-center items-center gap-4 mt-8">
+                                <div className="flex flex-col items-center gap-2 cursor-pointer hover:scale-105 transition-all duration-300 p-10 bg-purple-900/20 rounded-xl border border-slate-700" onClick={() => createWorkflowBlank('DEFAULT')}>
+                                    <div className="w-24 h-24 bg-gradient-to-br from-purple-800 to-purple-400 flex justify-center items-center rounded-xl">
+                                        <Sparkles className="w-6 h-6 text-white" />
+                                    </div>
+                                    <h3 className="text-sm font-bold">新建工作流</h3>
+                                </div>
+                                <div className="flex flex-col items-center gap-2 cursor-pointer hover:scale-105 transition-all duration-300 p-10 bg-blue-900/20 rounded-xl border border-slate-700" onClick={() => createWorkflowLocal()}>
+                                    <div className="w-24 h-24 bg-gradient-to-bl from-blue-800 to-blue-400 flex justify-center items-center rounded-xl">
+                                        <FolderUp className="w-6 h-6 text-white" />
+                                    </div>
+                                    <h3 className="text-sm font-bold">打开本地工作流</h3>
+                                </div>
+                            
+                            </div>
+                        </div>
+                    </div>
+                )
+            }
+            {/* <Dialog
                 open={showCreateWorkflowDialog}
                 onOpenChange={() => {
                     setShowCreateWorkflowDialog(true);
@@ -720,7 +745,7 @@ export default function WorkbenchPage() {
 
                     </div>
                 </DialogContent>
-            </Dialog>
+            </Dialog> */}
         </div>
     );
 } 
