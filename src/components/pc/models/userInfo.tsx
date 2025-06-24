@@ -6,7 +6,7 @@ import { useToast } from "@/components/ui/use-toast"
 // import { formatCoinAmount } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
 import { useAuthStore } from '@/store/authStore';
-import { useUserStore, UserMetadata, UserWallet } from '@/store/userStore';
+import { useUserStore } from '@/store/userStore';
 
 // 导入独立组件
 import ProfileButtons, { ModalContentType } from './userProfileModals/ProfileButtons';

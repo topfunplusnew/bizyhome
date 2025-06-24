@@ -14,27 +14,27 @@ import { Textarea } from "@/components/ui/textarea";
 import { eventManager } from "@/lib/eventManager";
 import { useUserStore } from '@/store/userStore';
 
-interface UserMetadata {
-  id: string;
-  name: string;
-  status: 'normal' | 'disable';
-  avatar?: string;
-  introduction?: string;
-  auth: 0 | 1 | 2;
-  auth_type: 0 | 1;
-  level?: number;
-}
+// interface UserMetadata {
+//   id: string;
+//   name: string;
+//   status: 'normal' | 'disable';
+//   avatar?: string;
+//   introduction?: string;
+//   auth: 0 | 1 | 2;
+//   auth_type: 0 | 1;
+//   level?: number;
+// }
 
-interface UserWallet {
-  charge_balance: string;
-  gift_balance: string;
-  total_balance: string;
-  charge_today_expired: boolean;
-  gift_today_expired: boolean;
-  total_balance_amount: string;
-  charge_balance_amount: string;
-  gift_balance_amount: string;
-}
+// interface UserWallet {
+//   charge_balance: string;
+//   gift_balance: string;
+//   total_balance: string;
+//   charge_today_expired: boolean;
+//   gift_today_expired: boolean;
+//   total_balance_amount: string;
+//   charge_balance_amount: string;
+//   gift_balance_amount: string;
+// }
 
 export default function UserPage() {
   const router = useRouter();
@@ -43,7 +43,7 @@ export default function UserPage() {
   const { 
     metadata: userMetadata, 
     wallet: userWallet, 
-    isLoading: storeLoading,
+    // isLoading: storeLoading,
     fetchUserMetadata,
     fetchUserWallet
   } = useUserStore();

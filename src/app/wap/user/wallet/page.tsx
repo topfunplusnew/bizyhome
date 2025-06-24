@@ -8,16 +8,16 @@ import { formatCoinAmount } from "@/lib/utils";
 import { IconChevronLeft, IconCalendarTime } from '@tabler/icons-react';
 import { useUserStore } from '@/store/userStore';
 
-interface UserWallet {
-  charge_balance: string;
-  gift_balance: string;
-  total_balance: string;
-  charge_today_expired: boolean;
-  gift_today_expired: boolean;
-  total_balance_amount: string;
-  charge_balance_amount: string;
-  gift_balance_amount: string;
-}
+// interface UserWallet {
+//   charge_balance: string;
+//   gift_balance: string;
+//   total_balance: string;
+//   charge_today_expired: boolean;
+//   gift_today_expired: boolean;
+//   total_balance_amount: string;
+//   charge_balance_amount: string;
+//   gift_balance_amount: string;
+// }
 
 // BZ币数据类型定义
 interface CoinItem {

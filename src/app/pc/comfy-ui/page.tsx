@@ -16,7 +16,7 @@ import downloadCloud from '@/assets/images/download-cloud.svg'
 import uploadCloud from '@/assets/images/upload-cloud.svg'
 import reloadIcon from '@/assets/images/reload.svg'
 import deleteIcon from "@/assets/images/material-symbols--delete-outline-rounded.svg";
-import componentIcon from '@/assets/images/component.svg'
+// import componentIcon from '@/assets/images/component.svg'
 import iconPlay from '@/assets/images/solar--play-outline.svg';
 import chevronLeft from '@/assets/images/chevron-left.svg'
 import communityIcon from '@/assets/images/community.svg'
@@ -379,7 +379,7 @@ export default function ComfyUiPage() {
     <div className="w-screen h-screen flex flex-col">
       {
         !iframeLoadedOver && (
-          <div className='w-screen h-screen flex justify-center items-center fixed top-0 left-0 z-50 bg-black'>
+          <div className='w-screen h-screen flex justify-center items-center fixed top-0 left-0 z-[100] bg-black'>
             <LoaderCircle className='w-20 h-20 animate-spin stroke-white/40 stroke-1' />
           </div>
         )
@@ -456,13 +456,13 @@ export default function ComfyUiPage() {
           </VTooltip>
           <VTooltip content='社区'>
             <Button className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'  onClick={() => clickCommunity()}>
-              <Image src={communityIcon} alt='user' className='w-4 h-4 cursor-pointer' />            
+              <Image src={communityIcon} alt='user' className='w-3.5 h-3.5 cursor-pointer' />            
             </Button>
           </VTooltip>
           <VTooltip content='BizyBot'>
             <Button className='rounded-full h-8 bg-slate-950 hover:bg-slate-800' onClick={() => clickAssistant()}>
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" className='cursor-pointer'>
-                <g fill="none" stroke="#FFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" color="#FFF">
+                <g fill="none" stroke="#FFF" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" color="#FFF">
                   <path d="M14.17 20.89c4.184-.277 7.516-3.657 7.79-7.9c.053-.83.053-1.69 0-2.52c-.274-4.242-3.606-7.62-7.79-7.899a33 33 0 0 0-4.34 0c-4.184.278-7.516 3.657-7.79 7.9a20 20 0 0 0 0 2.52c.1 1.545.783 2.976 1.588 4.184c.467.845.159 1.9-.328 2.823c-.35.665-.526.997-.385 1.237c.14.24.455.248 1.084.263c1.245.03 2.084-.322 2.75-.813c.377-.279.566-.418.696-.434s.387.09.899.3c.46.19.995.307 1.485.34c1.425.094 2.914.094 4.342 0"/>
                   <path d="m7.5 15l1.842-5.526a.694.694 0 0 1 1.316 0L12.5 15m3-6v6m-7-2h3"/>
                 </g>

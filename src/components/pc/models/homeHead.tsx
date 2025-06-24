@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import logo from '@/assets/images/logo.png';
 import { useEffect } from 'react';
 import { cn } from '@/lib/utils';
-import { clientFetch } from '@/utils/clientFetch';
+// import { clientFetch } from '@/utils/clientFetch';
 import { useAuthStore } from '@/store/authStore';
 import { useUserStore } from '@/store/userStore';
 
