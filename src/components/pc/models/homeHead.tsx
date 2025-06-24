@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { clientFetch } from '@/utils/clientFetch';
 import { useAuthStore } from '@/store/authStore';
+import { useUserStore } from '@/store/userStore';
 
 import Cookies from 'js-cookie';
 
@@ -27,8 +28,9 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
   const router = useRouter();
   const pathname = usePathname();
   const { isAuthenticated, setAuthenticated } = useAuthStore();
+  const { fetchUserMetadata, metadata, fetchUserWallet } = useUserStore();
   const [isShowCurser, setIsShowCurser] = useState(false);
-  const [avatarPic, setAvatarPic] = useState('https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp');
+  const [avatarPic, setAvatarPic] = useState<string | null>(null);
 
   const toCommunity = () => {
     if (isAuthenticated) {
@@ -44,24 +46,11 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
   }
   
   const getAvatarPic = async () => {
-    const metadataResponse = await clientFetch('/user/metadata');
-    if (metadataResponse && metadataResponse.data && metadataResponse.data.data && metadataResponse.data.data.data.avatar) {
-      sessionStorage.setItem('userInfo', JSON.stringify(metadataResponse.data.data.data))
-      setAvatarPic(metadataResponse.data.data.data.avatar)
+    const userData = await fetchUserMetadata(false);
+    if (userData && userData.avatar) {
+      setAvatarPic(userData.avatar);
     }
-  }
-
-  const aaaaa = async () => {
-    const response = await clientFetch('/health/88377395D1524F8694D81ECD577CF3A8', {
-      method: 'POST'
-    })
-    console.log(response)
-  }
-  const bbbbb = async () => {
-    const response = await clientFetch('/health', {
-      method: 'GET'
-    })
-    console.log(response)
+    await fetchUserWallet(false);
   }
 
   useEffect(() => {
@@ -71,8 +60,17 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
     if (window.clarity && window.clarity.event) {
       window.clarity.event("page_load", { page: pathname });
     }
-    getAvatarPic()
+    
+    if (authToken) {
+      getAvatarPic();
+    }
   }, [pathname, setAuthenticated]);
+
+  useEffect(() => {
+    if (metadata && metadata.avatar) {
+      setAvatarPic(metadata.avatar);
+    }
+  }, [metadata]);
 
   return (
     <>
@@ -93,8 +91,6 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
         
         {!isMini && (
           <ul className="flex gap-8">
-            <li onClick={aaaaa}>aaaaa</li>
-            <li onClick={bbbbb}>bbbbb</li>
             <li className={
               cn("cursor-pointer text-slate-400 hover:text-white", pathname?.includes('/home') ? 'text-white' : '')
             } onClick={() => router.push('/home')}>首页</li>

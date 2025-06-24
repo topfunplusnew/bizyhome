@@ -6,6 +6,7 @@ import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from "@/components/ui/use-toast"
 import { formatCoinAmount } from "@/lib/utils";
 import { IconChevronLeft, IconCalendarTime } from '@tabler/icons-react';
+import { useUserStore } from '@/store/userStore';
 
 interface UserWallet {
   charge_balance: string;
@@ -43,7 +44,8 @@ const expireDaysOptions = [
 export default function WalletPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [userWallet, setUserWallet] = useState<UserWallet | null>(null);
+  // 使用userStore获取钱包信息
+  const { wallet: userWallet, fetchUserWallet } = useUserStore();
   const [loading, setLoading] = useState(false);
   
   // 币种列表状态
@@ -67,18 +69,8 @@ export default function WalletPage() {
         return;
       }
       
-      // 获取钱包信息
-      const walletResponse = await clientFetch('/user/wallet');
-      if (walletResponse.success && walletResponse.data) {
-        setUserWallet(walletResponse.data.data);
-      } else {
-        console.error('钱包信息请求失败:', walletResponse.error);
-        toast({
-          title: "加载失败",
-          description: "无法获取钱包数据，请稍后再试。",
-          variant: "destructive",
-        });
-      }
+      // 使用userStore获取钱包信息，强制刷新
+      await fetchUserWallet(true);
     } catch (error) {
       console.error('获取钱包数据失败:', error);
       toast({
@@ -89,7 +81,7 @@ export default function WalletPage() {
     } finally {
       setLoading(false);
     }
-  }, [router, toast]);
+  }, [router, toast, fetchUserWallet]);
   
   // 加载BZ币数据
   const loadCoinsData = useCallback(async () => {
