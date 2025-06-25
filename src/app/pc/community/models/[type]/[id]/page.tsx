@@ -8,6 +8,7 @@ import Image from 'next/image';
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
+import remarkGfm from 'remark-gfm';
 import { useToast } from "@/components/ui/use-toast"
 import Sidebar from '@/components/pc/models/Sidebar';
 import VTooltip from '@/components/pc/models/vTooltip';
@@ -27,6 +28,7 @@ import loadWorkflow from '@/assets/images/load-workflow.svg'
 import symbolsDelete from '@/assets/images/material-symbols--delete-outline-rounded.svg'
 import { Button } from '@/components/ui/button';
 import { formatCoinAmount } from '@/lib/utils';
+import { Pencil } from 'lucide-react';
 // import { useLocalFile } from '@/store/loadingWorkflow';
 
 // 复用的统计项组件
@@ -600,6 +602,13 @@ export default function ModelDetailPage({ params }: PageProps) {
                                                 </>
                                             ) : mode === 'my' ? (
                                                 <>
+                                                    <VTooltip content="修改">
+                                                        <div
+                                                            onClick={() => router.push(`/publish?id=${id}`)}
+                                                            className='cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700'>
+                                                            <Pencil className='w-3.5 h-3.5 mt-1' />
+                                                        </div>
+                                                    </VTooltip>
                                                     <VTooltip content="删除">
                                                         <div
                                                             onClick={() => delModel()}
@@ -622,19 +631,39 @@ export default function ModelDetailPage({ params }: PageProps) {
                         {/* 左侧图片和介绍区域 */}
                         <section className="md:w-[65%]">
                             {currentVersion?.cover_urls?.[0] && (
-                                <Image
-                                    src={currentVersion.cover_urls[0]}
-                                    alt={model.name}
-                                    width={620}
-                                    height={512}
-                                    className="object-cover rounded-lg mb-4"
-                                    unoptimized
-                                />
+                                (() => {
+                                    const mediaUrl = currentVersion.cover_urls[0];
+                                    const isVideo = /\.(mp4|webm|ogg|mov|avi|mkv)(\?.*)?$/i.test(mediaUrl);
+                                    
+                                    return isVideo ? (
+                                        <video
+                                            src={mediaUrl}
+                                            width={620}
+                                            height={512}
+                                            className="object-cover rounded-lg mb-4"
+                                            controls
+                                            preload="metadata"
+                                            poster="" // 可以添加视频封面图
+                                        />
+                                    ) : (
+                                        <Image
+                                            src={mediaUrl}
+                                            alt={model.name}
+                                            width={620}
+                                            height={512}
+                                            className="object-cover rounded-lg mb-4"
+                                            unoptimized
+                                        />
+                                    );
+                                })()
                             )}
 
                             {currentVersion?.intro && (
                                 <div className="prose prose-invert max-w-none">
-                                    <ReactMarkdown rehypePlugins={[rehypeRaw]}>
+                                    <ReactMarkdown 
+                                        remarkPlugins={[remarkGfm]}
+                                        rehypePlugins={[rehypeRaw]}
+                                    >
                                         {currentVersion.intro}
                                     </ReactMarkdown>
                                 </div>

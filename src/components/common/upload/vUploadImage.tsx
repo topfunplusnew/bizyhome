@@ -18,6 +18,7 @@ interface VUploadImageProps {
 const VUploadImage = ({ 
   previewPrc, 
   className, 
+  modelValue,
   uploadType = 'image',
   onChange, 
   onDone, 
@@ -98,13 +99,14 @@ const VUploadImage = ({
   };
 
   useEffect(() => {
-    if (previewPrc) {
-      setFileSrc(previewPrc);
-      const isVideo = previewPrc.includes('.mp4') || previewPrc.includes('.mov') || 
-                      previewPrc.includes('.avi') || previewPrc.includes('.webm');
+    const src = previewPrc || modelValue;
+    if (src) {
+      setFileSrc(src);
+      const isVideo = src.includes('.mp4') || src.includes('.mov') || 
+                      src.includes('.avi') || src.includes('.webm');
       setFileType(isVideo ? 'video' : 'image');
     }
-  }, [previewPrc]);
+  }, [previewPrc, modelValue]);
 
   const renderPreview = () => {
     if (!fileSrc) return null;

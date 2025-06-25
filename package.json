@@ -72,6 +72,7 @@
     "react-toast-fly": "^0.0.16",
     "rehype-raw": "^7.0.0",
     "remark-breaks": "^4.0.0",
+    "remark-gfm": "^4.0.1",
     "sharp": "^0.33.5",
     "swiper": "^11.2.4",
     "tailwind-merge": "^3.0.2",

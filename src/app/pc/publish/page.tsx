@@ -48,6 +48,7 @@ interface FormData {
 export default function PublishPage() {
     const searchParams = useSearchParams();
     const workflowId = searchParams?.get('workflowid');
+    const modelId = searchParams?.get('id');
     const { toast } = useToast();
 
     const [activeTabValue, setActiveTabValue] = useState("0");
@@ -80,31 +81,36 @@ export default function PublishPage() {
                 const res = await clientFetch(`/comfy/draft/${workflowId}/detail`);
                 setFormData(prev => ({
                     ...prev,
-                    name: res.data.data.data.name,
-                    // versions: [{
-                    //     ...prev.versions[0],
-                    //     sign: res.data.data.data.checksum,
-                    //     path: res.data.data.data.name
-                    // }]
+                    name: res.data.data.data.name
                 }));
                 setHasDraftId(true);
                 updateVersion(0, "sign", res.data.data.data.checksum);
                 updateVersion(0, "path", res.data.data.data.name);
                 updateVersion(0, "isExternallyCompleted", true);
-                
-                // 在这里认为文件已经上传完成了
             } catch (error) {
                 console.error("获取工作流详情失败:", error);
             }
         } else {
             setHasDraftId(false);
         }
+        if (modelId) {
+            const res = await clientFetch(`/community/models/${modelId}`);
+            console.log(res);
+            setFormData(prev => ({
+                ...prev,
+                ...res.data.data
+                // name: res.data.data.data.name
+            }));
+            // updateVersion(0, "sign", res.data.data.versions[0].sign);
+            // updateVersion(0, "path", res.data.data.versions[0].path);
+            updateVersion(0, "isExternallyCompleted", true);
+        }
     };
 
     useEffect(() => {
         getWorkflowDetail();
         getBaseModel();
-    }, [workflowId]);
+    }, [workflowId, modelId]);
 
 
     // 添加版本
@@ -231,10 +237,17 @@ export default function PublishPage() {
         // 这里应该调用实际的API
         console.log("提交数据:", submitData);
 
-        await clientFetch(`/community/models`, {
-            method: "POST",
-            body: submitData
-        });
+        if (modelId) {
+            await clientFetch(`/community/models/${modelId}`, {
+                method: "PUT",
+                body: submitData
+            });
+        } else {
+            await clientFetch(`/community/models`, {
+                method: "POST",
+                body: submitData
+            });
+        }
 
         toast({
             title: "成功",
