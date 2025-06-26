@@ -26,7 +26,7 @@ export async function GET(request: Request) {
   
   const data = await apiClient.getInputResource(urlArg as string, ext as string, parseInt(current as string), parseInt(pageSize as string))
   console.log(data)
-  return new NextResponse(JSON.stringify({ success: true, data }), {
+  return new NextResponse(JSON.stringify({ code: 20000, data }), {
     headers: {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, OPTIONS',

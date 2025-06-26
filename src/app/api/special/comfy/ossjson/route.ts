@@ -14,7 +14,7 @@ export async function GET(request: Request) {
         }, { status: 500 });
     }
     return NextResponse.json({
-        code: 200,
+        code: 20000,
         data: jsonResponse.data
     });
 }

@@ -12,6 +12,7 @@ const baseModelTypes = [
 
 export async function GET() {
   return NextResponse.json({
+    code: 20000,
     data: modelTypes,
     base_model_types: baseModelTypes
   })
