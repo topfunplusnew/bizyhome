@@ -50,22 +50,20 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
 
     setLoading(true);
     try {
-      const success = await updateUserMetadata({
+      await updateUserMetadata({
         name: name,
         introduction: introduction,
         avatar: avatar
       });
-
-      if (success) {
+      
+      
         toast({
           title: "更新成功",
           description: "个人信息已更新",
         });
         onSuccess();
         onOpenChange(false);
-      } else {
-        throw new Error("更新失败");
-      }
+        
     } catch (error) {
       toast({
         title: "更新失败",

@@ -68,7 +68,7 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
         }
       });
       if (result && result.res && result.res.status === 200) {
-        await clientFetch('/community/commit_file', {
+        await clientFetch('/x/v1/file', {
           method: 'POST',
           body: {
             md5Hash,

@@ -167,15 +167,15 @@ export default function ModelDetailPage({ params }: PageProps) {
         const source = type === 'my' ? 'my' : 'publicity';
         
         const result = await safeApiCall(
-            () => clientFetch(`/community/models/${id}?source=${source}`),
+            () => clientFetch(`/x/v1/bizy_models/${id}/detail?source=${source}`),
             (error) => {
                 console.error('获取模型详情失败:', error);
                 showErrorToast("获取模型详情失败，请稍后重试");
             }
         );
         
-        if (result?.data?.data) {
-            const modelData = result.data.data;
+        if (result?.data) {
+            const modelData = result.data;
             
 
             
@@ -194,9 +194,9 @@ export default function ModelDetailPage({ params }: PageProps) {
     // 获取字典数据
     const getDictData = async () => {
         try {
-            const result = await clientFetch('/dict');
-            if (result?.data?.data) {
-                setDictData(result.data.data);
+            const result = await clientFetch('/x/v1/dict');
+            if (result?.data) {
+                setDictData(result.data);
             }
         } catch (error) {
             console.error('获取字典数据失败:', error);
@@ -241,13 +241,12 @@ export default function ModelDetailPage({ params }: PageProps) {
     const handleFork = async () => {
         if (!currentVersion) return;
 
-        const endpoint = `/community/models/fork`;
+        const endpoint = `/bizy_models/versions/${currentVersion.id}/fork`;
         const method = currentVersion.forked ? 'DELETE' : 'POST';
 
         const result = await safeApiCall(
-            () => clientFetch(endpoint, {
-                method,
-                body: { model_version_id: currentVersion.id }
+            () => clientFetch(`/x/v1${endpoint}`, {
+                method
             }),
             (error) => {
                 console.error('Fork操作失败:', error);
@@ -279,7 +278,8 @@ export default function ModelDetailPage({ params }: PageProps) {
         const model_version_id = currentVersion.id;
 
         const result = await safeApiCall(
-            () => clientFetch(`/community/models/versions/${model_version_id}/workflow_json/${sign}`, {
+            
+            () => clientFetch(`/x/v1/files/temp-download/${sign}?version_id=${model_version_id}`, {
                 method: 'GET',
             }),
             (error) => {
@@ -289,33 +289,34 @@ export default function ModelDetailPage({ params }: PageProps) {
             }
         );
 
-        if (result?.data?.data?.url) {
-            console.log('result.data.url', result.data.data.url)
-            const downloadUrl = result.data.data.url.replace('http://bizyair-prod.oss-cn-shanghai.aliyuncs.com', 'https://storage.bizyair.cn');
-            
-            await fetch(downloadUrl)
-                .then((response: any) => {
-                    if (!response.ok) {
-                        throw new Error('下载失败');
-                    }
-                    return response.blob();
-                })
-                .then(blob => {
-                    const url = window.URL.createObjectURL(blob);
-                    const link = document.createElement('a');
-                    link.href = url;
-                    link.download = currentVersion?.file_name || 'download';
-                    document.body.appendChild(link);
-                    link.click();
-                    window.URL.revokeObjectURL(url);
-                    document.body.removeChild(link);
-                    setDownloading(false);
-                })
-                .catch(error => {
-                    console.error('下载失败:', error);
-                    showErrorToast("下载失败，请稍后重试");
-                    setDownloading(false);
-                });
+        if (result?.data?.url) {
+            console.log('result.data.url', result.data.url)
+            const downloadUrl = result.data.url.replace('http://bizyair-prod.oss-cn-shanghai.aliyuncs.com', 'https://storage.bizyair.cn');
+            window.open(downloadUrl, '_blank')
+            setDownloading(false);
+            // await fetch(downloadUrl)
+            //     .then((response: any) => {
+            //         if (!response.ok) {
+            //             throw new Error('下载失败');
+            //         }
+            //         return response.blob();
+            //     })
+            //     .then(blob => {
+            //         const url = window.URL.createObjectURL(blob);
+            //         const link = document.createElement('a');
+            //         link.href = url;
+            //         link.download = currentVersion?.file_name || 'download';
+            //         document.body.appendChild(link);
+            //         link.click();
+            //         window.URL.revokeObjectURL(url);
+            //         document.body.removeChild(link);
+            //         setDownloading(false);
+            //     })
+            //     .catch(error => {
+            //         console.error('下载失败:', error);
+            //         showErrorToast("下载失败，请稍后重试");
+            //         setDownloading(false);
+            //     });
         } else {
             setDownloading(false);
         }
@@ -380,16 +381,16 @@ export default function ModelDetailPage({ params }: PageProps) {
             showErrorToast("浏览器不支持自动复制");
             return;
         }
-        const res = await clientFetch(`/community/share`, {
+        const res = await clientFetch(`/x/v1/share`, {
             method: 'POST',
             body: {
                 type: 'bizy_model_version',
                 biz_id: currentVersion?.id
             }
         })
-        if (res.data.data.code) {
+        if (res.data.code) {
             console.log(model?.type)
-            const text = `快来看看 【${currentVersion?.user_name}】 的 BizyAir 精彩${model?.type === 'Workflow' ? '工作流' : '模型'}吧 【${location.origin}/community/models/${type}/${id}?share_code=${res.data.data.data.code}】`
+            const text = `快来看看 【${currentVersion?.user_name}】 的 BizyAir 精彩${model?.type === 'Workflow' ? '工作流' : '模型'}吧 【${location.origin}/community/models/${type}/${id}?share_code=${res.data.code}】`
             navigator.clipboard.writeText(text)
                 .then(() => showSuccessToast("复制成功"))
                 .catch(error => {
@@ -401,7 +402,7 @@ export default function ModelDetailPage({ params }: PageProps) {
 
     const handleLike = async () => {
         if (!currentVersion) return
-        await clientFetch(`/community/models/like`, {
+        await clientFetch(`/x/v1/bizy_models/versions/${currentVersion.id}/like`, {
             method: 'POST',
             body: {
                 model_version_id: currentVersion.id
@@ -447,13 +448,9 @@ export default function ModelDetailPage({ params }: PageProps) {
             return
         }
         
-        const resData = await clientFetch(`/community/models/${id}`, {
+        await clientFetch(`/x/v1/bizy_models/${id}`, {
             method: 'DELETE'
         })
-        if (resData.data.code == '409') {
-            showErrorToast(resData.data.message)
-            return
-        }
         showSuccessToast('删除成功')
         
         setTimeout(() => {
@@ -600,14 +597,31 @@ export default function ModelDetailPage({ params }: PageProps) {
                         {/* 左侧图片和介绍区域 */}
                         <section className="md:w-[65%]">
                             {currentVersion?.cover_urls?.[0] && (
-                                <Image
-                                    src={currentVersion.cover_urls[0]}
-                                    alt={model.name}
-                                    width={620}
-                                    height={512}
-                                    className="object-cover rounded-lg mb-4"
-                                    unoptimized
-                                />
+                                (() => {
+                                    const mediaUrl = currentVersion.cover_urls[0];
+                                    const isVideo = /\.(mp4|webm|ogg|mov|avi|mkv)(\?.*)?$/i.test(mediaUrl);
+                                    
+                                    return isVideo ? (
+                                        <video
+                                            src={mediaUrl}
+                                            width={620}
+                                            height={512}
+                                            className="object-cover rounded-lg mb-4"
+                                            controls
+                                            preload="metadata"
+                                            poster="" // 可以添加视频封面图
+                                        />
+                                    ) : (
+                                        <Image
+                                            src={mediaUrl}
+                                            alt={model.name}
+                                            width={620}
+                                            height={512}
+                                            className="object-cover rounded-lg mb-4"
+                                            unoptimized
+                                        />
+                                    );
+                                })()
                             )}
                         </section>
 

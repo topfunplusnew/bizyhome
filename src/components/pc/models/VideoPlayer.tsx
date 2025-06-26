@@ -41,7 +41,7 @@ export default function VideoPlayer({
     
     if (!isConfirm) return;
     
-    const res = await clientFetch(`/comfy/task/output/${output_id}`, {
+    const res = await clientFetch(`/w/v1/comfy/task/output/${output_id}`, {
       method: 'DELETE',
     }).catch(error => {
       console.error('删除视频失败:', error);

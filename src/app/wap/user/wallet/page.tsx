@@ -96,21 +96,21 @@ export default function WalletPage() {
       if (activeTab !== 'all') {
         params.coin_type = activeTab;
       }
-      const response = await clientFetch('/user/coins', {
+      const response = await clientFetch('/y/v1/coins', {
         method: 'GET',
         param: params
       });
-      if (response.success && response.data) {
+      if (response.data) {
         // 确保我们正确处理各种可能的数据结构
         let coins;
-        console.log(response.data.data.list,'response.data---');
+        console.log(response.data.list,'response.data---');
         
-        if (response.data.data) {
-          coins = response.data.data;
+        if (response.data) {
+          coins = response.data;
         } else {
           coins = response.data;
         }
-        const list=response.data.data.list||[]
+        const list=response.data.list||[]
         // const total=response.data.data.total
         console.log(list,'list-----');
         
@@ -119,7 +119,7 @@ export default function WalletPage() {
             setTotalRecords(total);
         }
         setCoinsData({
-            total: response.data.data.total || list.length,
+            total: response.data.total || list.length,
             list: list
           });
       } else {

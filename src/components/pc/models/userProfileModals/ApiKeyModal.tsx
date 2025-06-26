@@ -108,18 +108,18 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
     console.log('重新获取了');
     
     setIsLoading(true);
-    const response = await clientFetch('/user/api_key', {
+    const response = await clientFetch('/x/v1/api_key', {
       method: 'GET',
       param: {
         current: currentPage,
         page_size: pageSize
       }
     });
-    console.log(response.data.data.list,'获取API密钥列表');
-    console.log('API密钥示例:', response.data.data.list?.[0]);
+    console.log(response.data.list,'获取API密钥列表');
+    console.log('API密钥示例:', response.data.list?.[0]);
     
     setIsLoading(false);
-    if (!response.success) {
+    if (!response.data) {
       toast({
         variant: 'destructive',
         title: '获取失败',
@@ -128,8 +128,8 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
       return;
     }
     
-    const newList = response.data?.data?.list || [];
-    const newTotal = response.data?.data?.total || 0;
+    const newList = response.data?.list || [];
+    const newTotal = response.data?.total || 0;
     
     setApiKeys(newList);
     setTotalItems(newTotal);
@@ -145,7 +145,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
     if (isCreating) return;
     
     setIsCreating(true);
-    const response = await clientFetch('/user/api_key', {
+    const response = await clientFetch('/x/v1/api_key', {
       method: 'POST',
       body: {
         description: description || '未命名'
@@ -158,7 +158,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
     setIsCreating(false);
     setShowCreateDialog(false); // 关闭创建对话框
     
-    if (!response.success) {
+    if (!response.data) {
       toast({
         variant: 'destructive',
         title: '创建失败',
@@ -167,7 +167,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
       return;
     }
     
-    if (response.success) {
+    if (response.data) {
       // 复制密钥到剪贴板
       // await navigator.clipboard.writeText(response.data.key).catch(() => {
       //   toast({
@@ -201,24 +201,14 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
     if (isDeleting || !deleteConfirmDialog.id) return;
     
     setIsDeleting(true);
-    const response = await clientFetch(`/user/api_key/${deleteConfirmDialog.id}`, {
+    await clientFetch(`/x/v1/api_key/${deleteConfirmDialog.id}`, {
       method: 'DELETE'
-    }).catch(() => ({
-      success: false,
-      error: { message: '网络错误，请稍后重试' }
-    }));
+    });
     
     setIsDeleting(false);
     setDeleteConfirmDialog({ show: false, id: '', description: '' }); // 关闭删除确认对话框
     
-    if (!response.success) {
-      toast({
-        variant: 'destructive',
-        title: '删除失败',
-        description: response.error?.message || '删除API密钥失败',
-      });
-      return;
-    }
+    
     
     toast({
       title: '删除成功',

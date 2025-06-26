@@ -37,7 +37,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   getData: async (page = 1, append = false) => {
     set({ loading: true });
     
-    const res = await clientFetch('/comfy/task/list', {
+    const res = await clientFetch('/w/v1/comfy/task/list', {
       method: 'POST',
       body: {
         status: get().selectedStatuses,
@@ -47,7 +47,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
       }
     });
     
-    const newList = res.data?.data?.list || [];
+    const newList = res.data?.list || [];
     set({ hasMore: newList.length >= get().pageSize });
 
     if (append) {
@@ -84,7 +84,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   },
   
   cancelTask: async (taskId, index) => {
-    const res = await clientFetch(`/comfy/task/${taskId}/cancel`, {
+    const res = await clientFetch(`/w/v1/comfy/task/${taskId}/cancel`, {
       method: 'PUT'
     });
     console.log(res);
@@ -96,7 +96,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   },
 
   interruptTask: async (taskId, index) => {
-    const res = await clientFetch(`/comfy/task/${taskId}/interrupt`, {
+    const res = await clientFetch(`/w/v1/comfy/task/${taskId}/interrupt`, {
       method: 'PUT'
     });
     console.log(res);
@@ -108,7 +108,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   },
 
   removeTask: async (taskId, index) => {
-    const res = await clientFetch(`/comfy/task/${taskId}`, {
+    const res = await clientFetch(`/w/v1/comfy/task/${taskId}`, {
       method: 'DELETE'
     });
     console.log(res);
@@ -129,7 +129,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     const pageNumber = taskIndex !== -1 ? Math.floor(taskIndex / pageSize) + 1 : 1;
     
     // 无论是否找到任务，都发送请求获取数据
-    const res = await clientFetch('/comfy/task/list', {
+    const res = await clientFetch('/w/v1/comfy/task/list', {
       method: 'POST',
       body: {
         status: selectedStatuses,
@@ -139,7 +139,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
       }
     });
     
-    const newPageData = res.data?.data?.list || [];
+    const newPageData = res.data?.list || [];
     
     if (taskIndex !== -1) {
       // 如果找到任务，更新对应页的数据

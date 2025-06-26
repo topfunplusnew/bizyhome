@@ -344,7 +344,7 @@ export default function WorkbenchPage() {
         }
         
         // 使用safeAwait处理API请求
-        const [error, result] = await safeAwait(clientFetch(`/comfy/draft`, {
+        const [error, result] = await safeAwait(clientFetch(`/x/v1/comfy/draft`, {
             method: 'GET',
             param
         }));
@@ -365,8 +365,8 @@ export default function WorkbenchPage() {
             return;
         }
 
-        const newWorkflows = result.data.data.data.list || [];
-        const totalCount = result.data.data.data.total || 0;
+        const newWorkflows = result.data.list || [];
+        const totalCount = result.data.total || 0;
 
         if (newWorkflows.length === 0) {
             setHasMore(false);
@@ -413,7 +413,7 @@ export default function WorkbenchPage() {
         }
         
         // 创建草稿
-        const [draftError, draftResult] = await safeAwait(clientFetch('/comfy/draft', {
+        const [draftError, draftResult] = await safeAwait(clientFetch('/x/v1/comfy/draft', {
             method: 'POST',
             body: {
                 "name": file.name,
@@ -432,7 +432,7 @@ export default function WorkbenchPage() {
                 const jsonContent = JSON.parse(event.target?.result as string);
                 setWorkflowJson(jsonContent);
                 setWorkflowJsonName(file.name);
-                router.push(`/comfy-ui?load=local&id=${draftResult.data.data.data.id}`);
+                router.push(`/comfy-ui?load=local&id=${draftResult.data.id}`);
             } catch (error) {
                 console.error('JSON解析错误:', error);
             }
@@ -451,7 +451,7 @@ export default function WorkbenchPage() {
     }
     
     const createWorkflowBlank = async(create_mode: string) => {
-        const [error, result] = await safeAwait(clientFetch('/comfy/draft', {
+        const [error, result] = await safeAwait(clientFetch('/x/v1/comfy/draft', {
             method: 'POST',
             body: {
                 name: '未命名工作流',
@@ -465,7 +465,7 @@ export default function WorkbenchPage() {
         }
         
         setWorkflowJsonName('未命名工作流');
-        router.push(`/comfy-ui?load=blank&id=${result.data.data.data.id}`);
+        router.push(`/comfy-ui?load=blank&id=${result.data.id}`);
     }
     
     const toComfyUI = async ({id}: {id: number, content_url: string, name: string}) => {
@@ -473,7 +473,7 @@ export default function WorkbenchPage() {
     }
     const renameWorkflow = debounce(
         async (id: number, name: string) => {
-            const [error] = await safeAwait(clientFetch(`/comfy/draft/${id}/rename`, {
+            const [error] = await safeAwait(clientFetch(`/x/v1/comfy/draft/${id}/rename`, {
                 method: 'PUT',
                 body: {
                     name
@@ -496,7 +496,7 @@ export default function WorkbenchPage() {
     )
     
     const copyWorkflow = async (id: number) => {
-        const [error] = await safeAwait(clientFetch(`/comfy/draft/${id}/copy`, {
+        const [error] = await safeAwait(clientFetch(`/x/v1/comfy/draft/${id}/copy`, {
             method: 'POST',
         }));
         
@@ -529,7 +529,7 @@ export default function WorkbenchPage() {
             return;
         }
         
-        const [error] = await safeAwait(clientFetch(`/comfy/draft/${id}`, {
+        const [error] = await safeAwait(clientFetch(`/x/v1/comfy/draft/${id}`, {
             method: 'DELETE'
         }));
         

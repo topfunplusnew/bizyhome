@@ -1,5 +1,5 @@
 import Cookies from 'js-cookie';
-// import { toast } from "@/hooks/use-toast" 
+import { showErrorToast } from "@/utils/toast"; 
 
 const witeList = [
   '/user/metadata'
@@ -19,10 +19,25 @@ interface Options {
 }
 
 export async function clientFetch(url: string, options?: Options): Promise<any> {
+
   options = options || {};
   options.method = options.method || 'GET';
   if (options.param) {
-    url += `?${new URLSearchParams(options.param).toString()}`;
+    const urlParams = new URLSearchParams();
+    for (const key in options.param) {
+      if (options.param[key]) {
+        if (Array.isArray(options.param[key])) {
+          // 如果是数组，为每个值添加同名参数
+          options.param[key].forEach((value: any) => {
+            urlParams.append(key, String(value));
+          });
+        } else {
+          // 如果不是数组，直接添加
+          urlParams.append(key, String(options.param[key]));
+        }
+      }
+    }
+    url += `?${urlParams.toString()}`;
     delete options.param;
   }
   if (options.body) {
@@ -34,25 +49,6 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
   if (authToken) {
     options.headers['Authorization'] = `Bearer ${authToken}`;
   }
-  
-  // 使用getHost函数
-  const host = getHost();
-  const response = await fetch(`${host}${url}`, options);
-  if (!response.ok) {
-    console.log('请求失败')
-    return {
-      status: response.status,
-      statusText: response
-    }
-  }
-
-  let data = null;
-  if (options.type === 'stream') {
-    data = response.body;
-  } else {
-    data = await response.json();
-  }
-  
   const toLogin = () => {
     sessionStorage.setItem('previousPage', window.location.href)
     if (witeList.includes(url)) {
@@ -62,7 +58,34 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
       window.location.href = '/login';
     }, 100)
   }
+  
+  // 使用getHost函数
+  const host = getHost();
+  const response = await fetch(`${host}${url}`, options);
+  if (response.status === 401) {
+    toLogin()
+    return
+  }
+  // if (!response.ok) {
+  //   return {
+  //     status: response.status,
+  //     statusText: response
+  //   }
+  // }
 
+  let data = null;
+  if (options.type === 'stream') {
+    data = response.body;
+  } else {
+    data = await response.json();
+  }
+  
+  
+  if (data.code != 20000 && data.code != 200) {
+    showErrorToast(data.message || '请求失败，请稍后重试')
+    console.error(url, options, data)
+    throw new Error(data.message)
+  }
   if (data && data.code == '401') {
     toLogin()
   }

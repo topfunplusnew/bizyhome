@@ -4,31 +4,27 @@ import { clientFetch } from '@/utils/clientFetch'
 
 export async function creatClient(file: File | Blob, type="ComfyUI") {
   const { sha256sum, md5Hash } = await calculateHash(file)
-  const data = await clientFetch('/community/sign?sha256=' + sha256sum + '&type=' + type)
-  
-  console.log('API返回的完整数据:', data.data.data.data)
-  console.log('文件信息:', data.data.data.data.file);
-  
-  if (data.data.data.data.file.id) {
+  const data = await clientFetch('/x/v1/files/' + sha256sum + '?type=' + type)
+  if (data.data.file.id) {
     return {
       sha256sum,
-      fileId: data.data.data.data.file.id
+      fileId: data.data.file.id
     }
   }
 
-  const accessKeyId = data.data.data.data.file.access_key_id
-  const accessKeySecret = data.data.data.data.file.access_key_secret
-  const bucket = data.data.data.data.storage.bucket
-  const stsToken = data.data.data.data.file.security_token
-  const region = data.data.data.data.storage.region
+  const accessKeyId = data.data.file.access_key_id
+  const accessKeySecret = data.data.file.access_key_secret
+  const bucket = data.data.storage.bucket
+  const stsToken = data.data.file.security_token
+  const region = data.data.storage.region
   
   // 获取过期时间，可能在不同的字段中
-  const expiration = data.data.data.data.file.expiration || 
-                    data.data.data.data.file.expire_time || 
-                    data.data.data.data.file.expires_at ||
-                    data.data.data.data.expiration ||
-                    data.data.data.data.expire_time ||
-                    data.data.data.data.expires_at
+  const expiration = data.data.file.expiration || 
+                    data.data.file.expire_time || 
+                    data.data.file.expires_at ||
+                    data.data.expiration ||
+                    data.data.expire_time ||
+                    data.data.expires_at
 
   console.log('提取的过期时间:', expiration)
   console.log('过期时间类型:', typeof expiration)
@@ -82,10 +78,10 @@ export async function creatClient(file: File | Blob, type="ComfyUI") {
 
     return {
       oss: ossClient,
-      objectKey: data.data.data.data.file.object_key,
+      objectKey: data.data.file.object_key,
       md5Hash,
       sha256sum,
-      fileId: data.data.data.data.file.id,
+      fileId: data.data.file.id,
       credentials: {
         accessKeyId,
         accessKeySecret,

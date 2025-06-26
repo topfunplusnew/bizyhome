@@ -23,7 +23,7 @@ export default function OAuthCallbackPage() {
             }
 
             // 发送请求到API获取认证信息
-            const response = await fetch(`/api/x/v1/auth/${provider}/callback?${queryString}`, {
+            const response = await fetch(`/api/special/x/v1/auth/${provider}/callback?${queryString}`, {
                 method: 'GET',
                 credentials: 'include'
             }).catch(() => {
@@ -37,7 +37,7 @@ export default function OAuthCallbackPage() {
                 return
             }
 
-            const data = await response.json().catch(() => {
+            const {data} = await response.json().catch(() => {
                 showErrorAndRedirect('解析响应数据失败')
                 return null
             })
@@ -47,7 +47,7 @@ export default function OAuthCallbackPage() {
             console.log('认证成功:', data)
 
             // 获取secretKey
-            const secretKey = (data.data && data.data.data && data.data.data[0]) ? data.data.data[0].secretKey : data.data.data.secret_key
+            const secretKey = (data.data &&  data.data[0]) ? data.data[0].secretKey : data.data.secret_key
             console.log('secretKey', secretKey)
             if (!secretKey) {
                 showErrorAndRedirect('未获取到认证信息')

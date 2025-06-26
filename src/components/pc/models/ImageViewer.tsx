@@ -106,7 +106,7 @@ export default function ImageViewer({
     if (!isConfirm) return 
     console.log('开始删除图片:', ouput_id);
     
-    const res = await clientFetch(`/comfy/task/output/${ouput_id}`, {
+    const res = await clientFetch(`/w/v1/comfy/task/output/${ouput_id}`, {
       method: 'DELETE',
     }).catch(error => {
       console.error('删除图片失败:', error);

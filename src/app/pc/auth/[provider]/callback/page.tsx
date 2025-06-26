@@ -21,7 +21,7 @@ export default function OAuthCallbackPage() {
                 return
             }
 
-            const response = await fetch(`/api/x/v1/auth/${provider}/callback?${queryString}&redirect_uri=${window.location.origin}`, {
+            const response = await fetch(`/api/special/x/v1/auth/${provider}/callback?${queryString}&redirect_uri=${window.location.origin}`, {
                 method: 'GET',
                 credentials: 'include'
             }).catch(() => {
@@ -44,9 +44,9 @@ export default function OAuthCallbackPage() {
 
             console.log('认证成功:', data)
             if (window.opener) {
-                window.opener.postMessage(data.data.data, '*')
+                window.opener.postMessage(data, '*')
             }
-            const secretKey = data.data.data[0] ? data.data.data[0].secretKey : data.data.data.secret_key
+            const secretKey = data[0] ? data[0].secretKey : data.secret_key
 
             if (!secretKey) {
                 showErrorAndRedirect('未获取到认证信息')

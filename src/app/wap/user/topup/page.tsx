@@ -109,12 +109,12 @@ export default function TopupPage() {
         setLoading(true);
         
         // 使用API路由方式请求数据
-        const response = await clientFetch('/user/topup/products', {
+        const response = await clientFetch('/y/v1/products', {
           method: 'GET'
         });
         
-        if (response?.data?.data) {
-          const productList = response.data.data.products || [];
+        if (response?.data) {
+          const productList = response.data.products || [];
           setProducts(productList);
           if (productList.length > 0) {
             setActiveIndex(0);

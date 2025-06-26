@@ -32,7 +32,7 @@ export default function ApiKeyPage() {
   // 获取API密钥列表
   const fetchApiKeys = useCallback(async () => {
     setIsLoading(true);
-    const response = await clientFetch('/user/api_key', {
+    const response = await clientFetch('/x/v1/api_key', {
       method: 'GET',
       param: {
         current: currentPage,
@@ -41,17 +41,10 @@ export default function ApiKeyPage() {
     });
     
     setIsLoading(false);
-    if (!response.success) {
-      toast({
-        title: "获取失败",
-        description: response.error ? (typeof response.error === 'object' && 'message' in response.error ? response.error.message : '获取API密钥列表失败') : '获取API密钥列表失败',
-        variant: "destructive",
-      });
-      return;
-    }
     
-    const newList = response.data?.data?.list || [];
-    const newTotal = response.data?.data?.total || 0;
+    
+    const newList = response.data?.list || [];
+    const newTotal = response.data?.total || 0;
     
     // 使用函数式更新来避免依赖showKeys
     setShowKeys(prevShowKeys => {
@@ -78,7 +71,7 @@ export default function ApiKeyPage() {
     if (isCreating) return;
     
     setIsCreating(true);
-    const response = await clientFetch('/user/api_key', {
+    const response = await clientFetch('/x/v1/api_key', {
       method: 'POST',
       body: {
         description: description || '未命名'
@@ -92,7 +85,7 @@ export default function ApiKeyPage() {
     setShowCreateDialog(false);
     setDescription('');
     
-    if (!response.success) {
+    if (!response.data) {
       toast({
         title: "创建失败",
         description: response.error?.message || '创建API密钥失败',
@@ -101,7 +94,7 @@ export default function ApiKeyPage() {
       return;
     }
     
-    if (response.success) {
+    if (response.data) {
       // 复制密钥到剪贴板
       // await navigator.clipboard.writeText(response.data.key).catch(() => {
       //   toast({
@@ -134,25 +127,13 @@ export default function ApiKeyPage() {
     if (isDeleting || !deleteConfirmDialog.id) return;
     
     setIsDeleting(true);
-    const response = await clientFetch(`/user/api_key/${deleteConfirmDialog.id}`, {
+    await clientFetch(`/x/v1/api_key/${deleteConfirmDialog.id}`, {
       method: 'DELETE'
-    }).catch(() => ({
-      success: false,
-      error: { message: '网络错误，请稍后重试' }
-    }));
+    });
     
     setIsDeleting(false);
     setDeleteConfirmDialog({ show: false, id: '', description: '' });
-    
-    if (!response.success) {
-      toast({
-        title: "删除失败",
-        description: response.error?.message || '删除API密钥失败',
-        variant: "destructive",
-      });
-      return;
-    }
-    
+        
     toast({
       title: "删除成功",
       description: 'API密钥已删除',

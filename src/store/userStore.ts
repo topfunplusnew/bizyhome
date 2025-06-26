@@ -74,12 +74,12 @@ export const useUserStore = create<UserState>((set, get) => ({
     // 设置加载状态
     set({ isLoading: true, isError: false, errorMessage: '' });
     
-      const metadataResponse = await clientFetch('/user/metadata');
+      const metadataResponse = await clientFetch('/x/v1/user/metadata');
+      console.log(metadataResponse.data,'metadataResponse.data-----------');
       
-      if (metadataResponse.success && metadataResponse.data) {
-        // console.log(metadataResponse.data.data.data,'metadataResponse.data-----------');
+      if (metadataResponse.data) {
         
-        const userData = metadataResponse.data.data.data;
+        const userData = metadataResponse.data;
         
         // 更新状态
         set({ 
@@ -117,10 +117,10 @@ export const useUserStore = create<UserState>((set, get) => ({
     // 设置加载状态
     set({ isLoading: true, isError: false, errorMessage: '' });
     
-      const walletResponse = await clientFetch('/user/wallet');
+      const walletResponse = await clientFetch('/y/v1/wallet');
       
-      if (walletResponse.success && walletResponse.data) {
-        const walletData = walletResponse.data.data;
+      if (walletResponse.data) {
+        const walletData = walletResponse.data;
         
         // 更新状态
         set({ 
@@ -155,7 +155,7 @@ export const useUserStore = create<UserState>((set, get) => ({
   updateUserMetadata: async (data) => {
     set({ isLoading: true, isError: false, errorMessage: '' });
     
-      const response = await clientFetch('/user/metadata', {
+      const response = await clientFetch('/x/v1/user/metadata', {
         method: 'PUT',
         body: data
       });

@@ -88,9 +88,9 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
   };
 
   const logout = async () => {
-      await clientFetch('/user/logout', { method: 'POST' });
+      await clientFetch('/x/v1/user/logout', { method: 'POST' });
       // Cookies.remove('auth_token');
-      Cookies.remove('auth_token', { path: '/', domain: '.bizyair.cn' });
+      Cookies.remove('auth_token');
       setAuthenticated(false);
       toast({
         title: "登出成功",

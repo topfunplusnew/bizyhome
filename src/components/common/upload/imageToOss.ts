@@ -37,7 +37,7 @@ export const formatToWebp = (file: File): Promise<{ file: File; base64: string }
 }
 
 export async function imageToOss(file: File, fileType?: string) {
-  const { data } = await clientFetch(`/community/upload_token?file_name=${file.name}&file_type=${fileType}`)
+  const { data } = await clientFetch(`/special/community/upload_token?file_name=${file.name}&file_type=${fileType}`)
   console.log(data.data)
   const client = new OSS({
     accessKeyId: data.data.file.access_key_id,

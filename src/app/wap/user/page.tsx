@@ -117,7 +117,7 @@ export default function UserPage() {
 
     setUpdating(true);
     try {
-      const response = await clientFetch('/user/metadata', {
+      await clientFetch('/x/v1/user/metadata', {
         method: 'PUT',
         body: {
           name: editName,
@@ -125,16 +125,13 @@ export default function UserPage() {
           avatar: editAvatar
         }
       });
-      if (response.success) {
-        toast({
-          title: "更新成功",
-          description: "个人信息已更新",
-        });
-        setEditModalOpen(false);
-        loadUserData();
-      } else {
-        throw new Error(response.error || "更新失败");
-      }
+      
+      toast({
+        title: "更新成功",
+        description: "个人信息已更新",
+      });
+      setEditModalOpen(false);
+      loadUserData();
     } catch (error) {
       toast({
         title: "更新失败",

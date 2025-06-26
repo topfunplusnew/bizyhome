@@ -72,20 +72,20 @@ export default function PublishPage() {
     // 基础模型选项
     const [baseModelOptions, setBaseModelOptions] = useState<any[]>([]);
     const getBaseModel = async () => {
-        const res = await clientFetch('/community/base_model_types');
+        const res = await clientFetch('/special/community/base_model_types');
         setBaseModelOptions(res.data);
     }
     const getWorkflowDetail = async () => {
         if (workflowId) {
             try {
-                const res = await clientFetch(`/comfy/draft/${workflowId}/detail`);
+                const res = await clientFetch(`/x/v1/comfy/draft/${workflowId}/detail`);
                 setFormData(prev => ({
                     ...prev,
-                    name: res.data.data.data.name
+                    name: res.data.name
                 }));
                 setHasDraftId(true);
-                updateVersion(0, "sign", res.data.data.data.checksum);
-                updateVersion(0, "path", res.data.data.data.name);
+                updateVersion(0, "sign", res.data.checksum);
+                updateVersion(0, "path", res.data.name);
                 updateVersion(0, "isExternallyCompleted", true);
             } catch (error) {
                 console.error("获取工作流详情失败:", error);
@@ -94,12 +94,12 @@ export default function PublishPage() {
             setHasDraftId(false);
         }
         if (modelId) {
-            const res = await clientFetch(`/community/models/${modelId}`);
+            const res = await clientFetch(`/x/v1/bizy_models/${modelId}/detail?source=my`);
             console.log(res);
             setFormData(prev => ({
                 ...prev,
-                ...res.data.data
-                // name: res.data.data.data.name
+                ...res.data
+                // name: res.data.name
             }));
             // updateVersion(0, "sign", res.data.data.versions[0].sign);
             // updateVersion(0, "path", res.data.data.versions[0].path);
@@ -238,12 +238,12 @@ export default function PublishPage() {
         console.log("提交数据:", submitData);
 
         if (modelId) {
-            await clientFetch(`/community/models/${modelId}`, {
+            await clientFetch(`/x/v1/bizy_models/${modelId}`, {
                 method: "PUT",
                 body: submitData
             });
         } else {
-            await clientFetch(`/community/models`, {
+            await clientFetch(`/x/v1/bizy_models`, {
                 method: "POST",
                 body: submitData
             });
@@ -426,9 +426,9 @@ export default function PublishPage() {
                                                         <div>
                                                             <Label>工作流文件</Label>
                                                             <div className="mt-2">
-                                                                <UploadModule 
-                                                                    accept=".json" 
-                                                                    modelType="Workflow" 
+                                                                <UploadModule
+                                                                    accept=".json"
+                                                                    modelType="Workflow"
                                                                     isExternallyCompleted={version.isExternallyCompleted}
                                                                     externalFileName={version.path}
                                                                     onExternalCancel={() => {
@@ -442,7 +442,7 @@ export default function PublishPage() {
                                                                         updateVersion(index, "path", payload.object_key);
                                                                         updateVersion(index, "isExternallyCompleted", false);
                                                                         setHasDraftId(false);
-                                                                    }} 
+                                                                    }}
                                                                 />
                                                             </div>
                                                         </div>

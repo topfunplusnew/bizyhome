@@ -52,16 +52,17 @@ export default function ComfyUiPage() {
 
   // community/commit_input_resource
   const getInputResource = async () => {
-    const res = await clientFetch('/community/commit_input_resource', {
+    const res = await clientFetch('/x/v1/input_resource', {
       method: 'GET',
       param: {
         url: '',
         ext: '',
         current: 1,
         page_size: 200
-      }
+      },
     })
-    return res.data.data.data
+    console.log(res)
+    return res.data
   }
   // const calculateHash = async (str: string): Promise<string> => {
   //   const md5Hasher = await createMD5()
@@ -76,15 +77,15 @@ export default function ComfyUiPage() {
     }
     const hashObj = await calculateHash(new File([JSON.stringify(workflow)], 'workflow.json', { type: 'application/json' }));
     const checksum = hashObj.sha256sum
-    
+
     if (checksum == sessionStorage.getItem('workflowHash')) return;
     sessionStorage.setItem('workflowHash', checksum);
     const file = new File([JSON.stringify(workflow)], 'workflow.json', { type: 'application/json' });
     const res = await imageToOss(file, 'drafts');
-    await clientFetch(`/comfy/draft/${workflowId}/save`, {
+    await clientFetch(`/x/v1/comfy/draft/${workflowId}/save`, {
       method: 'PUT',
       body: {
-        id: workflowId,
+        // id: workflowId,
         content_key: res.ossTokenFile.object_key,
         node_num,
         checksum
@@ -95,7 +96,7 @@ export default function ComfyUiPage() {
   // 添加监听来自iframe的消息
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      
+
       // 收到消息时，标记iframe已准备好接收消息
       if (!iframeReady) {
         setIframeReady(true);
@@ -104,17 +105,17 @@ export default function ComfyUiPage() {
           value: Cookies.get('auth_token'),
           days: 30
         });
-        clientFetch('/user/metadata').then(res => {
+        clientFetch('/x/v1/user/metadata').then(res => {
           postMessage('setCookie', {
             name: 'user_id',
-            value: res.data.data.data.id,
+            value: res.data.id,
             days: 30
           });
           setIframeLoadedOver(true);
         });
-        
+
       }
-      
+
       // 处理iframe返回的结果
       if (event.data && event.data.type === 'functionResult') {
         if (event.data.method === 'saveWorkflow') {
@@ -146,7 +147,7 @@ export default function ComfyUiPage() {
                 }
               }
             });
-            clientFetch('/comfy/task/create', {
+            clientFetch('/w/v1/comfy/task/create', {
               method: 'POST',
               body: {
                 client_id: event.data.result.clientId,
@@ -171,8 +172,8 @@ export default function ComfyUiPage() {
           }
         }
         if (event.data.method === 'toPublish') {
-          clientFetch(`/comfy/draft/${workflowId}/detail`).then(async res => {
-            if (!res.data.data.data.run_succeed_at) {
+          clientFetch(`/x/v1/comfy/draft/${workflowId}/detail`).then(async res => {
+            if (!res.data.run_succeed_at) {
               toast({
                 title: '工作流没有运行过，请先运行工作流。',
                 className: "bg-red-500/60 text-white border-red-600",
@@ -180,11 +181,11 @@ export default function ComfyUiPage() {
               })
               return
             };
-            const runSucceedAt = new Date(res.data.data.data.run_succeed_at);
-            const saveAt = new Date(res.data.data.data.save_at);
+            const runSucceedAt = new Date(res.data.run_succeed_at);
+            const saveAt = new Date(res.data.save_at);
             if (runSucceedAt < saveAt) {
-             const resConfirm = await vConfirm('工作流修改过之后没有运行过，是否强行发布？', {
-                confirmText: '强行发布',
+              const resConfirm = await vConfirm('您在上次成功运行后修改了工作流。建议重新运行测试后再发布以确保稳定性。仍要发布当前版本？', {
+                confirmText: '确认',
                 cancelText: '再想想'
               })
               if (resConfirm) {
@@ -192,14 +193,16 @@ export default function ComfyUiPage() {
               }
               return
             }
-            const hashObj = await calculateHash(new File([JSON.stringify(res.data.data.data)], 'workflow.json', { type: 'application/json' }));
-            if (hashObj.sha256sum != res.data.data.data.checksum) {
+            console.log(event.data.result)
+            const hashObj = await calculateHash(new File([JSON.stringify(event.data.result)], 'workflow.json', { type: 'application/json' }));
+            console.log(hashObj)
+            if (hashObj.sha256sum != res.data.checksum) {
               const isConfirm = await vConfirm('工作流未保存，是否保存？', {
                 confirmText: '保存工作流并发布',
                 cancelText: '再想想'
               })
               if (isConfirm) {
-                await alickSaveWorkflow(res.data.data.data)
+                await alickSaveWorkflow(event.data.result)
                 router.push(`/publish?workflowid=${workflowId}`);
               }
             }
@@ -207,9 +210,9 @@ export default function ComfyUiPage() {
         }
       }
     };
-    
+
     window.addEventListener('message', handleMessage);
-    
+
     return () => {
       window.removeEventListener('message', handleMessage);
     };
@@ -221,18 +224,18 @@ export default function ComfyUiPage() {
       setPendingWorkflow(null);
     }
   }, [iframeReady, iframeLoaded, pendingWorkflow]);
-  
+
   useEffect(() => {
     // setIframeSrc(`http://192.168.21.27:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
-    
+
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://127.0.0.1:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
     setIframeSrc(`https://comfy.bizyair.cn/?t=${new Date().getTime()}`);
     let socket: any;
-    clientFetch('/user/metadata').then(metadataResponse => {
-      const userId = metadataResponse.data.data.data.id
+    clientFetch('/x/v1/user/metadata').then(metadataResponse => {
+      const userId = metadataResponse.data.id
       socket = new WebSocketClient(`/comfy/draft/ws?userId=${userId}&type=ONLINE_COMFYUI`);
       socket.onMessage = (message: any) => {
         const data = JSON.parse(message.data);
@@ -256,7 +259,7 @@ export default function ComfyUiPage() {
         }
       }
     });
-    
+
     return () => {
       if (socket && socket.close) {
         socket.close();
@@ -266,14 +269,14 @@ export default function ComfyUiPage() {
 
   const postMessage = (method: string, params: any) => {
     if (ref.current?.contentWindow) {
-      ref.current.contentWindow.postMessage({ 
-        type: 'callMethod', 
+      ref.current.contentWindow.postMessage({
+        type: 'callMethod',
         method,
         params
       }, '*');
     }
   }
-  
+
   const loadWorkflow = (json: any) => {
     postMessage('loadWorkflow', { json });
   }
@@ -314,13 +317,13 @@ export default function ComfyUiPage() {
     } else {
       setWorkflowJsonName('未命名工作流');
     }
-    
-    await clientFetch(`/comfy/draft/${workflowId}/rename`, {
+
+    await clientFetch(`/x/v1/comfy/draft/${workflowId}/rename`, {
       method: 'PUT',
       body: {
-          name: value
+        name: value
       }
-  });
+    });
   }
 
   const uploadWorkflow = () => {
@@ -353,28 +356,28 @@ export default function ComfyUiPage() {
     if (searchParams) {
       const loadParam = searchParams.get('load');
       const idParam = searchParams.get('id');
-      
+
       // 检查是否需要加载本地工作流
       if (loadParam && idParam) {
         // 如果iframe已准备好接收消息，直接加载工作流
         if (iframeReady) {
-          const res = await clientFetch(`/comfy/draft/${idParam}/detail`)
-          sessionStorage.setItem('workflowHash', res.data.data.data.checksum);
-          setWorkflowJsonName(res.data.data.data.name);
-          const workflowJsonData = await clientFetch(`/comfy/ossjson?url=${res.data.data.data.content_url}`)
+          const res = await clientFetch(`/x/v1/comfy/draft/${idParam}/detail`)
+          sessionStorage.setItem('workflowHash', res.data.checksum);
+          setWorkflowJsonName(res.data.name);
+          const workflowJsonData = await clientFetch(`/special/comfy/ossjson?url=${res.data.content_url}`)
           loadWorkflow(workflowJsonData.data);
         } else {
-          const res = await clientFetch(`/comfy/draft/${idParam}/detail`)
-          sessionStorage.setItem('workflowHash', res.data.data.data.checksum);
-          setWorkflowJsonName(res.data.data.data.name);
-          const workflowJsonData = await clientFetch(`/comfy/ossjson?url=${res.data.data.data.content_url}`)
+          const res = await clientFetch(`/x/v1/comfy/draft/${idParam}/detail`)
+          sessionStorage.setItem('workflowHash', res.data.checksum);
+          setWorkflowJsonName(res.data.name);
+          const workflowJsonData = await clientFetch(`/special/comfy/ossjson?url=${res.data.content_url}`)
           setPendingWorkflow(workflowJsonData.data);
         }
         return;
       }
     }
   }
-  
+
   return (
     <div className="w-screen h-screen flex flex-col">
       {
@@ -393,15 +396,15 @@ export default function ComfyUiPage() {
             {
               isEditName ? (
                 <span className='relative w-full h-6 block'>
-                  <Input 
-                    value={workflowJsonName} 
-                    onChange={(e) => setWorkflowJsonName(e.target.value)} 
-                    type='text' 
-                    className='w-full h-6 pr-6' 
-                    placeholder='请输入工作流名称' 
+                  <Input
+                    value={workflowJsonName}
+                    onChange={(e) => setWorkflowJsonName(e.target.value)}
+                    type='text'
+                    className='w-full h-6 pr-6'
+                    placeholder='请输入工作流名称'
                   />
-                  <Image 
-                    src={tdesignEnter} 
+                  <Image
+                    src={tdesignEnter}
                     onClick={() => {
                       if (workflowJsonName.trim().length === 0) {
                         handleSetWorkflowName('未命名工作流');
@@ -409,9 +412,9 @@ export default function ComfyUiPage() {
                         handleSetWorkflowName(workflowJsonName);
                       }
                       setIsEditName(false);
-                    }} 
-                    alt='save' 
-                    className='w-4 h-4 cursor-pointer absolute right-2 top-1/2 -translate-y-1/2' 
+                    }}
+                    alt='save'
+                    className='w-4 h-4 cursor-pointer absolute right-2 top-1/2 -translate-y-1/2'
                   />
                 </span>
               ) : (
@@ -441,30 +444,30 @@ export default function ComfyUiPage() {
             </div>
           }>
             <Button className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
-              <Image src={downloadCloud} alt='user' className='w-4 h-4 cursor-pointer' />            
+              <Image src={downloadCloud} alt='user' className='w-4 h-4 cursor-pointer' />
             </Button>
           </VTooltip>
           <VTooltip content='清空'>
             <Button onClick={clearCavas} className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
-              <Image src={deleteIcon} alt='user' className='w-4 h-4 cursor-pointer' />            
+              <Image src={deleteIcon} alt='user' className='w-4 h-4 cursor-pointer' />
             </Button>
           </VTooltip>
           <VTooltip content='重置'>
             <Button onClick={fitView} className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
-                <Image src={reloadIcon} alt='user' className='w-4 h-4 cursor-pointer' />            
+              <Image src={reloadIcon} alt='user' className='w-4 h-4 cursor-pointer' />
             </Button>
           </VTooltip>
           <VTooltip content='社区'>
-            <Button className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'  onClick={() => clickCommunity()}>
-              <Image src={communityIcon} alt='user' className='w-3.5 h-3.5 cursor-pointer' />            
+            <Button className='rounded-full h-8 bg-slate-950 hover:bg-slate-800' onClick={() => clickCommunity()}>
+              <Image src={communityIcon} alt='user' className='w-3.5 h-3.5 cursor-pointer' />
             </Button>
           </VTooltip>
           <VTooltip content='BizyBot'>
             <Button className='rounded-full h-8 bg-slate-950 hover:bg-slate-800' onClick={() => clickAssistant()}>
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" className='cursor-pointer'>
                 <g fill="none" stroke="#FFF" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" color="#FFF">
-                  <path d="M14.17 20.89c4.184-.277 7.516-3.657 7.79-7.9c.053-.83.053-1.69 0-2.52c-.274-4.242-3.606-7.62-7.79-7.899a33 33 0 0 0-4.34 0c-4.184.278-7.516 3.657-7.79 7.9a20 20 0 0 0 0 2.52c.1 1.545.783 2.976 1.588 4.184c.467.845.159 1.9-.328 2.823c-.35.665-.526.997-.385 1.237c.14.24.455.248 1.084.263c1.245.03 2.084-.322 2.75-.813c.377-.279.566-.418.696-.434s.387.09.899.3c.46.19.995.307 1.485.34c1.425.094 2.914.094 4.342 0"/>
-                  <path d="m7.5 15l1.842-5.526a.694.694 0 0 1 1.316 0L12.5 15m3-6v6m-7-2h3"/>
+                  <path d="M14.17 20.89c4.184-.277 7.516-3.657 7.79-7.9c.053-.83.053-1.69 0-2.52c-.274-4.242-3.606-7.62-7.79-7.899a33 33 0 0 0-4.34 0c-4.184.278-7.516 3.657-7.79 7.9a20 20 0 0 0 0 2.52c.1 1.545.783 2.976 1.588 4.184c.467.845.159 1.9-.328 2.823c-.35.665-.526.997-.385 1.237c.14.24.455.248 1.084.263c1.245.03 2.084-.322 2.75-.813c.377-.279.566-.418.696-.434s.387.09.899.3c.46.19.995.307 1.485.34c1.425.094 2.914.094 4.342 0" />
+                  <path d="m7.5 15l1.842-5.526a.694.694 0 0 1 1.316 0L12.5 15m3-6v6m-7-2h3" />
                 </g>
               </svg>
             </Button>
@@ -484,7 +487,7 @@ export default function ComfyUiPage() {
             <Plus className='w-3 h-3' />
             发布
           </Button>
-          
+
           <HomeHead isMini={true} />
         </div>
       </div>
@@ -520,7 +523,7 @@ export default function ComfyUiPage() {
               <div className='w-4 h-4 rounded-full bg-slate-600' />
             </div>
           </div>
-        </div>      
+        </div>
       </div>
     </div>
   );

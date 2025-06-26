@@ -82,12 +82,12 @@ const TopupModal = ({ onBack, onSuccess }: TopupModalProps): JSX.Element => {
     const fetchProducts = async () => {
       try {
         setLoading(true);
-        const response = await clientFetch('/user/topup/products');
+        const response = await clientFetch('/y/v1/products');
         
         if (!mounted) return;
         
-        if (response?.data?.data) {
-          const productList = response?.data?.data?.products || [];
+        if (response?.data) {
+          const productList = response?.data?.products || [];
           setProducts(productList);
           if (productList.length > 0) {
             // 内部直接处理选中的产品，避免依赖 handleAmount

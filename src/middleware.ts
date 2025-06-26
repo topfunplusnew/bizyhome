@@ -1,43 +1,173 @@
 // middleware.ts
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-// import jwt from "jsonwebtoken";
+import { decrypt } from "@/lib/decode"
 
-// const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 const RATE_LIMIT = new Map<string, number>();
 
-// 验证 JWT 令牌
-// function verifyToken(token: string): boolean {
-//   try {
-//     const decoded = jwt.verify(token, JWT_SECRET);
-//     return !!decoded;
-//   } catch (error) {
-//     console.error("Token verification failed:", error);
-//     return false;
-//   }
-// }
+// 常量定义
+const CLIENT_VERSION = process.env.NEXT_PUBLIC_CLIENT_VERSION || "1.0.0";
+const BIZYAIR_PRODUCTION_TEST = process.env.NEXT_PUBLIC_BIZYAIR_PRODUCTION_TEST;
+
+// 白名单 URLs - 参考 whiteList.ts
+const whiteUrls = [
+  'bizy_models/official',
+  'bizy_models/community',
+  'bizy_models/{id}/detail',
+  '/x/v1/dict'
+];
+
+// 检查URL是否在白名单中
+function isInWhiteList(url: string): boolean {
+  return whiteUrls.some(whiteUrl => {
+    if (whiteUrl.includes('{id}')) {
+      const pattern = whiteUrl.replace('{id}', '[^/]+');
+      return new RegExp(pattern).test(url);
+    }
+    return url.includes(whiteUrl);
+  });
+}
 
 export async function middleware(request: NextRequest) {
-  // 获取客户端 IP 地址
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0] || "127.0.0.1";
 
-  // 速率限制
   if (RATE_LIMIT.has(ip)) {
     const count = RATE_LIMIT.get(ip)!;
-    // if (count > 10000) {
-    //   return new NextResponse("Too Many Requests", { status: 429 });
-    // }
     RATE_LIMIT.set(ip, count + 1);
   } else {
     RATE_LIMIT.set(ip, 1);
   }
 
+  const url = request.nextUrl.clone();
+  const pathname = url.pathname;
+  
+  // API 请求拦截和转发
+  if (pathname.startsWith('/api') && !pathname.includes('special') && !pathname.includes('health')) {
+    try {
+      // 构建目标 URL
+      const targetUrl = `${process.env.NEXT_PUBLIC_API_URL}${pathname.replace('/api', '')}${url.search}`;
+
+      // 基础 headers
+      const headers: HeadersInit = {
+        "content-type": "application/json",
+        "x-bizyair-client-version": CLIENT_VERSION,
+        "x-Header-From": "website",
+        "lang": "zh",
+      };
+
+      // 复制一些重要的原始请求头
+      const importantHeaders = ['accept', 'accept-language', 'cache-control', 'pragma', 'sec-fetch-dest', 'sec-fetch-mode', 'sec-fetch-site', 'user-agent'];
+      importantHeaders.forEach(headerName => {
+        const value = request.headers.get(headerName);
+        if (value) {
+          headers[headerName] = value;
+        }
+      });
+
+      // 复制 Cookie（如果存在）
+      const cookieValue = request.headers.get('cookie');
+      if (cookieValue) {
+        headers['cookie'] = cookieValue;
+      }
+
+      // 处理认证 token
+      const authorization = request.headers.get('Authorization');
+      if (authorization) {
+        try {
+          const decryptedToken = decrypt(authorization.replace('Bearer ', ''));
+          headers['authorization'] = `Bearer ${decryptedToken as string}`;
+          
+          // 生产测试环境标记
+          if (BIZYAIR_PRODUCTION_TEST) {
+            headers["x-bizyair-production-test"] = BIZYAIR_PRODUCTION_TEST;
+          }
+        } catch (error) {
+          console.error('Token decryption failed:', error);
+          // 如果解密失败且不在白名单中，返回 401
+          if (!isInWhiteList(pathname)) {
+            return new NextResponse(
+              JSON.stringify({ 
+                error: 'UNAUTHORIZED', 
+                code: '401',
+                message: '无效token' 
+              }), 
+              { 
+                status: 401,
+                headers: { 'content-type': 'application/json' }
+              }
+            );
+          }
+        }
+      } else {
+        // 没有 token，检查是否在白名单中
+        if (!isInWhiteList(pathname)) {
+          return new NextResponse(
+            JSON.stringify({ 
+              error: 'UNAUTHORIZED', 
+              code: '401',
+              message: '缺少认证信息' 
+            }), 
+            { 
+              status: 401,
+              headers: { 'content-type': 'application/json' }
+            }
+          );
+        }
+      }
+
+      // 准备请求体
+      let body: string | undefined = undefined;
+      if (['POST', 'PUT', 'PATCH'].includes(request.method.toUpperCase())) {
+        body = await request.text();
+      }
+      // 发送请求
+      const response = await fetch(targetUrl, {
+        method: request.method,
+        headers,
+        body,
+      });
+
+      // 读取响应数据
+      const responseData = await response.text();
+      
+      // 准备响应头
+      const responseHeaders: Record<string, string> = {
+        'content-type': response.headers.get('content-type') || 'application/json',
+      };
+
+      // 复制一些重要的响应头
+      const importantResponseHeaders = ['cache-control', 'expires', 'last-modified', 'etag'];
+      importantResponseHeaders.forEach(header => {
+        const value = response.headers.get(header);
+        if (value) {
+          responseHeaders[header] = value;
+        }
+      });
+
+      return new NextResponse(responseData, {
+        status: response.status,
+        statusText: response.statusText,
+        headers: responseHeaders
+      });
+      
+    } catch (error: any) {
+      console.error('API proxy error:', error);
+      return new NextResponse(
+        JSON.stringify({ 
+          error: 'Proxy request failed', 
+          message: error.message 
+        }), 
+        { 
+          status: 500,
+          headers: { 'content-type': 'application/json' }
+        }
+      );
+    }
+  }
+
   // 检测移动设备
   const userAgent = request.headers.get('user-agent') || '';
   const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
-  
-  const url = request.nextUrl.clone();
-  const pathname = url.pathname;
   
   // 移除路径中的/pc或/wap，如果是直接访问这些路径
   if ((pathname.startsWith('/pc/') && pathname !== '/pc/' && pathname !== '/pc') || 
@@ -65,20 +195,6 @@ export async function middleware(request: NextRequest) {
     }
     return NextResponse.rewrite(internalUrl);
   }
-
-  // API 鉴权
-  // if (request.nextUrl.pathname.startsWith("/api/v1")) {
-  //   const authHeader = request.headers.get("Authorization");
-  //   if (!authHeader?.startsWith("Bearer ")) {
-  //     return new NextResponse("Unauthorized", { status: 401 });
-  //   }
-
-  //   const token = authHeader.split(" ")[1];
-  //   if (!verifyToken(token)) {
-  //     return new NextResponse("Invalid Token", { status: 403 });
-  //   }
-  // }
-
   return NextResponse.next();
 }
 

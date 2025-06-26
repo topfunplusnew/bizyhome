@@ -8,7 +8,7 @@ export async function GET(request: Request) {
     const fileType = searchParams.get('file_type')
     const res = await apiClient.getUploadToken(filename as string, fileType as string)
     
-    return new NextResponse(JSON.stringify({ success: true, data: res.data }), {
+    return new NextResponse(JSON.stringify({ code: 20000, data: res.data }), {
         headers: {
             'Access-Control-Allow-Origin': '*',
             'Access-Control-Allow-Methods': 'GET, OPTIONS',

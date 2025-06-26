@@ -7,9 +7,9 @@ export async function uploadFile(file: File, modelType: string, fn: (sha256sum: 
   if (typeof window !== 'undefined') {
     // 使用vConfirm显示哈希计算中的消息
     await vConfirm('正在计算哈希值...')
-    
+
     const { oss, objectKey, md5Hash, sha256sum, fileId } = await creatClient(file, modelType)
-    
+
     if (fileId) {
       fn(sha256sum)
       return
@@ -46,7 +46,7 @@ export async function uploadFile(file: File, modelType: string, fn: (sha256sum: 
       partSize: 5 * 1024 * 1024
     })
 
-    await clientFetch('/community/commit_file', {
+    await clientFetch('/x/v1/files', {
       method: 'POST',
       body: {
         md5Hash,

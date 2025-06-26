@@ -76,7 +76,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
       if (apiKey) {
         params.api_key = apiKey;
       }
-      const data = await clientFetch('/user/invoices/recent_cost', {
+      const data = await clientFetch('/y/v1/user/invoices/recent_cost', {
         method: 'GET',
         param: params
       });
@@ -117,7 +117,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
       if (apiKey) {
         params.api_key = apiKey;
       }
-      const response = await clientFetch('/user/invoices/year_cost', {
+              const response = await clientFetch('/y/v1/invoices/year_cost', {
         method: 'GET',
         param: params
       });
@@ -154,7 +154,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
         params.api_key = apiKey;
       }
       
-      const response = await clientFetch('/user/invoices/month_cost', {
+              const response = await clientFetch('/y/v1/invoices/month_cost', {
         method: 'GET',
         param: params
       });
@@ -188,7 +188,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
       if (apiKey) {
         params.api_key = apiKey;
       }
-      const response = await clientFetch('/user/invoices/day_cost', {
+              const response = await clientFetch('/y/v1/invoices/day_cost', {
         method: 'GET',
         param: params
       });

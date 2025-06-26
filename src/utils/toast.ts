@@ -9,6 +9,7 @@ interface ShowToastOptions {
   description?: string;
   type?: ToastType;
   duration?: number;
+  className?: string;
 }
 
 /**
@@ -36,6 +37,7 @@ export const showToast = (options: ShowToastOptions | string) => {
     description: options.description,
     variant,
     duration: options.duration || 3000,
+    className: options.className,
   });
 };
 
@@ -62,6 +64,7 @@ export const showErrorToast = (message: string, description?: string) => {
     title: message,
     description,
     type: 'error',
+    className: 'bg-red-500/60 text-white border-red-600',
   });
 };
 

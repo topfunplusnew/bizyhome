@@ -243,7 +243,7 @@ export default function ModelList({
   const fetchBaseModels = async () => {
     if (baseModelsLoadedRef.current) return;
 
-    const [error, res] = await safeAwait(clientFetch('/community/base_model_types'));
+    const [error, res] = await safeAwait(clientFetch('/special/community/base_model_types'));
 
     if (error) {
       console.error('获取基础模型列表失败:', error);
@@ -276,21 +276,32 @@ export default function ModelList({
     const currentSort = sort;
     const currentBaseModel = baseModel;
 
-    // 发起API请求
-    const [error, res] = await safeAwait(clientFetch('/community/models/query', {
-      method: 'POST',
-      param: {
-        mode: mode,
+    const api = () => {
+      let url = '/x/v1/bizy_models/official';
+      if (mode === 'publicity') {
+        url = `/x/v1/bizy_models/community`;
+      } else if (mode === 'my' || mode === 'my_fork') {
+        url = `/x/v1/bizy_models/${mode}`;
+      }
+      const param: any = {
         current: page.toString(),
         page_size: '28',
-      },
-      body: {
         keyword: currentKeyword,
         sort: currentSort,
         model_types: modelTypes,
         base_models: baseModels
-      },
-    }));
+      }
+      if (mode === 'official') {
+        param.mode = mode
+      }
+      return clientFetch(url, {
+        method: 'get',
+        param
+      });
+    }
+
+    // 发起API请求
+    const [error, res] = await safeAwait(api());
 
     // 重置加载状态的函数
     const resetLoadingState = () => {
@@ -315,8 +326,8 @@ export default function ModelList({
     }
 
     // 处理API响应
-    const newModels = res?.data?.data?.list || [];
-    const totalCount = res?.data?.data?.total || 0;
+    const newModels = res?.data?.list || [];
+    const totalCount = res?.data?.total || 0;
 
     // 如果没有数据，更新状态并返回
     if (!newModels || newModels.length === 0) {
@@ -468,9 +479,9 @@ export default function ModelList({
   // 获取字典数据
   const getDictData = async () => {
     try {
-      const result = await clientFetch('/dict');
-      if (result?.data?.data) {
-        setDictData(result.data.data);
+      const result = await clientFetch('/x/v1/dict');
+      if (result?.data) {
+        setDictData(result.data);
       }
     } catch (error) {
       console.error('获取字典数据失败:', error);

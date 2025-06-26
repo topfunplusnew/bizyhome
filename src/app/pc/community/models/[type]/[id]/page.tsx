@@ -172,15 +172,15 @@ export default function ModelDetailPage({ params }: PageProps) {
         const source = type === 'my' ? 'my' : 'publicity';
 
         const result = await safeApiCall(
-            () => clientFetch(`/community/models/${id}?source=${source}`),
+            () => clientFetch(`/x/v1/bizy_models/${id}/detail?source=${source}`),
             (error) => {
                 console.error('获取模型详情失败:', error);
                 showErrorToast("获取模型详情失败，请稍后重试");
             }
         );
 
-        if (result?.data?.data) {
-            const modelData = result.data.data;
+        if (result?.data) {
+            const modelData = result.data;
 
             setModel(modelData);
 
@@ -198,14 +198,14 @@ export default function ModelDetailPage({ params }: PageProps) {
     const getDictData = async () => {
         // 使用已有的safeApiCall函数处理异常
         const result = await safeApiCall(
-            () => clientFetch('/dict'),
+            () => clientFetch('/x/v1/dict'),
             (error) => {
                 console.error('获取字典数据失败:', error);
             }
         );
         
-        if (result?.data?.data) {
-            setDictData(result.data.data);
+        if (result?.data) {
+            setDictData(result.data);
         }
     };
 
@@ -245,11 +245,11 @@ export default function ModelDetailPage({ params }: PageProps) {
     const handleFork = async () => {
         if (!currentVersion) return;
 
-        const endpoint = `/community/models/fork`;
+        const endpoint = `/bizy_models/versions/${currentVersion.id}/fork`;
         const method = currentVersion.forked ? 'DELETE' : 'POST';
 
         const result = await safeApiCall(
-            () => clientFetch(endpoint, {
+            () => clientFetch(`/x/v1${endpoint}`, {
                 method,
                 body: { model_version_id: currentVersion.id }
             }),
@@ -283,7 +283,7 @@ export default function ModelDetailPage({ params }: PageProps) {
         const model_version_id = currentVersion.id;
 
         const result = await safeApiCall(
-            () => clientFetch(`/community/models/versions/${model_version_id}/workflow_json/${sign}`, {
+            () => clientFetch(`/x/v1/files/temp-download/${sign}?version_id=${model_version_id}`, {
                 method: 'GET',
             }),
             (error) => {
@@ -293,33 +293,34 @@ export default function ModelDetailPage({ params }: PageProps) {
             }
         );
 
-        if (result?.data?.data?.url) {
-            console.log('result.data.url', result.data.data.url)
-            const downloadUrl = result.data.data.url.replace('http://bizyair-prod.oss-cn-shanghai.aliyuncs.com', 'https://storage.bizyair.cn');
-
-            await fetch(downloadUrl)
-                .then((response: any) => {
-                    if (!response.ok) {
-                        throw new Error('下载失败');
-                    }
-                    return response.blob();
-                })
-                .then(blob => {
-                    const url = window.URL.createObjectURL(blob);
-                    const link = document.createElement('a');
-                    link.href = url;
-                    link.download = currentVersion?.file_name || 'download';
-                    document.body.appendChild(link);
-                    link.click();
-                    window.URL.revokeObjectURL(url);
-                    document.body.removeChild(link);
-                    setDownloading(false);
-                })
-                .catch(error => {
-                    console.error('下载失败:', error);
-                    showErrorToast("下载失败，请稍后重试");
-                    setDownloading(false);
-                });
+        if (result?.data?.url) {
+            console.log('result.data.url', result.data.url)
+            const downloadUrl = result.data.url.replace('http://bizyair-prod.oss-cn-shanghai.aliyuncs.com', 'https://storage.bizyair.cn');
+            window.open(downloadUrl, '_blank');
+            setDownloading(false);
+            // await fetch(downloadUrl)
+            //     .then((response: any) => {
+            //         if (!response.ok) {
+            //             throw new Error('下载失败');
+            //         }
+            //         return response.blob();
+            //     })
+            //     .then(blob => {
+            //         const url = window.URL.createObjectURL(blob);
+            //         const link = document.createElement('a');
+            //         link.href = url;
+            //         link.download = currentVersion?.file_name || 'download';
+            //         document.body.appendChild(link);
+            //         link.click();
+            //         window.URL.revokeObjectURL(url);
+            //         document.body.removeChild(link);
+            //         setDownloading(false);
+            //     })
+            //     .catch(error => {
+            //         console.error('下载失败:', error);
+            //         showErrorToast("下载失败，请稍后重试");
+            //         setDownloading(false);
+            //     });
         } else {
             setDownloading(false);
         }
@@ -385,16 +386,16 @@ export default function ModelDetailPage({ params }: PageProps) {
             showErrorToast("浏览器不支持自动复制");
             return;
         }
-        const res = await clientFetch(`/community/share`, {
+        const res = await clientFetch(`/x/v1/share`, {
             method: 'POST',
             body: {
                 type: 'bizy_model_version',
                 biz_id: currentVersion?.id
             }
         })
-        if (res.data.data.code) {
+        if (res.data.code) {
             console.log(model?.type)
-            const text = `快来看看 【${currentVersion?.user_name}】 的 BizyAir 精彩${model?.type === 'Workflow' ? '工作流' : '模型'}吧 【${location.origin}/community/models/${type}/${id}?share_code=${res.data.data.data.code}】`
+            const text = `快来看看 【${currentVersion?.user_name}】 的 BizyAir 精彩${model?.type === 'Workflow' ? '工作流' : '模型'}吧 【${location.origin}/community/models/${type}/${id}?share_code=${res.data.code}】`
             navigator.clipboard.writeText(text)
                 .then(() => showSuccessToast("复制成功"))
                 .catch(error => {
@@ -406,7 +407,7 @@ export default function ModelDetailPage({ params }: PageProps) {
 
     const handleLike = async () => {
         if (!currentVersion) return
-        await clientFetch(`/community/models/like`, {
+        await clientFetch(`/x/v1/bizy_models/versions/${currentVersion.id}/like`, {
             method: 'POST',
             body: {
                 model_version_id: currentVersion.id
@@ -452,28 +453,27 @@ export default function ModelDetailPage({ params }: PageProps) {
             return
         }
         
-        const resData = await clientFetch(`/community/models/${id}`, {
+        await clientFetch(`/x/v1/bizy_models/${id}`, {
             method: 'DELETE'
         })
-        if (resData.data.code == '409') {
-            showErrorToast(resData.data.message)
-            return
-        }
         showSuccessToast('删除成功')
         // 发送刷新消息
-        window.opener?.postMessage({
-            type: 'reload'
-        }, '*')
+        
         setTimeout(() => {
-            window.close()
-        }, 1000)
+            window.opener?.postMessage({
+                type: 'reload'
+            }, '*')
+            setTimeout(() => {
+                window.close()
+            }, 1)
+        }, 2500)
     }
     const loadModel = async () => {
         if (!currentVersion || !currentVersion.sign) {
           console.error('模型未签名，无法使用');
           return;
         }
-        const resDraft = await clientFetch('/comfy/draft', {
+        const resDraft = await clientFetch('/x/v1/comfy/draft', {
             method: 'POST',
             body: {
                 "name": model?.name,
@@ -481,7 +481,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                 "bizy_model_version_id": currentVersion.id
             }
         });
-        router.push(`/comfy-ui?id=${resDraft.data.data.data.id}&load=local`);
+        router.push(`/comfy-ui?id=${resDraft.data.id}&load=local`);
     }
 
     if (loading) return <div className="w-full h-screen flex items-center justify-center flex-col">
@@ -602,13 +602,15 @@ export default function ModelDetailPage({ params }: PageProps) {
                                                 </>
                                             ) : mode === 'my' ? (
                                                 <>
-                                                    <VTooltip content="修改">
-                                                        <div
-                                                            onClick={() => router.push(`/publish?id=${id}`)}
-                                                            className='cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700'>
-                                                            <Pencil className='w-3.5 h-3.5 mt-1' />
-                                                        </div>
-                                                    </VTooltip>
+                                                   {
+                                                    model.type == "Workflow" &&  <VTooltip content="修改">
+                                                    <div
+                                                        onClick={() => router.push(`/publish?id=${id}`)}
+                                                        className='cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700'>
+                                                        <Pencil className='w-3.5 h-3.5 mt-1' />
+                                                    </div>
+                                                </VTooltip>
+                                                   }
                                                     <VTooltip content="删除">
                                                         <div
                                                             onClick={() => delModel()}
