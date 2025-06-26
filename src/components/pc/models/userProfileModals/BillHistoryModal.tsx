@@ -74,9 +74,9 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
       setError(null);
       const params: Record<string, any> = {};
       if (apiKey) {
-        params.api_key = apiKey;
+        params.apiKey = apiKey;
       }
-      const data = await clientFetch('/y/v1/user/invoices/recent_cost', {
+      const data = await clientFetch('/y/v1/invoices/recent_cost', {
         method: 'GET',
         param: params
       });
