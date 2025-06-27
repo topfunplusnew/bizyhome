@@ -250,11 +250,11 @@ export default function PublishPage() {
             });
         }
 
-        toast({
-            title: "成功",
-            description: "工作流发布成功！",
-            className: "bg-green-500/60 text-white"
-        });
+        // toast({
+        //     title: "成功",
+        //     description: "工作流发布成功！",
+        //     className: "bg-green-500/60 text-white"
+        // });
 
         // 重置表单
         setFormData({
@@ -271,7 +271,16 @@ export default function PublishPage() {
         });
         setActiveTabValue("0");
         setShowLoading(false);
-        router.push(`/pc/models`);
+        const res = await vConfirm('工作流已发布成功!', {
+            confirmText: '前往查看',
+            cancelText: '回到工作台',
+            isClickMode: false
+        });
+        if (res) {
+            router.push(`/community?path=my`);
+        } else {
+            router.back();
+        }
     };
 
     const isPublishDisabled = formData.versions.some(version =>
