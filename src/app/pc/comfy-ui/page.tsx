@@ -484,7 +484,7 @@ export default function ComfyUiPage() {
             }
             运行
           </Button>
-          <Button onClick={() => toPublish()} className='rounded-full h-8 bg-purple-700 hover:bg-purple-600 text-white flex gap-2 items-center'>
+          <Button onClick={() => toPublish()} className='rounded-full h-8 bg-purple-700/30 hover:bg-purple-600/60 text-white flex gap-2 items-center border border-purple-700'>
             <Plus className='w-3 h-3' />
             发布
           </Button>
