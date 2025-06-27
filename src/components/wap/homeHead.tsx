@@ -109,7 +109,7 @@ export default function HomeHead() {
             {isAuthenticated && (
               <li className="px-4 py-2 cursor-pointer hover:bg-gray-700" onClick={() => {
                 // 调用登出API
-                clientFetch('/x/v1/user/logout')
+                // clientFetch('/x/v1/user/logout')
                 
                 // 删除客户端cookie
                 Cookies.remove('auth_token');
