@@ -19,6 +19,7 @@ import HomeHeader from "@/components/pc/models/homeHead";
 import UploadModule from "@/components/common/upload";
 import VUploadImage from "@/components/common/upload/vUploadImage";
 import MarkdownEditor from "@/components/common/markdown/Index";
+import { useRouter } from "next/navigation";
 
 interface Version {
     version: string;
@@ -50,7 +51,7 @@ export default function PublishPage() {
     const workflowId = searchParams?.get('workflowid');
     const modelId = searchParams?.get('id');
     const { toast } = useToast();
-
+    const router = useRouter();
     const [activeTabValue, setActiveTabValue] = useState("0");
     const [showLoading, setShowLoading] = useState(false);
     const [hasDraftId, setHasDraftId] = useState<boolean>(false);
@@ -251,7 +252,7 @@ export default function PublishPage() {
 
         toast({
             title: "成功",
-            description: "模型发布成功！",
+            description: "工作流发布成功！",
             className: "bg-green-500/60 text-white"
         });
 
@@ -270,6 +271,7 @@ export default function PublishPage() {
         });
         setActiveTabValue("0");
         setShowLoading(false);
+        router.push(`/pc/models`);
     };
 
     const isPublishDisabled = formData.versions.some(version =>

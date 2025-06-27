@@ -1,7 +1,7 @@
 'use client';
 import Cookies from 'js-cookie';
 import { useState, useEffect } from 'react';
-import { clientFetch } from '@/utils/clientFetch';
+// import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from "@/components/ui/use-toast"
 // import { formatCoinAmount } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
