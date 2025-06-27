@@ -1,6 +1,6 @@
 'use client';
 import Cookies from 'js-cookie';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 // import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from "@/components/ui/use-toast"
 // import { formatCoinAmount } from "@/lib/utils";
@@ -43,15 +43,16 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
   const [apiKeyOpen, setApiKeyOpen] = useState(false);
   const [topupOpen, setTopupOpen] = useState(false);
   const [updateInfoOpen, setUpdateInfoOpen] = useState(false);
+  // 复制按钮防抖
+  const [copyDisabled, setCopyDisabled] = useState(false);
   
   // 组件加载时预加载用户数据
   useEffect(() => {
     // 如果当前有认证token，则预加载用户数据
     const authToken = Cookies.get('auth_token');
     if (authToken) {
-      // 静默加载数据，使用缓存
-      fetchUserMetadata(false);
-      fetchUserWallet(false);
+      // 立即加载数据
+      loadUserData();
     }
   }, [fetchUserMetadata, fetchUserWallet]);
   
@@ -61,8 +62,8 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
     
     try {
       // 使用userStore获取数据，第一次获取时强制刷新
-      await fetchUserMetadata(!dataLoaded);
-      await fetchUserWallet(!dataLoaded);
+      await fetchUserMetadata(true);
+      await fetchUserWallet(true);
       
       setDataLoaded(true);
     } catch (error) {
@@ -76,20 +77,21 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
     }
   };
   
-  // 复制用户ID
   const copyUserId = async () => {
-    if (userMetadata?.id) {
+    if (userMetadata?.id && !copyDisabled) {
+        setCopyDisabled(true);   
         await navigator.clipboard.writeText(userMetadata.id);
         toast({
           title: "复制成功",
-          description: "用户ID已复制到剪贴板",
-        });
+          className: "bg-green-500/60 text-white border-green-600",
+          duration: 1000
+        });      
+        setTimeout(() => {
+          setCopyDisabled(false);
+        }, 1000);
     }
   };
-
   const logout = async () => {
-      // await clientFetch('/x/v1/user/logout', { method: 'POST' });
-      // Cookies.remove('auth_token');
       Cookies.remove('auth_token');
       setAuthenticated(false);
       toast({
@@ -128,7 +130,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
   return (
     <>
       {triggerElement ? (
-        <div className="relative group" onMouseEnter={loadUserData}>
+        <div className="relative group">
           {/* 触发元素 */}
           {triggerElement}
           
@@ -142,7 +144,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
         </div>
       ) : (
         // 直接显示内容，不需要触发元素和悬浮逻辑
-        <div className="w-[360px] bg-[#020617] border border-slate-800 shadow-lg rounded-xl" onMouseEnter={loadUserData}>
+        <div className="w-[360px] bg-[#020617] border border-slate-800 shadow-lg rounded-xl">
           {/* 内容 */}
           {renderContent()}
         </div>
@@ -245,12 +247,15 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
             <p className="text-xs leading-[22px] h-[22px] text-[#94A3B8] flex items-center gap-1.5">
               ID: <span className="text-[10px]">{userMetadata?.id || "未知ID"}</span>
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" 
-                onClick={(e) => { e.stopPropagation(); copyUserId(); }}
-                className="cursor-pointer"
+                onClick={(e) => { 
+                  e.stopPropagation(); 
+                  copyUserId(); 
+                }}
+                className={`cursor-pointer transition-colors duration-300 ${copyDisabled ? 'opacity-50 cursor-not-allowed' : 'hover:text-violet-400'}`}
               >
                 <g
                   fill="none"
-                  stroke="#64748B"
+                  stroke={copyDisabled ? "#94A3B8" : "#64748B"}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth="2"
