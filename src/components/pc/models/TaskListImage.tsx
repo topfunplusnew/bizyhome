@@ -16,13 +16,13 @@ export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps
   const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
   const [isViewerOpen, setIsViewerOpen] = useState(false);
   const [isVideoPlayerOpen, setIsVideoPlayerOpen] = useState(false);
-  const [localUrlArray, setLocalUrlArray] = useState(urlArray);
+  const tempUrlArray = urlArray.filter((item: any) => item.error_type == 'NOT_ERROR');
+  const [localUrlArray, setLocalUrlArray] = useState(tempUrlArray);
   const [isUnknownFileOpen, setIsUnknownFileOpen] = useState(false);
   const isDeleting = useRef(false);
-
   useEffect(() => {
     if (!isDeleting.current) {
-      setLocalUrlArray(urlArray);
+      setLocalUrlArray(tempUrlArray);
     }
   }, [urlArray]);
 
