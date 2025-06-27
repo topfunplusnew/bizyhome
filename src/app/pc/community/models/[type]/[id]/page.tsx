@@ -361,7 +361,6 @@ export default function ModelDetailPage({ params }: PageProps) {
         return str.length > len ? str.slice(0, len) + '...' : str;
     };
 
-    // 修改tagname函数，使用state中的字典数据，不使用try catch
     const tagname = (tagId: string) => {
         const tag = dictData.tags?.find((tag: any) => tag.id === tagId);
         return tag?.label || tagId;
