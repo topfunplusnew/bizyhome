@@ -236,7 +236,7 @@ export default function ComfyUiPage() {
     let socket: any;
     clientFetch('/x/v1/user/metadata').then(metadataResponse => {
       const userId = metadataResponse.data.id
-      socket = new WebSocketClient(`/comfy/draft/ws?userId=${userId}&type=ONLINE_COMFYUI`);
+      socket = new WebSocketClient(`/comfy/draft/ws?userId=${userId}&type=ONLINE_COMFYUI&lang=zh`);
       socket.onMessage = (message: any) => {
         const data = JSON.parse(message.data);
         if (data.status) {

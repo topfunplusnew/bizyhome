@@ -7,6 +7,7 @@ export class WebSocketClient {
   private ws: WebSocket | null
   private keepAliveTimer: NodeJS.Timeout | null
   private reconnectTimer: NodeJS.Timeout | null
+  private isClosed: boolean
 
   constructor(url: string, protocols?: string | string[]) {
     const host = process.env.NEXT_PUBLIC_API_BASE_URL_W?.replace('http://', '').replace('https://', '');
@@ -23,11 +24,13 @@ export class WebSocketClient {
     this.ws = null
     this.keepAliveTimer = null
     this.reconnectTimer = null
+    this.isClosed = false
 
     this.connect()
   }
 
   connect() {
+    this.isClosed = false
     this.ws = new WebSocket(this.url, this.protocols)
     this.ws.onopen = () => {
       this.onOpen()
@@ -46,7 +49,9 @@ export class WebSocketClient {
     this.ws.onclose = () => {
       console.warn('The WebSocket connection has been closed and is ready to be reconnected')
       this.onClose()
-      this.scheduleReconnect()
+      if (!this.isClosed) {
+        this.scheduleReconnect()
+      }
     }
   }
 
@@ -103,6 +108,7 @@ export class WebSocketClient {
   }
 
   close() {
+    this.isClosed = true
     if (this.ws) {
       this.ws.close()
     }

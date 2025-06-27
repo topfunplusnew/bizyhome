@@ -35,7 +35,7 @@ export default function OAuthCallbackPage() {
                 return
             }
 
-            const data = await response.json().catch(() => {
+            const {data} = await response.json().catch(() => {
                 showErrorAndRedirect('解析响应数据失败')
                 return null
             })
@@ -46,7 +46,7 @@ export default function OAuthCallbackPage() {
             if (window.opener) {
                 window.opener.postMessage(data, '*')
             }
-            const secretKey = data[0] ? data[0].secretKey : data.secret_key
+            const secretKey = data.data[0] ? data.data[0].secretKey : data.data.secret_key
 
             if (!secretKey) {
                 showErrorAndRedirect('未获取到认证信息')

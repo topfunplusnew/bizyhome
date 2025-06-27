@@ -55,7 +55,7 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
       return
     }
     setTimeout(() => {
-      window.location.href = '/login';
+      // window.location.href = '/login';
     }, 100)
   }
   
