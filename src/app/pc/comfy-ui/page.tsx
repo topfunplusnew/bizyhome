@@ -134,7 +134,9 @@ export default function ComfyUiPage() {
           })
         }
         if (event.data.method === 'runWorkflow') {
-
+          if (event.data.result.prompt && event.data.result.prompt.error) {
+            return
+          }
           alickSaveWorkflow(event.data.result.workflow).then(async () => {
             const res = await getInputResource();
             const jsonWorkflow = event.data.result.jsonWorkflow;
@@ -251,11 +253,13 @@ export default function ComfyUiPage() {
           })
         }
         if (data.status == "Failed") {
-          toast({
-            title: data.message,
-            className: "bg-red-500/60 text-white border-red-600",
-            duration: 3000
-          })
+          if (data.message) {
+            toast({
+              title: data.message,
+              className: "bg-red-500/60 text-white border-red-600",
+              duration: 3000
+            })
+          }          
         }
       }
     });
