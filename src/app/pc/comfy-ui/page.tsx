@@ -264,6 +264,7 @@ export default function ComfyUiPage() {
       if (socket && socket.close) {
         socket.close();
       }
+      postMessage('clearCanvas', {});
     }
   }, []);
 
