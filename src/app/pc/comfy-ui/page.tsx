@@ -14,7 +14,8 @@ import editTwotone from '@/assets/images/line-md--edit-twotone.svg'
 import tdesignEnter from '@/assets/images/tdesign--enter.svg'
 import downloadCloud from '@/assets/images/download-cloud.svg'
 import uploadCloud from '@/assets/images/upload-cloud.svg'
-import reloadIcon from '@/assets/images/reload.svg'
+import reloadIcon from '@/assets/images/full-screen.svg'
+
 import deleteIcon from "@/assets/images/material-symbols--delete-outline-rounded.svg";
 // import componentIcon from '@/assets/images/component.svg'
 import iconPlay from '@/assets/images/solar--play-outline.svg';
@@ -32,6 +33,7 @@ import { ChevronsRight, LoaderCircle, Loader, Plus } from 'lucide-react';
 import { calculateHash } from '@/components/common/upload/computeHash'
 import { vConfirm } from '@/components/vConfirm';
 import { useUserStore } from '@/store/userStore';
+import { uuid25 } from '@/utils/utils';
 
 export default function ComfyUiPage() {
   const ref = useRef<HTMLIFrameElement>(null)
@@ -153,7 +155,7 @@ export default function ComfyUiPage() {
             clientFetch('/w/v1/comfy/task/create', {
               method: 'POST',
               body: {
-                client_id: event.data.result.clientId,
+                client_id: sessionStorage.getItem('LCLink') as string,
                 draft_id: Number(workflowId),
                 prompt_content: jsonWorkflow
               }
@@ -229,14 +231,17 @@ export default function ComfyUiPage() {
   }, [iframeReady, iframeLoaded, pendingWorkflow]);
 
   useEffect(() => {
+    if (!sessionStorage.getItem('LCLink')) {
+      sessionStorage.setItem('LCLink', uuid25());
+    }
     // setIframeSrc(`http://192.168.21.27:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
 
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://127.0.0.1:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
-    // setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
-    setIframeSrc(`https://comfy.bizyair.cn/?t=${new Date().getTime()}`);
+    setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
+    // setIframeSrc(`https://comfy.bizyair.cn/?t=${new Date().getTime()}`);
     let socket: any;
     clientFetch('/x/v1/user/metadata').then(metadataResponse => {
       const userId = metadataResponse.data.id
@@ -250,9 +255,11 @@ export default function ComfyUiPage() {
           }
         }
         if (data.status == "Running") {
-          postMessage('customSocket', {
-            url: data.wsUrl
-          })
+          if (data.clientId == sessionStorage.getItem('LCLink')) {
+            postMessage('customSocket', {
+              url: data.wsUrl
+            })
+          }
         }
         if (data.status == "Failed") {
           if (data.message) {
@@ -436,7 +443,7 @@ export default function ComfyUiPage() {
         </div>
         <div>
           <VTooltip content='上传'>
-            <Button onClick={() => uploadWorkflow()} className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
+            <Button onClick={() => uploadWorkflow()} className='cursor-pointer rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
               <Image src={uploadCloud} alt='user' className='w-4 h-4 cursor-pointer' />
             </Button>
           </VTooltip>
@@ -450,7 +457,7 @@ export default function ComfyUiPage() {
               </Button>
             </div>
           }>
-            <Button className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
+            <Button className='cursor-pointer rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
               <Image src={downloadCloud} alt='user' className='w-4 h-4 cursor-pointer' />
             </Button>
           </VTooltip>

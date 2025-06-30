@@ -1,12 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import NextImage from 'next/image';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { ChevronLeft, ChevronRight, ArrowDownToLine, Trash2 } from 'lucide-react';
 import VTooltip from '@/components/pc/models/vTooltip';
 import { Button } from '@/components/ui/button';
 import { vConfirm } from '@/components/vConfirm';
 import { clientFetch } from '@/utils/clientFetch';
+import makeIcon from '@/assets/images/make.svg';
 // import { useTaskStore } from '@/store/taskStore';
 
 interface ImageViewerProps {
@@ -127,6 +129,17 @@ export default function ImageViewer({
     }
   };
 
+  const makeCopyImage = async () => {
+    console.log('做同款');
+    const res = await clientFetch(`/w/v1/comfy/task/output/${ouput_id}/workflow`, {
+      method: 'GET',
+    }).catch(error => {
+      console.error('做同款失败:', error);
+      return { code: -1 };
+    });
+    console.log('做同款响应:', res);
+  };
+
   // 处理键盘按键
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -209,6 +222,11 @@ export default function ImageViewer({
           
           {/* 图片控制按钮 */}
           <div className="absolute bottom-4 right-4 flex space-x-2">
+            <VTooltip content="做同款">
+              <Button className='bg-purple-700/90 hover:bg-purple-500/80' variant={'secondary'} onClick={makeCopyImage}>
+                <NextImage src={makeIcon} alt='download' className='w-4 h-4' />
+              </Button>
+            </VTooltip>
             <VTooltip content="下载">
               <Button className='bg-purple-700/90 hover:bg-purple-500/80' variant={'secondary'} onClick={downloadImage}>
                 <ArrowDownToLine className="h-5 w-5" />
