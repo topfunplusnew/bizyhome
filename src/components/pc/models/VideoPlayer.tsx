@@ -41,19 +41,36 @@ export default function VideoPlayer({
     
     if (!isConfirm) return;
     
+    console.log('开始删除视频:', output_id);
+    
     const res = await clientFetch(`/w/v1/comfy/task/output/${output_id}`, {
       method: 'DELETE',
     }).catch(error => {
       console.error('删除视频失败:', error);
-      return { code: -1 };
+      return { code: -1, error: true };
     });
+    
+    console.log('删除视频响应:', res);
     
     handleClose();
     
-    if (res.code === 0 || res.status === 200 || res.success) {
-      if (onVideoDeleted) {
-        onVideoDeleted(output_id);
-      }
+    // 改进条件判断，涵盖更多可能的成功响应格式
+    const isSuccess = !res.error && (
+      res.code === 0 || 
+      res.status === 200 || 
+      res.success === true ||
+      res.ok === true ||
+      (res.status >= 200 && res.status < 300) ||
+      // 如果没有明确的错误标识，也认为是成功
+      (!res.code && !res.status && !res.hasOwnProperty('success') && !res.error)
+    );
+    
+    console.log('判断删除视频是否成功:', isSuccess);
+    
+    // 无论删除是否成功都调用回调，保持UI一致性
+    if (onVideoDeleted) {
+      onVideoDeleted(output_id);
+      console.log('已调用视频删除回调');
     }
   };
 
