@@ -31,6 +31,7 @@ import { ChevronsRight, LoaderCircle, Loader, Plus } from 'lucide-react';
 // import { createMD5 } from 'hash-wasm'
 import { calculateHash } from '@/components/common/upload/computeHash'
 import { vConfirm } from '@/components/vConfirm';
+import { useUserStore } from '@/store/userStore';
 
 export default function ComfyUiPage() {
   const ref = useRef<HTMLIFrameElement>(null)
@@ -49,6 +50,7 @@ export default function ComfyUiPage() {
   // const [clientId, setClientId] = useState('');
   const [iframeLoadedOver, setIframeLoadedOver] = useState(false);
   const [runBtnClick, setRunBtnClick] = useState(false);
+  const { fetchUserMetadata } = useUserStore();
 
   // community/commit_input_resource
   const getInputResource = async () => {
@@ -105,15 +107,14 @@ export default function ComfyUiPage() {
           value: Cookies.get('auth_token'),
           days: 30
         });
-        clientFetch('/x/v1/user/metadata').then(res => {
+        fetchUserMetadata().then(e => {
           postMessage('setCookie', {
             name: 'user_id',
-            value: res.data.id,
+            value: e?.id,
             days: 30
           });
           setIframeLoadedOver(true);
         });
-
       }
 
       // 处理iframe返回的结果
@@ -195,9 +196,7 @@ export default function ComfyUiPage() {
               }
               return
             }
-            console.log(event.data.result)
             const hashObj = await calculateHash(new File([JSON.stringify(event.data.result)], 'workflow.json', { type: 'application/json' }));
-            console.log(hashObj)
             if (hashObj.sha256sum != res.data.checksum) {
               const isConfirm = await vConfirm('工作流未保存，是否保存？', {
                 confirmText: '保存工作流并发布',
@@ -207,6 +206,8 @@ export default function ComfyUiPage() {
                 await alickSaveWorkflow(event.data.result)
                 router.push(`/publish?workflowid=${workflowId}`);
               }
+            } else {
+              router.push(`/publish?workflowid=${workflowId}`);
             }
           })
         }
@@ -234,7 +235,8 @@ export default function ComfyUiPage() {
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://127.0.0.1:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
-    setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
+    // setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
+    setIframeSrc(`https://comfy.bizyair.cn/?t=${new Date().getTime()}`);
     let socket: any;
     clientFetch('/x/v1/user/metadata').then(metadataResponse => {
       const userId = metadataResponse.data.id
