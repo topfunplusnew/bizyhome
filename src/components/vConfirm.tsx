@@ -2,9 +2,10 @@
 import { createRoot } from 'react-dom/client';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import React from 'react';
 
 interface ConfirmProps {
-  message: string;
+  message: React.ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
   confirmText?: string;
@@ -26,7 +27,7 @@ const ConfirmModal = ({ message, onConfirm, onCancel, confirmColor = 'bg-[#6D28D
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="bg-[#2A2A2A] w-[90%] sm:w-[80%] max-w-md p-4 pt-6" hideCloseButton>
         <DialogTitle className="sr-only">确认框</DialogTitle>
-        <p className="text-white mb-6 text-sm sm:text-base">{message}</p>
+        <div className="text-white mb-6 text-sm sm:text-base">{message}</div>
         <div className="flex justify-end gap-3">
           <Button 
             onClick={onCancel}
@@ -55,7 +56,7 @@ interface ConfirmOptions {
   isClickMode?: boolean;
 }
 
-export const vConfirm = (message: string, options: ConfirmOptions = {}): Promise<boolean> => {
+export const vConfirm = (message: React.ReactNode, options: ConfirmOptions = {}): Promise<boolean> => {
   return new Promise((resolve) => {
     const container = document.createElement('div');
     document.body.appendChild(container);

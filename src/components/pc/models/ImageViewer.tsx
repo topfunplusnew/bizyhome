@@ -13,7 +13,7 @@ import { useTaskStore } from '@/store/taskStore';
 import { imageToOss } from '@/components/common/upload/imageToOss';
 import { calculateHash } from '@/components/common/upload/computeHash';
 import { useSearchParams } from 'next/navigation';
-import { useRouter } from 'next/navigation';
+// import { useRouter } from 'next/navigation';
 
 interface ImageViewerProps {
   open: boolean;
@@ -34,7 +34,7 @@ export default function ImageViewer({
   ouput_id,
   onImageDeleted
 }: ImageViewerProps) {
-  const router = useRouter();
+  // const router = useRouter();
   // 如果提供了图片数组，使用它，否则只使用单个图片URL
   const images = imageUrls || [imageUrl];
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
@@ -163,7 +163,7 @@ export default function ImageViewer({
   };
 
   const makeCopyImage = async () => {
-    const isConfirm = await vConfirm('请选择再次生成的位置，⚠️ 提示：覆盖操作无法撤销，请谨慎选择', {
+    const isConfirm = await vConfirm(<p>请选择再次生成的位置，<br />⚠️ 提示：覆盖操作无法撤销，请谨慎选择</p>, {
       confirmText: '覆盖当前画布',
       cancelText: '在新画布中生成',
       confirmColor: 'bg-red-600'
@@ -214,7 +214,8 @@ export default function ImageViewer({
               "comfy_task_output_id": ouput_id
           }
         });
-        router.push(`/comfy-ui?id=${resDraft.data.id}&load=local`);
+        // router.push(`/comfy-ui?id=${resDraft.data.id}&load=local`);
+        window.open(`/comfy-ui?id=${resDraft.data.id}&load=local`, '_blank');
     }
     handleClose();
 
