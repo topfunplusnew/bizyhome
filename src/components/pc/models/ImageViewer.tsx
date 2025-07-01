@@ -40,6 +40,7 @@ export default function ImageViewer({
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [scale, setScale] = useState(1);
   const [rotation, setRotation] = useState(0);
+  const [loading, setLoading] = useState(false); // 添加loading状态
   const searchParams = useSearchParams();
   const { 
     loadWorkflow, 
@@ -163,62 +164,75 @@ export default function ImageViewer({
   };
 
   const makeCopyImage = async () => {
-    const isConfirm = await vConfirm(<p>请选择再次生成的位置，<br />⚠️ 提示：覆盖操作无法撤销，请谨慎选择</p>, {
-      confirmText: '覆盖当前画布',
-      cancelText: '在新画布中生成',
-      confirmColor: 'bg-red-600'
-    })
-    const res = await clientFetch(`/w/v1/comfy/task/output/${ouput_id}/workflow`, {
-      method: 'GET',
-    }).catch(error => {
-      console.error('做同款失败:', error);
-      return { code: -1 };
-    });
-    if (isConfirm) {
-      const workflowId = searchParams?.get('id');
-      clearCanvas();
-      setWorkflowJsonName(res.data.name);
-      // 改成重命名
-      await clientFetch(`/x/v1/comfy/draft/${workflowId}/rename`, {
-        method: 'PUT',
-        body: {
-          name: res.data.name
-        }
+    try {
+      // 开始loading
+      setLoading(true);
+      
+      const res = await clientFetch(`/w/v1/comfy/task/output/${ouput_id}/workflow`, {
+        method: 'GET',
+      }).catch(error => {
+        console.error('做同款失败:', error);
+        return { code: -1 };
       });
-      const workflowJsonData = await clientFetch(`/special/comfy/ossjson?url=${res.data.content_url}`)
-      loadWorkflow(workflowJsonData.data);
-
-      const file = new File([JSON.stringify(workflowJsonData.data)], 'workflow.json', { type: 'application/json' });
-      const ossRes = await imageToOss(file, 'drafts');
-      let node_num = 0;
-      if (workflowJsonData.data.nodes && workflowJsonData.data.nodes.length) {
-        node_num = workflowJsonData.data.nodes.length;
-      }
-      const hashObj = await calculateHash(new File([JSON.stringify(workflowJsonData.data)], 'workflow.json', { type: 'application/json' }));
-      const checksum = hashObj.sha256sum
-      await clientFetch(`/x/v1/comfy/draft/${workflowId}/save`, {
-        method: 'PUT',
-        body: {
-          // id: workflowId,
-          content_key: ossRes.ossTokenFile.object_key,
-          node_num,
-          checksum
-        }
+      
+      const isConfirm = await vConfirm(<p>请选择再次生成的位置，<br />⚠️ 提示：覆盖操作无法撤销，请谨慎选择</p>, {
+        confirmText: '覆盖当前画布',
+        cancelText: '在新画布中生成',
+        confirmColor: 'bg-red-600'
       })
-    } else {
-      const resDraft = await clientFetch('/x/v1/comfy/draft', {
-        method: 'POST',
+      
+      if (isConfirm) {
+        const workflowId = searchParams?.get('id');
+        clearCanvas();
+        setWorkflowJsonName(res.data.name);
+        
+        await clientFetch(`/x/v1/comfy/draft/${workflowId}/rename`, {
+          method: 'PUT',
           body: {
-              "name": res.data.name,
-              "create_mode": "TASK_OUTPUT",
-              "comfy_task_output_id": ouput_id
+            name: res.data.name
+          }
+        });
+        
+        const workflowJsonData = await clientFetch(`/special/comfy/ossjson?url=${res.data.content_url}`)
+        loadWorkflow(workflowJsonData.data);
+
+        const file = new File([JSON.stringify(workflowJsonData.data)], 'workflow.json', { type: 'application/json' });
+        const ossRes = await imageToOss(file, 'drafts');
+        let node_num = 0;
+        if (workflowJsonData.data.nodes && workflowJsonData.data.nodes.length) {
+          node_num = workflowJsonData.data.nodes.length;
+        }
+        const hashObj = await calculateHash(new File([JSON.stringify(workflowJsonData.data)], 'workflow.json', { type: 'application/json' }));
+        const checksum = hashObj.sha256sum
+        
+        await clientFetch(`/x/v1/comfy/draft/${workflowId}/save`, {
+          method: 'PUT',
+          body: {
+            // id: workflowId,
+            content_key: ossRes.ossTokenFile.object_key,
+            node_num,
+            checksum
+          }
+        })
+      } else {
+        const resDraft = await clientFetch('/x/v1/comfy/draft', {
+          method: 'POST',
+          body: {
+            "name": res.data.name,
+            "create_mode": "TASK_OUTPUT",
+            "comfy_task_output_id": ouput_id
           }
         });
         // router.push(`/comfy-ui?id=${resDraft.data.id}&load=local`);
         window.open(`/comfy-ui?id=${resDraft.data.id}&load=local`, '_blank');
+      }
+    } catch (error) {
+      console.error('makeCopyImage 执行失败:', error);
+    } finally {
+      // 关闭loading
+      setLoading(false);
+      handleClose();
     }
-    handleClose();
-
   };
 
   // 处理键盘按键
@@ -262,6 +276,16 @@ export default function ImageViewer({
         {/* 为屏幕阅读器添加标题，但视觉上隐藏 */}
         <DialogTitle className="sr-only">图片查看器</DialogTitle>
         
+        {/* Loading 遮罩层 */}
+        {loading && (
+          <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50">
+            <div className="flex flex-col items-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
+              <p className="text-white mt-4">处理中...</p>
+            </div>
+          </div>
+        )}
+        
         <div className="relative w-[95vw] h-[95vh] flex items-center justify-center">
           {/* 图片 */}
           <div className="relative max-w-full max-h-[90vh] overflow-hidden">
@@ -303,8 +327,13 @@ export default function ImageViewer({
           
           {/* 图片控制按钮 */}
           <div className="absolute bottom-4 right-4 flex space-x-2">
-            <VTooltip content="重做">
-              <Button className='bg-purple-700/90 hover:bg-purple-500/80' variant={'secondary'} onClick={makeCopyImage}>
+            <VTooltip content="再次生成">
+              <Button 
+                className='bg-purple-700/90 hover:bg-purple-500/80' 
+                variant={'secondary'} 
+                onClick={makeCopyImage}
+                disabled={loading}
+              >
                 <NextImage src={makeIcon} alt='download' className='w-4 h-4' />
               </Button>
             </VTooltip>
