@@ -282,8 +282,9 @@ export default function ModelDetailPage({ params }: PageProps) {
 
         // const sign = currentVersion.sign;
         const model_version_id = currentVersion.id;
-
+        console.log(`${process.env.NEXT_PUBLIC_API_URL}/x/v1/resolve/BizyModelVersion/${model_version_id}?token=${Cookies.get('auth_token')}`)
         window.open(`${process.env.NEXT_PUBLIC_API_URL}/x/v1/resolve/BizyModelVersion/${model_version_id}?token=${Cookies.get('auth_token')}`, '_blank')
+
         const result = await safeApiCall(
             () => clientFetch(`/x/v1/resolve/BizyModelVersion/${model_version_id}`, {
                 method: 'GET',
