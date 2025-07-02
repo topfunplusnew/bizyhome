@@ -170,9 +170,11 @@ export default function ComfyUiPage() {
             Object.keys(jsonWorkflow).forEach(key => {
               const node = jsonWorkflow[key];
               if (node.class_type === 'LoadImage') {
-                const matchedFile = res.list.find((file: any) => file.name === node.inputs.image);
-                if (matchedFile) {
-                  node.inputs.image = matchedFile.url;
+                if (res && res.list && res.list.length) {
+                  const matchedFile = res.list.find((file: any) => file.name === node.inputs.image);
+                  if (matchedFile) {
+                    node.inputs.image = matchedFile.url;
+                  }
                 }
               }
             });
@@ -301,8 +303,8 @@ export default function ComfyUiPage() {
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://127.0.0.1:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
-    setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
-    // setIframeSrc(`https://comfy.bizyair.cn/?t=${new Date().getTime()}`);
+    // setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
+    setIframeSrc(`https://comfy.bizyair.cn/?t=${new Date().getTime()}`);
     let socket: any;
     clientFetch('/x/v1/user/metadata').then(metadataResponse => {
       const userId = metadataResponse.data.id
