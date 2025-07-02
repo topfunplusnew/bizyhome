@@ -96,6 +96,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
         Cookies.remove('auth_token', {
             domain: '.bizyair.cn'
         })
+        Cookies.remove('auth_token');
     } else {
         Cookies.remove('auth_token');
     }
