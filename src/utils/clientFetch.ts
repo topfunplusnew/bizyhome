@@ -66,6 +66,10 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
     toLogin()
     return
   }
+  if (response.status === 502 || response.status === 503) {
+    showErrorToast('服务开小差了，请稍后重试。')
+    return
+  }
   // if (!response.ok) {
   //   return {
   //     status: response.status,

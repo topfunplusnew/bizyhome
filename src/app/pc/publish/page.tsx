@@ -36,6 +36,7 @@ interface Version {
     versionError?: boolean;
     baseModelError?: boolean;
     imageError?: boolean;
+    coverError?: boolean;
     filePathError?: boolean;
     isExternallyCompleted?: boolean;
 }
@@ -198,6 +199,17 @@ export default function PublishPage() {
                     variant: "destructive",
                     title: "错误",
                     description: `请选择版本 ${index + 1} 的基础模型`
+                });
+                setActiveTabValue(index.toString());
+                isValid = false;
+            }
+
+            if (!version.cover_urls || !version.cover_urls[0]) {
+                updateVersion(index, "coverError", true);
+                toast({
+                    variant: "destructive",
+                    title: "错误",
+                    description: `请上传版本 ${index + 1} 的封面图片`
                 });
                 setActiveTabValue(index.toString());
                 isValid = false;
@@ -403,15 +415,18 @@ export default function PublishPage() {
 
                                                         {/* 封面图片 */}
                                                         <div>
-                                                            <Label>封面图片</Label>
+                                                            <Label>封面图片 <span className="text-red-500">*</span></Label>
                                                             <VUploadImage
                                                                 modelValue={version.cover_urls[0]}
-                                                                onChange={(value) => updateVersion(index, "cover_urls", [value])}
+                                                                onChange={(value) => {
+                                                                    updateVersion(index, "cover_urls", [value]);
+                                                                    updateVersion(index, "coverError", false);
+                                                                }}
                                                                 onDone={() => {
                                                                     console.log(version.cover_urls);
                                                                 }}
                                                                 uploadType="both"
-                                                                className="mt-2"
+                                                                className={`mt-2 ${version.coverError ? 'border-red-500 border-2 rounded' : ''}`}
                                                             />
                                                         </div>
 
