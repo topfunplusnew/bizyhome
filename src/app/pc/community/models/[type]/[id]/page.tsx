@@ -628,7 +628,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                     </header>
 
                     {/* 主内容区域 */}
-                    <div className="flex flex-col md:flex-row gap-8 mx-auto max-w-[1000px]  ">
+                    <div className="flex flex-col md:flex-row gap-8 mx-auto max-w-[1080px]  ">
                         {/* 左侧图片和介绍区域 */}
                         <section className="md:w-[65%]">
                             {currentVersion?.cover_urls?.[0] && (
@@ -758,7 +758,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                                                     </VTooltip>
                                                     {
                                                         currentVersion?.review_state === 1 ?
-                                                            <div className="flex items-center gap-1">
+                                                            <div className="flex items-center gap-1 flex-1 text-ellipsis overflow-hidden whitespace-nowrap">
                                                                 <span className="text-green-500">已验证</span>
                                                                 <span className="text-gray-500">
                                                                     {currentVersion?.review_at ? currentVersion.review_at.replace(/-/g, '') : ''}

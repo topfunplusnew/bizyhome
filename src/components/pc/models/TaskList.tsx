@@ -64,6 +64,24 @@ export default function TaskList() {
   useEffect(() => {
     getData(1, false);
   }, [selectedStatuses, getData]);
+
+  // 添加调试代码检查重复的任务ID
+  useEffect(() => {
+    const taskIds = tasksList.map(task => task.id);
+    const uniqueTaskIds = new Set(taskIds);
+    
+    if (taskIds.length !== uniqueTaskIds.size) {
+      console.warn('发现重复的任务ID:', taskIds);
+      const duplicates = taskIds.filter((id, index) => taskIds.indexOf(id) !== index);
+      console.warn('重复的ID列表:', [...new Set(duplicates)]);
+      
+      // 显示重复任务的详细信息
+      duplicates.forEach(duplicateId => {
+        const duplicateTasks = tasksList.filter(task => task.id === duplicateId);
+        console.warn(`ID ${duplicateId} 的重复任务:`, duplicateTasks);
+      });
+    }
+  }, [tasksList]);
   
   // 添加点击外部关闭下拉菜单的事件监听
   useEffect(() => {
@@ -101,10 +119,10 @@ export default function TaskList() {
       'Success': (
         <span className="bg-emerald-400 text-xs px-2 py-0.5 rounded text-white mr-1">完成</span>
       ),
-      'Failed': (
-        <VTooltip content={
-          task.outputs && task.outputs[0] && task.outputs[0].error_msg
-        } >
+              'Failed': (
+          <VTooltip content={
+            task.outputs?.find((output: any) => output?.error_msg)?.error_msg
+          } >
           <span className="bg-red-600 text-xs px-2 py-0.5 rounded text-white mr-1 cursor-pointer">失败</span>
         </VTooltip>
       )
@@ -206,7 +224,7 @@ export default function TaskList() {
         {
           tasksList.map((task, index) => (
             <div 
-              key={task.id} 
+              key={`${task.id}-${index}-${task.created_at}`} 
               ref={index === tasksList.length - 1 ? lastTaskElementRef : null}
               className="bg-[#232734] border border-[#3a4052] rounded-lg p-3 flex flex-col gap-1 relative"
             >
@@ -246,6 +264,7 @@ export default function TaskList() {
                     urlArray={task.outputs} 
                     onCancel={() => {
                       console.log('TaskList 收到图片删除通知');
+                      getData(1, true);
                     }}
                   />
                 )

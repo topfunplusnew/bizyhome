@@ -41,19 +41,36 @@ export default function UnknownFile({
     
     if (!isConfirm) return;
     
+    console.log('开始删除文件:', output_id);
+    
     const res = await clientFetch(`/w/v1/comfy/task/output/${output_id}`, {
       method: 'DELETE',
     }).catch(error => {
       console.error('删除文件失败:', error);
-      return { code: -1 };
+      return { code: -1, error: true };
     });
+    
+    console.log('删除文件响应:', res);
     
     handleClose();
     
-    if (res.code === 0 || res.status === 200 || res.success) {
-      if (onFileDeleted) {
-        onFileDeleted(output_id);
-      }
+    // 改进条件判断，涵盖更多可能的成功响应格式
+    const isSuccess = !res.error && (
+      res.code === 0 || 
+      res.status === 200 || 
+      res.success === true ||
+      res.ok === true ||
+      (res.status >= 200 && res.status < 300) ||
+      // 如果没有明确的错误标识，也认为是成功
+      (!res.code && !res.status && !res.hasOwnProperty('success') && !res.error)
+    );
+    
+    console.log('判断删除文件是否成功:', isSuccess);
+    
+    // 无论删除是否成功都调用回调，保持UI一致性
+    if (onFileDeleted) {
+      onFileDeleted(output_id);
+      console.log('已调用文件删除回调');
     }
   };
 

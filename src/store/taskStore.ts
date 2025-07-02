@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { clientFetch } from '@/utils/clientFetch';
+import React from 'react';
 
 interface TaskState {
   tasksList: any[];
@@ -8,11 +9,15 @@ interface TaskState {
   hasMore: boolean;
   loading: boolean;
   pageSize: number;
+  iframeRef: React.RefObject<HTMLIFrameElement | null> | null;
+  workflowJsonName: string | null;
   setTasksList: (tasksList: any[]) => void;
   setSelectedStatuses: (statuses: string[]) => void;
   setCurrentPage: (page: number) => void;
   setHasMore: (hasMore: boolean) => void;
   setLoading: (loading: boolean) => void;
+  setIframeRef: (ref: React.RefObject<HTMLIFrameElement | null>) => void;
+  setWorkflowJsonName: (name: string | null) => void;
   getData: (page?: number, append?: boolean) => Promise<void>;
   loadMoreTasks: () => void;
   toggleStatus: (value: string) => void;
@@ -20,6 +25,17 @@ interface TaskState {
   interruptTask: (taskId: string, index: number) => Promise<void>;
   removeTask: (taskId: string, index: number) => Promise<void>;
   updateTaskById: (taskId: string | number) => Promise<void>;
+  postMessage: (method: string, params: any) => void;
+  loadWorkflow: (json: any) => void;
+  saveWorkflow: () => void;
+  clearCanvas: () => void;
+  runWorkflow: () => void;
+  saveApiJson: () => void;
+  fitView: () => void;
+  clickAssistant: () => void;
+  clickCommunity: () => void;
+  getWorkflow: () => void;
+  toPublish: () => void;
 }
 
 export const useTaskStore = create<TaskState>((set, get) => ({
@@ -29,11 +45,15 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   hasMore: true,
   loading: false,
   pageSize: 20,
+  iframeRef: null,
+  workflowJsonName: null,
   setTasksList: (tasksList) => set({ tasksList }),
   setSelectedStatuses: (selectedStatuses) => set({ selectedStatuses }),
   setCurrentPage: (currentPage) => set({ currentPage }),
   setHasMore: (hasMore) => set({ hasMore }),
   setLoading: (loading) => set({ loading }),
+  setIframeRef: (ref) => set({ iframeRef: ref }),
+  setWorkflowJsonName: (name) => set({ workflowJsonName: name }),
   getData: async (page = 1, append = false) => {
     set({ loading: true });
     
@@ -51,9 +71,34 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     set({ hasMore: newList.length >= get().pageSize });
 
     if (append) {
-      set(state => ({ tasksList: [...state.tasksList, ...newList] }));
+      set(state => {
+        // 合并数据并去重（基于任务ID）
+        const existingIds = new Set(state.tasksList.map((task: any) => task.id));
+        const uniqueNewTasks = newList.filter((task: any) => !existingIds.has(task.id));
+        
+        console.log('追加数据去重:', {
+          existing: state.tasksList.length,
+          new: newList.length,
+          unique: uniqueNewTasks.length,
+          filtered: newList.length - uniqueNewTasks.length
+        });
+        
+        return { tasksList: [...state.tasksList, ...uniqueNewTasks] };
+      });
     } else {
-      set({ tasksList: newList });
+      // 即使不是追加模式，也确保列表内部没有重复
+      const uniqueList = newList.filter((task: any, index: number, arr: any[]) => 
+        arr.findIndex((t: any) => t.id === task.id) === index
+      );
+      
+      if (uniqueList.length !== newList.length) {
+        console.warn('在新数据中发现重复的任务ID，已去重:', {
+          original: newList.length,
+          unique: uniqueList.length
+        });
+      }
+      
+      set({ tasksList: uniqueList });
     }
     
     set({ loading: false });
@@ -161,5 +206,67 @@ export const useTaskStore = create<TaskState>((set, get) => ({
       // 如果未找到任务，直接替换整个列表
       set({ tasksList: newPageData });
     }
+  },
+  
+  // iframe PostMessage 相关方法
+  postMessage: (method: string, params: any) => {
+    const { iframeRef } = get();
+    if (iframeRef?.current?.contentWindow) {
+      iframeRef.current.contentWindow.postMessage({
+        type: 'callMethod',
+        method,
+        params
+      }, '*');
+    }
+  },
+  
+  loadWorkflow: (json: any) => {
+    const { postMessage } = get();
+    postMessage('loadWorkflow', { json });
+  },
+  
+  saveWorkflow: () => {
+    const { postMessage } = get();
+    postMessage('saveWorkflow', {});
+  },
+  
+  clearCanvas: () => {
+    const { postMessage } = get();
+    postMessage('clearCanvas', {});
+  },
+  
+  runWorkflow: () => {
+    const { postMessage } = get();
+    postMessage('runWorkflow', {});
+  },
+  
+  saveApiJson: () => {
+    const { postMessage } = get();
+    postMessage('saveApiJson', {});
+  },
+  
+  fitView: () => {
+    const { postMessage } = get();
+    postMessage('fitView', {});
+  },
+  
+  clickAssistant: () => {
+    const { postMessage } = get();
+    postMessage('clickAssistant', {});
+  },
+  
+  clickCommunity: () => {
+    const { postMessage } = get();
+    postMessage('clickCommunity', {});
+  },
+  
+  getWorkflow: () => {
+    const { postMessage } = get();
+    postMessage('getWorkflow', {});
+  },
+  
+  toPublish: () => {
+    const { postMessage } = get();
+    postMessage('toPublish', {});
   }
 })); 

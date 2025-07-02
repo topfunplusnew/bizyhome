@@ -1,11 +1,18 @@
 'use client';
 
+import { useState } from 'react';
+import NextImage from 'next/image';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { ArrowDownToLine, Trash2 } from 'lucide-react';
 import VTooltip from '@/components/pc/models/vTooltip';
 import { Button } from '@/components/ui/button';
 import { vConfirm } from '@/components/vConfirm';
 import { clientFetch } from '@/utils/clientFetch';
+import makeIcon from '@/assets/images/make.svg';
+import { useTaskStore } from '@/store/taskStore';
+import { imageToOss } from '@/components/common/upload/imageToOss';
+import { calculateHash } from '@/components/common/upload/computeHash';
+import { useSearchParams } from 'next/navigation';
 
 interface VideoPlayerProps {
   open: boolean;
@@ -22,6 +29,14 @@ export default function VideoPlayer({
   output_id,
   onVideoDeleted 
 }: VideoPlayerProps) {
+  const [loading, setLoading] = useState(false);
+  const searchParams = useSearchParams();
+  const { 
+    loadWorkflow, 
+    clearCanvas, 
+    setWorkflowJsonName
+  } = useTaskStore();
+
   const handleClose = () => {
     onOpenChange(false);
   };
@@ -41,19 +56,106 @@ export default function VideoPlayer({
     
     if (!isConfirm) return;
     
+    console.log('开始删除视频:', output_id);
+    
     const res = await clientFetch(`/w/v1/comfy/task/output/${output_id}`, {
       method: 'DELETE',
     }).catch(error => {
       console.error('删除视频失败:', error);
-      return { code: -1 };
+      return { code: -1, error: true };
     });
+    
+    console.log('删除视频响应:', res);
     
     handleClose();
     
-    if (res.code === 0 || res.status === 200 || res.success) {
-      if (onVideoDeleted) {
-        onVideoDeleted(output_id);
+    // 改进条件判断，涵盖更多可能的成功响应格式
+    const isSuccess = !res.error && (
+      res.code === 0 || 
+      res.status === 200 || 
+      res.success === true ||
+      res.ok === true ||
+      (res.status >= 200 && res.status < 300) ||
+      // 如果没有明确的错误标识，也认为是成功
+      (!res.code && !res.status && !res.hasOwnProperty('success') && !res.error)
+    );
+    
+    console.log('判断删除视频是否成功:', isSuccess);
+    
+    // 无论删除是否成功都调用回调，保持UI一致性
+    if (onVideoDeleted) {
+      onVideoDeleted(output_id);
+      console.log('已调用视频删除回调');
+    }
+  };
+
+  const makeCopyVideo = async () => {
+    try {
+      // 开始loading
+      setLoading(true);
+      
+      const res = await clientFetch(`/w/v1/comfy/task/output/${output_id}/workflow`, {
+        method: 'GET',
+      }).catch(error => {
+        console.error('做同款失败:', error);
+        return { code: -1 };
+      });
+      
+      const isConfirm = await vConfirm(<p>请选择再次生成的位置，<br />⚠️ 提示：覆盖操作无法撤销，请谨慎选择</p>, {
+        confirmText: '覆盖当前画布',
+        cancelText: '在新画布中生成',
+        confirmColor: 'bg-red-600'
+      })
+      
+      if (isConfirm) {
+        const workflowId = searchParams?.get('id');
+        clearCanvas();
+        setWorkflowJsonName(res.data.name);
+        
+        await clientFetch(`/x/v1/comfy/draft/${workflowId}/rename`, {
+          method: 'PUT',
+          body: {
+            name: res.data.name
+          }
+        });
+        
+        const workflowJsonData = await clientFetch(`/special/comfy/ossjson?url=${res.data.content_url}`)
+        loadWorkflow(workflowJsonData.data);
+
+        const file = new File([JSON.stringify(workflowJsonData.data)], 'workflow.json', { type: 'application/json' });
+        const ossRes = await imageToOss(file, 'drafts');
+        let node_num = 0;
+        if (workflowJsonData.data.nodes && workflowJsonData.data.nodes.length) {
+          node_num = workflowJsonData.data.nodes.length;
+        }
+        const hashObj = await calculateHash(new File([JSON.stringify(workflowJsonData.data)], 'workflow.json', { type: 'application/json' }));
+        const checksum = hashObj.sha256sum
+        
+        await clientFetch(`/x/v1/comfy/draft/${workflowId}/save`, {
+          method: 'PUT',
+          body: {
+            content_key: ossRes.ossTokenFile.object_key,
+            node_num,
+            checksum
+          }
+        })
+      } else {
+        const resDraft = await clientFetch('/x/v1/comfy/draft', {
+          method: 'POST',
+          body: {
+            "name": res.data.name,
+            "create_mode": "TASK_OUTPUT",
+            "comfy_task_output_id": output_id
+          }
+        });
+        window.open(`/comfy-ui?id=${resDraft.data.id}&load=local`, '_blank');
       }
+    } catch (error) {
+      console.error('makeCopyVideo 执行失败:', error);
+    } finally {
+      // 关闭loading
+      setLoading(false);
+      handleClose();
     }
   };
 
@@ -61,6 +163,16 @@ export default function VideoPlayer({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 border-none bg-transparent shadow-none overflow-hidden">
         <DialogTitle className="sr-only">视频播放器</DialogTitle>
+        
+        {/* Loading 遮罩层 */}
+        {loading && (
+          <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50">
+            <div className="flex flex-col items-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
+              <p className="text-white mt-4">处理中...</p>
+            </div>
+          </div>
+        )}
         
         <div className="relative w-[95vw] h-[95vh] flex items-center justify-center">
           <div className="relative max-w-full max-h-[90vh] overflow-hidden">
@@ -74,6 +186,16 @@ export default function VideoPlayer({
 
           {/* 视频控制按钮 */}
           <div className="absolute bottom-4 right-4 flex space-x-2">
+            <VTooltip content="再次生成">
+              <Button 
+                className='bg-purple-700/90 hover:bg-purple-500/80' 
+                variant={'secondary'} 
+                onClick={makeCopyVideo}
+                disabled={loading}
+              >
+                <NextImage src={makeIcon} alt='make' className='w-4 h-4' />
+              </Button>
+            </VTooltip>
             <VTooltip content="下载">
               <Button className='bg-purple-700/90 hover:bg-purple-500/80' variant={'secondary'} onClick={downloadVideo}>
                 <ArrowDownToLine className="h-5 w-5" />

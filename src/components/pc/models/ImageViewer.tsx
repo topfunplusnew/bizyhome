@@ -1,13 +1,19 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import NextImage from 'next/image';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { ChevronLeft, ChevronRight, ArrowDownToLine, Trash2 } from 'lucide-react';
 import VTooltip from '@/components/pc/models/vTooltip';
 import { Button } from '@/components/ui/button';
 import { vConfirm } from '@/components/vConfirm';
 import { clientFetch } from '@/utils/clientFetch';
-// import { useTaskStore } from '@/store/taskStore';
+import makeIcon from '@/assets/images/make.svg';
+import { useTaskStore } from '@/store/taskStore';
+import { imageToOss } from '@/components/common/upload/imageToOss';
+import { calculateHash } from '@/components/common/upload/computeHash';
+import { useSearchParams } from 'next/navigation';
+// import { useRouter } from 'next/navigation';
 
 interface ImageViewerProps {
   open: boolean;
@@ -28,11 +34,20 @@ export default function ImageViewer({
   ouput_id,
   onImageDeleted
 }: ImageViewerProps) {
+  // const router = useRouter();
   // 如果提供了图片数组，使用它，否则只使用单个图片URL
   const images = imageUrls || [imageUrl];
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [scale, setScale] = useState(1);
   const [rotation, setRotation] = useState(0);
+  const [loading, setLoading] = useState(false); // 添加loading状态
+  const searchParams = useSearchParams();
+  const { 
+    loadWorkflow, 
+    // saveWorkflow, 
+    clearCanvas, 
+    setWorkflowJsonName
+  } = useTaskStore();
   
   // 重置状态
   useEffect(() => {
@@ -110,20 +125,113 @@ export default function ImageViewer({
       method: 'DELETE',
     }).catch(error => {
       console.error('删除图片失败:', error);
-      return { code: -1 };
+      return { code: -1, error: true };
     });
     
     console.log('删除图片响应:', res);
+    console.log('响应类型:', typeof res);
+    console.log('响应属性:', Object.keys(res || {}));
     
     // 无论响应如何，强制关闭对话框
     handleClose();
     
+    // 改进条件判断，涵盖更多可能的成功响应格式
+    const isSuccess = !res.error && (
+      res.code === 0 || 
+      res.status === 200 || 
+      res.success === true ||
+      res.ok === true ||
+      (res.status >= 200 && res.status < 300) ||
+      // 如果没有明确的错误标识，也认为是成功
+      (!res.code && !res.status && !res.hasOwnProperty('success') && !res.error)
+    );
+    
+    console.log('判断删除是否成功:', isSuccess);
+    
     // 使用回调通知而不是修改全局状态
-    if (res.code === 0 || res.status === 200 || res.success) {
+    if (isSuccess) {
       console.log('删除成功，调用回调');
       if (onImageDeleted) {
         onImageDeleted(ouput_id);
       }
+    } else {
+      console.log('删除可能失败，但仍然调用回调以保持UI一致性');
+      // 即使删除失败，也调用回调来刷新任务列表，让用户看到最新状态
+      if (onImageDeleted) {
+        onImageDeleted(ouput_id);
+      }
+    }
+  };
+
+  const makeCopyImage = async () => {
+    try {
+      // 开始loading
+      setLoading(true);
+      
+      const res = await clientFetch(`/w/v1/comfy/task/output/${ouput_id}/workflow`, {
+        method: 'GET',
+      }).catch(error => {
+        console.error('做同款失败:', error);
+        return { code: -1 };
+      });
+      
+      const isConfirm = await vConfirm(<p>请选择再次生成的位置，<br />⚠️ 提示：覆盖操作无法撤销，请谨慎选择</p>, {
+        confirmText: '覆盖当前画布',
+        cancelText: '在新画布中生成',
+        confirmColor: 'bg-red-600'
+      })
+      
+      if (isConfirm) {
+        const workflowId = searchParams?.get('id');
+        clearCanvas();
+        setWorkflowJsonName(res.data.name);
+        
+        await clientFetch(`/x/v1/comfy/draft/${workflowId}/rename`, {
+          method: 'PUT',
+          body: {
+            name: res.data.name
+          }
+        });
+        
+        const workflowJsonData = await clientFetch(`/special/comfy/ossjson?url=${res.data.content_url}`)
+        loadWorkflow(workflowJsonData.data);
+
+        const file = new File([JSON.stringify(workflowJsonData.data)], 'workflow.json', { type: 'application/json' });
+        const ossRes = await imageToOss(file, 'drafts');
+        let node_num = 0;
+        if (workflowJsonData.data.nodes && workflowJsonData.data.nodes.length) {
+          node_num = workflowJsonData.data.nodes.length;
+        }
+        const hashObj = await calculateHash(new File([JSON.stringify(workflowJsonData.data)], 'workflow.json', { type: 'application/json' }));
+        const checksum = hashObj.sha256sum
+        
+        await clientFetch(`/x/v1/comfy/draft/${workflowId}/save`, {
+          method: 'PUT',
+          body: {
+            // id: workflowId,
+            content_key: ossRes.ossTokenFile.object_key,
+            node_num,
+            checksum
+          }
+        })
+      } else {
+        const resDraft = await clientFetch('/x/v1/comfy/draft', {
+          method: 'POST',
+          body: {
+            "name": res.data.name,
+            "create_mode": "TASK_OUTPUT",
+            "comfy_task_output_id": ouput_id
+          }
+        });
+        // router.push(`/comfy-ui?id=${resDraft.data.id}&load=local`);
+        window.open(`/comfy-ui?id=${resDraft.data.id}&load=local`, '_blank');
+      }
+    } catch (error) {
+      console.error('makeCopyImage 执行失败:', error);
+    } finally {
+      // 关闭loading
+      setLoading(false);
+      handleClose();
     }
   };
 
@@ -168,6 +276,16 @@ export default function ImageViewer({
         {/* 为屏幕阅读器添加标题，但视觉上隐藏 */}
         <DialogTitle className="sr-only">图片查看器</DialogTitle>
         
+        {/* Loading 遮罩层 */}
+        {loading && (
+          <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50">
+            <div className="flex flex-col items-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
+              <p className="text-white mt-4">处理中...</p>
+            </div>
+          </div>
+        )}
+        
         <div className="relative w-[95vw] h-[95vh] flex items-center justify-center">
           {/* 图片 */}
           <div className="relative max-w-full max-h-[90vh] overflow-hidden">
@@ -209,13 +327,23 @@ export default function ImageViewer({
           
           {/* 图片控制按钮 */}
           <div className="absolute bottom-4 right-4 flex space-x-2">
+            <VTooltip content="再次生成">
+              <Button 
+                className='bg-purple-700/90 hover:bg-purple-500/80' 
+                variant={'secondary'} 
+                onClick={makeCopyImage}
+                disabled={loading}
+              >
+                <NextImage src={makeIcon} alt='download' className='w-4 h-4' />
+              </Button>
+            </VTooltip>
             <VTooltip content="下载">
               <Button className='bg-purple-700/90 hover:bg-purple-500/80' variant={'secondary'} onClick={downloadImage}>
                 <ArrowDownToLine className="h-5 w-5" />
               </Button>
             </VTooltip>
             <VTooltip content="删除">
-              <Button className='bg-purple-700/90 hover:bg-purple-500/80' variant={'secondary'} onClick={deleteImage}>
+              <Button className='bg-red-600 hover:bg-red-600/80' variant={'secondary'} onClick={deleteImage}>
                 <Trash2 className="h-5 w-5" />
               </Button>
             </VTooltip>
