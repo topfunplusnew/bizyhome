@@ -68,11 +68,16 @@ export default function WorkbenchPage() {
     const lastRequestTimeRef = useRef<number>(0);
     const lastRequestParamsRef = useRef<string>('');
 
+    const [showInner, setShowInner] = useState(false);
+
     // 组件挂载和卸载处理
     useEffect(() => {
         isComponentMounted.current = true;
         document.documentElement.style.overflow = 'hidden';
         
+        setTimeout(() => {
+            setShowInner(true);
+        }, 1000);
         return () => {
             isComponentMounted.current = false;
             document.documentElement.style.overflowY = 'auto';
@@ -485,90 +490,94 @@ export default function WorkbenchPage() {
                             </div>
                         )}
                         
-                        {workflows.map((workflow) => (
-                            <div key={workflow.id} onClick={() => toComfyUI(workflow)} className="h-28 cursor-pointer bg-[#1E293B]/50 rounded-lg p-4 border border-slate-600 hover:bg-[#1E293B]/0 transition-all">
-                                {
-                                    workflow.isEditing ? (
-                                        <Input 
-                                            ref={workflow.inputRef}
-                                            onClick={e => e.stopPropagation()} 
-                                            className="flex-1 h-8 mr-8" type="text" 
-                                            value={workflow.name} 
-                                            onBlur={(e) => renameWorkflow(workflow.id, e.target.value)}
-                                            onKeyDown={(e) => {
-                                                if (e.key === 'Enter') {
-                                                    renameWorkflow(workflow.id, workflow.name);
-                                                }
-                                            }}
-                                            onChange={(e) => setWorkflows(
-                                                workflows.map(
-                                                    w => w.id === workflow.id 
-                                                    ? 
-                                                    { ...w, name: e.target.value } 
-                                                    : 
-                                                    w
-                                                )
-                                            )} />
-                                    ) : (
-                                        <h3 className="h-8 text-lg font-semibold truncate max-w-[95%]">{workflow.name}</h3>
-                                    )
-                                }
-                                
-                                <div className="flex justify-between items-center mt-3 gap-2">
-                                    <p className="text-sm text-gray-400 flex items-center flex-1 overflow-hidden">
-                                        <Clock3 className="w-4 h-4 mr-2" />
-                                        <span className="whitespace-nowrap text-ellipsis overflow-hidden flex-1">更新时间: {workflow.updated_at}</span>
-                                    </p>
-                                    <div className="flex items-center w-32 gap-1">
+                        {
+                            showInner && (<>
+                                {workflows.map((workflow) => (
+                                    <div key={workflow.id} onClick={() => toComfyUI(workflow)} className="h-28 cursor-pointer bg-[#1E293B]/50 rounded-lg p-4 border border-slate-600 hover:bg-[#1E293B]/0 transition-all">
                                         {
-                                            !workflow.isEditing ? (
-                                                <VTooltip content="重命名">
-                                                    <Button onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        setIsEditing(workflow.id, true);
-                                                    }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
-                                                        <Image src={editTwotone} alt="重命名" width={16} height={16} />
-                                                    </Button>
-                                                </VTooltip>
+                                            workflow.isEditing ? (
+                                                <Input 
+                                                    ref={workflow.inputRef}
+                                                    onClick={e => e.stopPropagation()} 
+                                                    className="flex-1 h-8 mr-8" type="text" 
+                                                    value={workflow.name} 
+                                                    onBlur={(e) => renameWorkflow(workflow.id, e.target.value)}
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === 'Enter') {
+                                                            renameWorkflow(workflow.id, workflow.name);
+                                                        }
+                                                    }}
+                                                    onChange={(e) => setWorkflows(
+                                                        workflows.map(
+                                                            w => w.id === workflow.id 
+                                                            ? 
+                                                            { ...w, name: e.target.value } 
+                                                            : 
+                                                            w
+                                                        )
+                                                    )} />
                                             ) : (
-                                                <VTooltip content="保存">
-                                                    <Button onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        renameWorkflow(workflow.id, workflow.name);
-                                                    }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
-                                                        <Image src={tdesignEnter} alt="保存" width={16} height={16} />
-                                                    </Button>
-                                                </VTooltip>
+                                                <h3 className="h-8 text-lg font-semibold truncate max-w-[95%]">{workflow.name}</h3>
                                             )
                                         }
-                                        <VTooltip content="复制">
-                                            <Button onClick={(e) => {
-                                                e.stopPropagation();
-                                                copyWorkflow(workflow.id)
-                                            }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
-                                                <Image src={copyIcon} alt="复制" width={16} height={16} />
-                                            </Button>
-                                        </VTooltip>
-                                        <VTooltip content="下载">
-                                            <Button onClick={(e) => {
-                                                e.stopPropagation();
-                                                downloadWorkflow(workflow)
-                                            }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
-                                                <Image src={downloadIcon} alt="下载" width={16} height={16} />
-                                            </Button>
-                                        </VTooltip>
-                                        <VTooltip content="删除">
-                                            <Button onClick={(e) => {
-                                                e.stopPropagation();
-                                                deleteWorkflow(workflow.id)
-                                            }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
-                                                <Image src={deleteIcon} alt="删除" width={16} height={16} />
-                                            </Button>
-                                        </VTooltip>
+                                        
+                                        <div className="flex justify-between items-center mt-3 gap-2">
+                                            <p className="text-sm text-gray-400 flex items-center flex-1 overflow-hidden">
+                                                <Clock3 className="w-4 h-4 mr-2" />
+                                                <span className="whitespace-nowrap text-ellipsis overflow-hidden flex-1">更新时间: {workflow.updated_at}</span>
+                                            </p>
+                                            <div className="flex items-center w-32 gap-1">
+                                                {
+                                                    !workflow.isEditing ? (
+                                                        <VTooltip content="重命名">
+                                                            <Button onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setIsEditing(workflow.id, true);
+                                                            }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
+                                                                <Image src={editTwotone} alt="重命名" width={16} height={16} />
+                                                            </Button>
+                                                        </VTooltip>
+                                                    ) : (
+                                                        <VTooltip content="保存">
+                                                            <Button onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                renameWorkflow(workflow.id, workflow.name);
+                                                            }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
+                                                                <Image src={tdesignEnter} alt="保存" width={16} height={16} />
+                                                            </Button>
+                                                        </VTooltip>
+                                                    )
+                                                }
+                                                <VTooltip content="复制">
+                                                    <Button onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        copyWorkflow(workflow.id)
+                                                    }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
+                                                        <Image src={copyIcon} alt="复制" width={16} height={16} />
+                                                    </Button>
+                                                </VTooltip>
+                                                <VTooltip content="下载">
+                                                    <Button onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        downloadWorkflow(workflow)
+                                                    }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
+                                                        <Image src={downloadIcon} alt="下载" width={16} height={16} />
+                                                    </Button>
+                                                </VTooltip>
+                                                <VTooltip content="删除">
+                                                    <Button onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        deleteWorkflow(workflow.id)
+                                                    }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
+                                                        <Image src={deleteIcon} alt="删除" width={16} height={16} />
+                                                    </Button>
+                                                </VTooltip>
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
-                            </div>
-                        ))}
+                                ))}
+                            </>)
+                        }
                         
                         {/* 加载状态提示 */}
                         {pageLoading && (
