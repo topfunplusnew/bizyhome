@@ -59,7 +59,8 @@ export default function OAuthCallbackPage() {
             const keepLoginDays = Cookies.get('keep_login') ? 30 : 1;
             Cookies.set('auth_token', authToken as string, {
                 expires: keepLoginDays,
-                Secure: false
+                Secure: false,
+                domain: '.bizyair.cn'
             })
             // 跳转到登录成功页面
             router.push('/wap/auth/success')
