@@ -29,6 +29,7 @@ import symbolsDelete from '@/assets/images/material-symbols--delete-outline-roun
 import { Button } from '@/components/ui/button';
 import { formatCoinAmount } from '@/lib/utils';
 import { Pencil } from 'lucide-react';
+import Cookies from 'js-cookie';
 // import { useLocalFile } from '@/store/loadingWorkflow';
 
 // 复用的统计项组件
@@ -279,11 +280,12 @@ export default function ModelDetailPage({ params }: PageProps) {
         if (!currentVersion || downloading) return;
         setDownloading(true);
 
-        const sign = currentVersion.sign;
+        // const sign = currentVersion.sign;
         const model_version_id = currentVersion.id;
 
+        window.open(`${process.env.NEXT_PUBLIC_API_URL}/x/v1/resolve/BizyModelVersion/${model_version_id}?token=${Cookies.get('auth_token')}`, '_blank')
         const result = await safeApiCall(
-            () => clientFetch(`/x/v1/files/temp-download/${sign}?version_id=${model_version_id}`, {
+            () => clientFetch(`/x/v1/resolve/BizyModelVersion/${model_version_id}`, {
                 method: 'GET',
             }),
             (error) => {

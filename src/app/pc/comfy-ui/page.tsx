@@ -201,6 +201,7 @@ export default function ComfyUiPage() {
         }
         if (event.data.method === 'toPublish') {
           clientFetch(`/x/v1/comfy/draft/${workflowId}/detail`).then(async res => {
+            console.log(res)
             if (!res.data.run_succeed_at) {
               toast({
                 title: '工作流没有运行过，请先运行工作流。',
@@ -268,7 +269,7 @@ export default function ComfyUiPage() {
     let socket: any;
     clientFetch('/x/v1/user/metadata').then(metadataResponse => {
       const userId = metadataResponse.data.id
-      socket = new WebSocketClient(`/comfy/draft/ws?userId=${userId}&type=ONLINE_COMFYUI&lang=zh`);
+      socket = new WebSocketClient(`/comfy/draft/ws?userId=${userId}&type=ONLINE_COMFYUI&lang=zh&token=${Cookies.get('auth_token')}`);
       socket.onMessage = (message: any) => {
         const data = JSON.parse(message.data);
         if (data.status) {
@@ -280,7 +281,7 @@ export default function ComfyUiPage() {
         if (data.status == "Running") {
           if (data.clientId == sessionStorage.getItem('LCLink')) {
             postMessage('customSocket', {
-              url: data.wsUrl
+              url: `${data.wsUrl}&token=${Cookies.get('auth_token')}`
             })
           }
         }
@@ -386,6 +387,7 @@ export default function ComfyUiPage() {
           loadWorkflow(workflowJsonData.data);
         } else {
           const res = await clientFetch(`/x/v1/comfy/draft/${idParam}/detail`)
+          console.log(res)
           sessionStorage.setItem('workflowHash', res.data.checksum);
           setWorkflowJsonName(res.data.name);
           const workflowJsonData = await clientFetch(`/special/comfy/ossjson?url=${res.data.content_url}`)

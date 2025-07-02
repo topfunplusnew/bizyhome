@@ -87,7 +87,12 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
   
   if (data.code != 20000 && data.code != 200) {
     showErrorToast(data.message || '请求失败，请稍后重试')
-    console.error(url, options, data)
+    // console.error(url, options, data)
+    if (data.code == '30037') {
+      setTimeout(() => {
+        history.go(-1)
+      }, 2500)
+    }
     throw new Error(data.message)
   }
   if (data && data.code == '401') {
