@@ -164,7 +164,13 @@ export default function UserPage() {
 
   // 登出
   const logout = () => {
-    Cookies.remove('auth_token');
+    if (location.host.search('bizyair') != -1) {
+        Cookies.remove('auth_token', {
+            domain: '.bizyair.cn'
+        })
+    } else {
+        Cookies.remove('auth_token');
+    }
     router.push('/');
     toast({
       title: "登出成功",

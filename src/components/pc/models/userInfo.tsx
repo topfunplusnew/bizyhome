@@ -92,7 +92,13 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
     }
   };
   const logout = async () => {
-      Cookies.remove('auth_token');
+    if (location.host.search('bizyair') != -1) {
+        Cookies.remove('auth_token', {
+            domain: '.bizyair.cn'
+        })
+    } else {
+        Cookies.remove('auth_token');
+    }
       setAuthenticated(false);
       toast({
         title: "登出成功",

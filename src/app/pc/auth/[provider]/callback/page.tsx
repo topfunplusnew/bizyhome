@@ -54,10 +54,17 @@ export default function OAuthCallbackPage() {
             }
 
             const authToken = encrypt(secretKey)
-            Cookies.set('auth_token', authToken as string, {
-                expires: 30,
-                // domain: '.bizyair.cn'
-            })
+            if (location.host.search('location.host') != -1) {
+                Cookies.set('auth_token', authToken as string, {
+                    expires: 30,
+                    domain: '.bizyair.cn'
+                })
+            } else {
+                Cookies.set('auth_token', authToken as string, {
+                    expires: 30
+                })
+            }
+            
             router.push('/auth/success')
         }
 

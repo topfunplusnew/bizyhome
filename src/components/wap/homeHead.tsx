@@ -112,7 +112,13 @@ export default function HomeHead() {
                 // clientFetch('/x/v1/user/logout')
                 
                 // 删除客户端cookie
-                Cookies.remove('auth_token');
+                if (location.host.search('bizyair') != -1) {
+                    Cookies.remove('auth_token', {
+                        domain: '.bizyair.cn'
+                    })
+                } else {
+                    Cookies.remove('auth_token');
+                }
                 
                 // 更新状态
                 setIsAuthenticated(false);
