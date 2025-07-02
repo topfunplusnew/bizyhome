@@ -761,7 +761,9 @@ export default function ModelDetailPage({ params }: PageProps) {
                                                             <div className="flex items-center gap-1 flex-1 text-ellipsis overflow-hidden whitespace-nowrap">
                                                                 <span className="text-green-500">已验证</span>
                                                                 <span className="text-gray-500">
-                                                                    {currentVersion?.review_at ? currentVersion.review_at.replace(/-/g, '') : ''}
+                                                                    {currentVersion?.review_at ? (
+                                                                        currentVersion.review_at.replace(/-/g, '/').split(' ')[0]
+                                                                    ) : ''}
                                                                 </span>
                                                             </div>
                                                             :
