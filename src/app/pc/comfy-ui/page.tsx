@@ -237,6 +237,42 @@ export default function ComfyUiPage() {
             }
           })
         }
+        if (event.data.method === 'graphToPrompt') {         
+            const workflow = event.data.result.workflow;
+            if (!workflow) {
+              toast({
+                title: "转换失败",
+                description: "工作流数据无效",
+                className: "bg-red-500/60 text-white border-red-600",
+                duration: 3000
+              });
+              return;
+            }        
+            const json = JSON.stringify(workflow, null, 2);         
+            clientFetch("/special/comfy/node_converter", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Iframe-Src": iframeSrc,
+              },
+              body: json
+            }).then(response => {            
+              if (response && response.data) {
+                toast({
+                  title: "转换成功",
+                  description: "已成功转换为BizyAir节点",
+                  className: "bg-green-500/60 text-white border-green-600",
+                  duration: 3000
+                });            
+                postMessage('loadGraphData', { 
+                  json: response.data,
+                  clear: true,
+                  center: false,
+                  workflow_name: "convert_test"
+                });
+              } 
+            });
+        }
       }
     };
 
@@ -312,6 +348,10 @@ export default function ComfyUiPage() {
     }, 2000)
     runWorkflow()
     // postMessage('customSocket', {url: 'ws://47.116.194.87:8188/ws?clientId=18cc096d4d214a5d9812d357d59d0bf7'})
+  }
+
+  const convertToBizyAir = async () => {
+      postMessage('graphToPrompt', {});
   }
 
   const handleSetWorkflowName = async (value: string) => {
@@ -481,6 +521,13 @@ export default function ComfyUiPage() {
           <VTooltip content='社区'>
             <Button className='rounded-full h-8 bg-slate-950 hover:bg-slate-800' onClick={() => clickCommunity()}>
               <Image src={communityIcon} alt='user' className='w-3.5 h-3.5 cursor-pointer' />
+            </Button>
+          </VTooltip>
+          <VTooltip content='转换为BizyAir节点'>
+            <Button className='rounded-full h-8 bg-slate-950 hover:bg-slate-800' onClick={() => convertToBizyAir()}>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="14" viewBox="0 0 24 24" className=' cursor-pointer'>
+                <path fill="none" stroke="#FFF" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 12h10m0 0l-3-3m3 3l-3 3m3-14h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/>
+              </svg>
             </Button>
           </VTooltip>
           <VTooltip content='BizyBot'>
