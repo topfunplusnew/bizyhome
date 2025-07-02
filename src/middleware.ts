@@ -75,6 +75,17 @@ export async function middleware(request: NextRequest) {
       if (authorization) {
         try {
           const decryptedToken = decrypt(authorization.replace('Bearer ', ''));
+          if (!isInWhiteList(pathname)) {
+            if (decryptedToken instanceof Error) {
+              return new NextResponse(
+                JSON.stringify({ 
+                  error: 'UNAUTHORIZED', 
+                  code: '401',
+                  message: '无效token' 
+                })
+              );
+            }
+          }
           headers['authorization'] = `Bearer ${decryptedToken as string}`;
           
           // 生产测试环境标记
@@ -84,19 +95,7 @@ export async function middleware(request: NextRequest) {
         } catch (error) {
           console.error('Token decryption failed:', error);
           // 如果解密失败且不在白名单中，返回 401
-          if (!isInWhiteList(pathname)) {
-            return new NextResponse(
-              JSON.stringify({ 
-                error: 'UNAUTHORIZED', 
-                code: '401',
-                message: '无效token' 
-              }), 
-              { 
-                status: 401,
-                headers: { 'content-type': 'application/json' }
-              }
-            );
-          }
+          
         }
       } else {
         // 没有 token，检查是否在白名单中

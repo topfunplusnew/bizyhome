@@ -68,11 +68,11 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
       setDataLoaded(true);
     } catch (error) {
       console.error('获取用户数据失败:', error);
-      toast({
-        title: "获取用户数据失败",
-        variant: "destructive",
-        duration: 3000,
-      });
+      // toast({
+      //   title: "获取用户数据失败",
+      //   variant: "destructive",
+      //   duration: 3000,
+      // });
       setAuthenticated(false);
     }
   };

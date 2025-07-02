@@ -285,48 +285,48 @@ export default function ModelDetailPage({ params }: PageProps) {
         console.log(`${process.env.NEXT_PUBLIC_API_URL}/x/v1/resolve/BizyModelVersion/${model_version_id}?token=${Cookies.get('auth_token')}`)
         window.open(`${process.env.NEXT_PUBLIC_API_URL}/x/v1/resolve/BizyModelVersion/${model_version_id}?token=${Cookies.get('auth_token')}`, '_blank')
 
-        const result = await safeApiCall(
-            () => clientFetch(`/x/v1/resolve/BizyModelVersion/${model_version_id}`, {
-                method: 'GET',
-            }),
-            (error) => {
-                console.error('下载失败:', error);
-                showErrorToast("获取下载链接失败，请稍后重试");
-                setDownloading(false);
-            }
-        );
-
-        if (result?.data?.url) {
-            console.log('result.data.url', result.data.url)
-            const downloadUrl = result.data.url.replace('http://bizyair-prod.oss-cn-shanghai.aliyuncs.com', 'https://storage.bizyair.cn');
-            window.open(downloadUrl, '_blank');
-            setDownloading(false);
-            // await fetch(downloadUrl)
-            //     .then((response: any) => {
-            //         if (!response.ok) {
-            //             throw new Error('下载失败');
-            //         }
-            //         return response.blob();
-            //     })
-            //     .then(blob => {
-            //         const url = window.URL.createObjectURL(blob);
-            //         const link = document.createElement('a');
-            //         link.href = url;
-            //         link.download = currentVersion?.file_name || 'download';
-            //         document.body.appendChild(link);
-            //         link.click();
-            //         window.URL.revokeObjectURL(url);
-            //         document.body.removeChild(link);
-            //         setDownloading(false);
-            //     })
-            //     .catch(error => {
-            //         console.error('下载失败:', error);
-            //         showErrorToast("下载失败，请稍后重试");
-            //         setDownloading(false);
-            //     });
-        } else {
-            setDownloading(false);
-        }
+        // const result = await safeApiCall(
+        //     () => clientFetch(`/x/v1/resolve/BizyModelVersion/${model_version_id}`, {
+        //         method: 'GET',
+        //     }),
+        //     (error) => {
+        //         console.error('下载失败:', error);
+        //         showErrorToast("获取下载链接失败，请稍后重试");
+        //         setDownloading(false);
+        //     }
+        // );
+        setDownloading(false);
+        // if (result?.data?.url) {
+        //     console.log('result.data.url', result.data.url)
+        //     const downloadUrl = result.data.url.replace('http://bizyair-prod.oss-cn-shanghai.aliyuncs.com', 'https://storage.bizyair.cn');
+        //     window.open(downloadUrl, '_blank');
+        //     setDownloading(false);
+        //     // await fetch(downloadUrl)
+        //     //     .then((response: any) => {
+        //     //         if (!response.ok) {
+        //     //             throw new Error('下载失败');
+        //     //         }
+        //     //         return response.blob();
+        //     //     })
+        //     //     .then(blob => {
+        //     //         const url = window.URL.createObjectURL(blob);
+        //     //         const link = document.createElement('a');
+        //     //         link.href = url;
+        //     //         link.download = currentVersion?.file_name || 'download';
+        //     //         document.body.appendChild(link);
+        //     //         link.click();
+        //     //         window.URL.revokeObjectURL(url);
+        //     //         document.body.removeChild(link);
+        //     //         setDownloading(false);
+        //     //     })
+        //     //     .catch(error => {
+        //     //         console.error('下载失败:', error);
+        //     //         showErrorToast("下载失败，请稍后重试");
+        //     //         setDownloading(false);
+        //     //     });
+        // } else {
+        //     setDownloading(false);
+        // }
     };
 
     const handleCopy = (text: string) => {

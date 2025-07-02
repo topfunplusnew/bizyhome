@@ -2,7 +2,8 @@ import Cookies from 'js-cookie';
 import { showErrorToast } from "@/utils/toast"; 
 
 const witeList = [
-  '/user/metadata'
+  '/x/v1/user/metadata',
+  '/y/v1/wallet'
 ]
 // 获取host的函数
 const getHost = () => {
@@ -51,11 +52,12 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
   }
   const toLogin = () => {
     sessionStorage.setItem('previousPage', window.location.href)
+    console.log(url)
     if (witeList.includes(url)) {
       return
     }
     setTimeout(() => {
-      // window.location.href = '/login';
+      window.location.href = '/login';
     }, 100)
   }
   
@@ -85,7 +87,23 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
   }
   
   
+  if (!witeList.includes(url)) {
+    if (data && data.code == '401') {
+      toLogin()
+    }
+    if (data && data.data && data.data.code == '401') {
+      toLogin()
+    }
+    if (data && data.data && data.data.error && data.data.error.code == '401') {
+      toLogin()
+    }
+  }
+  
   if (data.code != 20000 && data.code != 200) {
+    
+    if (data.code == '401' && witeList.includes(url)) {
+      return
+    }
     showErrorToast(data.message || '请求失败，请稍后重试')
     // console.error(url, options, data)
     if (data.code == '30037') {
@@ -94,15 +112,6 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
       }, 2500)
     }
     throw new Error(data.message)
-  }
-  if (data && data.code == '401') {
-    toLogin()
-  }
-  if (data && data.data && data.data.code == '401') {
-    toLogin()
-  }
-  if (data && data.data && data.data.error && data.data.error.code == '401') {
-    toLogin()
   }
   return data;
 }

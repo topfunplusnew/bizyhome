@@ -5,6 +5,10 @@ const data = [
       "value": "Flux.1 D"
   },
   {
+    "label": "Flux.1 Kontext",
+    "value": "Flux.1 Kontext"
+  },
+  {
       "label": "SDXL",
       "value": "SDXL"
   },
