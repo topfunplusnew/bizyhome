@@ -301,13 +301,13 @@ export default function ComfyUiPage() {
       sessionStorage.setItem('LCLink', uuid25());
     // }
     // setIframeSrc(`http://192.168.21.27:8188/?t=${new Date().getTime()}`);
-    setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
+    // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
 
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://127.0.0.1:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
-    // setIframeSrc(`${process.env.NEXT_PUBLIC_COMFY_URL}?t=${new Date().getTime()}`);
+    setIframeSrc(`${process.env.NEXT_PUBLIC_COMFY_URL}?t=${new Date().getTime()}`);
     let socket: any;
     clientFetch('/x/v1/user/metadata').then(metadataResponse => {
       const userId = metadataResponse.data.id
