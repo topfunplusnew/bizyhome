@@ -53,6 +53,7 @@ export default function ComfyUiPage() {
   const [iframeLoadedOver, setIframeLoadedOver] = useState(false);
   const [runBtnClick, setRunBtnClick] = useState(false);
   const { fetchUserMetadata } = useUserStore();
+  const [detail, setDetail] = useState<any>(null);
   
   // 从 taskStore 获取 postMessage 相关方法和工作流名称状态
   const { 
@@ -169,9 +170,11 @@ export default function ComfyUiPage() {
             Object.keys(jsonWorkflow).forEach(key => {
               const node = jsonWorkflow[key];
               if (node.class_type === 'LoadImage') {
-                const matchedFile = res.list.find((file: any) => file.name === node.inputs.image);
-                if (matchedFile) {
-                  node.inputs.image = matchedFile.url;
+                if (res && res.list && res.list.length) {
+                  const matchedFile = res.list.find((file: any) => file.name === node.inputs.image);
+                  if (matchedFile) {
+                    node.inputs.image = matchedFile.url;
+                  }
                 }
               }
             });
@@ -201,6 +204,7 @@ export default function ComfyUiPage() {
         }
         if (event.data.method === 'toPublish') {
           clientFetch(`/x/v1/comfy/draft/${workflowId}/detail`).then(async res => {
+            console.log(res)
             if (!res.data.run_succeed_at) {
               toast({
                 title: '工作流没有运行过，请先运行工作流。',
@@ -290,22 +294,22 @@ export default function ComfyUiPage() {
   }, [iframeReady, iframeLoaded, pendingWorkflow]);
 
   useEffect(() => {
-    if (!sessionStorage.getItem('LCLink')) {
+    // if (!sessionStorage.getItem('LCLink')) {
       sessionStorage.setItem('LCLink', uuid25());
-    }
+    // }
     // setIframeSrc(`http://192.168.21.27:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
 
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://127.0.0.1:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
-    setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
-    // setIframeSrc(`https://comfy.bizyair.cn/?t=${new Date().getTime()}`);
+    // setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
+    setIframeSrc(`${process.env.NEXT_PUBLIC_COMFY_URL}?t=${new Date().getTime()}`);
     let socket: any;
     clientFetch('/x/v1/user/metadata').then(metadataResponse => {
       const userId = metadataResponse.data.id
-      socket = new WebSocketClient(`/comfy/draft/ws?userId=${userId}&type=ONLINE_COMFYUI&lang=zh`);
-      socket.onMessage = (message: any) => {
+      socket = new WebSocketClient(`/comfy/draft/ws?userId=${userId}&type=ONLINE_COMFYUI&lang=zh&token=${Cookies.get('auth_token')}`);
+      socket.onMessage = async (message: any) => {
         const data = JSON.parse(message.data);
         if (data.status) {
           // 当收到消息且有taskId时，更新对应任务
@@ -316,7 +320,7 @@ export default function ComfyUiPage() {
         if (data.status == "Running") {
           if (data.clientId == sessionStorage.getItem('LCLink')) {
             postMessage('customSocket', {
-              url: data.wsUrl
+              url: `${data.wsUrl}&token=${Cookies.get('auth_token')}`
             })
           }
         }
@@ -328,6 +332,11 @@ export default function ComfyUiPage() {
           //     duration: 3000
           //   })
           // }
+        }
+        if (data.status == "Success") {
+
+          const res = await clientFetch(`/x/v1/comfy/draft/${workflowId}/detail`)
+          setDetail(res.data);
         }
       }
     });
@@ -368,7 +377,11 @@ export default function ComfyUiPage() {
     });
   }
 
-  const uploadWorkflow = () => {
+  const uploadWorkflow = async () => {
+    const res = await vConfirm('该操作会清空现在的画布，确定上传吗？', {
+      cancelText: '再想想'
+    })
+    if (!res) return
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = '.json';
@@ -422,6 +435,7 @@ export default function ComfyUiPage() {
           const res = await clientFetch(`/x/v1/comfy/draft/${idParam}/detail`)
           sessionStorage.setItem('workflowHash', res.data.checksum);
           setWorkflowJsonName(res.data.name);
+          setDetail(res.data);
           const workflowJsonData = await clientFetch(`/special/comfy/ossjson?url=${res.data.content_url}`)
           loadWorkflow(workflowJsonData.data);
         } else {
@@ -429,6 +443,7 @@ export default function ComfyUiPage() {
           sessionStorage.setItem('workflowHash', res.data.checksum);
           setWorkflowJsonName(res.data.name);
           const workflowJsonData = await clientFetch(`/special/comfy/ossjson?url=${res.data.content_url}`)
+          setDetail(res.data);
           setPendingWorkflow(workflowJsonData.data);
         }
         return;
@@ -453,12 +468,12 @@ export default function ComfyUiPage() {
           <div className='w-56'>
             {
               isEditName ? (
-                <span className='relative w-full h-6 block'>
+                <span className='relative w-full h-6 flex items-center gap-1'>
                   <Input
                     value={workflowJsonName || ''}
                     onChange={(e) => setWorkflowJsonName(e.target.value)}
                     type='text'
-                    className='w-full h-6 pr-6'
+                    className='h-6 '
                     placeholder='请输入工作流名称'
                   />
                   <Image
@@ -473,7 +488,7 @@ export default function ComfyUiPage() {
                       setIsEditName(false);
                     }}
                     alt='save'
-                    className='w-4 h-4 cursor-pointer absolute right-2 top-1/2 -translate-y-1/2'
+                    className='w-4 h-4 cursor-pointer'
                   />
                 </span>
               ) : (
@@ -549,10 +564,21 @@ export default function ComfyUiPage() {
             }
             运行
           </Button>
-          <Button onClick={() => toPublish()} disabled={runBtnClick} className='rounded-full h-8 bg-purple-700/30 hover:bg-purple-600/60 text-white flex gap-2 items-center border border-purple-700'>
-            <Plus className='w-3 h-3' />
-            发布
-          </Button>
+          {
+            !detail?.run_succeed_at ? (
+              <VTooltip content='您需要先运行工作流才可以使用该功能'>
+                <Button className='rounded-full h-8 bg-purple-700/20 hover:bg-purple-700/20 text-white/50 flex gap-2 items-center border border-purple-700/60'>
+                  <Plus className='w-3 h-3' />
+                  发布
+                </Button>
+              </VTooltip>
+            ) : (
+              <Button onClick={() => toPublish()} className='rounded-full h-8 bg-purple-700/30 hover:bg-purple-600/60 text-white flex gap-2 items-center border border-purple-700'>
+                <Plus className='w-3 h-3' />
+                发布
+              </Button>
+            )
+          }
 
           <HomeHead isMini={true} />
         </div>

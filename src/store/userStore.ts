@@ -83,9 +83,9 @@ export const useUserStore = create<UserState>((set, get) => ({
     set({ isLoading: true, isError: false, errorMessage: '' });
     
       const metadataResponse = await clientFetch('/x/v1/user/metadata');
-      console.log(metadataResponse.data,'metadataResponse.data-----------');
+      // console.log(metadataResponse.data,'metadataResponse.data-----------');
       
-      if (metadataResponse.data) {
+      if (metadataResponse && metadataResponse.data) {
         
         const userData = metadataResponse.data;
         
@@ -101,7 +101,7 @@ export const useUserStore = create<UserState>((set, get) => ({
         set({ 
           isLoading: false, 
           isError: true, 
-          errorMessage: metadataResponse.error || '获取用户信息失败'
+          errorMessage: metadataResponse && metadataResponse.error || '获取用户信息失败'
         });
         return null;
       }

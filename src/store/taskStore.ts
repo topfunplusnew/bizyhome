@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { clientFetch } from '@/utils/clientFetch';
 import React from 'react';
+import { vConfirm } from '@/components/vConfirm';
 
 interface TaskState {
   tasksList: any[];
@@ -230,9 +231,14 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     postMessage('saveWorkflow', {});
   },
   
-  clearCanvas: () => {
+  clearCanvas: async () => {
     const { postMessage } = get();
-    postMessage('clearCanvas', {});
+    const res = await vConfirm('确定清空画布吗？', {
+      cancelText: '再想想'
+    })
+    if (res) {
+      postMessage('clearCanvas', {});
+    }
   },
   
   runWorkflow: () => {

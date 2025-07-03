@@ -70,11 +70,11 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
       setDataLoaded(true);
     } catch (error) {
       console.error('获取用户数据失败:', error);
-      toast({
-        title: "获取用户数据失败",
-        variant: "destructive",
-        duration: 3000,
-      });
+      // toast({
+      //   title: "获取用户数据失败",
+      //   variant: "destructive",
+      //   duration: 3000,
+      // });
       setAuthenticated(false);
     }
   };
@@ -94,7 +94,14 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
     }
   };
   const logout = async () => {
-      Cookies.remove('auth_token');
+    if (location.host.search('bizyair') != -1) {
+        Cookies.remove('auth_token', {
+            domain: '.bizyair.cn'
+        })
+        Cookies.remove('auth_token');
+    } else {
+        Cookies.remove('auth_token');
+    }
       setAuthenticated(false);
       toast({
         title: "登出成功",

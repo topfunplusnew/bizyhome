@@ -88,17 +88,18 @@ export default function OAuthCallbackPage() {
             }
 
             const authToken = encrypt(secretKey)
-            Cookies.set('auth_token', authToken as string, {
-                expires: 30,
-                // domain: '.bizyair.cn'
-            })
-            const preAuthUrl = localStorage.getItem('pre_auth_url')
-            if (preAuthUrl) {
-                localStorage.removeItem('pre_auth_url')
-                window.location.href = preAuthUrl
+            if (location.host.search('location.host') != -1) {
+                Cookies.set('auth_token', authToken as string, {
+                    expires: 30,
+                    domain: '.bizyair.cn'
+                })
             } else {
-                router.push('/auth/success')
+                Cookies.set('auth_token', authToken as string, {
+                    expires: 30
+                })
             }
+            
+            router.push('/auth/success')
         }
 
         const showErrorAndRedirect = (message: string) => {

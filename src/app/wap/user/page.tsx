@@ -156,13 +156,22 @@ export default function UserPage() {
         toast({
           title: "复制成功",
           description: "用户ID已复制到剪贴板",
+          duration: 1000,
+          className: "bg-green-500/60 text-white border-green-600",
         });
     }
   };
 
   // 登出
   const logout = () => {
-    Cookies.remove('auth_token');
+    if (location.host.search('bizyair') != -1) {
+        Cookies.remove('auth_token', {
+            domain: '.bizyair.cn'
+        })
+        Cookies.remove('auth_token');
+    } else {
+        Cookies.remove('auth_token');
+    }
     router.push('/');
     toast({
       title: "登出成功",

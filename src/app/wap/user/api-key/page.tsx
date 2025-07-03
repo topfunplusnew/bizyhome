@@ -156,6 +156,8 @@ export default function ApiKeyPage() {
       toast({
         title: "复制成功",
         description: 'API密钥已复制到剪贴板',
+        duration: 1000,
+        className: "bg-green-500/60 text-white border-green-600",
       });
     }).catch(() => {
       toast({

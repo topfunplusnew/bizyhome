@@ -415,7 +415,7 @@ export default function PublishPage() {
 
                                                         {/* 封面图片 */}
                                                         <div>
-                                                            <Label>封面图片 <span className="text-red-500">*</span></Label>
+                                                            <Label>封面图片</Label>
                                                             <VUploadImage
                                                                 modelValue={version.cover_urls[0]}
                                                                 onChange={(value) => {

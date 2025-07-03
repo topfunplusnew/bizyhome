@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Sidebar from "@/components/pc/models/Sidebar";
 import HomeHeader from "@/components/pc/models/homeHead";
@@ -8,13 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Plus, Clock3, Sparkles, FolderUp } from "lucide-react";
 import { clientFetch } from "@/utils/clientFetch";
-// import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { imageToOss } from '@/components/common/upload/imageToOss';
 import { debounce } from '@/utils/utils';
 import VTooltip from '@/components/pc/models/vTooltip';
 
 // 假设这些是工作流卡片上的图标
-// import addIcon from "@/assets/images/add.svg";
 import downloadIcon from "@/assets/images/icon-model-download.svg";
 import copyIcon from "@/assets/images/icon-model-copy.svg";
 import deleteIcon from "@/assets/images/material-symbols--delete-outline-rounded.svg";
@@ -23,7 +21,8 @@ import tdesignEnter from '@/assets/images/tdesign--enter.svg'
 import { useRouter } from "next/navigation";
 import { useLocalFile } from "@/store/loadingWorkflow";
 import { vConfirm } from "@/components/vConfirm";
-import { useWorkflowState } from "@/store/workflowStore";
+
+// 移除全局标志，使用组件级别的防重复机制
 
 // 定义安全异步函数，用于处理请求错误
 const safeAwait = async <T,>(promise: Promise<T>): Promise<[Error | null, T | null]> => {
@@ -47,21 +46,16 @@ interface Workflow {
 export default function WorkbenchPage() {
     const router = useRouter();
     const { setWorkflowJson, setWorkflowJsonName } = useLocalFile();
-    const { pageStates, updatePageState, getCachedData, updatePageCache } = useWorkflowState();
-    // 从缓存恢复状态
-    const pageName = "workbench";
-    const cachedData = getCachedData(pageName);
-    const initialPage = cachedData?.currentPage || 1;
     
     // 工作流数据
-    const [workflows, setWorkflows] = useState<Workflow[]>(cachedData?.workflows || []);
-    const [currentPage, setCurrentPage] = useState(initialPage);
-    const [hasMore, setHasMore] = useState(cachedData?.hasMore !== undefined ? cachedData.hasMore : true);
-    const [loading, setLoading] = useState(!cachedData);
+    const [workflows, setWorkflows] = useState<Workflow[]>([]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [hasMore, setHasMore] = useState(true);
+    const [loading, setLoading] = useState(true);
     const [pageLoading, setPageLoading] = useState(false);
 
     // 搜索关键词
-    const [searchKeyword, setSearchKeyword] = useState(cachedData?.keyword || '');
+    const [searchKeyword, setSearchKeyword] = useState('');
     const [showCreateWorkflowDialog, setShowCreateWorkflowDialog] = useState(false);
     
     // 引用和状态跟踪
@@ -69,99 +63,26 @@ export default function WorkbenchPage() {
     const initialLoadRef = useRef(false);
     const isComponentMounted = useRef(true);
     const loadingRef = useRef(false);
-    const prevScrollPositionRef = useRef<number>(cachedData?.scrollPosition || 0);
-    const lastSaveTimeRef = useRef<number>(Date.now());
-    const lastLoadedPageRef = useRef<number>(initialPage);
+    const lastLoadedPageRef = useRef<number>(0);
+    const isInitialLoadingRef = useRef(false);
+    const lastRequestTimeRef = useRef<number>(0);
+    const lastRequestParamsRef = useRef<string>('');
 
-    // 防抖处理的保存状态函数
-    const debouncedSaveStateToCache = useCallback(debounce(() => {
-        if (containerRef.current) {
-            const scrollPos = containerRef.current.scrollTop;
-            
-            // 更新状态
-            updatePageState(pageName, {
-                currentPage,
-                scrollPosition: scrollPos,
-                keyword: searchKeyword,
-            });
-            
-            // 同时更新完整缓存数据，确保滚动位置在两个地方都保存
-            if (workflows.length > 0) {
-                updatePageCache(pageName, {
-                    workflows,
-                    hasMore,
-                    currentPage,
-                    scrollPosition: scrollPos,
-                    keyword: searchKeyword,
-                });
-            }
-
-            lastSaveTimeRef.current = Date.now();
-        }
-    }, 200), [pageName, currentPage, searchKeyword, updatePageState, workflows, hasMore, updatePageCache]);
+    const [showInner, setShowInner] = useState(false);
 
     // 组件挂载和卸载处理
     useEffect(() => {
         isComponentMounted.current = true;
-        
-        // 添加beforeunload事件，确保页面刷新或关闭前保存状态
-        const handleBeforeUnload = () => {
-            if (containerRef.current) {
-                const currentScrollPosition = containerRef.current.scrollTop;
-                console.log('页面刷新/关闭前保存滚动位置:', pageName, currentScrollPosition);
-
-                // 同步更新状态信息
-                updatePageState(pageName, {
-                    currentPage,
-                    scrollPosition: currentScrollPosition,
-                    keyword: searchKeyword
-                });
-
-                // 同步更新完整缓存
-                if (workflows.length > 0) {
-                    updatePageCache(pageName, {
-                        workflows,
-                        hasMore,
-                        currentPage,
-                        scrollPosition: currentScrollPosition,
-                        keyword: searchKeyword
-                    });
-                }
-            }
-        };
-
-        window.addEventListener('beforeunload', handleBeforeUnload);
         document.documentElement.style.overflow = 'hidden';
         
+        setTimeout(() => {
+            setShowInner(true);
+        }, 1000);
         return () => {
             isComponentMounted.current = false;
             document.documentElement.style.overflowY = 'auto';
-            window.removeEventListener('beforeunload', handleBeforeUnload);
-
-            if (containerRef.current) {
-                const currentScrollPosition = containerRef.current.scrollTop;
-                console.log('组件卸载时保存滚动位置:', pageName, currentScrollPosition);
-
-                // 同步更新状态信息
-                updatePageState(pageName, {
-                    currentPage,
-                    scrollPosition: currentScrollPosition,
-                    keyword: searchKeyword
-                });
-
-                // 同步更新完整缓存
-                if (workflows.length > 0) {
-                    updatePageCache(pageName, {
-                        workflows,
-                        hasMore,
-                        currentPage,
-                        scrollPosition: currentScrollPosition,
-                        keyword: searchKeyword
-                    });
-                }
-            }
         };
-    }, [currentPage, hasMore, pageName, searchKeyword, updatePageCache, updatePageState, workflows]);
+    }, []);
 
     // 监听滚动事件，实现无限滚动加载
     useEffect(() => {
@@ -182,13 +103,6 @@ export default function WorkbenchPage() {
                     
                     // 更新状态并加载下一页
                     setCurrentPage(nextPage);
-                    updatePageState(pageName, {
-                        currentPage: nextPage,
-                        scrollPosition: scrollTop // 同时更新滚动位置
-                    });
-                    
-                    // 保存当前滚动位置
-                    debouncedSaveStateToCache();
                 }
             }
         };
@@ -203,125 +117,114 @@ export default function WorkbenchPage() {
                 currentContainer.removeEventListener('scroll', handleScroll);
             }
         };
-    }, [debouncedSaveStateToCache, hasMore, currentPage, pageName, updatePageState]);
+    }, [hasMore, currentPage]);
 
-    // 监听页码变化，加载对应页数据，避免发送重复请求
+    // 监听页码变化，加载对应页数据
     useEffect(() => {
-        // 只有当页码大于最后加载的页码时才发送请求
-        if (currentPage > lastLoadedPageRef.current && hasMore) {
+        // 只有在初始化完成后且不在初始加载期间且页码大于已加载页码时才请求
+        if (initialLoadRef.current && !isInitialLoadingRef.current && currentPage > lastLoadedPageRef.current && hasMore) {
             fetchWorkflows(currentPage);
         }
     }, [currentPage, hasMore]);
 
-    // 初始加载数据
+    // 初始加载数据 - 使用更严格的控制
     useEffect(() => {
-        // 先标记初始加载已执行，防止后续多次触发
-        if (initialLoadRef.current) return;
-        initialLoadRef.current = true;
-
-        // 处理初始加载
-        const initializeWorkflowList = async () => {
-            // 检查是否有缓存数据
-            if (cachedData && cachedData.workflows && cachedData.workflows.length > 0) {
-                // 恢复hasMore状态
-                if (cachedData.hasMore !== undefined) {
-                    setHasMore(cachedData.hasMore);
-                }
-
-                // 确保lastLoadedPageRef与缓存页码同步
-                lastLoadedPageRef.current = cachedData.currentPage || 1;
-
-                // 异步恢复滚动位置
-                if (cachedData.scrollPosition && containerRef.current) {
-                    const scrollPosition = cachedData.scrollPosition;
-                    console.log('尝试恢复缓存的滚动位置:', pageName, scrollPosition);
-
-                    const restoreScroll = () => {
-                        if (containerRef.current && isComponentMounted.current) {
-                            containerRef.current.scrollTop = scrollPosition;
-                            prevScrollPositionRef.current = scrollPosition;
-                            console.log('滚动位置已设置为:', containerRef.current.scrollTop);
-                        }
-                    };
-
-                    // 多次尝试设置滚动位置以确保成功
-                    restoreScroll(); // 立即尝试
-                    setTimeout(restoreScroll, 50);
-                    setTimeout(restoreScroll, 150);
-                    setTimeout(restoreScroll, 300);
-                    setTimeout(restoreScroll, 500);
-                }
-                return; // 有缓存不重新加载
+        // 防止严格模式下的重复执行
+        let isCancelled = false;
+        
+        const initLoad = async () => {
+            if (initialLoadRef.current || isInitialLoadingRef.current) return;
+            
+            initialLoadRef.current = true;
+            isInitialLoadingRef.current = true;
+            
+            // 延迟一点确保状态稳定
+            await new Promise(resolve => setTimeout(resolve, 10));
+            
+            if (!isCancelled && isComponentMounted.current) {
+                fetchWorkflows(1);
             }
-
-            // 无缓存，恢复保存的页码和滚动位置
-            const savedState = pageStates[pageName];
-            if (savedState) {
-                // 使用函数式更新，确保获取最新状态
-                const newPage = savedState.currentPage || 1;
-                setCurrentPage(newPage);
-                lastLoadedPageRef.current = newPage;
-
-                // 异步恢复滚动位置
-                if (savedState.scrollPosition && containerRef.current) {
-                    const scrollPosition = savedState.scrollPosition;
-                    console.log('尝试恢复状态中的滚动位置:', pageName, scrollPosition);
-
-                    const restoreScroll = () => {
-                        if (containerRef.current && isComponentMounted.current) {
-                            containerRef.current.scrollTop = scrollPosition;
-                            prevScrollPositionRef.current = scrollPosition;
-                            console.log('滚动位置已设置为:', containerRef.current.scrollTop);
-                        }
-                    };
-
-                    // 多次尝试设置滚动位置以确保成功
-                    restoreScroll(); // 立即尝试
-                    setTimeout(restoreScroll, 50);
-                    setTimeout(restoreScroll, 150);
-                    setTimeout(restoreScroll, 300);
-                    setTimeout(restoreScroll, 500);
-                }
-            }
-
-            // if (isComponentMounted.current && lastLoadedPageRef.current === initialPage) {
-            //     fetchWorkflows(1);
-            // }
         };
-
-        initializeWorkflowList();
-    }, [cachedData, pageStates, pageName, initialPage]);
+        
+        initLoad();
+        
+        return () => {
+            isCancelled = true;
+        };
+    }, []);
+    
+    // 搜索关键词变化的标志
+    const [searchInitialized, setSearchInitialized] = useState(false);
     
     // 处理搜索关键词变化
     useEffect(() => {
+        // 跳过初始化时的搜索，避免重复请求
+        if (!initialLoadRef.current || !searchInitialized) {
+            if (initialLoadRef.current && !searchInitialized) {
+                setSearchInitialized(true);
+            }
+            return;
+        }
+        
         // 使用防抖，避免频繁搜索
         const handler = setTimeout(() => {
             // 重置分页并刷新数据
             setCurrentPage(1);
-            lastLoadedPageRef.current = 0; // 重置为0，确保会触发数据加载
+            lastLoadedPageRef.current = 0;
             setWorkflows([]);
             setHasMore(true);
+            // 重置初始加载标志，因为这是一次新的搜索
+            isInitialLoadingRef.current = true;
             
             // 重置滚动位置
             if (containerRef.current) {
                 containerRef.current.scrollTop = 0;
             }
             
-            // 更新状态
-            updatePageState(pageName, {
-                currentPage: 1,
-                scrollPosition: 0,
-                keyword: searchKeyword
-            });
             fetchWorkflows(1);
         }, 300);
 
         return () => clearTimeout(handler);
-    }, [searchKeyword]);
+    }, [searchKeyword, searchInitialized]);
 
     const fetchWorkflows = async (page = 1) => {
+        console.log('🚀 fetchWorkflows 被调用:', {
+            page,
+            searchKeyword,
+            currentPage,
+            lastLoadedPageRef: lastLoadedPageRef.current,
+            isInitialLoadingRef: isInitialLoadingRef.current,
+            initialLoadRef: initialLoadRef.current,
+            callStack: new Error().stack?.split('\n').slice(1, 4)
+        });
+
         // 如果组件已卸载，不执行任何操作
         if (!isComponentMounted.current) return;
+
+        // 获取当前的搜索关键词
+        const currentKeyword = searchKeyword;
+
+        const param = {
+            name: currentKeyword,
+            current: page.toString(),
+            page_size: '24',
+        }
+
+        // 生成请求参数的唯一标识
+        const requestKey = JSON.stringify(param);
+        const currentTime = Date.now();
+
+        // 简化防重复逻辑：只检查200ms内的相同请求
+        if (currentTime - lastRequestTimeRef.current < 200 && lastRequestParamsRef.current === requestKey) {
+            console.log('❌ 防重复请求：跳过200ms内的重复请求', param);
+            return;
+        }
+
+        // 更新请求时间和参数记录
+        lastRequestTimeRef.current = currentTime;
+        lastRequestParamsRef.current = requestKey;
+
+        console.log('✅ 发送API请求:', param);
 
         // 更新记录和状态
         lastLoadedPageRef.current = page;
@@ -332,15 +235,6 @@ export default function WorkbenchPage() {
             setLoading(true);
         } else {
             setPageLoading(true);
-        }
-
-        // 获取当前的搜索关键词
-        const currentKeyword = searchKeyword;
-
-        const param = {
-            name: currentKeyword,
-            current: page.toString(),
-            page_size: '24',
         }
         
         // 使用safeAwait处理API请求
@@ -356,6 +250,10 @@ export default function WorkbenchPage() {
                 setPageLoading(false);
             }
             loadingRef.current = false;
+            // 如果是第一页，标记初始加载完成
+            if (page === 1) {
+                isInitialLoadingRef.current = false;
+            }
         };
 
         // 错误处理
@@ -381,19 +279,6 @@ export default function WorkbenchPage() {
             // 更新是否有更多数据
             const totalLoaded = (page === 1 ? 0 : workflows.length) + newWorkflows.length;
             setHasMore(totalLoaded < totalCount);
-
-            // 保存到缓存
-            setTimeout(() => {
-                if (isComponentMounted.current) {
-                    const updatedWorkflows = page === 1 ? newWorkflows : [...workflows, ...newWorkflows];
-                    updatePageCache(pageName, {
-                        workflows: updatedWorkflows,
-                        hasMore: totalLoaded < totalCount,
-                        currentPage: page,
-                        keyword: currentKeyword,
-                    });
-                }
-            }, 0);
         }
 
         resetLoadingState();
@@ -471,6 +356,7 @@ export default function WorkbenchPage() {
     const toComfyUI = async ({id}: {id: number, content_url: string, name: string}) => {
         router.push(`/comfy-ui?load=local&id=${id}`);
     }
+    
     const renameWorkflow = debounce(
         async (id: number, name: string) => {
             const [error] = await safeAwait(clientFetch(`/x/v1/comfy/draft/${id}/rename`, {
@@ -510,6 +396,7 @@ export default function WorkbenchPage() {
         lastLoadedPageRef.current = 0;
         setWorkflows([]);
         setHasMore(true);
+        isInitialLoadingRef.current = true;
         fetchWorkflows(1);
     }
     
@@ -543,6 +430,7 @@ export default function WorkbenchPage() {
         lastLoadedPageRef.current = 0;
         setWorkflows([]);
         setHasMore(true);
+        isInitialLoadingRef.current = true;
         fetchWorkflows(1);
     }
 
@@ -581,10 +469,6 @@ export default function WorkbenchPage() {
                                 />
                                 <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
                             </div>
-                            {/* <Button onClick={() => createWorkflowLocal()} className="rounded-full bg-purple-700 hover:bg-purple-600 text-white">
-                                <ArrowUpFromLine className="w-4 h-4 mr-2" />
-                                从本地上传
-                            </Button> */}
                             <Button onClick={() => setShowCreateWorkflowDialog(true)} className="rounded-full text-white bg-purple-700 hover:bg-purple-600 px-6">
                                 <Plus className="w-4 h-4 mr-2" />
                                 新建工作流
@@ -596,91 +480,104 @@ export default function WorkbenchPage() {
                         ref={containerRef} 
                         className="grid grid-flow-row auto-rows-max sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6 overflow-y-auto -mr-6 pr-6 scrollbar-custom"
                     >
-                        {workflows.map((workflow) => (
-                            <div key={workflow.id} onClick={() => toComfyUI(workflow)} className="h-28 cursor-pointer bg-[#1E293B]/50 rounded-lg p-4 border border-slate-600 hover:bg-[#1E293B]/0 transition-all">
-                                
-                                    {
-                                        workflow.isEditing ? (
-                                            <Input 
-                                                ref={workflow.inputRef}
-                                                onClick={e => e.stopPropagation()} 
-                                                className="flex-1 h-8 mr-8" type="text" 
-                                                value={workflow.name} 
-                                                onBlur={(e) => renameWorkflow(workflow.id, e.target.value)}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === 'Enter') {
-                                                        renameWorkflow(workflow.id, workflow.name);
-                                                    }
-                                                }}
-                                                onChange={(e) => setWorkflows(
-                                                    workflows.map(
-                                                        w => w.id === workflow.id 
-                                                        ? 
-                                                        { ...w, name: e.target.value } 
-                                                        : 
-                                                        w
-                                                    )
-                                                )} />
-                                        ) : (
-                                            <h3 className="h-8 text-lg font-semibold truncate max-w-[95%]">{workflow.name}</h3>
-                                        )
-                                    }
-                                    
-                                <div className="flex justify-between items-center mt-3 gap-2">
-                                    <p className="text-sm text-gray-400 flex items-center flex-1 overflow-hidden">
-                                        <Clock3 className="w-4 h-4 mr-2" />
-                                        <span className="whitespace-nowrap text-ellipsis overflow-hidden flex-1">更新时间: {workflow.updated_at}</span>
-                                    </p>
-                                    <div className="flex items-center w-32 gap-1">
-                                        {
-                                            !workflow.isEditing ? (
-                                                <VTooltip content="重命名">
-                                                    <Button onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        setIsEditing(workflow.id, true);
-                                                    }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
-                                                        <Image src={editTwotone} alt="重命名" width={16} height={16} />
-                                                    </Button>
-                                                </VTooltip>
-                                            ) : (
-                                                <VTooltip content="保存">
-                                                    <Button onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        renameWorkflow(workflow.id, workflow.name);
-                                                    }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
-                                                        <Image src={tdesignEnter} alt="保存" width={16} height={16} />
-                                                    </Button>
-                                                </VTooltip>
-                                            )
-                                        }
-                                        <VTooltip content="复制">
-                                            <Button onClick={(e) => {
-                                                e.stopPropagation();
-                                                copyWorkflow(workflow.id)
-                                            }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
-                                                <Image src={copyIcon} alt="复制" width={16} height={16} />
-                                            </Button>
-                                        </VTooltip>
-                                        <VTooltip content="下载">
-                                            <Button onClick={(e) => {
-                                                e.stopPropagation();
-                                                downloadWorkflow(workflow)
-                                            }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
-                                                <Image src={downloadIcon} alt="下载" width={16} height={16} />
-                                            </Button>
-                                        </VTooltip>
-                                        <VTooltip content="删除">
-                                            <Button onClick={(e) => {
-                                                e.stopPropagation();
-                                                deleteWorkflow(workflow.id)
-                                            }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
-                                                <Image src={deleteIcon} alt="删除" width={16} height={16} />
-                                            </Button>
-                                        </VTooltip>
-                                    </div>
+                        {/* 初始加载状态 */}
+                        {loading && workflows.length === 0 && (
+                            <div className="col-span-full flex justify-center items-center p-12">
+                                <div className="flex flex-col items-center gap-4">
+                                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
+                                    <p className="text-gray-400">加载中...</p>
                                 </div>
                             </div>
-                        ))}
+                        )}
+                        
+                        {
+                            showInner && (<>
+                                {workflows.map((workflow) => (
+                                    <div key={workflow.id} onClick={() => toComfyUI(workflow)} className="h-28 cursor-pointer bg-[#1E293B]/50 rounded-lg p-4 border border-slate-600 hover:bg-[#1E293B]/0 transition-all">
+                                        {
+                                            workflow.isEditing ? (
+                                                <Input 
+                                                    ref={workflow.inputRef}
+                                                    onClick={e => e.stopPropagation()} 
+                                                    className="flex-1 h-8 mr-8" type="text" 
+                                                    value={workflow.name} 
+                                                    onBlur={(e) => renameWorkflow(workflow.id, e.target.value)}
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === 'Enter') {
+                                                            renameWorkflow(workflow.id, workflow.name);
+                                                        }
+                                                    }}
+                                                    onChange={(e) => setWorkflows(
+                                                        workflows.map(
+                                                            w => w.id === workflow.id 
+                                                            ? 
+                                                            { ...w, name: e.target.value } 
+                                                            : 
+                                                            w
+                                                        )
+                                                    )} />
+                                            ) : (
+                                                <h3 className="h-8 text-lg font-semibold truncate max-w-[95%]">{workflow.name}</h3>
+                                            )
+                                        }
+                                        
+                                        <div className="flex justify-between items-center mt-3 gap-2">
+                                            <p className="text-sm text-gray-400 flex items-center flex-1 overflow-hidden">
+                                                <Clock3 className="w-4 h-4 mr-2" />
+                                                <span className="whitespace-nowrap text-ellipsis overflow-hidden flex-1">更新时间: {workflow.updated_at}</span>
+                                            </p>
+                                            <div className="flex items-center w-32 gap-1">
+                                                {
+                                                    !workflow.isEditing ? (
+                                                        <VTooltip content="重命名">
+                                                            <Button onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setIsEditing(workflow.id, true);
+                                                            }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
+                                                                <Image src={editTwotone} alt="重命名" width={16} height={16} />
+                                                            </Button>
+                                                        </VTooltip>
+                                                    ) : (
+                                                        <VTooltip content="保存">
+                                                            <Button onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                renameWorkflow(workflow.id, workflow.name);
+                                                            }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
+                                                                <Image src={tdesignEnter} alt="保存" width={16} height={16} />
+                                                            </Button>
+                                                        </VTooltip>
+                                                    )
+                                                }
+                                                <VTooltip content="复制">
+                                                    <Button onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        copyWorkflow(workflow.id)
+                                                    }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
+                                                        <Image src={copyIcon} alt="复制" width={16} height={16} />
+                                                    </Button>
+                                                </VTooltip>
+                                                <VTooltip content="下载">
+                                                    <Button onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        downloadWorkflow(workflow)
+                                                    }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
+                                                        <Image src={downloadIcon} alt="下载" width={16} height={16} />
+                                                    </Button>
+                                                </VTooltip>
+                                                <VTooltip content="删除">
+                                                    <Button onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        deleteWorkflow(workflow.id)
+                                                    }} className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7">
+                                                        <Image src={deleteIcon} alt="删除" width={16} height={16} />
+                                                    </Button>
+                                                </VTooltip>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </>)
+                        }
                         
                         {/* 加载状态提示 */}
                         {pageLoading && (
@@ -729,35 +626,11 @@ export default function WorkbenchPage() {
                                     </div>
                                     <h3 className="text-sm font-bold">打开本地工作流</h3>
                                 </div>
-                            
                             </div>
                         </div>
                     </div>
                 )
             }
-            {/* <Dialog
-                open={showCreateWorkflowDialog}
-                onOpenChange={() => {
-                    setShowCreateWorkflowDialog(true);
-                }}
-            >
-                <DialogContent className="bg-slate-900 -mt-20 py-16" hideCloseButton disableOverlayClose>
-                    <DialogTitle className="hidden text-xl font-bold mb-4 text-center">创建工作流</DialogTitle>
-                    <X className="absolute top-4 right-4 w-4 h-4 text-white cursor-pointer" onClick={() => setShowCreateWorkflowDialog(false)} />
-                    <div className="flex w-full justify-center gap-4">
-                        <Button onClick={() => createWorkflowBlank('BLANK')} className="bg-purple-700 hover:bg-purple-600 text-white">
-                            创建空白画布
-                        </Button>
-                        <Button onClick={() => createWorkflowBlank('DEFAULT')} className="bg-purple-700 hover:bg-purple-600 text-white">
-                            创建默认画布
-                        </Button>
-                        <Button onClick={() => createWorkflowLocal()} className="bg-purple-700 hover:bg-purple-600 text-white">
-                            从本地上传
-                        </Button>
-
-                    </div>
-                </DialogContent>
-            </Dialog> */}
         </div>
     );
 } 
