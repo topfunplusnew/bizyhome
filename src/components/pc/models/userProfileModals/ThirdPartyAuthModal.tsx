@@ -191,7 +191,7 @@ const ThirdPartyAuthModal: React.FC<ThirdPartyAuthModalProps> = ({  onSuccess })
           {renderProviderRow('wechat')}
           
 
-          {renderProviderRow('github')}
+          {/* {renderProviderRow('github')} */}
           
 
           {/* {renderProviderRow('google')}
