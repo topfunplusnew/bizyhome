@@ -125,6 +125,7 @@ const ThirdPartyAuthModal: React.FC<ThirdPartyAuthModalProps> = ({  onSuccess })
   const renderProviderRow = (provider: string) => {
     const isBound = isProviderBound(provider);
     const isBinding = bindingProvider === provider;
+    const isSiliconflow = provider === 'siliconcloud';
     
     const { name, icon, color } = getProviderDetails(provider);
     
@@ -147,11 +148,11 @@ const ThirdPartyAuthModal: React.FC<ThirdPartyAuthModalProps> = ({  onSuccess })
             variant="destructive"
             size="default"
             className="px-4 min-w-24"
-            disabled={isBinding}
+            disabled={isBinding || (isSiliconflow && isBound)}
             onClick={() => handleBindProvider(provider)}
           >
             {isBinding ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-            切换账号
+            {isSiliconflow && isBound ? '已绑定' : '切换账号'}
           </Button>
         ) : (
           <Button 
