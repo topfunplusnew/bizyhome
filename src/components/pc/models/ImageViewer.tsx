@@ -97,20 +97,86 @@ export default function ImageViewer({
     setRotation((prev) => (prev + 90) % 360);
   };
 
-  const downloadImage = () => {
-    const image = new Image();
-    image.src = images[currentIndex];
-    console.log(image.src)
-    image.onload = () => {
+  const downloadImage = async () => {
+    try {
+      setLoading(true);
+      const imageUrl = images[currentIndex];
+      
+      // 首先尝试直接下载
+      try {
+        const response = await fetch(imageUrl);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = `image-${currentIndex + 1}.jpg`;
+        a.style.display = 'none';
+        
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        
+        URL.revokeObjectURL(blobUrl);
+        return;
+      } catch (fetchError) {
+        console.warn('直接下载失败，尝试后端代理:', fetchError);
+      }
+      
+      // 如果直接下载失败，通过后端代理下载
+      const proxyResponse = await fetch('/api/special/download-image', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ imageUrl })
+      });
+      
+      if (!proxyResponse.ok) {
+        throw new Error('后端代理下载失败');
+      }
+      
+      // 获取文件扩展名
+      const contentDisposition = proxyResponse.headers.get('content-disposition');
+      let filename = `image-${currentIndex + 1}.jpg`;
+      if (contentDisposition) {
+        const match = contentDisposition.match(/filename="(.+)"/);
+        if (match) {
+          filename = match[1];
+        }
+      }
+      
+      // 创建blob并下载
+      const blob = await proxyResponse.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      
       const a = document.createElement('a');
-      a.target = '_blank';
-      a.href = image.src;
-      a.download = `image-${currentIndex + 1}.jpg`;
+      a.href = blobUrl;
+      a.download = filename;
+      a.style.display = 'none';
+      
+      document.body.appendChild(a);
       a.click();
-    };
-    image.onerror = () => {
-      console.error('图片加载失败');
-    };
+      document.body.removeChild(a);
+      
+      URL.revokeObjectURL(blobUrl);
+      
+    } catch (error) {
+      console.error('图片下载失败:', error);
+      
+      // 备用方案：直接在新标签页打开图片
+      const a = document.createElement('a');
+      a.href = images[currentIndex];
+      a.target = '_blank';
+      a.click();
+      
+    } finally {
+      setLoading(false);
+    }
   };
 
   const deleteImage = async () => {
