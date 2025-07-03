@@ -523,8 +523,8 @@ export default function ModelDetailPage({ params }: PageProps) {
                                 <StatItem icon={likeIcon} count={model.counter?.liked_count} alt="Like Count" />
                             </div>
                         </div>
-                        <div className='flex gap-2'>
-                            <div className='text-xs text-slate-500 mt-1 w-56'>
+                        <div className='gap-2'>
+                            <div className='text-xs text-slate-500 mt-1 w-56 mb-3'>
                                 <span>创建: {currentVersion?.created_at}</span>
                                 <span className='ml-5'>更新: {currentVersion?.updated_at}</span>
                             </div>
