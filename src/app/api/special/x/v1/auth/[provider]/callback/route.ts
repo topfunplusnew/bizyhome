@@ -9,7 +9,33 @@ export async function GET(request: NextRequest, context: any) {
   const searchParams = url.searchParams
   const provider = params?.provider as string
   const code = searchParams.get('code')
+  const isBind = searchParams.get('bind') === 'true';
+  const userId = searchParams.get('userId') || searchParams.get('user_id');
   try {
+    if ( userId ) {
+      // 三方绑定流程
+      let bindUrlSearch = url.search;
+      if (!bindUrlSearch.includes('user_id=')) {
+        bindUrlSearch = bindUrlSearch.includes('?') ? 
+          `${bindUrlSearch}&user_id=${userId}&bind=true` : 
+          `?user_id=${userId}&bind=true`;
+      }     
+      await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL?.replace('/x/v1', '')}${request.nextUrl.pathname.replace('/api/special', '')}${bindUrlSearch}`, {
+        headers: {
+          'Cookie': decodeURIComponent(request.headers.get('cookie') || '') || '',
+          'Content-Type': 'application/json'
+        }
+      });
+      return NextResponse.json({
+        status: true,
+        message: '绑定成功',
+        data: {
+          is_bind: true,
+          bind_success: true,
+          pre_auth_url: true // 标记需要返回到之前的页面
+        }
+      });
+    }
     if (provider === 'siliconflow') {
       if (!code) {
         return Response.json({ status: false, message: 'code invalid', }, { status: 403 })
@@ -56,7 +82,14 @@ export async function GET(request: NextRequest, context: any) {
       }
     } else {
       // 获取原始响应
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL?.replace('/x/v1', '')}${request.nextUrl.pathname.replace('/api', '')}${url.search}`, {
+      let urlSearch = url.search;
+      // 如果是绑定流程，确保userId参数被传递
+      if (isBind && userId) {
+        urlSearch = urlSearch.includes('?') ? 
+          `${urlSearch}&user_id=${userId}` : 
+          `?user_id=${userId}`;
+      }     
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL?.replace('/x/v1', '')}${request.nextUrl.pathname.replace('/api/special', '')}${urlSearch}`, {
         headers: {
           'Cookie': decodeURIComponent(request.headers.get('cookie') || '') || '',
         }
@@ -83,7 +116,7 @@ export async function GET(request: NextRequest, context: any) {
           htmlContent: text.substring(0, 500) + '...' // 只返回HTML的前500个字符作为示例
         }
       }
-
+      console.log(responseData,'responseData----');
       const secretKey = responseData.data.secret_key;
       const encryptedSecretKey = encrypt(secretKey);
       apiClient.setApiKey(encryptedSecretKey);

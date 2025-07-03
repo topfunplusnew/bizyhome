@@ -20,8 +20,19 @@ export default function OAuthCallbackPage() {
                 showErrorAndRedirect('未找到认证提供商信息')
                 return
             }
+            
 
-            const response = await fetch(`/api/special/x/v1/auth/${provider}/callback?${queryString}&redirect_uri=${window.location.origin}`, {
+            const isBind = localStorage.getItem('oauth_is_bind') === 'true';
+            const userId = localStorage.getItem('oauth_user_id'); 
+            //如果是绑定流程，添加bind和userId参数
+            let url = `/api/special/x/v1/auth/${provider}/callback?${queryString}&redirect_uri=${window.location.origin}`;
+            if (isBind && userId) {
+                url += `&bind=true&user_id=${userId}`;
+            }
+            
+            console.log('当前API根地址:', process.env.NEXT_PUBLIC_API_BASE_URL)
+            console.log('OAuth callback 请求地址:', url)
+            const response = await fetch(url, {
                 method: 'GET',
                 credentials: 'include'
             }).catch(() => {
@@ -42,7 +53,30 @@ export default function OAuthCallbackPage() {
 
             if (!data) return
 
-            console.log('认证成功:', data)
+            console.log('认证成功数据:', data)
+            if (data.is_bind || data.bind_success) {
+                // 绑定成功，清除localStorage
+                const isSwitch = localStorage.getItem('oauth_is_switch') === 'true';
+                localStorage.removeItem('oauth_is_bind');
+                localStorage.removeItem('oauth_user_id');
+                localStorage.removeItem('oauth_is_switch');
+                toast({
+                    title: isSwitch ? "切换成功" : "绑定成功",
+                    description: isSwitch ? "三方账号切换成功" : "三方账号绑定成功",
+                    className: "bg-green-500/60 text-white border-green-600",
+                });
+                // 返回到之前的页面
+                const preAuthUrl = localStorage.getItem('pre_auth_url');
+                if (preAuthUrl) {
+                    localStorage.removeItem('pre_auth_url');
+                    window.location.href = preAuthUrl;
+                } else {
+                    window.history.back(); 
+                }
+                return;
+            }
+            
+            console.log('认证成功22222:', data)
             if (window.opener) {
                 window.opener.postMessage(data, '*')
             }
@@ -58,7 +92,13 @@ export default function OAuthCallbackPage() {
                 expires: 30,
                 // domain: '.bizyair.cn'
             })
-            router.push('/auth/success')
+            const preAuthUrl = localStorage.getItem('pre_auth_url')
+            if (preAuthUrl) {
+                localStorage.removeItem('pre_auth_url')
+                window.location.href = preAuthUrl
+            } else {
+                router.push('/auth/success')
+            }
         }
 
         const showErrorAndRedirect = (message: string) => {
