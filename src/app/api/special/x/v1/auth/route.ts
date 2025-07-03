@@ -4,7 +4,7 @@ import { NextRequest } from 'next/server'
 // import { headers } from 'next/headers'
 
 export async function GET(request: NextRequest) {
-    const targetUrl = `${process.env.NEXT_PUBLIC_API_BASE_URL}/auth/${request.nextUrl.searchParams.get('provider')}`
+    const targetUrl = `${process.env.NEXT_PUBLIC_API_URL}/x/v1/auth/${request.nextUrl.searchParams.get('provider')}`
     // 获取目标URL的响应
     const targetResponse = await fetch(targetUrl, {
         method: 'GET',

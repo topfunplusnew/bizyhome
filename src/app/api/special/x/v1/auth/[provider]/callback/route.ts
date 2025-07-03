@@ -56,7 +56,7 @@ export async function GET(request: NextRequest, context: any) {
       }
     } else {
       // 获取原始响应
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL?.replace('/x/v1', '')}${request.nextUrl.pathname.replace('/api/special', '')}${url.search}`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${request.nextUrl.pathname.replace('/api/special', '')}${url.search}`, {
         headers: {
           'Cookie': decodeURIComponent(request.headers.get('cookie') || '') || '',
         }

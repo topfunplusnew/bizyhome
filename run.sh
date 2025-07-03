@@ -41,4 +41,7 @@ fi
 
 echo "Starting container on host port: $HOST_PORT"
 docker rm -f ${container_name} 2>/dev/null || true
-docker run -d --name ${container_name} -p ${HOST_PORT}:3000 ${image}
+docker run -d --name ${container_name} -p ${HOST_PORT}:3000 \
+    -e NEXT_PUBLIC_COMFY_URL="https://comfy.bizyair.cn/" \
+    -e NEXT_PUBLIC_API_URL="https://comfy.bizyair.cn/" \
+    ${image}

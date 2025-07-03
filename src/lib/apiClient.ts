@@ -5,9 +5,9 @@ import { ErrorNo, ErrorNoSmg, errnos, ErrorHandler } from "@/lib/errorHandler";
 import { decrypt } from "../lib/decode"
 import { whiteUrls } from "./whiteList"
 // 环境变量配置
-const BIZYAIR_Y_SERVER_ADDRESS = process.env.NEXT_PUBLIC_API_BASE_URL_Y || "http://localhost:3000/api";
-const BIZYAIR_W_SERVER_ADDRESS = process.env.NEXT_PUBLIC_API_BASE_URL_W || "http://localhost:3000/api";
-const BIZYAIR_SERVER_ADDRESS = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api";
+const BIZYAIR_Y_SERVER_ADDRESS = `${process.env.NEXT_PUBLIC_API_URL}/y/v1` || "http://localhost:3000/api";
+const BIZYAIR_W_SERVER_ADDRESS = `${process.env.NEXT_PUBLIC_API_URL}/w/v1` || "http://localhost:3000/api";
+const BIZYAIR_SERVER_ADDRESS = `${process.env.NEXT_PUBLIC_API_URL}/x/v1` || "http://localhost:3000/api";
 
 
 const BIZYAIR_PRODUCTION_TEST = process.env.NEXT_PUBLIC_BIZYAIR_PRODUCTION_TEST;

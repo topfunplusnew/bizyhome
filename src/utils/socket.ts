@@ -10,7 +10,7 @@ export class WebSocketClient {
   private isClosed: boolean
 
   constructor(url: string, protocols?: string | string[]) {
-    const host = process.env.NEXT_PUBLIC_API_BASE_URL_W?.replace('http://', '').replace('https://', '');
+    const host = `${process.env.NEXT_PUBLIC_API_URL}/w/v1`?.replace('http://', '').replace('https://', '');
     if (url.startsWith('ws://') || url.startsWith('wss://')) {
       this.url = url;
     } else {
