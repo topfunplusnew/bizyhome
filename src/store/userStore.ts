@@ -12,6 +12,14 @@ export interface UserMetadata {
   auth: 0 | 1 | 2;
   auth_type: 0 | 1;
   level?: number;
+  third_party_binds?: {
+    siliconcloud: boolean;
+    wechat: boolean;
+    discord?: boolean;
+    github?: boolean;
+    google?: boolean;
+    h5wechat?: boolean;
+  };
 }
 
 // 钱包信息类型定义

@@ -27,7 +27,7 @@ export default function LoginPage() {
   //   }
   //   const keepLoginDays = isCheckedKeep ? 30 : 1;
   //   Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
-  //   window.location.href = '/api/x/v1/auth?provider=github'
+  //   window.location.href = '/api/special/x/v1/auth?provider=github'
   // }
   const handleWechatLogin = async () => {
     if (!isCheckedAgreement) {
@@ -50,7 +50,7 @@ export default function LoginPage() {
   //   }
   //   const keepLoginDays = isCheckedKeep ? 30 : 1;
   //   Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
-  //   window.location.href = '/api/x/v1/auth?provider=google'
+  //   window.location.href = '/api/special/x/v1/auth?provider=google'
   // }
   // const handleDiscordLogin = () => {
   //   if (!isCheckedAgreement) {
@@ -59,7 +59,7 @@ export default function LoginPage() {
   //   }
   //   const keepLoginDays = isCheckedKeep ? 30 : 1;
   //   Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
-  //   window.location.href = '/api/x/v1/auth?provider=discord'
+  //   window.location.href = '/api/special/x/v1/auth?provider=discord'
   // }
   const handleSiliconflowLogin = async () => {
     if (!isCheckedAgreement) {

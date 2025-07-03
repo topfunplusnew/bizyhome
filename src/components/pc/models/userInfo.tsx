@@ -16,6 +16,7 @@ import BillHistoryModal from './userProfileModals/BillHistoryModal';
 import ApiKeyModal from './userProfileModals/ApiKeyModal';
 import TopupModal from './userProfileModals/TopupModal';
 import UpdateInfoModal from './userProfileModals/UpdateInfoModal';
+import ThirdPartyAuthModal from './userProfileModals/ThirdPartyAuthModal';
 
 interface UserInfoDialogProps {
   triggerElement?: React.ReactNode;
@@ -43,6 +44,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
   const [apiKeyOpen, setApiKeyOpen] = useState(false);
   const [topupOpen, setTopupOpen] = useState(false);
   const [updateInfoOpen, setUpdateInfoOpen] = useState(false);
+  const [thirdPartyAuthOpen, setThirdPartyAuthOpen] = useState(false);
   // 复制按钮防抖
   const [copyDisabled, setCopyDisabled] = useState(false);
   
@@ -127,6 +129,12 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
       case 'topup':
         setTopupOpen(true);
         break;
+      case 'thirdPartyAuth':
+        setThirdPartyAuthOpen(true);
+        break;
+      case 'logout':
+        logout();
+        break;
     }
   };
 
@@ -206,6 +214,15 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
             <DialogTitle className="sr-only">BZ币充值</DialogTitle>
           </DialogHeader>
           <TopupModal onBack={() => setTopupOpen(false)} onSuccess={loadUserData} />
+        </DialogContent>
+      </Dialog>
+      
+      <Dialog open={thirdPartyAuthOpen} onOpenChange={setThirdPartyAuthOpen}>
+        <DialogContent className="w-[720px] max-w-[720px] bg-[#0a0e1c] p-0 overflow-hidden">
+          <DialogHeader>
+            <DialogTitle className="sr-only">三方认证管理</DialogTitle>
+          </DialogHeader>
+          <ThirdPartyAuthModal onBack={() => setThirdPartyAuthOpen(false)} onSuccess={loadUserData} />
         </DialogContent>
       </Dialog>
 
@@ -346,12 +363,6 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
         
         <div className="px-4">
           <ProfileButtons onButtonClick={handleButtonClick} />
-          
-          <div className="mt-6 mb-6" onClick={logout}>
-            <span className="flex h-9 justify-center items-center gap-2 rounded-full border border-[#334155] cursor-pointer select-none transition-all duration-300 hover:bg-violet-600 text-xs">
-              退出登录
-            </span>
-          </div>
         </div>
       </>
     );
