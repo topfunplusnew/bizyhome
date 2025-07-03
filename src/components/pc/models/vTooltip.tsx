@@ -21,7 +21,7 @@ const VTooltip = ({ children, content, delayDuration = 300 }: VTooltipProps) => 
           {children}
         </TooltipTrigger>
         <TooltipContent className="bg-slate-800 text-white">
-          {content}
+          <p className="text-sm max-w-[80vw]">{content}</p>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

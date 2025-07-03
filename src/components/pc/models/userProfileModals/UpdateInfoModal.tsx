@@ -5,10 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast"
-import { clientFetch } from '@/utils/clientFetch';
+// import { clientFetch } from '@/utils/clientFetch';
 // import Image from "next/image";
 import SelectAvatarModal from "./SelectAvatarModal";
-import { eventManager } from "@/lib/eventManager";
+// import { eventManager } from "@/lib/eventManager";
+import { useUserStore } from '@/store/userStore';
 
 interface UpdateInfoModalProps {
   open: boolean;
@@ -23,17 +24,18 @@ interface UpdateInfoModalProps {
 }
 
 const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: UpdateInfoModalProps) => {
-  const [name, setName] = useState(userMetadata.name);
-  const [introduction, setIntroduction] = useState(userMetadata.introduction || '');
-  const [avatar, setAvatar] = useState(userMetadata.avatar);
+  const [name, setName] = useState<string>(userMetadata.name || '');
+  const [introduction, setIntroduction] = useState<string>(userMetadata.introduction || '');
+  const [avatar, setAvatar] = useState<string>(userMetadata.avatar || '');
   const [loading, setLoading] = useState(false);
   const [showAvatarModal, setShowAvatarModal] = useState(false);
   const { toast } = useToast();
+  const { updateUserMetadata } = useUserStore();
 
   useEffect(() => {
-    setName(userMetadata.name);
+    setName(userMetadata.name || '');
     setIntroduction(userMetadata.introduction || '');
-    setAvatar(userMetadata.avatar);
+    setAvatar(userMetadata.avatar || '');
   }, [userMetadata]);
 
   const handleSubmit = async () => {
@@ -48,25 +50,20 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
 
     setLoading(true);
     try {
-      const response = await clientFetch('/user/metadata', {
-        method: 'PUT',
-        body: {
-          nickname: name,
-          avatar: avatar
-        }
+      await updateUserMetadata({
+        name: name,
+        introduction: introduction,
+        avatar: avatar
       });
-
-      if (response.success) {
+      
+      
         toast({
           title: "更新成功",
           description: "个人信息已更新",
         });
-        eventManager.emit('user:update');
         onSuccess();
         onOpenChange(false);
-      } else {
-        throw new Error(response.error || "更新失败");
-      }
+        
     } catch (error) {
       toast({
         title: "更新失败",

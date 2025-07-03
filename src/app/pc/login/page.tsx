@@ -27,7 +27,7 @@ export default function LoginPage() {
   //   }
   //   const keepLoginDays = isCheckedKeep ? 30 : 1;
   //   Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
-  //   window.location.href = '/api/x/v1/auth?provider=github'
+  //   window.location.href = '/api/special/x/v1/auth?provider=github'
   // }
   const handleWechatLogin = async () => {
     if (!isCheckedAgreement) {
@@ -41,7 +41,7 @@ export default function LoginPage() {
     }
     const keepLoginDays = isCheckedKeep ? 30 : 1;
     Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
-    window.location.href = '/api/x/v1/auth?provider=wechat'
+    window.location.href = '/api/special/x/v1/auth?provider=wechat'
   }
   // const handleGoogleLogin = () => {
   //   if (!isCheckedAgreement) {
@@ -50,7 +50,7 @@ export default function LoginPage() {
   //   }
   //   const keepLoginDays = isCheckedKeep ? 30 : 1;
   //   Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
-  //   window.location.href = '/api/x/v1/auth?provider=google'
+  //   window.location.href = '/api/special/x/v1/auth?provider=google'
   // }
   // const handleDiscordLogin = () => {
   //   if (!isCheckedAgreement) {
@@ -59,7 +59,7 @@ export default function LoginPage() {
   //   }
   //   const keepLoginDays = isCheckedKeep ? 30 : 1;
   //   Cookies.set('keep_login', keepLoginDays.toString(), { expires: 30 });
-  //   window.location.href = '/api/x/v1/auth?provider=discord'
+  //   window.location.href = '/api/special/x/v1/auth?provider=discord'
   // }
   const handleSiliconflowLogin = async () => {
     if (!isCheckedAgreement) {
@@ -74,7 +74,14 @@ export default function LoginPage() {
     const keepLoginDays = isCheckedKeep ? 30 : 1;
     // SFtNABXGEb5rZxogl8p3cM
     
-    const clientId = 'SFtNABXGEb5rZxogl8p3cM';
+    let clientId = 'SFtNABXGEb5rZxogl8p3cM';
+    if (location.origin == 'https://uat87.bizyair.cn') {
+      clientId = 'SFa3AZe1W4bGz1HjM4xMt5';
+    }
+    if (location.origin == 'http://localhost:3000') {
+      clientId = 'SF1RAE3KAmVBGTTHRkAL87';
+    }
+    
     const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
     const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}&redirect_uri=${encodeURIComponent(window.location.origin + '/auth/callback')}`;
 

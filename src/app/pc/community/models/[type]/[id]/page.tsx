@@ -8,6 +8,7 @@ import Image from 'next/image';
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
+import remarkGfm from 'remark-gfm';
 import { useToast } from "@/components/ui/use-toast"
 import Sidebar from '@/components/pc/models/Sidebar';
 import VTooltip from '@/components/pc/models/vTooltip';
@@ -23,14 +24,19 @@ import copyIcon from '@/assets/images/icon-model-copy.svg';
 import reviewState1 from '@/assets/images/review_state1.svg';
 import reviewState2 from '@/assets/images/review_state2.svg';
 import riShareLine from '@/assets/images/ri--share-line.svg'
+import loadWorkflow from '@/assets/images/load-workflow.svg'
 import symbolsDelete from '@/assets/images/material-symbols--delete-outline-rounded.svg'
 import { Button } from '@/components/ui/button';
+import { formatCoinAmount } from '@/lib/utils';
+import { Pencil } from 'lucide-react';
+import Cookies from 'js-cookie';
+// import { useLocalFile } from '@/store/loadingWorkflow';
 
 // 复用的统计项组件
 const StatItem = ({ icon, count, alt }: { icon: any; count?: number; alt: string }) => (
     <div className="bg-slate-800 rounded-full py-1 px-2 flex items-center gap-1 min-w-[40px]">
         <Image src={icon} alt={alt} width={12} height={12} />
-        <span className="text-xs">{count?.toLocaleString() || '0'}</span>
+        <span className="text-xs">{formatCoinAmount(count as number) || '0'}</span>
     </div>
 );
 
@@ -167,15 +173,15 @@ export default function ModelDetailPage({ params }: PageProps) {
         const source = type === 'my' ? 'my' : 'publicity';
 
         const result = await safeApiCall(
-            () => clientFetch(`/community/models/${id}?source=${source}`),
+            () => clientFetch(`/x/v1/bizy_models/${id}/detail?source=${source}`),
             (error) => {
                 console.error('获取模型详情失败:', error);
                 showErrorToast("获取模型详情失败，请稍后重试");
             }
         );
 
-        if (result?.data?.data) {
-            const modelData = result.data.data;
+        if (result?.data) {
+            const modelData = result.data;
 
             setModel(modelData);
 
@@ -193,14 +199,14 @@ export default function ModelDetailPage({ params }: PageProps) {
     const getDictData = async () => {
         // 使用已有的safeApiCall函数处理异常
         const result = await safeApiCall(
-            () => clientFetch('/dict'),
+            () => clientFetch('/x/v1/dict'),
             (error) => {
                 console.error('获取字典数据失败:', error);
             }
         );
         
-        if (result?.data?.data) {
-            setDictData(result.data.data);
+        if (result?.data) {
+            setDictData(result.data);
         }
     };
 
@@ -240,11 +246,11 @@ export default function ModelDetailPage({ params }: PageProps) {
     const handleFork = async () => {
         if (!currentVersion) return;
 
-        const endpoint = `/community/models/fork`;
+        const endpoint = `/bizy_models/versions/${currentVersion.id}/fork`;
         const method = currentVersion.forked ? 'DELETE' : 'POST';
 
         const result = await safeApiCall(
-            () => clientFetch(endpoint, {
+            () => clientFetch(`/x/v1${endpoint}`, {
                 method,
                 body: { model_version_id: currentVersion.id }
             }),
@@ -274,50 +280,53 @@ export default function ModelDetailPage({ params }: PageProps) {
         if (!currentVersion || downloading) return;
         setDownloading(true);
 
-        const sign = currentVersion.sign;
+        // const sign = currentVersion.sign;
         const model_version_id = currentVersion.id;
+        console.log(`${process.env.NEXT_PUBLIC_API_URL}/x/v1/resolve/BizyModelVersion/${model_version_id}?token=${Cookies.get('auth_token')}`)
+        window.open(`${process.env.NEXT_PUBLIC_API_URL}/x/v1/resolve/BizyModelVersion/${model_version_id}?token=${Cookies.get('auth_token')}`, '_blank')
 
-        const result = await safeApiCall(
-            () => clientFetch(`/community/models/versions/${model_version_id}/workflow_json/${sign}`, {
-                method: 'GET',
-            }),
-            (error) => {
-                console.error('下载失败:', error);
-                showErrorToast("获取下载链接失败，请稍后重试");
-                setDownloading(false);
-            }
-        );
-
-        if (result?.data?.data?.url) {
-            console.log('result.data.url', result.data.data.url)
-            const downloadUrl = result.data.data.url.replace('http://bizyair-prod.oss-cn-shanghai.aliyuncs.com', 'https://storage.bizyair.cn');
-
-            await fetch(downloadUrl)
-                .then((response: any) => {
-                    if (!response.ok) {
-                        throw new Error('下载失败');
-                    }
-                    return response.blob();
-                })
-                .then(blob => {
-                    const url = window.URL.createObjectURL(blob);
-                    const link = document.createElement('a');
-                    link.href = url;
-                    link.download = currentVersion?.file_name || 'download';
-                    document.body.appendChild(link);
-                    link.click();
-                    window.URL.revokeObjectURL(url);
-                    document.body.removeChild(link);
-                    setDownloading(false);
-                })
-                .catch(error => {
-                    console.error('下载失败:', error);
-                    showErrorToast("下载失败，请稍后重试");
-                    setDownloading(false);
-                });
-        } else {
-            setDownloading(false);
-        }
+        // const result = await safeApiCall(
+        //     () => clientFetch(`/x/v1/resolve/BizyModelVersion/${model_version_id}`, {
+        //         method: 'GET',
+        //     }),
+        //     (error) => {
+        //         console.error('下载失败:', error);
+        //         showErrorToast("获取下载链接失败，请稍后重试");
+        //         setDownloading(false);
+        //     }
+        // );
+        setDownloading(false);
+        // if (result?.data?.url) {
+        //     console.log('result.data.url', result.data.url)
+        //     const downloadUrl = result.data.url.replace('http://bizyair-prod.oss-cn-shanghai.aliyuncs.com', 'https://storage.bizyair.cn');
+        //     window.open(downloadUrl, '_blank');
+        //     setDownloading(false);
+        //     // await fetch(downloadUrl)
+        //     //     .then((response: any) => {
+        //     //         if (!response.ok) {
+        //     //             throw new Error('下载失败');
+        //     //         }
+        //     //         return response.blob();
+        //     //     })
+        //     //     .then(blob => {
+        //     //         const url = window.URL.createObjectURL(blob);
+        //     //         const link = document.createElement('a');
+        //     //         link.href = url;
+        //     //         link.download = currentVersion?.file_name || 'download';
+        //     //         document.body.appendChild(link);
+        //     //         link.click();
+        //     //         window.URL.revokeObjectURL(url);
+        //     //         document.body.removeChild(link);
+        //     //         setDownloading(false);
+        //     //     })
+        //     //     .catch(error => {
+        //     //         console.error('下载失败:', error);
+        //     //         showErrorToast("下载失败，请稍后重试");
+        //     //         setDownloading(false);
+        //     //     });
+        // } else {
+        //     setDownloading(false);
+        // }
     };
 
     const handleCopy = (text: string) => {
@@ -355,7 +364,6 @@ export default function ModelDetailPage({ params }: PageProps) {
         return str.length > len ? str.slice(0, len) + '...' : str;
     };
 
-    // 修改tagname函数，使用state中的字典数据，不使用try catch
     const tagname = (tagId: string) => {
         const tag = dictData.tags?.find((tag: any) => tag.id === tagId);
         return tag?.label || tagId;
@@ -380,16 +388,16 @@ export default function ModelDetailPage({ params }: PageProps) {
             showErrorToast("浏览器不支持自动复制");
             return;
         }
-        const res = await clientFetch(`/community/share`, {
+        const res = await clientFetch(`/x/v1/share`, {
             method: 'POST',
             body: {
                 type: 'bizy_model_version',
                 biz_id: currentVersion?.id
             }
         })
-        if (res.data.data.code) {
+        if (res.data.code) {
             console.log(model?.type)
-            const text = `快来看看 【${currentVersion?.user_name}】 的 BizyAir 精彩${model?.type === 'Workflow' ? '工作流' : '模型'}吧 【${location.origin}/community/models/${type}/${id}?share_code=${res.data.data.data.code}】`
+            const text = `快来看看 【${currentVersion?.user_name}】 的 BizyAir 精彩${model?.type === 'Workflow' ? '工作流' : '模型'}吧 【${location.origin}/community/models/${type}/${id}?share_code=${res.data.code}】`
             navigator.clipboard.writeText(text)
                 .then(() => showSuccessToast("复制成功"))
                 .catch(error => {
@@ -401,7 +409,7 @@ export default function ModelDetailPage({ params }: PageProps) {
 
     const handleLike = async () => {
         if (!currentVersion) return
-        await clientFetch(`/community/models/like`, {
+        await clientFetch(`/x/v1/bizy_models/versions/${currentVersion.id}/like`, {
             method: 'POST',
             body: {
                 model_version_id: currentVersion.id
@@ -447,21 +455,35 @@ export default function ModelDetailPage({ params }: PageProps) {
             return
         }
         
-        const resData = await clientFetch(`/community/models/${id}`, {
+        await clientFetch(`/x/v1/bizy_models/${id}`, {
             method: 'DELETE'
         })
-        if (resData.data.code == '409') {
-            showErrorToast(resData.data.message)
-            return
-        }
         showSuccessToast('删除成功')
         // 发送刷新消息
-        window.opener?.postMessage({
-            type: 'reload'
-        }, '*')
+        
         setTimeout(() => {
-            window.close()
-        }, 1000)
+            window.opener?.postMessage({
+                type: 'reload'
+            }, '*')
+            setTimeout(() => {
+                window.close()
+            }, 1)
+        }, 2500)
+    }
+    const loadModel = async () => {
+        if (!currentVersion || !currentVersion.sign) {
+          console.error('模型未签名，无法使用');
+          return;
+        }
+        const resDraft = await clientFetch('/x/v1/comfy/draft', {
+            method: 'POST',
+            body: {
+                "name": model?.name,
+                "create_mode": "COMMUNITY", // 创建模式：LOCAL 本地上传，使用前端给的content_key；BLANK 创建空的，content_key=固定空工作流；DEFAULT 创建默认的，content_key=固定默认工作流；COMMUNITY 社区，需要查bizyModelVersion  
+                "bizy_model_version_id": currentVersion.id
+            }
+        });
+        router.push(`/comfy-ui?id=${resDraft.data.id}&load=local`);
     }
 
     if (loading) return <div className="w-full h-screen flex items-center justify-center flex-col">
@@ -481,7 +503,7 @@ export default function ModelDetailPage({ params }: PageProps) {
         <>
             {/* <HomeHead /> */}
             <div className='flex  w-full'>
-                <div className='w-64'>
+                <div>
                     <Sidebar currentPath={''} showLogo={true} />
                 </div>
 
@@ -501,8 +523,8 @@ export default function ModelDetailPage({ params }: PageProps) {
                                 <StatItem icon={likeIcon} count={model.counter?.liked_count} alt="Like Count" />
                             </div>
                         </div>
-                        <div className='flex gap-2'>
-                            <div className='text-xs text-slate-500 mt-1 w-56'>
+                        <div className='gap-2'>
+                            <div className='text-xs text-slate-500 mt-1 w-56 mb-3'>
                                 <span>创建: {currentVersion?.created_at}</span>
                                 <span className='ml-5'>更新: {currentVersion?.updated_at}</span>
                             </div>
@@ -582,6 +604,15 @@ export default function ModelDetailPage({ params }: PageProps) {
                                                 </>
                                             ) : mode === 'my' ? (
                                                 <>
+                                                   {
+                                                    model.type == "Workflow" &&  <VTooltip content="修改">
+                                                    <div
+                                                        onClick={() => router.push(`/publish?id=${id}`)}
+                                                        className='cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700'>
+                                                        <Pencil className='w-3.5 h-3.5 mt-1' />
+                                                    </div>
+                                                </VTooltip>
+                                                   }
                                                     <VTooltip content="删除">
                                                         <div
                                                             onClick={() => delModel()}
@@ -600,23 +631,43 @@ export default function ModelDetailPage({ params }: PageProps) {
                     </header>
 
                     {/* 主内容区域 */}
-                    <div className="flex flex-col md:flex-row gap-8 mx-auto max-w-[1000px]  ">
+                    <div className="flex flex-col md:flex-row gap-8 mx-auto max-w-[1080px]  ">
                         {/* 左侧图片和介绍区域 */}
                         <section className="md:w-[65%]">
                             {currentVersion?.cover_urls?.[0] && (
-                                <Image
-                                    src={currentVersion.cover_urls[0]}
-                                    alt={model.name}
-                                    width={620}
-                                    height={512}
-                                    className="object-cover rounded-lg mb-4"
-                                    unoptimized
-                                />
+                                (() => {
+                                    const mediaUrl = currentVersion.cover_urls[0];
+                                    const isVideo = /\.(mp4|webm|ogg|mov|avi|mkv)(\?.*)?$/i.test(mediaUrl);
+                                    
+                                    return isVideo ? (
+                                        <video
+                                            src={mediaUrl}
+                                            width={620}
+                                            height={512}
+                                            className="object-cover rounded-lg mb-4"
+                                            controls
+                                            preload="metadata"
+                                            poster="" // 可以添加视频封面图
+                                        />
+                                    ) : (
+                                        <Image
+                                            src={mediaUrl}
+                                            alt={model.name}
+                                            width={620}
+                                            height={512}
+                                            className="object-cover rounded-lg mb-4"
+                                            unoptimized
+                                        />
+                                    );
+                                })()
                             )}
 
                             {currentVersion?.intro && (
                                 <div className="prose prose-invert max-w-none">
-                                    <ReactMarkdown rehypePlugins={[rehypeRaw]}>
+                                    <ReactMarkdown 
+                                        remarkPlugins={[remarkGfm]}
+                                        rehypePlugins={[rehypeRaw]}
+                                    >
                                         {currentVersion.intro}
                                     </ReactMarkdown>
                                 </div>
@@ -671,7 +722,12 @@ export default function ModelDetailPage({ params }: PageProps) {
                                             )}
                                         </div>
                                     }
-
+                                    {model.type === 'Workflow' && (
+                                        <Button onClick={() => loadModel()} variant="outline" className='w-full bg-[#F43F5E] hover:bg-[#F43F5E]/90 rounded-full'>
+                                            <Image src={loadWorkflow} alt="Download Icon" width={20} height={20} className="mr-1" />
+                                            运行工作流
+                                        </Button>
+                                    )}
                                     {/* 模型属性表格 */}
                                     <div className='bg-slate-800 rounded-md p-4'>
                                         <div className="rounded-md border border-[rgba(78,78,78,0.50)] text-[#F9FAFB] text-sm">
@@ -705,10 +761,12 @@ export default function ModelDetailPage({ params }: PageProps) {
                                                     </VTooltip>
                                                     {
                                                         currentVersion?.review_state === 1 ?
-                                                            <div className="flex items-center gap-1">
+                                                            <div className="flex items-center gap-1 flex-1 text-ellipsis overflow-hidden whitespace-nowrap">
                                                                 <span className="text-green-500">已验证</span>
                                                                 <span className="text-gray-500">
-                                                                    {currentVersion?.review_at ? currentVersion.review_at.replace(/-/g, '') : ''}
+                                                                    {currentVersion?.review_at ? (
+                                                                        currentVersion.review_at.replace(/-/g, '/').split(' ')[0]
+                                                                    ) : ''}
                                                                 </span>
                                                             </div>
                                                             :

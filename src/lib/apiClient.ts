@@ -2,12 +2,12 @@
 import axios, { AxiosResponse, AxiosError } from "axios";
 import qs from 'qs';
 import { ErrorNo, ErrorNoSmg, errnos, ErrorHandler } from "@/lib/errorHandler";
-import { isStringValid } from "../utils/utils";
 import { decrypt } from "../lib/decode"
 import { whiteUrls } from "./whiteList"
 // 环境变量配置
-const BIZYAIR_Y_SERVER_ADDRESS = process.env.NEXT_PUBLIC_API_BASE_URL_Y || "http://localhost:3000/api";
-const BIZYAIR_SERVER_ADDRESS = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/api";
+const BIZYAIR_Y_SERVER_ADDRESS = `${process.env.NEXT_PUBLIC_API_URL}/y/v1` || "http://localhost:3000/api";
+const BIZYAIR_W_SERVER_ADDRESS = `${process.env.NEXT_PUBLIC_API_URL}/w/v1` || "http://localhost:3000/api";
+const BIZYAIR_SERVER_ADDRESS = `${process.env.NEXT_PUBLIC_API_URL}/x/v1` || "http://localhost:3000/api";
 
 
 const BIZYAIR_PRODUCTION_TEST = process.env.NEXT_PUBLIC_BIZYAIR_PRODUCTION_TEST;
@@ -57,6 +57,7 @@ class APIClient {
         "content-type": "application/json",
         "x-bizyair-client-version": CLIENT_VERSION,
         'x-Header-From': 'website',
+        'lang': 'zh',
       };
 
       // 先获取token
@@ -310,15 +311,28 @@ class APIClient {
   // 签名
   async sign(signature: string, type: string): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/files/${signature}`;
-    const params = isStringValid(type) ? { type } : undefined;
-    return this.doGet(url, params);
+    console.log(type);
+    // const params = isStringValid(type) ? { type } : undefined;
+    // console.log(url, params);
+    return this.doGet(url, {type});
   }
 
   // 提交文件
-  async commitFile(signature: string, objectKey: string, md5Hash: string, type: string): Promise<ApiResponse<{ data: any }>> {
+  async commitFile(payload: any): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/files`;
-    const payload = { sign: signature, object_key: objectKey, md5_hash: md5Hash, type };
+    console.log(payload);
     return this.doPost(url, payload);
+  }
+  // 提交文件(loadImage节点上传用的)
+  async commitInputResource(payload: any): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/input_resource/commit`;
+    return this.doPost(url, payload);
+  }
+
+  // 获取输入资源
+  async getInputResource(urlArg: string, ext: string, current: number, pageSize: number): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/input_resource?url=${urlArg}&ext=${ext}&current=${current}&page_size=${pageSize}`;
+    return this.doGet(url);
   }
 
   // 提交模型
@@ -410,8 +424,8 @@ class APIClient {
   }
 
   // 获取上传凭证
-  async getUploadToken(filename: string): Promise<ApiResponse<{ data: any }>> {
-    const url = `${BIZYAIR_SERVER_ADDRESS}/upload/token?file_name=${filename}`;
+  async getUploadToken(filename: string, fileType: string): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/upload/token?file_name=${filename}&file_type=${fileType}`;
     return this.doGet(url);
   }
 
@@ -544,6 +558,98 @@ class APIClient {
     }
     return this.doGet(url, params);
   }
+
+
+
+
+
+
+
+
+  // 我的画布
+  async getComfyDraft(name: string, current: string, page_size: string): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/comfy/draft?name=${encodeURIComponent(name)}&current=${current}&page_size=${page_size}`;
+    console.log(url);
+    return this.doGet(url);
+  }
+  // 创建画布
+  async createComfyDraft(name: string, create_mode = 'LOCAL', content_key: string, bizy_model_version_id: string): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/comfy/draft?name=${encodeURIComponent(name)}`;
+    const payload = {
+      name,
+      create_mode,
+      content_key,
+      bizy_model_version_id
+    }
+    return this.doPost(url, payload);
+  }
+  // 保存画布
+  async saveComfyDraft(draft_id: number, content_key: string, checksum: string, node_num: number): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/comfy/draft/${draft_id}/save`;
+    const payload = {
+      content_key,
+      checksum,
+      node_num
+    }
+    console.log(payload);
+    return this.doPut(url, payload);
+  }
+
+  // 重命名画布
+  async renameComfyDraft(draft_id: number, name: string): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/comfy/draft/${draft_id}/rename`;
+    console.log(url);
+    const payload = {
+      name
+    }
+    return this.doPut(url, payload);
+  }
+  // 删除画布
+  async deleteComfyDraft(draft_id: number): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/comfy/draft/${draft_id}`;
+    return this.doDelete(url);
+  }
+  // 复制画布
+  async copyComfyDraft(draft_id: number): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/comfy/draft/${draft_id}/copy`;
+    return this.doPost(url);
+  }
+  // 获取画布详情
+  async getComfyDraftDetail(draft_id: number): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_SERVER_ADDRESS}/comfy/draft/${draft_id}/detail`;
+    return this.doGet(url);
+  }
+  // 创建任务
+  async createComfyTask(payload: any): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_W_SERVER_ADDRESS}/comfy/task/create`;
+    return this.doPost(url, payload);
+  }
+  // 任务列表
+  async taskList(payload: any): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_W_SERVER_ADDRESS}/comfy/task/list`;
+    return this.doPost(url, payload);
+  }
+  // 取消任务
+  async cancelTask(payload: any): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_W_SERVER_ADDRESS}/comfy/task/${payload.task_id}/cancel`;
+    return this.doPut(url);
+  }
+  // 中断任务
+  async interruptTask(payload: any): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_W_SERVER_ADDRESS}/comfy/task/${payload.task_id}/interrupt`;
+    return this.doPut(url);
+  }
+  // 删除任务
+  async removeTask(payload: any): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_W_SERVER_ADDRESS}/comfy/task/${payload.task_id}`;
+    return this.doDelete(url);
+  }
+  // 删除任务输出
+  async removeOutputTask(payload: any): Promise<ApiResponse<{ data: any }>> {
+    const url = `${BIZYAIR_W_SERVER_ADDRESS}/comfy/task/output/${payload.ouput_id}`;
+    return this.doDelete(url);
+  }
+  
 }
 
 // 导出APIClient实例

@@ -6,17 +6,18 @@ import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from "@/components/ui/use-toast"
 import { formatCoinAmount } from "@/lib/utils";
 import { IconChevronLeft, IconCalendarTime } from '@tabler/icons-react';
+import { useUserStore } from '@/store/userStore';
 
-interface UserWallet {
-  charge_balance: string;
-  gift_balance: string;
-  total_balance: string;
-  charge_today_expired: boolean;
-  gift_today_expired: boolean;
-  total_balance_amount: string;
-  charge_balance_amount: string;
-  gift_balance_amount: string;
-}
+// interface UserWallet {
+//   charge_balance: string;
+//   gift_balance: string;
+//   total_balance: string;
+//   charge_today_expired: boolean;
+//   gift_today_expired: boolean;
+//   total_balance_amount: string;
+//   charge_balance_amount: string;
+//   gift_balance_amount: string;
+// }
 
 // BZ币数据类型定义
 interface CoinItem {
@@ -43,7 +44,8 @@ const expireDaysOptions = [
 export default function WalletPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [userWallet, setUserWallet] = useState<UserWallet | null>(null);
+  // 使用userStore获取钱包信息
+  const { wallet: userWallet, fetchUserWallet } = useUserStore();
   const [loading, setLoading] = useState(false);
   
   // 币种列表状态
@@ -67,18 +69,8 @@ export default function WalletPage() {
         return;
       }
       
-      // 获取钱包信息
-      const walletResponse = await clientFetch('/user/wallet');
-      if (walletResponse.success && walletResponse.data) {
-        setUserWallet(walletResponse.data.data);
-      } else {
-        console.error('钱包信息请求失败:', walletResponse.error);
-        toast({
-          title: "加载失败",
-          description: "无法获取钱包数据，请稍后再试。",
-          variant: "destructive",
-        });
-      }
+      // 使用userStore获取钱包信息，强制刷新
+      await fetchUserWallet(true);
     } catch (error) {
       console.error('获取钱包数据失败:', error);
       toast({
@@ -89,7 +81,7 @@ export default function WalletPage() {
     } finally {
       setLoading(false);
     }
-  }, [router, toast]);
+  }, [router, toast, fetchUserWallet]);
   
   // 加载BZ币数据
   const loadCoinsData = useCallback(async () => {
@@ -104,21 +96,21 @@ export default function WalletPage() {
       if (activeTab !== 'all') {
         params.coin_type = activeTab;
       }
-      const response = await clientFetch('/user/coins', {
+      const response = await clientFetch('/y/v1/coins', {
         method: 'GET',
         param: params
       });
-      if (response.success && response.data) {
+      if (response.data) {
         // 确保我们正确处理各种可能的数据结构
         let coins;
-        console.log(response.data.data.list,'response.data---');
+        console.log(response.data.list,'response.data---');
         
-        if (response.data.data) {
-          coins = response.data.data;
+        if (response.data) {
+          coins = response.data;
         } else {
           coins = response.data;
         }
-        const list=response.data.data.list||[]
+        const list=response.data.list||[]
         // const total=response.data.data.total
         console.log(list,'list-----');
         
@@ -127,7 +119,7 @@ export default function WalletPage() {
             setTotalRecords(total);
         }
         setCoinsData({
-            total: response.data.data.total || list.length,
+            total: response.data.total || list.length,
             list: list
           });
       } else {

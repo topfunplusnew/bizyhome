@@ -1,0 +1,506 @@
+import React, { useState, useRef, useCallback, useEffect } from 'react';
+import MDEditor, { commands, ICommand } from '@uiw/react-md-editor';
+import { Maximize, Image, Video } from 'lucide-react';
+import { formatToWebp, imageToOss } from '../upload/imageToOss';
+import { useToast } from "@/hooks/use-toast";
+import '@uiw/react-md-editor/markdown-editor.css';
+import '@uiw/react-markdown-preview/markdown.css';
+
+// 工具栏按钮类型定义
+export type ToolbarButton = 
+  | 'bold' | 'italic' | 'strikethrough' | 'title' | 'divider'
+  | 'link' | 'quote' | 'code' | 'comment' | 'image'
+  | 'table' | 'imageUpload' | 'videoUpload';
+
+// Markdown 编辑器接口
+interface MarkdownEditorProps {
+  editorId?: string;
+  value?: string;
+  onChange?: (value: string) => void;
+  onUploadStart?: (isUploading: boolean) => void;
+  className?: string;
+  height?: number;
+  theme?: 'light' | 'dark';
+  autoDetectCode?: boolean;
+  preview?: 'edit' | 'live' | 'preview';
+  hideToolbar?: boolean;
+  toolbarHeight?: number;
+  // 新增：自定义工具栏配置
+  toolbarButtons?: ToolbarButton[];
+  // 新增：是否显示默认的图片按钮
+  showDefaultImage?: boolean;
+}
+
+// 常量配置
+const MAX_SIZE = 20 * 1024 * 1024; // 20MB (图片)
+const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100MB (视频)
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+const ALLOWED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/ogg', 'video/avi', 'video/mov'];
+
+// 默认工具栏配置
+const DEFAULT_TOOLBAR: ToolbarButton[] = [
+  'bold', 'italic', 'strikethrough', 'title', 'divider',
+  'link', 'quote', 'code', 'divider',
+  'divider',
+  'table', 'divider', 'imageUpload', 'videoUpload'
+];
+
+const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
+  value = '',
+  onChange,
+  onUploadStart,
+  className = '',
+  height = 300,
+  theme = 'dark',
+  preview = 'edit',
+  hideToolbar = false,
+  toolbarButtons = DEFAULT_TOOLBAR,
+}) => {
+  const [text, setText] = useState(value);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+
+  // 同步外部 value 变化
+  useEffect(() => {
+    setText(value);
+  }, [value]);
+
+  // 处理输入变化
+  const handleChange = useCallback((val?: string) => {
+    const newValue = val || '';
+    setText(newValue);
+    onChange?.(newValue);
+  }, [onChange]);
+
+  // 图片上传重试机制
+  const uploadWithRetry = async (fileBlob: File, retryCount = 0): Promise<string> => {
+    try {
+      const { file } = await formatToWebp(fileBlob);
+      const { url } = await imageToOss(file, "Image");
+      return url;
+    } catch (error) {
+      if (retryCount < 3) {
+        return uploadWithRetry(fileBlob, retryCount + 1);
+      }
+      throw error;
+    }
+  };
+
+  // 处理图片上传
+  const handleUploadImg = async (files: File[]): Promise<string[]> => {
+    // 验证文件类型
+    const invalidFiles = files.filter(file => !ALLOWED_TYPES.includes(file.type));
+    if (invalidFiles.length > 0) {
+      toast({
+        title: "文件类型错误",
+        description: "只支持图片文件 (jpg, png, gif, webp)",
+        variant: "destructive",
+      });
+      return [];
+    }
+
+    // 验证文件大小
+    const oversizedFiles = files.filter(file => file.size > MAX_SIZE);
+    if (oversizedFiles.length > 0) {
+      toast({
+        title: "文件过大",
+        description: "图片大小不能超过 20MB",
+        variant: "destructive",
+      });
+      return [];
+    }
+
+    try {
+      setIsUploading(true);
+      onUploadStart?.(true);
+      
+      const urls: string[] = [];
+      for (let i = 0; i < files.length; i++) {
+        const url = await uploadWithRetry(files[i]);
+        urls.push(url);
+      }
+      
+      if (urls.length === files.length) {
+        toast({
+          title: "上传成功",
+          description: `成功上传 ${urls.length} 张图片`,
+        });
+        return urls;
+      } else {
+        toast({
+          title: "部分上传失败",
+          description: "部分文件上传失败",
+          variant: "destructive",
+        });
+        return urls;
+      }
+    } catch (error) {
+      console.log(error);
+      toast({
+        title: "上传失败",
+        description: "上传失败，请重试",
+        variant: "destructive",
+      });
+      return [];
+    } finally {
+      setIsUploading(false);
+      onUploadStart?.(false);
+    }
+  };
+
+  // 处理文件选择
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    
+    const urls = await handleUploadImg(files);
+    if (urls.length > 0) {
+      const imageMarkdown = urls.map(url => `![image](${url})`).join('\n');
+      const newText = text + '\n' + imageMarkdown;
+      handleChange(newText);
+    }
+    
+    // 清空文件输入
+    e.target.value = '';
+  };
+
+  // 处理视频上传
+  const handleUploadVideo = async (files: File[]): Promise<string[]> => {
+    // 验证文件类型
+    const invalidFiles = files.filter(file => !ALLOWED_VIDEO_TYPES.includes(file.type));
+    if (invalidFiles.length > 0) {
+      toast({
+        title: "文件类型错误",
+        description: "只支持视频文件 (mp4, webm, ogg, avi, mov)",
+        variant: "destructive",
+      });
+      return [];
+    }
+
+    // 验证文件大小
+    const oversizedFiles = files.filter(file => file.size > MAX_VIDEO_SIZE);
+    if (oversizedFiles.length > 0) {
+      toast({
+        title: "文件过大",
+        description: "视频大小不能超过 100MB",
+        variant: "destructive",
+      });
+      return [];
+    }
+
+    try {
+      setIsUploading(true);
+      onUploadStart?.(true);
+      
+      const urls: string[] = [];
+      for (let i = 0; i < files.length; i++) {
+        // 直接上传视频文件，不需要转换格式
+        const { url } = await imageToOss(files[i], "Video");
+        urls.push(url);
+      }
+      
+      if (urls.length === files.length) {
+        toast({
+          title: "上传成功",
+          description: `成功上传 ${urls.length} 个视频`,
+        });
+        return urls;
+      } else {
+        toast({
+          title: "部分上传失败",
+          description: "部分视频上传失败",
+          variant: "destructive",
+        });
+        return urls;
+      }
+    } catch (error) {
+      console.log(error);
+      toast({
+        title: "上传失败",
+        description: "视频上传失败，请重试",
+        variant: "destructive",
+      });
+      return [];
+    } finally {
+      setIsUploading(false);
+      onUploadStart?.(false);
+    }
+  };
+
+  // 处理视频文件选择
+  const handleVideoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    
+    const urls = await handleUploadVideo(files);
+    if (urls.length > 0) {
+      const videoMarkdown = urls.map(url => `<video controls width="100%" style="max-width: 600px;">\n  <source src="${url}" type="video/mp4">\n  您的浏览器不支持视频播放。\n</video>`).join('\n\n');
+      const newText = text + '\n\n' + videoMarkdown;
+      handleChange(newText);
+    }
+    
+    // 清空文件输入
+    e.target.value = '';
+  };
+
+  // 自定义图片上传按钮
+  const imageUploadCommand: ICommand = {
+    name: 'imageUpload',
+    keyCommand: 'imageUpload',
+    buttonProps: { 'aria-label': '上传图片', title: '上传图片' },
+    icon: (
+      <div className="relative w-4 h-4 cursor-pointer">
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          accept="image/*"
+          onChange={handleFileChange}
+          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+        />
+        <Image className="w-3.5 h-3.5" />
+      </div>
+    ),
+  };
+
+  // 自定义视频上传按钮
+  const videoUploadCommand: ICommand = {
+    name: 'videoUpload',
+    keyCommand: 'videoUpload',
+    buttonProps: { 'aria-label': '上传视频', title: '上传视频' },
+    icon: (
+      <div className="relative w-4 h-4 cursor-pointer">
+        <input
+          ref={videoInputRef}
+          type="file"
+          multiple
+          accept="video/*"
+          onChange={handleVideoFileChange}
+          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+        />
+        <Video className="w-3.5 h-3.5" />
+      </div>
+    ),
+  };
+
+  // 构建工具栏命令
+  const buildCommands = (): ICommand[] => {
+    const commandMap: Record<ToolbarButton, ICommand | 'divider'> = {
+      'bold': commands.bold,
+      'italic': commands.italic,
+      'strikethrough': commands.strikethrough,
+      'title': commands.title,
+      'link': commands.link,
+      'quote': commands.quote,
+      'code': commands.code,
+      'comment': commands.comment,
+      'image': commands.image,
+      'table': commands.table,
+      'divider': commands.divider,
+      'imageUpload': imageUploadCommand,
+      'videoUpload': videoUploadCommand,
+    };
+
+    const result: ICommand[] = [];
+    
+    toolbarButtons.forEach(buttonName => {
+      const command = commandMap[buttonName];
+      if (command === 'divider') {
+        result.push(commands.divider);
+      } else if (command) {
+        result.push(command);
+      }
+    });
+
+    return result;
+  };
+
+  // 编辑器样式
+  const editorStyle = {
+    backgroundColor: theme === 'dark' ? '#1f2937' : '#ffffff',
+  };
+
+  // 全屏编辑器
+  const renderFullscreenEditor = () => (
+    <div 
+      className="fixed top-0 left-0 w-screen h-screen z-[12000] bg-white dark:bg-gray-900"
+      style={{ backgroundColor: theme === 'dark' ? '#1f2937' : '#ffffff' }}
+    >
+      <div className="flex justify-between items-center p-4 border-b border-gray-300 dark:border-gray-600">
+        <h3 className="text-lg font-medium text-gray-900 dark:text-white">
+          Markdown 编辑器 - 全屏模式
+        </h3>
+        <button
+          onClick={() => setIsFullscreen(false)}
+          className="p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300"
+        >
+          <Maximize className="w-4 h-4" />
+        </button>
+      </div>
+      <div className="h-[calc(100vh-80px)]">
+        <MDEditor
+          value={text}
+          onChange={handleChange}
+          height={window.innerHeight - 80}
+          data-color-mode={theme}
+          preview={preview}
+          hideToolbar={hideToolbar}
+          commands={buildCommands()}
+          style={editorStyle}
+        />
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <div className={`relative ${className} markdown-line-breaks`} data-color-mode={theme}>
+        {isUploading && (
+          <div className="absolute top-2 right-2 z-10 bg-blue-500 text-white px-3 py-1 rounded-md text-sm">
+            正在上传...
+          </div>
+        )}
+        <MDEditor
+          value={text}
+          onChange={handleChange}
+          height={height}
+          data-color-mode={theme}
+          preview={preview}
+          hideToolbar={hideToolbar}
+          commands={buildCommands()}
+          style={editorStyle}
+          textareaProps={{
+            placeholder: '请输入 Markdown 内容...',
+            style: {
+              fontSize: 14,
+              fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+              lineHeight: 1.6,
+              whiteSpace: 'pre-wrap',
+            },
+          }}
+        />
+      </div>
+      {isFullscreen && renderFullscreenEditor()}
+      <style jsx global>{`
+        /* 基础换行样式 */
+        .markdown-line-breaks .w-md-editor-preview p {
+          white-space: pre-wrap !important;
+          word-wrap: break-word !important;
+          line-height: 1.6 !important;
+        }
+        .wmde-markdown.wmde-markdown-color {
+          padding: 10px 20px;
+        }
+        /* 表格样式修复 */
+        .markdown-line-breaks .w-md-editor-preview table {
+          white-space: normal !important;
+          border-collapse: collapse !important;
+          width: 100% !important;
+          margin: 8px 0 16px 0 !important;
+          display: table !important;
+        }
+        .markdown-line-breaks .w-md-editor-preview table th,
+        .markdown-line-breaks .w-md-editor-preview table td {
+          white-space: normal !important;
+          border: 1px solid #d1d5db !important;
+          padding: 8px 12px !important;
+          text-align: left !important;
+          vertical-align: top !important;
+        }
+        .markdown-line-breaks .w-md-editor-preview table th {
+          background-color: #f9fafb !important;
+          font-weight: 600 !important;
+        }
+        .markdown-line-breaks .w-md-editor-preview table tbody tr:nth-child(even) {
+          background-color: #f8f9fa !important;
+        }
+        
+        /* 暗色模式下的表格样式 */
+        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview table th,
+        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview table td {
+          border-color: #374151 !important;
+        }
+        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview table th {
+          background-color: #374151 !important;
+          color: #f9fafb !important;
+        }
+        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview table tbody tr:nth-child(even) {
+          background-color: #1f2937 !important;
+        }
+        
+        /* 代码块样式修复 */
+        .markdown-line-breaks .w-md-editor-preview pre {
+          white-space: pre !important;
+          overflow-x: auto !important;
+        }
+        .markdown-line-breaks .w-md-editor-preview pre code {
+          white-space: pre !important;
+        }
+        
+        /* 行内代码样式修复 */
+        .markdown-line-breaks .w-md-editor-preview p code,
+        .markdown-line-breaks .w-md-editor-preview li code,
+        .markdown-line-breaks .w-md-editor-preview td code,
+        .markdown-line-breaks .w-md-editor-preview th code {
+          white-space: nowrap !important;
+          background-color: #f1f5f9 !important;
+          padding: 2px 4px !important;
+          border-radius: 3px !important;
+          font-size: 0.875em !important;
+        }
+        
+        /* 暗色模式下的行内代码 */
+        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview p code,
+        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview li code,
+        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview td code,
+        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview th code {
+          background-color: #374151 !important;
+          color: #f9fafb !important;
+        }
+        
+        /* 列表样式修复 */
+        .markdown-line-breaks .w-md-editor-preview ul,
+        .markdown-line-breaks .w-md-editor-preview ol {
+          white-space: normal !important;
+          padding-left: 1.5rem !important;
+        }
+        .markdown-line-breaks .w-md-editor-preview li {
+          white-space: pre-wrap !important;
+          margin-bottom: 0.25rem !important;
+        }
+        
+        /* 引用样式修复 */
+        .markdown-line-breaks .w-md-editor-preview blockquote {
+          white-space: pre-wrap !important;
+          border-left: 4px solid #e5e7eb !important;
+          padding-left: 1rem !important;
+          margin: 1rem 0 !important;
+          font-style: italic !important;
+        }
+        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview blockquote {
+          border-left-color: #4b5563 !important;
+        }
+        
+        /* 视频样式 */
+        .markdown-line-breaks .w-md-editor-preview video {
+          max-width: 100% !important;
+          height: auto !important;
+          margin: 16px 0 !important;
+          border-radius: 8px !important;
+          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+        }
+        
+        /* 暗色模式下的视频样式 */
+        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview video {
+          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2) !important;
+        }
+      `}</style>
+    </>
+  );
+};
+
+export default MarkdownEditor;

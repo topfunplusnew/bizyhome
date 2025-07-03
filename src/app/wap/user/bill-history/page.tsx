@@ -68,12 +68,12 @@ export default function BillHistoryPage() {
   const fetchRecentData = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await clientFetch('/user/invoices/recent_cost', {
+      const response = await clientFetch('/y/v1/invoices/recent_cost', {
         method: 'GET'
       });
       
-      if (response?.data?.data?.prompt_results) {
-        const fullDataList = response.data.data.prompt_results;
+      if (response?.data?.prompt_results) {
+        const fullDataList = response.data.prompt_results;
         
         // 设置总数量
         setTotalCount(fullDataList.length);
@@ -104,7 +104,7 @@ export default function BillHistoryPage() {
         year: selectedYear.toString()
       };
 
-      const response = await clientFetch('/user/invoices/year_cost', {
+      const response = await clientFetch('/y/v1/invoices/year_cost', {
         method: 'GET',
         param: params
       });
@@ -136,7 +136,7 @@ export default function BillHistoryPage() {
       }
       
       const params = { month };
-      const response = await clientFetch('/user/invoices/month_cost', {
+      const response = await clientFetch('/y/v1/invoices/month_cost', {
         method: 'GET',
         param: params
       });
@@ -168,7 +168,7 @@ export default function BillHistoryPage() {
       }
       
       const params = { day };
-      const response = await clientFetch('/user/invoices/day_cost', {
+      const response = await clientFetch('/y/v1/invoices/day_cost', {
         method: 'GET',
         param: params
       });

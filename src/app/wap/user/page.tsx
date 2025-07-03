@@ -12,34 +12,42 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { eventManager } from "@/lib/eventManager";
-interface UserMetadata {
-  id: string;
-  name: string;
-  status: 'normal' | 'disable';
-  avatar?: string;
-  introduction?: string;
-  auth: 0 | 1 | 2;
-  auth_type: 0 | 1;
-  level?: number;
-}
+import { useUserStore } from '@/store/userStore';
 
-interface UserWallet {
-  charge_balance: string;
-  gift_balance: string;
-  total_balance: string;
-  charge_today_expired: boolean;
-  gift_today_expired: boolean;
-  total_balance_amount: string;
-  charge_balance_amount: string;
-  gift_balance_amount: string;
-}
+// interface UserMetadata {
+//   id: string;
+//   name: string;
+//   status: 'normal' | 'disable';
+//   avatar?: string;
+//   introduction?: string;
+//   auth: 0 | 1 | 2;
+//   auth_type: 0 | 1;
+//   level?: number;
+// }
+
+// interface UserWallet {
+//   charge_balance: string;
+//   gift_balance: string;
+//   total_balance: string;
+//   charge_today_expired: boolean;
+//   gift_today_expired: boolean;
+//   total_balance_amount: string;
+//   charge_balance_amount: string;
+//   gift_balance_amount: string;
+// }
 
 export default function UserPage() {
   const router = useRouter();
   const { toast } = useToast();
-  // 用户数据状态
-  const [userMetadata, setUserMetadata] = useState<UserMetadata | null>(null);
-  const [userWallet, setUserWallet] = useState<UserWallet | null>(null);
+  // 使用userStore
+  const { 
+    metadata: userMetadata, 
+    wallet: userWallet, 
+    // isLoading: storeLoading,
+    fetchUserMetadata,
+    fetchUserWallet
+  } = useUserStore();
+  // 本地加载状态
   const [loading, setLoading] = useState(false);
 
   // 编辑相关状态
@@ -70,25 +78,10 @@ export default function UserPage() {
         return;
       }
       
-      // 获取用户元数据
-      const metadataResponse = await clientFetch('/user/metadata', {
-        method: 'GET'
-      });
-      if (metadataResponse.success && metadataResponse.data) {
-        setUserMetadata(metadataResponse.data.data.data);
-      } else {
-        console.error('用户元数据请求失败:', metadataResponse.error);
-      }
+      // 使用userStore获取用户数据，当页面首次加载时强制刷新
+      await fetchUserMetadata(true);
+      await fetchUserWallet(true);
       
-      // 获取钱包信息
-      const walletResponse = await clientFetch('/user/wallet', {
-        method: 'GET'
-      });
-      if (walletResponse.success && walletResponse.data) {
-        setUserWallet(walletResponse.data.data);
-      } else {
-        console.error('钱包信息请求失败:', walletResponse.error);
-      }
     } catch (error) {
       console.error('获取用户数据失败:', error);
       toast({
@@ -98,7 +91,7 @@ export default function UserPage() {
     } finally {
       setLoading(false);
     }
-  }, [router, toast]);
+  }, [router, toast, fetchUserMetadata, fetchUserWallet]);
   
   // 页面加载时获取数据
   useEffect(() => {
@@ -124,7 +117,7 @@ export default function UserPage() {
 
     setUpdating(true);
     try {
-      const response = await clientFetch('/user/metadata', {
+      await clientFetch('/x/v1/user/metadata', {
         method: 'PUT',
         body: {
           name: editName,
@@ -132,16 +125,13 @@ export default function UserPage() {
           avatar: editAvatar
         }
       });
-      if (response.success) {
-        toast({
-          title: "更新成功",
-          description: "个人信息已更新",
-        });
-        setEditModalOpen(false);
-        loadUserData();
-      } else {
-        throw new Error(response.error || "更新失败");
-      }
+      
+      toast({
+        title: "更新成功",
+        description: "个人信息已更新",
+      });
+      setEditModalOpen(false);
+      loadUserData();
     } catch (error) {
       toast({
         title: "更新失败",
@@ -166,13 +156,22 @@ export default function UserPage() {
         toast({
           title: "复制成功",
           description: "用户ID已复制到剪贴板",
+          duration: 1000,
+          className: "bg-green-500/60 text-white border-green-600",
         });
     }
   };
 
   // 登出
   const logout = () => {
-    Cookies.remove('auth_token');
+    if (location.host.search('bizyair') != -1) {
+        Cookies.remove('auth_token', {
+            domain: '.bizyair.cn'
+        })
+        Cookies.remove('auth_token');
+    } else {
+        Cookies.remove('auth_token');
+    }
     router.push('/');
     toast({
       title: "登出成功",

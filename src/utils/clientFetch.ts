@@ -1,8 +1,9 @@
 import Cookies from 'js-cookie';
-// import { toast } from "@/hooks/use-toast" 
+import { showErrorToast } from "@/utils/toast"; 
 
 const witeList = [
-  '/user/metadata'
+  '/x/v1/user/metadata',
+  '/y/v1/wallet'
 ]
 // 获取host的函数
 const getHost = () => {
@@ -15,13 +16,29 @@ interface Options {
   body?: any;
   headers?: any;
   credentials?: RequestCredentials;
+  type?: 'json' | 'stream';
 }
 
 export async function clientFetch(url: string, options?: Options): Promise<any> {
+
   options = options || {};
   options.method = options.method || 'GET';
   if (options.param) {
-    url += `?${new URLSearchParams(options.param).toString()}`;
+    const urlParams = new URLSearchParams();
+    for (const key in options.param) {
+      if (options.param[key]) {
+        if (Array.isArray(options.param[key])) {
+          // 如果是数组，为每个值添加同名参数
+          options.param[key].forEach((value: any) => {
+            urlParams.append(key, String(value));
+          });
+        } else {
+          // 如果不是数组，直接添加
+          urlParams.append(key, String(options.param[key]));
+        }
+      }
+    }
+    url += `?${urlParams.toString()}`;
     delete options.param;
   }
   if (options.body) {
@@ -33,21 +50,9 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
   if (authToken) {
     options.headers['Authorization'] = `Bearer ${authToken}`;
   }
-  
-  // 使用getHost函数
-  const host = getHost();
-  const response = await fetch(`${host}${url}`, options);
-  if (!response.ok) {
-    console.log('请求失败')
-    return {
-      status: response.status,
-      statusText: response
-    }
-  }
-  const data = await response.json();
-  
   const toLogin = () => {
     sessionStorage.setItem('previousPage', window.location.href)
+    console.log(url)
     if (witeList.includes(url)) {
       return
     }
@@ -55,15 +60,58 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
       window.location.href = '/login';
     }, 100)
   }
+  
+  // 使用getHost函数
+  const host = getHost();
+  const response = await fetch(`${host}${url}`, options);
+  if (response.status === 401) {
+    toLogin()
+    return
+  }
+  if (response.status === 502 || response.status === 503) {
+    showErrorToast('服务开小差了，请稍后重试。')
+    return
+  }
+  // if (!response.ok) {
+  //   return {
+  //     status: response.status,
+  //     statusText: response
+  //   }
+  // }
 
-  if (data && data.code == '401') {
-    toLogin()
+  let data = null;
+  if (options.type === 'stream') {
+    data = response.body;
+  } else {
+    data = await response.json();
   }
-  if (data && data.data && data.data.code == '401') {
-    toLogin()
+  
+  
+  if (!witeList.includes(url)) {
+    if (data && data.code == '401') {
+      toLogin()
+    }
+    if (data && data.data && data.data.code == '401') {
+      toLogin()
+    }
+    if (data && data.data && data.data.error && data.data.error.code == '401') {
+      toLogin()
+    }
   }
-  if (data && data.data && data.data.error && data.data.error.code == '401') {
-    toLogin()
+  
+  if (data.code != 20000 && data.code != 200) {
+    
+    if (data.code == '401' && witeList.includes(url)) {
+      return
+    }
+    showErrorToast(data.message || '请求失败，请稍后重试')
+    // console.error(url, options, data)
+    if (data.code == '30037') {
+      setTimeout(() => {
+        history.go(-1)
+      }, 2500)
+    }
+    throw new Error(data.message)
   }
   return data;
 }

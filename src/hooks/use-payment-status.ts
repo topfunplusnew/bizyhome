@@ -84,11 +84,11 @@ export function usePaymentStatus({
       checkCountRef.current += 1;
       console.log(`检查订单状态 [${orderNo}], 第${checkCountRef.current}次查询`);
       
-      const res = await clientFetch(`/user/topup/status?order_no=${orderNo}`);
-      console.log('订单状态响应:', res.data.data.status);
+      const res = await clientFetch(`/y/v1/pay/orders/${orderNo}`);
+      console.log('订单状态响应:', res.data.status);
       
-      if (res.data.data) {
-        return res.data.data;
+      if (res.data) {
+        return res.data;
       } else {
         console.log('订单状态查询返回数据不完整或异常:', res.data);
         return null;
@@ -301,7 +301,7 @@ export function usePaymentStatus({
       cleanup();
       
       console.log('发送支付请求:', { product_id: productId, platform });
-      const res = await clientFetch('/user/topup/pay', {
+      const res = await clientFetch(`/y/v1/pay/product/${productId}`, {
         method: 'POST',
         body: {
           product_id: productId,
@@ -312,8 +312,8 @@ export function usePaymentStatus({
       console.log('支付API响应:', res.data);
       
       // 检查响应状态码
-      if (res.data && res.data.code === 20000 && res.data.data) {
-        const data = res.data.data;
+      if (res.data) {
+        const data = res.data;
         
         // 保存支付数据
         const payData = {

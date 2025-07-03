@@ -3,5 +3,5 @@ export const whiteUrls = [
   'bizy_models/official',
   'bizy_models/community',
   'bizy_models/{id}/detail',
-  '/dict'
+  '/x/v1/dict'
 ]

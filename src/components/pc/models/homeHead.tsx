@@ -4,8 +4,9 @@ import { useRouter } from 'next/navigation';
 import logo from '@/assets/images/logo.png';
 import { useEffect } from 'react';
 import { cn } from '@/lib/utils';
-import { clientFetch } from '@/utils/clientFetch';
+// import { clientFetch } from '@/utils/clientFetch';
 import { useAuthStore } from '@/store/authStore';
+import { useUserStore } from '@/store/userStore';
 
 import Cookies from 'js-cookie';
 
@@ -19,12 +20,17 @@ import { SplashCursor } from "./splash-cursor"
 import UserInfoDialog from "./userInfo"
 import { useState } from "react";
 
-export default function HomeHead() {
+interface HomeHeadProps {
+  isMini?: boolean;
+}
+
+export default function HomeHead({ isMini = false }: HomeHeadProps) {
   const router = useRouter();
   const pathname = usePathname();
   const { isAuthenticated, setAuthenticated } = useAuthStore();
+  const { fetchUserMetadata, metadata, fetchUserWallet } = useUserStore();
   const [isShowCurser, setIsShowCurser] = useState(false);
-  const [avatarPic, setAvatarPic] = useState('https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp');
+  const [avatarPic, setAvatarPic] = useState<string | null>(null);
 
   const toCommunity = () => {
     if (isAuthenticated) {
@@ -40,11 +46,13 @@ export default function HomeHead() {
   }
   
   const getAvatarPic = async () => {
-    const metadataResponse = await clientFetch('/user/metadata');
-    if (metadataResponse && metadataResponse.data && metadataResponse.data.data && metadataResponse.data.data.avatar) {
-      setAvatarPic(metadataResponse.data.data.avatar)
+    const userData = await fetchUserMetadata(false);
+    if (userData && userData.avatar) {
+      setAvatarPic(userData.avatar);
     }
+    await fetchUserWallet(false);
   }
+
   useEffect(() => {
     const authToken = Cookies.get('auth_token');
     setAuthenticated(!!authToken);
@@ -52,50 +60,81 @@ export default function HomeHead() {
     if (window.clarity && window.clarity.event) {
       window.clarity.event("page_load", { page: pathname });
     }
-    getAvatarPic()
+    
+    if (authToken) {
+      getAvatarPic();
+    }
   }, [pathname, setAuthenticated]);
+
+  useEffect(() => {
+    if (metadata && metadata.avatar) {
+      setAvatarPic(metadata.avatar);
+    }
+  }, [metadata]);
 
   return (
     <>
       {
         isShowCurser ? <SplashCursor /> : null
       }
-      <div className="fixed  bg-slate-950/90 z-50 left-1/2 -translate-x-1/2 top-0 h-16 px-6 flex w-full mx-auto justify-between items-center">
-        <h1 onClick={() => setIsShowCurser(!isShowCurser)}>
-          <Image aria-hidden src={logo} alt="" width={96} height={28} />
-        </h1>
-        <ul className="flex gap-8">
-          <li className={
-            cn("cursor-pointer text-slate-400 hover:text-white", pathname?.includes('/home') ? 'text-white' : '')
-          } onClick={() => router.push('/home')}>首页</li>
-          <li className={
-            cn("cursor-pointer text-slate-400 hover:text-white", pathname?.includes('/community') ? 'text-white' : '')
-          } onClick={() => toCommunity()}>社区</li>
-          <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => window.open('https://price.bizyair.cn/', '_blank')}>价格</li>
-          <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => window.open('https://docs.bizyair.cn/', '_blank')}>文档</li>
-        </ul>
+      <div className={cn(
+        "z-50 h-16 flex justify-between items-center", 
+        isMini 
+          ? "w-auto h-auto relative" 
+          : "fixed bg-slate-950/90 left-1/2 -translate-x-1/2 top-0 px-6 w-full mx-auto"
+      )}>
+        {!isMini && (
+          <h1 onClick={() => setIsShowCurser(!isShowCurser)}>
+            <Image aria-hidden src={logo} alt="" width={96} height={28} />
+          </h1>
+        )}
         
-        <div className="flex items-center gap-8">
+        {!isMini && (
+          <ul className="flex gap-8">
+            <li className={
+              cn("cursor-pointer text-slate-400 hover:text-white", pathname?.includes('/home') ? 'text-white' : '')
+            } onClick={() => router.push('/home')}>首页</li>
+            <li className={
+              cn("cursor-pointer text-slate-400 hover:text-white", pathname?.includes('/community') ? 'text-white' : '')
+            } onClick={() => toCommunity()}>社区</li>
+            <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => window.open('https://price.bizyair.cn/', '_blank')}>价格</li>
+            <li className="cursor-pointer text-slate-400 hover:text-white" onClick={() => window.open('https://docs.bizyair.cn/', '_blank')}>文档</li>
+          </ul>
+        )}
+        
+        <div className={cn("flex items-center", isMini ? "" : "gap-8")}>
           {/* <Image src={mdiLightBell} alt="" width={16} height={16} /> */}
           {isAuthenticated ? (
-            <UserInfoDialog 
-              triggerElement={
-                (
-                  avatarPic ? <img 
-                    className="cursor-pointer rounded-full" 
-                    src={avatarPic} 
+            <div className="relative group">
+              {avatarPic ? 
+                <img 
+                  className="cursor-pointer rounded-full" 
+                  src={avatarPic} 
+                  alt="" 
+                  width={32} 
+                  height={32} 
+                /> : <div className="cursor-pointer rounded-full w-8 h-8 overflow-hidden">
+                  <img 
+                    src='https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp'
                     alt="" 
                     width={32} 
                     height={32} 
-                  /> : null
-                )
-              } 
-            />
-          ) : (
-            <div onClick={() => toLogin()} className="h-12 px-8 py-2 rounded-[30px] border border-slate-800 justify-center items-center gap-2 inline-flex cursor-pointer">
-              <div className="text-slate-300 text-sm leading-tight">立即登录</div>
-              <Image src={logIn} alt="" width={16} height={16} />
+                  />
+                </div>
+              }
+              <div className="absolute right-0 top-full mt-2 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                <UserInfoDialog 
+                  triggerElement={null} 
+                />
+              </div>
             </div>
+          ) : (
+            (
+              <div onClick={() => toLogin()} className="h-12 px-8 py-2 rounded-[30px] border border-slate-800 justify-center items-center gap-2 inline-flex cursor-pointer">
+                <div className="text-slate-300 text-sm leading-tight">立即登录</div>
+                <Image src={logIn} alt="" width={16} height={16} />
+              </div>
+            )
           )}
         </div>
       </div>

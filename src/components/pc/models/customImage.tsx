@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { useState } from "react";
 import defaultPic from '@/assets/images/default-pic.png';
 
 interface ImageProps {
@@ -20,6 +21,60 @@ const DefaultImage = ({width}: {width: number}) => {
   );
 };
 
+// 判断是否为视频文件
+const isVideoFile = (url: string): boolean => {
+  const videoExtensions = ['.mp4', '.webm', '.avi', '.mov', '.wmv', '.flv', '.mkv', '.m4v'];
+  const lowerUrl = url.toLowerCase();
+  return videoExtensions.some(ext => lowerUrl.includes(ext));
+};
+
+// 视频组件
+const VideoComponent = ({ 
+  videoUrl, 
+  thumbnailUrl, 
+  alt, 
+  width, 
+  className 
+}: { 
+  videoUrl: string; 
+  thumbnailUrl: string; 
+  alt: string; 
+  width: number; 
+  className?: string;
+}) => {
+  const [isHovered, setIsHovered] = useState(false);
+  const calculatedHeight = width * 1.2;
+
+  return (
+    <div 
+      className={`relative overflow-hidden w-full ${className}`} 
+      style={{ height: calculatedHeight }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      {!isHovered ? (
+        <Image
+          src={thumbnailUrl}
+          alt={alt}
+          fill
+          className="object-cover object-center w-full h-full"
+          priority
+          unoptimized
+        />
+      ) : (
+        <video
+          src={videoUrl}
+          className="object-cover object-center w-full h-full"
+          autoPlay
+          muted
+          loop
+          playsInline
+        />
+      )}
+    </div>
+  );
+};
+
 const CustomImage: React.FC<ImageProps> = ({
   picUrl,
   alt = '图片',
@@ -31,16 +86,30 @@ const CustomImage: React.FC<ImageProps> = ({
     return <DefaultImage width={width} />;
   } else if (Array.isArray(picUrl) && picUrl.length > 0 && picUrl[0] !== '') {
     const finalPicUrl = picUrl[0];
-    const imageUrl = typeof finalPicUrl === 'string' && finalPicUrl.startsWith('https') 
+    const fullUrl = typeof finalPicUrl === 'string' && finalPicUrl.startsWith('https') 
       ? finalPicUrl 
       : `https://bizyair-prod.oss-cn-shanghai.aliyuncs.com${finalPicUrl}`;
       
     const calculatedHeight = width * 1.2;
 
+    // 检查是否为视频
+    if (isVideoFile(fullUrl)) {
+      const thumbnailUrl = `${fullUrl}?x-oss-process=video/snapshot,t_000,f_jpg,w_300,h_600`;
+      return (
+        <VideoComponent
+          videoUrl={fullUrl}
+          thumbnailUrl={thumbnailUrl}
+          alt={alt}
+          width={width}
+          className={className}
+        />
+      );
+    }
+
     return (
       <div className={`relative overflow-hidden w-full ${className}`} style={{ height: calculatedHeight }}>
         <Image
-          src={imageUrl}
+          src={fullUrl}
           alt={alt}
           fill
           className="object-cover object-center w-full h-full"
@@ -51,16 +120,30 @@ const CustomImage: React.FC<ImageProps> = ({
     );
   } else if (typeof picUrl === 'string' && picUrl !== '') {
     const finalPicUrl = picUrl;
-    const imageUrl = finalPicUrl.startsWith('https') 
+    const fullUrl = finalPicUrl.startsWith('https') 
       ? finalPicUrl 
       : `https://bizyair-prod.oss-cn-shanghai.aliyuncs.com${finalPicUrl}`;
       
     const calculatedHeight = width * 1.2;
 
+    // 检查是否为视频
+    if (isVideoFile(fullUrl)) {
+      const thumbnailUrl = `${fullUrl}?x-oss-process=video/snapshot,t_000,f_jpg,w_300,h_600`;
+      return (
+        <VideoComponent
+          videoUrl={fullUrl}
+          thumbnailUrl={thumbnailUrl}
+          alt={alt}
+          width={width}
+          className={className}
+        />
+      );
+    }
+
     return (
       <div className={`relative overflow-hidden w-full ${className}`} style={{ height: calculatedHeight }}>
         <Image
-          src={imageUrl}
+          src={fullUrl}
           alt={alt}
           fill
           className="object-cover object-center w-full h-full"

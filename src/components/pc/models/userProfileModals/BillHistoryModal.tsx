@@ -74,15 +74,15 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
       setError(null);
       const params: Record<string, any> = {};
       if (apiKey) {
-        params.api_key = apiKey;
+        params.apiKey = apiKey;
       }
-      const data = await clientFetch('/user/invoices/recent_cost', {
+      const data = await clientFetch('/y/v1/invoices/recent_cost', {
         method: 'GET',
         param: params
       });
-      console.log(data.data?.data?.prompt_results,'最近消费账单的数组');
+      console.log(data.data?.prompt_results,'最近消费账单的数组');
 
-      const fullDataList = data.data?.data?.prompt_results || [];
+      const fullDataList = data.data?.prompt_results || [];
       console.log(fullDataList,'fullDataList');
       
       // 设置总数量并添加空值检查
@@ -117,7 +117,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
       if (apiKey) {
         params.api_key = apiKey;
       }
-      const response = await clientFetch('/user/invoices/year_cost', {
+              const response = await clientFetch('/y/v1/invoices/year_cost', {
         method: 'GET',
         param: params
       });
@@ -154,7 +154,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
         params.api_key = apiKey;
       }
       
-      const response = await clientFetch('/user/invoices/month_cost', {
+              const response = await clientFetch('/y/v1/invoices/month_cost', {
         method: 'GET',
         param: params
       });
@@ -178,17 +178,17 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
     try {
       setLoading(true);
       setError(null);
-      const day = dayParam || selectedDay;
-      console.log('获取日度账单数据, 日期:', day);
+      const date = dayParam || selectedDay;
+      console.log('获取日度账单数据, 日期:', date);
       
-      if (!day) {
+      if (!date) {
         throw new Error('日期参数不能为空');
       }
-      const params: Record<string, any> = { day };
+      const params: Record<string, any> = { date };
       if (apiKey) {
-        params.api_key = apiKey;
+        params.apiKey = apiKey;
       }
-      const response = await clientFetch('/user/invoices/day_cost', {
+      const response = await clientFetch('/y/v1/invoices/day_cost', {
         method: 'GET',
         param: params
       });

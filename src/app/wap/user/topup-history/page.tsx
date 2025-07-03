@@ -82,7 +82,7 @@ export default function TopupHistoryPage() {
         return;
       }
       
-      let url = `/user/topup/orders?current=${currentPage}&page_size=${pageSize}`;
+      let url = `/y/v1/pay/page?current=${currentPage}&page_size=${pageSize}`;
       if (statusFilter) {
         url += `&status=${statusFilter}`;
       }
@@ -153,15 +153,15 @@ export default function TopupHistoryPage() {
       
       if (order.status === 'not_pay') {
         setLoading(true);
-        const response = await clientFetch(`/user/topup/status?order_no=${order.order_no}`, {
+        const response = await clientFetch(`/y/v1/pay/orders/${order.order_no}`, {
           method: 'GET'
         });
         
-        if (response?.data?.data?.url) {
+        if (response?.data?.url) {
           // 设置支付数据并显示二维码
           payment.setPaymentData({
             orderNo: order.order_no,
-            codeUrl: response.data.data.url,
+            codeUrl: response.data.url,
             expireAt: new Date(Date.now() + 15 * 60 * 1000).toISOString() 
           });
           
@@ -195,7 +195,7 @@ export default function TopupHistoryPage() {
   // 处理退单按钮点击
   const handleCancelOrder = async (orderNo: string) => {
     try {
-      await clientFetch(`/user/topup/return?order_no=${orderNo}`, {
+      await clientFetch(`/y/v1/pay/orders/${orderNo}`, {
         method: 'DELETE'
       });
       toast({

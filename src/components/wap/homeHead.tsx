@@ -24,7 +24,7 @@ export default function HomeHead() {
   const [avatarPic, setAvatarPic] = useState('https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp');
   
   const getAvatarPic = async () => {
-    const metadataResponse = await clientFetch('/user/metadata');
+    const metadataResponse = await clientFetch('/x/v1/user/metadata');
     if (metadataResponse && metadataResponse.data && metadataResponse.data.data && metadataResponse.data.data.avatar) {
       setAvatarPic(metadataResponse.data.data.avatar)
     }
@@ -109,10 +109,17 @@ export default function HomeHead() {
             {isAuthenticated && (
               <li className="px-4 py-2 cursor-pointer hover:bg-gray-700" onClick={() => {
                 // 调用登出API
-                clientFetch('/user/logout')
+                // clientFetch('/x/v1/user/logout')
                 
                 // 删除客户端cookie
-                Cookies.remove('auth_token', { path: '/' });
+                if (location.host.search('bizyair') != -1) {
+                    Cookies.remove('auth_token', {
+                        domain: '.bizyair.cn'
+                    })
+                    Cookies.remove('auth_token');
+                } else {
+                    Cookies.remove('auth_token');
+                }
                 
                 // 更新状态
                 setIsAuthenticated(false);

@@ -1,22 +1,33 @@
 'use client';
-import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { Button } from '@/components/ui/button';
-// import { useState, useEffect } from 'react';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import React from 'react';
 
 interface ConfirmProps {
-  message: string;
+  message: React.ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
   confirmText?: string;
   cancelText?: string;
+  confirmColor?: string;
+  isClickMode?: boolean;
+  open: boolean;
 }
 
-const ConfirmModal = ({ message, onConfirm, onCancel, confirmText = '确认', cancelText = '取消' }: ConfirmProps) => {
-  return createPortal(
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-[#2A2A2A] p-4 pt-6 rounded-lg w-[90%] sm:w-[80%] max-w-md">
-        <p className="text-white mb-6 text-sm sm:text-base">{message}</p>
+const ConfirmModal = ({ message, onConfirm, onCancel, confirmColor = 'bg-[#6D28D9]', confirmText = '确认', cancelText = '取消', isClickMode = true, open }: ConfirmProps) => {
+  const handleOpenChange = (open: boolean) => {
+    // 如果 isClickMode 为 false，则禁止点击背景关闭
+    if (!open && isClickMode) {
+      onCancel();
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="bg-[#2A2A2A] w-[90%] sm:w-[80%] max-w-md p-4 pt-6" hideCloseButton>
+        <DialogTitle className="sr-only">确认框</DialogTitle>
+        <div className="text-white mb-6 text-sm sm:text-base">{message}</div>
         <div className="flex justify-end gap-3">
           <Button 
             onClick={onCancel}
@@ -27,24 +38,25 @@ const ConfirmModal = ({ message, onConfirm, onCancel, confirmText = '确认', ca
           </Button>
           <Button 
             onClick={onConfirm}
-            className="px-3 py-1.5 text-sm bg-[#6D28D9] text-white rounded hover:bg-[#6D28D9]/80"
+            className={`px-3 py-1.5 text-sm text-white rounded ${confirmColor} hover:${confirmColor}/80`}
             size="sm"
           >
             {confirmText}
           </Button>
         </div>
-      </div>
-    </div>,
-    document.body
+      </DialogContent>
+    </Dialog>
   );
 };
 
 interface ConfirmOptions {
   confirmText?: string;
   cancelText?: string;
+  confirmColor?: string;
+  isClickMode?: boolean;
 }
 
-export const vConfirm = (message: string, options: ConfirmOptions = {}): Promise<boolean> => {
+export const vConfirm = (message: React.ReactNode, options: ConfirmOptions = {}): Promise<boolean> => {
   return new Promise((resolve) => {
     const container = document.createElement('div');
     document.body.appendChild(container);
@@ -73,6 +85,9 @@ export const vConfirm = (message: string, options: ConfirmOptions = {}): Promise
           onCancel={handleCancel}
           confirmText={options.confirmText}
           cancelText={options.cancelText}
+          confirmColor={options.confirmColor}
+          isClickMode={options.isClickMode}
+          open={true}
         />
       );
     };

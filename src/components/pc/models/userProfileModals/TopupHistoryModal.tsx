@@ -85,7 +85,7 @@ const TopupHistoryModal: React.FC = () => {
       setLoading(true);
       setError(null);
       
-      let url = `/user/topup/orders?current=${currentPage}&page_size=${pageSize}`;
+      let url = `/y/v1/pay/page?current=${currentPage}&page_size=${pageSize}`;
       if (statusFilter) {
         url += `&status=${statusFilter}`;
       }
@@ -151,16 +151,16 @@ const TopupHistoryModal: React.FC = () => {
   const handleGetPaymentCode = async (orderNo: string) => {
     try {
       setPaymentLoading(true);
-      const response = await clientFetch(`/user/topup/status?order_no=${orderNo}`, {
+              const response = await clientFetch(`/y/v1/pay/orders/${orderNo}`, {
         method: 'GET'
       });
       console.log('支付订单状态:', response);
       
-      if (response?.data?.data?.url) {
+      if (response?.data?.url) {
         // 设置支付数据并显示二维码
         payment.setPaymentData({
           orderNo: orderNo,
-          codeUrl: response.data.data.url,
+          codeUrl: response.data.url,
           expireAt: new Date(Date.now() + 15 * 60 * 1000).toISOString() 
         });
         
@@ -168,7 +168,7 @@ const TopupHistoryModal: React.FC = () => {
         payment.startCountdown(new Date(Date.now() + 15 * 60 * 1000).toISOString());
         payment.startStatusCheck(orderNo);
         payment.setShowQrCode(true);
-        return response.data.data;
+        return response.data;
       } else {
         throw new Error('获取支付二维码失败');
       }
@@ -208,7 +208,7 @@ const TopupHistoryModal: React.FC = () => {
     try {
       setCancelLoading(true);
       console.log('退单订单:', orderNo);
-      const result = await clientFetch(`/user/topup/return?order_no=${orderNo}`, {
+              const result = await clientFetch(`/y/v1/pay/orders/${orderNo}`, {
         method: 'DELETE'
       });
       toast({
