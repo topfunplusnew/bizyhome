@@ -100,6 +100,7 @@ export default function ImageViewer({
   const downloadImage = () => {
     const image = new Image();
     image.src = images[currentIndex];
+    console.log(image.src)
     image.onload = () => {
       const a = document.createElement('a');
       a.target = '_blank';
@@ -183,7 +184,7 @@ export default function ImageViewer({
       
       if (isConfirm) {
         const workflowId = searchParams?.get('id');
-        clearCanvas();
+        clearCanvas('noPrompt');
         setWorkflowJsonName(res.data.name);
         
         await clientFetch(`/x/v1/comfy/draft/${workflowId}/rename`, {

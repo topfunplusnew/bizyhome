@@ -29,7 +29,7 @@ interface TaskState {
   postMessage: (method: string, params: any) => void;
   loadWorkflow: (json: any) => void;
   saveWorkflow: () => void;
-  clearCanvas: () => void;
+  clearCanvas: (noPrompt?: string) => void;
   runWorkflow: () => void;
   saveApiJson: () => void;
   fitView: () => void;
@@ -231,8 +231,12 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     postMessage('saveWorkflow', {});
   },
   
-  clearCanvas: async () => {
+  clearCanvas: async (noPrompt?: string) => {
     const { postMessage } = get();
+    if (noPrompt === 'noPrompt') {
+      postMessage('clearCanvas', {});
+      return;
+    }
     const res = await vConfirm('确定清空画布吗？', {
       cancelText: '再想想'
     })
