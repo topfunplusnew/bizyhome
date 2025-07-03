@@ -109,7 +109,7 @@ export default function VideoPlayer({
       
       if (isConfirm) {
         const workflowId = searchParams?.get('id');
-        clearCanvas();
+        clearCanvas('noPrompt');
         setWorkflowJsonName(res.data.name);
         
         await clientFetch(`/x/v1/comfy/draft/${workflowId}/rename`, {

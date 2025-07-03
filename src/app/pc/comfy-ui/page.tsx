@@ -525,7 +525,7 @@ export default function ComfyUiPage() {
             </Button>
           </VTooltip>
           <VTooltip content='清空'>
-            <Button onClick={clearCanvas} className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
+            <Button onClick={() => clearCanvas()} className='rounded-full h-8 bg-slate-950 hover:bg-slate-800'>
               <Image src={deleteIcon} alt='user' className='w-4 h-4 cursor-pointer' />
             </Button>
           </VTooltip>
