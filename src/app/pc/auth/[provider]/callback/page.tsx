@@ -15,7 +15,7 @@ export default function OAuthCallbackPage() {
         const handleCallback = async () => {
             const provider = params?.provider as string
             const queryString = searchParams?.toString()
-
+            console.log(queryString,'queryString---------------');
             if (!provider) {
                 showErrorAndRedirect('未找到认证提供商信息')
                 return
@@ -29,8 +29,9 @@ export default function OAuthCallbackPage() {
             if (isBind && userId) {
                 url += `&bind=true&user_id=${userId}`;
             }
+            console.log(url,'url---------------');
             
-            console.log('当前API根地址:', process.env.NEXT_PUBLIC_API_BASE_URL)
+            console.log('当前API根地址---------------:', process.env.NEXT_PUBLIC_API_URL)
             console.log('OAuth callback 请求地址:', url)
             const response = await fetch(url, {
                 method: 'GET',

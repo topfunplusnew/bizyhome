@@ -11,16 +11,20 @@ export async function GET(request: NextRequest, context: any) {
   const code = searchParams.get('code')
   const isBind = searchParams.get('bind') === 'true';
   const userId = searchParams.get('userId') || searchParams.get('user_id');
+  console.log(process.env.NEXT_PUBLIC_API_URL,'process.env.NEXT_PUBLIC_API_URL---------------');
+  
   try {
     if ( userId ) {
+
       // 三方绑定流程
       let bindUrlSearch = url.search;
       if (!bindUrlSearch.includes('user_id=')) {
         bindUrlSearch = bindUrlSearch.includes('?') ? 
           `${bindUrlSearch}&user_id=${userId}&bind=true` : 
           `?user_id=${userId}&bind=true`;
-      }     
-      await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL?.replace('/x/v1', '')}${request.nextUrl.pathname.replace('/api/special', '')}${bindUrlSearch}`, {
+      }
+      console.log(process.env.NEXT_PUBLIC_API_URL,'------------');
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL?.replace('/x/v1', '')}${request.nextUrl.pathname.replace('/api/special', '')}${bindUrlSearch}`, {
         headers: {
           'Cookie': decodeURIComponent(request.headers.get('cookie') || '') || '',
           'Content-Type': 'application/json'
@@ -89,7 +93,8 @@ export async function GET(request: NextRequest, context: any) {
           `${urlSearch}&user_id=${userId}` : 
           `?user_id=${userId}`;
       }     
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL?.replace('/x/v1', '')}${request.nextUrl.pathname.replace('/api/special', '')}${urlSearch}`, {
+      console.log(process.env.NEXT_PUBLIC_API_URL,'------------');
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL?.replace('/x/v1', '')}${request.nextUrl.pathname.replace('/api/special', '')}${urlSearch}`, {
         headers: {
           'Cookie': decodeURIComponent(request.headers.get('cookie') || '') || '',
         }
