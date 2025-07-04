@@ -33,7 +33,9 @@ export default function AuthCallbackPage() {
                             provider: provider,
                             provider_user_id: code || secretKey
                         }
-                    })                  
+                    })       
+                 
+                               
                     toast({
                         title: "绑定成功",
                         description: `已成功绑定${provider === 'siliconcloud' ? '硅基流动' : '微信'}账号`,

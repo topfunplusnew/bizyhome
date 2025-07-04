@@ -40,7 +40,6 @@ export default function OAuthCallbackPage() {
                 showErrorAndRedirect('网络请求失败')
                 return null
             })
-
             if (!response || !response.ok) {
                 const errorData = response ? await response.json().catch(() => ({})) : {}
                 showErrorAndRedirect(errorData.message || '认证失败')
