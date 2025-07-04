@@ -88,7 +88,7 @@ export default function OAuthCallbackPage() {
             }
 
             const authToken = encrypt(secretKey)
-            if (location.host.search('location.host') != -1) {
+            if (location.host.search('bizyair') != -1) {
                 Cookies.set('auth_token', authToken as string, {
                     expires: 30,
                     domain: '.bizyair.cn'
