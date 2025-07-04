@@ -172,7 +172,7 @@ const ThirdPartyAuthModal: React.FC<ThirdPartyAuthModalProps> = ({  onSuccess })
   return (
     <div className="p-6">
       <div className="mb-6">
-        <h2 className="text-xl font-semibold">三方认证管理</h2>
+        <h2 className="text-xl font-semibold">三方账号</h2>
       </div>
       
       <div className="space-y-4">

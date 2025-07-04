@@ -220,7 +220,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
       <Dialog open={thirdPartyAuthOpen} onOpenChange={setThirdPartyAuthOpen}>
         <DialogContent className="w-[720px] max-w-[720px] bg-[#0a0e1c] p-0 overflow-hidden">
           <DialogHeader>
-            <DialogTitle className="sr-only">三方认证管理</DialogTitle>
+            <DialogTitle className="sr-only">三方账号</DialogTitle>
           </DialogHeader>
           <ThirdPartyAuthModal onBack={() => setThirdPartyAuthOpen(false)} onSuccess={loadUserData} />
         </DialogContent>

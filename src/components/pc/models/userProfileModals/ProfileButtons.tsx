@@ -70,12 +70,12 @@ const ProfileButtons: React.FC<ProfileButtonsProps> = ({ onButtonClick }) => {
           <path d="M9 11l3 3L22 4" />
           <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
         </svg>
-        <span className="text-xs">三方认证</span>
+        <span className="text-xs">三方账号</span>
       </button>
 
       <button
         onClick={() => onButtonClick('logout')}
-        className="flex items-center justify-center h-[38px] rounded-lg bg-[#222] hover:bg-slate-800 transition-colors"
+        className="flex items-center justify-center h-[38px] rounded-lg bg-[#7d1a1a] hover:bg-[#5e0f0f] transition-colors border border-[#973030]"
       >
         <svg className="w-3.5 h-3.5 mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
