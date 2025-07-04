@@ -6,6 +6,7 @@ import VTooltip from '@/components/pc/models/vTooltip';
 import { Button } from '@/components/ui/button';
 import { vConfirm } from '@/components/vConfirm';
 import { clientFetch } from '@/utils/clientFetch';
+import Cookies from 'js-cookie'
 
 interface VideoPlayerProps {
   open: boolean;
@@ -27,10 +28,7 @@ export default function UnknownFile({
   };
   const fileName = fileUrl.split('/').pop();
   const downloadVideo = () => {
-    const a = document.createElement('a');
-    a.href = fileUrl;  
-    a.download = `file-${output_id}.mp4`;
-    a.click();
+    window.open(`${process.env.NEXT_PUBLIC_API_URL}/x/v1/resolve/ComfyTaskOutput/${output_id}?token=${Cookies.get('auth_token')}`, '_blank');
   };
 
   const deleteVideo = async () => {

@@ -13,6 +13,7 @@ import { useTaskStore } from '@/store/taskStore';
 import { imageToOss } from '@/components/common/upload/imageToOss';
 import { calculateHash } from '@/components/common/upload/computeHash';
 import { useSearchParams } from 'next/navigation';
+import Cookies from 'js-cookie'
 
 interface VideoPlayerProps {
   open: boolean;
@@ -42,10 +43,7 @@ export default function VideoPlayer({
   };
 
   const downloadVideo = () => {
-    const a = document.createElement('a');
-    a.href = videoUrl;
-    a.download = `video-${output_id}.mp4`;
-    a.click();
+    window.open(`${process.env.NEXT_PUBLIC_API_URL}/x/v1/resolve/ComfyTaskOutput/${output_id}?token=${Cookies.get('auth_token')}`, '_blank');
   };
 
   const deleteVideo = async () => {

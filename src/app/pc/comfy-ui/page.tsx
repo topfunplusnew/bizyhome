@@ -167,7 +167,9 @@ export default function ComfyUiPage() {
           alickSaveWorkflow(event.data.result.workflow).then(async () => {
             const res = await getInputResource();
             const jsonWorkflow = event.data.result.jsonWorkflow;
+            console.log(jsonWorkflow)
             Object.keys(jsonWorkflow).forEach(key => {
+              console.log(key)
               const node = jsonWorkflow[key];
               if (node.class_type === 'LoadImage') {
                 console.log(res.list, node.inputs)
@@ -179,6 +181,7 @@ export default function ComfyUiPage() {
                     node.inputs.image = node.inputs.image_path;
                   }
                 }
+                node.inputs.image = node.inputs.image_path;
               }
             });
             clientFetch('/w/v1/comfy/task/create', {
@@ -303,11 +306,11 @@ export default function ComfyUiPage() {
     // setIframeSrc(`http://192.168.21.27:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
 
-    // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
+    setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://127.0.0.1:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
     // setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
-    setIframeSrc(`${process.env.NEXT_PUBLIC_COMFY_URL}?t=${new Date().getTime()}`);
+    // setIframeSrc(`${process.env.NEXT_PUBLIC_COMFY_URL}?t=${new Date().getTime()}`);
     let socket: any;
     clientFetch('/x/v1/user/metadata').then(metadataResponse => {
       const userId = metadataResponse.data.id
