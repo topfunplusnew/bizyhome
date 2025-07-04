@@ -161,7 +161,11 @@ export default function ComfyUiPage() {
           })
         }
         if (event.data.method === 'runWorkflow') {
-          if (event.data.result.prompt && event.data.result.prompt.error) {
+          const prompt = event.data.result.prompt;
+          if (prompt && prompt.error) {
+            return
+          }
+          if (prompt && prompt.node_errors && Object.keys(prompt.node_errors).length > 0) {
             return
           }
           alickSaveWorkflow(event.data.result.workflow).then(async () => {
