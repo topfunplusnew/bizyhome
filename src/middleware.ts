@@ -1,12 +1,12 @@
 // middleware.ts
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
-import { decrypt } from "@/lib/decode"
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { decrypt } from '@/lib/decode';
 
 const RATE_LIMIT = new Map<string, number>();
 
 // 常量定义
-const CLIENT_VERSION = process.env.NEXT_PUBLIC_CLIENT_VERSION || "1.0.0";
+const CLIENT_VERSION = process.env.NEXT_PUBLIC_CLIENT_VERSION || '1.0.0';
 const BIZYAIR_PRODUCTION_TEST = process.env.NEXT_PUBLIC_BIZYAIR_PRODUCTION_TEST;
 
 // 白名单 URLs - 参考 whiteList.ts
@@ -14,7 +14,7 @@ const whiteUrls = [
   'bizy_models/official',
   'bizy_models/community',
   'bizy_models/{id}/detail',
-  '/x/v1/dict'
+  '/x/v1/dict',
 ];
 
 // 检查URL是否在白名单中
@@ -29,7 +29,7 @@ function isInWhiteList(url: string): boolean {
 }
 
 export async function middleware(request: NextRequest) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0] || "127.0.0.1";
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0] || '127.0.0.1';
 
   if (RATE_LIMIT.has(ip)) {
     const count = RATE_LIMIT.get(ip)!;
@@ -40,23 +40,36 @@ export async function middleware(request: NextRequest) {
 
   const url = request.nextUrl.clone();
   const pathname = url.pathname;
-  
+
   // API 请求拦截和转发
-  if (pathname.startsWith('/api') && !pathname.includes('special') && !pathname.includes('health')) {
+  if (
+    pathname.startsWith('/api') &&
+    !pathname.includes('special') &&
+    !pathname.includes('health')
+  ) {
     try {
       // 构建目标 URL
       const targetUrl = `${process.env.NEXT_PUBLIC_API_URL}${pathname.replace('/api', '')}${url.search}`;
 
       // 基础 headers
       const headers: HeadersInit = {
-        "content-type": "application/json",
-        "x-bizyair-client-version": CLIENT_VERSION,
-        "x-Header-From": "website",
-        "lang": "zh",
+        'content-type': 'application/json',
+        'x-bizyair-client-version': CLIENT_VERSION,
+        'x-Header-From': 'website',
+        lang: 'zh',
       };
 
       // 复制一些重要的原始请求头
-      const importantHeaders = ['accept', 'accept-language', 'cache-control', 'pragma', 'sec-fetch-dest', 'sec-fetch-mode', 'sec-fetch-site', 'user-agent'];
+      const importantHeaders = [
+        'accept',
+        'accept-language',
+        'cache-control',
+        'pragma',
+        'sec-fetch-dest',
+        'sec-fetch-mode',
+        'sec-fetch-site',
+        'user-agent',
+      ];
       importantHeaders.forEach(headerName => {
         const value = request.headers.get(headerName);
         if (value) {
@@ -78,37 +91,36 @@ export async function middleware(request: NextRequest) {
           if (!isInWhiteList(pathname)) {
             if (decryptedToken instanceof Error) {
               return new NextResponse(
-                JSON.stringify({ 
-                  error: 'UNAUTHORIZED', 
+                JSON.stringify({
+                  error: 'UNAUTHORIZED',
                   code: '401',
-                  message: '无效token' 
+                  message: '无效token',
                 })
               );
             }
           }
           headers['authorization'] = `Bearer ${decryptedToken as string}`;
-          
+
           // 生产测试环境标记
           if (BIZYAIR_PRODUCTION_TEST) {
-            headers["x-bizyair-production-test"] = BIZYAIR_PRODUCTION_TEST;
+            headers['x-bizyair-production-test'] = BIZYAIR_PRODUCTION_TEST;
           }
         } catch (error) {
           console.error('Token decryption failed:', error);
           // 如果解密失败且不在白名单中，返回 401
-          
         }
       } else {
         // 没有 token，检查是否在白名单中
         if (!isInWhiteList(pathname)) {
           return new NextResponse(
-            JSON.stringify({ 
-              error: 'UNAUTHORIZED', 
+            JSON.stringify({
+              error: 'UNAUTHORIZED',
               code: '401',
-              message: '缺少认证信息' 
-            }), 
-            { 
+              message: '缺少认证信息',
+            }),
+            {
               status: 401,
-              headers: { 'content-type': 'application/json' }
+              headers: { 'content-type': 'application/json' },
             }
           );
         }
@@ -128,7 +140,7 @@ export async function middleware(request: NextRequest) {
 
       // 读取响应数据
       const responseData = await response.text();
-      
+
       // 准备响应头
       const responseHeaders: Record<string, string> = {
         'content-type': response.headers.get('content-type') || 'application/json',
@@ -146,19 +158,18 @@ export async function middleware(request: NextRequest) {
       return new NextResponse(responseData, {
         status: response.status,
         statusText: response.statusText,
-        headers: responseHeaders
+        headers: responseHeaders,
       });
-      
     } catch (error: any) {
       console.error('API proxy error:', error);
       return new NextResponse(
-        JSON.stringify({ 
-          error: 'Proxy request failed', 
-          message: error.message 
-        }), 
-        { 
+        JSON.stringify({
+          error: 'Proxy request failed',
+          message: error.message,
+        }),
+        {
           status: 500,
-          headers: { 'content-type': 'application/json' }
+          headers: { 'content-type': 'application/json' },
         }
       );
     }
@@ -167,10 +178,12 @@ export async function middleware(request: NextRequest) {
   // 检测移动设备
   const userAgent = request.headers.get('user-agent') || '';
   const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
-  
+
   // 移除路径中的/pc或/wap，如果是直接访问这些路径
-  if ((pathname.startsWith('/pc/') && pathname !== '/pc/' && pathname !== '/pc') || 
-      (pathname.startsWith('/wap/') && pathname !== '/wap/' && pathname !== '/wap')) {
+  if (
+    (pathname.startsWith('/pc/') && pathname !== '/pc/' && pathname !== '/pc') ||
+    (pathname.startsWith('/wap/') && pathname !== '/wap/' && pathname !== '/wap')
+  ) {
     // 只有对具体页面才进行重定向，例如/pc/home -> /home
     const newPath = pathname.replace(/^\/(pc|wap)/, '');
     if (newPath && newPath !== '/') {
@@ -178,13 +191,9 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(url);
     }
   }
-  
+
   // 处理常规路径访问
-  if (
-    !pathname.startsWith('/_next') && 
-    !pathname.startsWith('/api') && 
-    !pathname.includes('.')
-  ) {
+  if (!pathname.startsWith('/_next') && !pathname.startsWith('/api') && !pathname.includes('.')) {
     // 根据设备类型内部重写URL，但不改变地址栏
     const internalUrl = request.nextUrl.clone();
     if (isMobile) {

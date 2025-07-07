@@ -32,4 +32,4 @@ class EventManager {
   }
 }
 
-export const eventManager = EventManager.getInstance(); 
+export const eventManager = EventManager.getInstance();

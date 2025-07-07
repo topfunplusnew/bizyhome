@@ -1,7 +1,13 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import { DialogFooter, Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { useToast } from "@/components/ui/use-toast";
+import {
+  DialogFooter,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
+import { useToast } from '@/components/ui/use-toast';
 import { clientFetch } from '@/utils/clientFetch';
 
 interface ApiKey {
@@ -16,24 +22,28 @@ interface ApiKeyModalProps {
 }
 
 // 创建API密钥的子模态窗口组件
-const CreateApiKeyDialog = ({ open, onClose, onConfirm }: { 
-  open: boolean; 
-  onClose: () => void; 
-  onConfirm: (description: string) => void; 
+const CreateApiKeyDialog = ({
+  open,
+  onClose,
+  onConfirm,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: (description: string) => void;
 }) => {
   const [description, setDescription] = useState('');
-  
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="bg-[#0a0e1c] p-6 rounded-lg max-w-md">
         <DialogTitle className="text-lg font-semibold mb-4">新建API密钥</DialogTitle>
-      
+
         <div className="mb-4">
           <label className="block text-sm text-gray-400 mb-2">密钥描述（选填）</label>
           <input
             type="text"
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            onChange={e => setDescription(e.target.value)}
             placeholder="例如：个人项目、测试用途等"
             className="w-full px-3 py-2 bg-[#131d31] text-white rounded-md border border-[#2a3349] text-sm"
           />
@@ -58,7 +68,12 @@ const CreateApiKeyDialog = ({ open, onClose, onConfirm }: {
 };
 
 // 删除确认对话框组件
-const DeleteConfirmDialog = ({ open, onClose, onConfirm, description }: {
+const DeleteConfirmDialog = ({
+  open,
+  onClose,
+  onConfirm,
+  description,
+}: {
   open: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -98,42 +113,50 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalItems, setTotalItems] = useState(0);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
-  const [deleteConfirmDialog, setDeleteConfirmDialog] = useState({ show: false, id: '', description: '' });
-  const [visibleKeys, setVisibleKeys] = useState<{[key: string]: boolean}>({});
+  const [deleteConfirmDialog, setDeleteConfirmDialog] = useState({
+    show: false,
+    id: '',
+    description: '',
+  });
+  const [visibleKeys, setVisibleKeys] = useState<{ [key: string]: boolean }>({});
   const pageSize = 10;
   const { toast } = useToast();
 
   // 获取API密钥列表
   const fetchApiKeys = useCallback(async () => {
     console.log('重新获取了');
-    
+
     setIsLoading(true);
     const response = await clientFetch('/x/v1/api_key', {
       method: 'GET',
       param: {
         current: currentPage,
-        page_size: pageSize
-      }
+        page_size: pageSize,
+      },
     });
-    console.log(response.data.list,'获取API密钥列表');
+    console.log(response.data.list, '获取API密钥列表');
     console.log('API密钥示例:', response.data.list?.[0]);
-    
+
     setIsLoading(false);
     if (!response.data) {
       toast({
         variant: 'destructive',
         title: '获取失败',
-        description: response.error ? (typeof response.error === 'object' && 'message' in response.error ? response.error.message : '获取API密钥列表失败') : '获取API密钥列表失败',
+        description: response.error
+          ? typeof response.error === 'object' && 'message' in response.error
+            ? response.error.message
+            : '获取API密钥列表失败'
+          : '获取API密钥列表失败',
       });
       return;
     }
-    
+
     const newList = response.data?.list || [];
     const newTotal = response.data?.total || 0;
-    
+
     setApiKeys(newList);
     setTotalItems(newTotal);
-    
+
     // 如果当前页为空且不是第一页且总数不为0，说明需要跳转到上一页
     if (newList.length === 0 && currentPage > 1 && newTotal > 0) {
       setCurrentPage(prev => prev - 1);
@@ -143,21 +166,21 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
   // 创建新API密钥
   const createApiKey = async (description: string) => {
     if (isCreating) return;
-    
+
     setIsCreating(true);
     const response = await clientFetch('/x/v1/api_key', {
       method: 'POST',
       body: {
-        description: description || '未命名'
-      }
+        description: description || '未命名',
+      },
     }).catch(() => ({
       success: false,
-      error: { message: '网络错误，请稍后重试' }
+      error: { message: '网络错误，请稍后重试' },
     }));
-    
+
     setIsCreating(false);
     setShowCreateDialog(false); // 关闭创建对话框
-    
+
     if (!response.data) {
       toast({
         variant: 'destructive',
@@ -166,7 +189,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
       });
       return;
     }
-    
+
     if (response.data) {
       // 复制密钥到剪贴板
       // await navigator.clipboard.writeText(response.data.key).catch(() => {
@@ -180,7 +203,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
         title: '创建成功',
         description: 'API密钥已创建并复制到剪贴板',
       });
-      
+
       // 创建成功后立即刷新列表以显示最新数据
       fetchApiKeys();
       if (onSuccess) onSuccess();
@@ -189,32 +212,30 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
 
   // 处理删除API密钥点击事件 - 显示确认对话框
   const handleDeleteClick = (id: string, description: string) => {
-    setDeleteConfirmDialog({ 
-      show: true, 
-      id, 
-      description
+    setDeleteConfirmDialog({
+      show: true,
+      id,
+      description,
     });
   };
 
   // 删除API密钥
   const deleteApiKey = async () => {
     if (isDeleting || !deleteConfirmDialog.id) return;
-    
+
     setIsDeleting(true);
     await clientFetch(`/x/v1/api_key/${deleteConfirmDialog.id}`, {
-      method: 'DELETE'
+      method: 'DELETE',
     });
-    
+
     setIsDeleting(false);
     setDeleteConfirmDialog({ show: false, id: '', description: '' }); // 关闭删除确认对话框
-    
-    
-    
+
     toast({
       title: '删除成功',
       description: 'API密钥已删除',
     });
-    
+
     // 检查当前页的API密钥数量
     if (apiKeys.length === 1 && currentPage > 1) {
       // 如果当前页只有一个密钥（删除后会为空）且不是第一页，则返回上一页
@@ -227,27 +248,30 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
 
   // 复制密钥
   const copyApiKey = async (apiKey: string) => {
-    await navigator.clipboard.writeText(apiKey).then(() => {
-      toast({
-        title: '复制成功',
-        description: 'API密钥已复制到剪贴板',
-        duration: 1000,
-        className: "bg-green-500/60 text-white border-green-600",
+    await navigator.clipboard
+      .writeText(apiKey)
+      .then(() => {
+        toast({
+          title: '复制成功',
+          description: 'API密钥已复制到剪贴板',
+          duration: 1000,
+          className: 'bg-green-500/60 text-white border-green-600',
+        });
+      })
+      .catch(() => {
+        toast({
+          variant: 'destructive',
+          title: '复制失败',
+          description: '无法复制到剪贴板',
+        });
       });
-    }).catch(() => {
-      toast({
-        variant: 'destructive',
-        title: '复制失败',
-        description: '无法复制到剪贴板',
-      });
-    });
   };
 
   // 切换密钥可见性
   const toggleKeyVisibility = (id: string) => {
     setVisibleKeys(prev => ({
       ...prev,
-      [id]: !prev[id]
+      [id]: !prev[id],
     }));
   };
 
@@ -264,7 +288,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
       <div className="w-full bg-[#0a0e1c] px-8 py-7 min-h-[450px]">
         <div className="mb-6 flex justify-between items-center">
           <h2 className="text-xl font-semibold">API密钥管理</h2>
-          <button 
+          <button
             onClick={onBack}
             className="text-sm text-gray-400 hover:text-white transition-colors"
           >
@@ -300,22 +324,35 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
             <tbody>
               {isLoading ? (
                 <tr>
-                  <td colSpan={4} className="p-3 text-center text-sm text-gray-400">加载中...</td>
+                  <td colSpan={4} className="p-3 text-center text-sm text-gray-400">
+                    加载中...
+                  </td>
                 </tr>
               ) : apiKeys.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="p-3 text-center text-sm text-gray-400">暂无API密钥</td>
+                  <td colSpan={4} className="p-3 text-center text-sm text-gray-400">
+                    暂无API密钥
+                  </td>
                 </tr>
               ) : (
-                apiKeys.map((key) => (
+                apiKeys.map(key => (
                   <tr key={key.id} className="border-b border-[#2a3349]">
                     <td className="p-3">
-                      <button 
+                      <button
                         onClick={() => toggleKeyVisibility(key.id)}
                         className="flex items-center justify-center text-gray-400 hover:text-violet-400 transition-colors"
-                        title={visibleKeys[key.id] ? "隐藏密钥" : "显示密钥"}
+                        title={visibleKeys[key.id] ? '隐藏密钥' : '显示密钥'}
                       >
-                        <svg className="w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg
+                          className="w-4 h-4"
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
                           {visibleKeys[key.id] ? (
                             <>
                               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -331,15 +368,14 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
                       </button>
                     </td>
                     <td className="p-3 font-mono text-sm">
-                      <button 
+                      <button
                         onClick={() => copyApiKey(key.secret_key)}
                         className="hover:text-violet-400 transition-colors truncate max-w-[200px] inline-block"
                         title="点击复制"
                       >
-                        {visibleKeys[key.id] 
-                          ? `${key.secret_key}` 
-                          : `${String(key.secret_key).substring(0, 4)}${'*'.repeat(32)}${String(key.secret_key).slice(-4)}`
-                        }
+                        {visibleKeys[key.id]
+                          ? `${key.secret_key}`
+                          : `${String(key.secret_key).substring(0, 4)}${'*'.repeat(32)}${String(key.secret_key).slice(-4)}`}
                       </button>
                     </td>
                     <td className="p-3 text-sm">{key.description || '无描述'}</td>
@@ -369,20 +405,24 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
               >
                 &lt;
               </button>
-              
+
               {/* 生成页码按钮 */}
-              {Array.from({ length: Math.ceil(totalItems / pageSize) }, (_, i) => i + 1).map(page => (
-                <button
-                  key={page}
-                  onClick={() => goToPage(page)}
-                  className={`px-3 py-1 rounded text-sm ${
-                    currentPage === page ? 'bg-violet-600' : 'border border-[#2a3349] hover:bg-[#1c2537]'
-                  }`}
-                >
-                  {page}
-                </button>
-              ))}
-              
+              {Array.from({ length: Math.ceil(totalItems / pageSize) }, (_, i) => i + 1).map(
+                page => (
+                  <button
+                    key={page}
+                    onClick={() => goToPage(page)}
+                    className={`px-3 py-1 rounded text-sm ${
+                      currentPage === page
+                        ? 'bg-violet-600'
+                        : 'border border-[#2a3349] hover:bg-[#1c2537]'
+                    }`}
+                  >
+                    {page}
+                  </button>
+                )
+              )}
+
               <button
                 onClick={() => goToPage(currentPage + 1)}
                 disabled={currentPage * pageSize >= totalItems}
@@ -396,10 +436,10 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
       </div>
 
       {/* 创建API密钥的子模态窗口 */}
-      <CreateApiKeyDialog 
-        open={showCreateDialog} 
-        onClose={() => setShowCreateDialog(false)} 
-        onConfirm={createApiKey} 
+      <CreateApiKeyDialog
+        open={showCreateDialog}
+        onClose={() => setShowCreateDialog(false)}
+        onConfirm={createApiKey}
       />
 
       {/* 删除确认对话框 */}

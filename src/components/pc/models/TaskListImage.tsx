@@ -37,7 +37,15 @@ export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps
     if (item.output_ext === '.mp4' || item.output_ext === '.webm') {
       // 如果是视频文件，打开视频播放器
       setIsVideoPlayerOpen(true);
-    } else if (item.output_ext === '.png' || item.output_ext === '.jpg' || item.output_ext === '.jpeg' || item.output_ext === '.gif' || item.output_ext === '.webp' || item.output_ext === '.heic' || item.output_ext === '.heif') {
+    } else if (
+      item.output_ext === '.png' ||
+      item.output_ext === '.jpg' ||
+      item.output_ext === '.jpeg' ||
+      item.output_ext === '.gif' ||
+      item.output_ext === '.webp' ||
+      item.output_ext === '.heic' ||
+      item.output_ext === '.heif'
+    ) {
       // 如果是图片，打开图片查看器
       setIsViewerOpen(true);
     } else {
@@ -72,12 +80,19 @@ export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps
   const handleVideoPlayerChange = (open: boolean) => {
     setIsVideoPlayerOpen(open);
   };
-  
+
   const renderFileIcon = (output: any) => {
     if (output.output_ext === '.mp4' || output.output_ext === '.webm') {
-      return <svg className="text-white h-8 w-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M8 5.14V19.14L19 12.14L8 5.14Z" fill="currentColor"/>
-      </svg>;
+      return (
+        <svg
+          className="text-white h-8 w-8"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path d="M8 5.14V19.14L19 12.14L8 5.14Z" fill="currentColor" />
+        </svg>
+      );
     }
     return <ZoomIn className="text-white h-8 w-8" />;
   };
@@ -89,23 +104,23 @@ export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps
   return (
     <>
       <div className="w-full grid grid-cols-2 gap-1">
-        {localUrlArray.map((output: any, index: number) => (
-          output.object_url && (
-            <div
-              key={output.id}
-              className="relative cursor-pointer overflow-hidden group"
-              onClick={() => handleImageClick(index)}
-            >
-              {output.output_ext === '.mp4' || output.output_ext === '.webm' ? (
-                <img 
-                  src={`${output.object_url}?x-oss-process=video/snapshot,t_7000,f_jpg,w_800,h_600,m_fast`}
-                  alt=""
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-              ) : (
-                output.output_ext == '.glb' ? (
+        {localUrlArray.map(
+          (output: any, index: number) =>
+            output.object_url && (
+              <div
+                key={output.id}
+                className="relative cursor-pointer overflow-hidden group"
+                onClick={() => handleImageClick(index)}
+              >
+                {output.output_ext === '.mp4' || output.output_ext === '.webm' ? (
+                  <img
+                    src={`${output.object_url}?x-oss-process=video/snapshot,t_7000,f_jpg,w_800,h_600,m_fast`}
+                    alt=""
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                ) : output.output_ext == '.glb' ? (
                   <div className="w-full h-full bg-gray-700/50 flex items-center justify-center">
-                    <FolderCode className='w-16 h-16 text-gray-400' />
+                    <FolderCode className="w-16 h-16 text-gray-400" />
                   </div>
                 ) : (
                   <img
@@ -113,16 +128,15 @@ export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps
                     alt=""
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
-                )
-              )}
-              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
-                <div className="opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
-                  {renderFileIcon(output)}
+                )}
+                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
+                  <div className="opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
+                    {renderFileIcon(output)}
+                  </div>
                 </div>
               </div>
-            </div>
-          )
-        ))}
+            )
+        )}
       </div>
 
       {/* 图片查看器 */}
@@ -149,7 +163,6 @@ export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps
         />
       )}
 
-      
       {localUrlArray[selectedImageIndex]?.object_url && (
         <UnknownFile
           open={isUnknownFileOpen}

@@ -1,24 +1,23 @@
-import Image from "next/image";
+import Image from 'next/image';
 import svgGithub from '@/assets/images/github.svg';
 import goToIcon from '@/assets/images/go-to-icon.svg';
-import HomeExample from "./homeExample";
-import HomeHead from "@/components/pc/models/homeHead";
-import HomeFoot from "@/components/pc/models/homeFoot";
-import HomeBizyair from "./homBizyair";
-import HomeBizyLink from "./homBizyLink";
-import HomeIntroduceLeft from "./introduceLeft";
-import HomeIntroduceRight from "./introduceRight";
-import HomeAdvantage1 from "./advantage1";
-import HomeAdvantage2 from "./advantage2";
-import HomeAdvantage3 from "./advantage3";
-import HomeCourse1 from "./course1";
-import HomeCourse2 from "./course2";
-import HomeCourse3 from "./course3";
+import HomeExample from './homeExample';
+import HomeHead from '@/components/pc/models/homeHead';
+import HomeFoot from '@/components/pc/models/homeFoot';
+import HomeBizyair from './homBizyair';
+import HomeBizyLink from './homBizyLink';
+import HomeIntroduceLeft from './introduceLeft';
+import HomeIntroduceRight from './introduceRight';
+import HomeAdvantage1 from './advantage1';
+import HomeAdvantage2 from './advantage2';
+import HomeAdvantage3 from './advantage3';
+import HomeCourse1 from './course1';
+import HomeCourse2 from './course2';
+import HomeCourse3 from './course3';
 
 // process.env.NEXT_PUBLIC_PLATFORM
 
 export default function HomePage() {
-
   return (
     <div>
       <HomeHead />
@@ -27,14 +26,19 @@ export default function HomePage() {
           BizyAir
         </p>
         <p className="text-center text-slate-300 text-lg leading-loose mt-6">
-          打破硬件束缚，将云端 GPU 资源与本地 ComfyUI 无缝连接，解决本地算力不足问题<br />
-          内置众多精选模型与节点，无需复杂配置，开箱即用<br />
+          打破硬件束缚，将云端 GPU 资源与本地 ComfyUI 无缝连接，解决本地算力不足问题
+          <br />
+          内置众多精选模型与节点，无需复杂配置，开箱即用
+          <br />
           更支持上传自定义模型和节点，满足多样化需求
         </p>
         <div className="flex justify-center mt-8">
           <a
             className="text-white text-lg px-10 py-2 bg-gradient-to-r from-[#743aed] to-[#3961ff] rounded-[120px] justify-center items-center gap-3 inline-flex"
-            href="https://github.com/siliconflow/BizyAir/" target="_blank" rel="noopener noreferrer">
+            href="https://github.com/siliconflow/BizyAir/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             立即使用 BizyAir
             <Image src={svgGithub} alt="" width={24} height={24} />
           </a>
@@ -42,18 +46,22 @@ export default function HomePage() {
         <HomeBizyair />
       </div>
       <p className="text-center text-violet-600 text-[56px] mt-24 font-bold">BizyLink</p>
-      <p className="text-center text-slate-300 text-lg leading-loose py-6">BizyLink：不仅仅是一款 ComfyUI 启动器<br/>BizyLink 是面向 ComfyUI + BizyAir 生态的智能启动器，让广大 AI 创作者快速上手 ComfyUI。<br/>BizyLink在传统启动器基础功能之上，提供各种便捷式功能与强大的版本管理工具，简化环境配置流程。</p>
+      <p className="text-center text-slate-300 text-lg leading-loose py-6">
+        BizyLink：不仅仅是一款 ComfyUI 启动器
+        <br />
+        BizyLink 是面向 ComfyUI + BizyAir 生态的智能启动器，让广大 AI 创作者快速上手 ComfyUI。
+        <br />
+        BizyLink在传统启动器基础功能之上，提供各种便捷式功能与强大的版本管理工具，简化环境配置流程。
+      </p>
       <div className="flex justify-center pb-10">
-        <a 
+        <a
           className="px-10 py-3 text-lg bg-gradient-to-r from-[#743aed] to-[#3961ff] rounded-[120px] justify-center items-center gap-3 inline-flex"
-          href="https://bizy-air.oss-cn-beijing.aliyuncs.com/bizylink/BizyLink-Setup-latest.exe">
+          href="https://bizy-air.oss-cn-beijing.aliyuncs.com/bizylink/BizyLink-Setup-latest.exe"
+        >
           一键使用请下载 BizyLink
         </a>
       </div>
-      <div
-        className={
-          `flex justify-center mt-10 w-[1420px] mx-auto`
-        }>
+      <div className={`flex justify-center mt-10 w-[1420px] mx-auto`}>
         <div className="h-[558px] w-[620px] flex-col justify-start items-start gap-12 pt-6 inline-flex">
           <div className="px-4 border-l-2 border-slate-600 hover:border-[#743aed] justify-center items-center gap-2.5 inline-flex overflow-hidden">
             <div className="text-slate-400 hover:text-slate-200">
@@ -70,7 +78,9 @@ export default function HomePage() {
                 <span className="font-normal ">自带 BizyAir 插件</span>
                 <p className="mt-3">
                   <span className="text-xl font-normal ">接入强大的云节点服务，随心所欲完成 </span>
-                  <span className="text-[#bd9cf6] text-xl font-normal font-['PingFang SC'] leading-9">AI 内容创作</span>
+                  <span className="text-[#bd9cf6] text-xl font-normal font-['PingFang SC'] leading-9">
+                    AI 内容创作
+                  </span>
                 </p>
               </div>
             </div>
@@ -106,10 +116,7 @@ export default function HomePage() {
         <HomeBizyLink />
       </div>
 
-      <div
-        className={
-          `w-full h-[682px] mask-bg bg-cover bg-center flex justify-center mt-24 `
-        }>
+      <div className={`w-full h-[682px] mask-bg bg-cover bg-center flex justify-center mt-24 `}>
         <div className="w-[1360px] flex justify-between items-center gap-10">
           <HomeIntroduceLeft />
           <HomeIntroduceRight />
@@ -142,7 +149,12 @@ export default function HomePage() {
         </li>
       </ul>
       <p className="mt-14 text-center">
-        <a href="https://space.bilibili.com/3546734179387926/lists?sid=3929471&spm_id_from=333.788.0.0" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center text-slate-200 text-base gap-2">
+        <a
+          href="https://space.bilibili.com/3546734179387926/lists?sid=3929471&spm_id_from=333.788.0.0"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-center text-slate-200 text-base gap-2"
+        >
           更多教程
           <Image src={goToIcon} alt="" width={20} height={20} />
         </a>

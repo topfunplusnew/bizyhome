@@ -1,8 +1,8 @@
-import { type ClassValue, clsx } from 'clsx'
-import { twMerge } from 'tailwind-merge'
+import { type ClassValue, clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+  return twMerge(clsx(inputs));
 }
 
 // src/lib/utils.ts
@@ -25,7 +25,7 @@ export function isStringValid(
   }
 
   // 检查是否为字符串类型
-  if (typeof value !== "string") {
+  if (typeof value !== 'string') {
     return false;
   }
 
@@ -46,10 +46,12 @@ export function getPlatform() {
   if (typeof window !== 'undefined') {
     // 客户端检测设备类型
     const userAgent = window.navigator.userAgent;
-    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+      userAgent
+    );
     return isMobile ? 'wap' : 'pc';
   }
-  
+
   // 服务端使用环境变量
   return process.env.NEXT_PUBLIC_PLATFORM || 'pc';
 }
@@ -63,10 +65,10 @@ export function getPlatform() {
 export function formatCoinAmount(amount: string | number, decimals = 1): string {
   // 将字符串转换为数字
   const num = typeof amount === 'string' ? parseFloat(amount) : amount;
-  
+
   // 处理非数字或无效输入
   if (isNaN(num)) return '0';
-  
+
   // 格式化数字
   if (num >= 10000) {
     return `${(num / 10000).toFixed(decimals)}w`;

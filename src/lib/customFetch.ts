@@ -1,6 +1,6 @@
-import { cookies } from 'next/headers'
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-// import { toast } from "@/hooks/use-toast" 
+// import { toast } from "@/hooks/use-toast"
 const host = 'http://localhost:3000/api';
 interface Options {
   method?: string;
@@ -11,7 +11,7 @@ interface Options {
 }
 
 export async function customFetch(url: string, options?: Options): Promise<any> {
-  const cookieStore = await cookies()
+  const cookieStore = await cookies();
   options = options || {};
   options.method = options.method || 'GET';
   if (options.param) {
@@ -21,27 +21,25 @@ export async function customFetch(url: string, options?: Options): Promise<any> 
   if (options.body) {
     options.body = JSON.stringify(options.body);
   }
-  options.credentials = 'include'
+  options.credentials = 'include';
   options.headers = options.headers || {};
   const authToken = cookieStore.get('auth_token')?.value;
   if (authToken) {
     options.headers['Authorization'] = `Bearer ${authToken}`;
   }
 
-  
   const response = await fetch(`${host}${url}`, options);
   if (!response.ok) {
-    console.log('错了')
+    console.log('错了');
     return {
       status: response.status,
-      statusText: response
-    }
+      statusText: response,
+    };
     // throw new Error(`HTTP error! status: ${response.status}`);
   }
   const data = await response.json();
   if (data.data.code == '401' || data.error.code == '401') {
-    redirect('./login') // 后面改成跳转登录页面
+    redirect('./login'); // 后面改成跳转登录页面
   }
   return data;
-    
 }

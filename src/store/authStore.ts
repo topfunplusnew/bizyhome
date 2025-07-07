@@ -5,7 +5,7 @@ interface AuthState {
   setAuthenticated: (value: boolean) => void;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>(set => ({
   isAuthenticated: false,
   setAuthenticated: (value: boolean) => set({ isAuthenticated: value }),
-})); 
+}));

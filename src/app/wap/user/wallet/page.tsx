@@ -3,8 +3,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import { clientFetch } from '@/utils/clientFetch';
-import { useToast } from "@/components/ui/use-toast"
-import { formatCoinAmount } from "@/lib/utils";
+import { useToast } from '@/components/ui/use-toast';
+import { formatCoinAmount } from '@/lib/utils';
 import { IconChevronLeft, IconCalendarTime } from '@tabler/icons-react';
 import { useUserStore } from '@/store/userStore';
 
@@ -23,7 +23,7 @@ import { useUserStore } from '@/store/userStore';
 interface CoinItem {
   id: number;
   amount: string;
-  coin_type: 1 | 2;  // 1: 银币, 2: 金币
+  coin_type: 1 | 2; // 1: 银币, 2: 金币
   expired_at: string;
 }
 
@@ -38,7 +38,7 @@ const expireDaysOptions = [
   { label: '7天内', value: '7' },
   { label: '15天内', value: '15' },
   { label: '30天内', value: '30' },
-  { label: '1年内', value: '365' }
+  { label: '1年内', value: '365' },
 ];
 
 export default function WalletPage() {
@@ -47,7 +47,7 @@ export default function WalletPage() {
   // 使用userStore获取钱包信息
   const { wallet: userWallet, fetchUserWallet } = useUserStore();
   const [loading, setLoading] = useState(false);
-  
+
   // 币种列表状态
   const [activeTab, setActiveTab] = useState<'all' | '1' | '2'>('all');
   const [expireDays, setExpireDays] = useState<string>('365');
@@ -57,7 +57,7 @@ export default function WalletPage() {
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const [pageSize] = useState<number>(10);
   const [error, setError] = useState<string | null>(null);
-  
+
   // 加载钱包数据
   const loadWalletData = useCallback(async () => {
     setLoading(true);
@@ -68,21 +68,21 @@ export default function WalletPage() {
         router.push('/');
         return;
       }
-      
+
       // 使用userStore获取钱包信息，强制刷新
       await fetchUserWallet(true);
     } catch (error) {
       console.error('获取钱包数据失败:', error);
       toast({
-        title: "加载失败",
-        description: "无法获取钱包数据，请稍后再试。",
-        variant: "destructive",
+        title: '加载失败',
+        description: '无法获取钱包数据，请稍后再试。',
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
     }
   }, [router, toast, fetchUserWallet]);
-  
+
   // 加载BZ币数据
   const loadCoinsData = useCallback(async () => {
     setCoinsLoading(true);
@@ -91,37 +91,37 @@ export default function WalletPage() {
       const params: Record<string, string> = {
         expire_days: expireDays,
         current: currentPage.toString(),
-        page_size: pageSize.toString()
+        page_size: pageSize.toString(),
       };
       if (activeTab !== 'all') {
         params.coin_type = activeTab;
       }
       const response = await clientFetch('/y/v1/coins', {
         method: 'GET',
-        param: params
+        param: params,
       });
       if (response.data) {
         // 确保我们正确处理各种可能的数据结构
         let coins;
-        console.log(response.data.list,'response.data---');
-        
+        console.log(response.data.list, 'response.data---');
+
         if (response.data) {
           coins = response.data;
         } else {
           coins = response.data;
         }
-        const list=response.data.list||[]
+        const list = response.data.list || [];
         // const total=response.data.data.total
-        console.log(list,'list-----');
-        
+        console.log(list, 'list-----');
+
         if (currentPage === 1 || coins.total !== undefined) {
-            const total = typeof coins.total === 'number' ? coins.total : list.length;
-            setTotalRecords(total);
+          const total = typeof coins.total === 'number' ? coins.total : list.length;
+          setTotalRecords(total);
         }
         setCoinsData({
-            total: response.data.total || list.length,
-            list: list
-          });
+          total: response.data.total || list.length,
+          list: list,
+        });
       } else {
         setError('获取BZ币数据失败');
         setCoinsData({ total: 0, list: [] });
@@ -134,7 +134,7 @@ export default function WalletPage() {
       setCoinsLoading(false);
     }
   }, [activeTab, expireDays, currentPage, pageSize]);
-  
+
   // 每行是否即将过期(小于一天)
   const isExpiringSoon = (expiredAt: string) => {
     try {
@@ -147,34 +147,34 @@ export default function WalletPage() {
       return false;
     }
   };
-  
+
   // 处理标签切换
   const handleTabChange = (tab: 'all' | '1' | '2') => {
     setActiveTab(tab);
     setCurrentPage(1);
     setTotalRecords(0);
   };
-  
+
   // 处理过期时间变更
   const handleExpireDaysChange = (days: string) => {
     setExpireDays(days);
     setCurrentPage(1);
     setTotalRecords(0);
   };
-  
+
   // 处理分页变更
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
   };
-  
+
   // 计算总页数
   const totalPages = Math.ceil((totalRecords || 0) / pageSize);
-  
+
   // 页面加载时获取数据
   useEffect(() => {
     loadWalletData();
   }, [loadWalletData]);
-  
+
   // 当筛选条件或页数变化时重新加载币种数据
   useEffect(() => {
     loadCoinsData();
@@ -184,10 +184,7 @@ export default function WalletPage() {
     <div className="bg-[#020617] min-h-screen text-white">
       {/* 顶部导航 - 固定 */}
       <div className="fixed top-0 left-0 right-0 h-14 flex items-center px-4 bg-[#020617] z-20 border-b border-gray-800">
-        <button 
-          onClick={() => router.back()} 
-          className="flex items-center justify-center"
-        >
+        <button onClick={() => router.back()} className="flex items-center justify-center">
           <IconChevronLeft size={24} />
         </button>
         <h1 className="ml-4 text-lg font-medium">我的钱包</h1>
@@ -222,7 +219,7 @@ export default function WalletPage() {
                       共计 {userWallet?.total_balance_amount || '0.00'}
                     </span>
                   </div>
-                  <button 
+                  <button
                     className="w-full h-10 mt-4 rounded-full text-sm text-white text-center cursor-pointer bg-gradient-to-r from-[#FF740A] to-[#FFB200] hover:from-[#FFB200] hover:to-[#FFB200] flex items-center justify-center"
                     onClick={() => router.push('/wap/user/topup')}
                   >
@@ -244,11 +241,10 @@ export default function WalletPage() {
                         <span className="text-sm">金币</span>
                       </div>
                       <span className="text-amber-500 text-lg block">
-                        {formatCoinAmount(userWallet?.charge_balance || "0")}
+                        {formatCoinAmount(userWallet?.charge_balance || '0')}
                       </span>
-               
                     </div>
-                    
+
                     {/* 赠送银币 */}
                     <div className="p-4">
                       <div className="flex items-center gap-2 mb-2">
@@ -260,15 +256,14 @@ export default function WalletPage() {
                         <span className="text-sm">银币</span>
                       </div>
                       <span className="text-amber-500 text-lg block">
-                        {formatCoinAmount(userWallet?.gift_balance || "0")}
+                        {formatCoinAmount(userWallet?.gift_balance || '0')}
                       </span>
-               
                     </div>
                   </div>
                 </div>
               </>
             )}
-            
+
             {/* 筛选区域 */}
             <div className="flex justify-between items-center mb-3">
               <div className="inline-flex rounded overflow-hidden bg-[#1e293b]">
@@ -304,7 +299,7 @@ export default function WalletPage() {
                   <select
                     className="appearance-none bg-[#1e293b] border border-[#334155] rounded-md pl-3 pr-8 py-1 text-xs focus:outline-none min-w-[80px]"
                     value={expireDays}
-                    onChange={(e) => handleExpireDaysChange(e.target.value)}
+                    onChange={e => handleExpireDaysChange(e.target.value)}
                   >
                     {expireDaysOptions.map(option => (
                       <option key={option.value} value={option.value}>
@@ -319,13 +314,17 @@ export default function WalletPage() {
                       viewBox="0 0 20 20"
                       fill="currentColor"
                     >
-                      <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                      <path
+                        fillRule="evenodd"
+                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                        clipRule="evenodd"
+                      />
                     </svg>
                   </div>
                 </div>
               </div>
             </div>
-            
+
             {/* 表格标题 */}
             <div className="grid grid-cols-2 bg-[#1e293b] text-gray-400 text-xs px-4 py-2 rounded-t-md">
               <div>数额</div>
@@ -333,7 +332,7 @@ export default function WalletPage() {
             </div>
           </div>
         </div>
-        
+
         {/* 滚动区域 - 列表内容 使用flex-1自动填充剩余空间 */}
         <div className="flex-1 overflow-y-auto px-4 pb-16">
           {coinsLoading ? (
@@ -399,7 +398,7 @@ export default function WalletPage() {
               暂无币种数据
             </div>
           )}
-          
+
           {/* 说明 */}
           {/* <div className="mt-6 px-1 mb-10">
             <h3 className="text-lg font-medium mb-3">余额说明</h3>
@@ -413,4 +412,4 @@ export default function WalletPage() {
       </div>
     </div>
   );
-} 
+}

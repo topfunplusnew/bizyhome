@@ -6,4 +6,4 @@ export const downloadJson = (json: any) => {
   a.download = 'workflow.json';
   a.click();
   URL.revokeObjectURL(url);
-}
+};

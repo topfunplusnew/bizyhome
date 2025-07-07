@@ -9,11 +9,12 @@ import { PageCacheData } from './types';
 export default function QuickStartContent() {
   const pathname = usePathname();
   const { pageStates, updatePageState, getCachedData, updatePageCache } = usePageState();
-  
+
   // 类型断言转换，确保类型兼容
   const typedGetCachedData = (pageName: string) => getCachedData(pageName) as PageCacheData | null;
-  const typedUpdatePageCache = (pageName: string, data: PageCacheData) => updatePageCache(pageName, data);
-  
+  const typedUpdatePageCache = (pageName: string, data: PageCacheData) =>
+    updatePageCache(pageName, data);
+
   // 路由变化监听
   useEffect(() => {
     // 只需监听路由变化，其余功能已移至ModelList组件
@@ -21,7 +22,7 @@ export default function QuickStartContent() {
   }, [pathname]);
 
   return (
-    <ModelList 
+    <ModelList
       pageName="official"
       title="快速开始"
       mode="official"
@@ -31,8 +32,8 @@ export default function QuickStartContent() {
       updatePageCache={typedUpdatePageCache}
       uploadButtonText="上传模型"
       searchPlaceholder="搜索内容..."
-      modelTypes={["LoRA", "Controlnet", "Checkpoint", "Workflow"]}
-      onModelClick={(modelId) => window.open(`/community/models/official/${modelId}`, '_blank')}
+      modelTypes={['LoRA', 'Controlnet', 'Checkpoint', 'Workflow']}
+      onModelClick={modelId => window.open(`/community/models/official/${modelId}`, '_blank')}
     />
   );
-} 
+}

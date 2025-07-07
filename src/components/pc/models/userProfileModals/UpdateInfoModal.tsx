@@ -1,13 +1,13 @@
 'use client';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/components/ui/use-toast"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/components/ui/use-toast';
 // import { clientFetch } from '@/utils/clientFetch';
 // import Image from "next/image";
-import SelectAvatarModal from "./SelectAvatarModal";
+import SelectAvatarModal from './SelectAvatarModal';
 // import { eventManager } from "@/lib/eventManager";
 import { useUserStore } from '@/store/userStore';
 
@@ -41,9 +41,9 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
   const handleSubmit = async () => {
     if (!name.trim()) {
       toast({
-        title: "错误",
-        description: "昵称不能为空",
-        variant: "destructive",
+        title: '错误',
+        description: '昵称不能为空',
+        variant: 'destructive',
       });
       return;
     }
@@ -53,22 +53,20 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
       await updateUserMetadata({
         name: name,
         introduction: introduction,
-        avatar: avatar
+        avatar: avatar,
       });
-      
-      
-        toast({
-          title: "更新成功",
-          description: "个人信息已更新",
-        });
-        onSuccess();
-        onOpenChange(false);
-        
+
+      toast({
+        title: '更新成功',
+        description: '个人信息已更新',
+      });
+      onSuccess();
+      onOpenChange(false);
     } catch (error) {
       toast({
-        title: "更新失败",
-        description: error instanceof Error ? error.message : "请稍后重试",
-        variant: "destructive",
+        title: '更新失败',
+        description: error instanceof Error ? error.message : '请稍后重试',
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
@@ -86,22 +84,31 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
           <DialogHeader>
             <DialogTitle className="sr-only">更新个人信息</DialogTitle>
           </DialogHeader>
-          
+
           <div className="p-4">
             <div className="relative w-20 h-20 mx-auto mb-6 group">
               <img
-                src={avatar || "https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp"}
+                src={
+                  avatar ||
+                  'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp'
+                }
                 alt="Avatar"
                 width={80}
                 height={80}
                 className="rounded-full"
               />
-              <div 
+              <div
                 className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                 onClick={() => setShowAvatarModal(true)}
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white">
-                  <path d="M19 6.5h-1.28l-.32-1a3 3 0 0 0-2.84-2H9.44A3 3 0 0 0 6.6 5.55l-.32 1H5a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-8a3 3 0 0 0-3-3.05m1 11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h2a1 1 0 0 0 1-.68l.54-1.64a1 1 0 0 1 .95-.68h5.12a1 1 0 0 1 .95.68l.54 1.64a1 1 0 0 0 .9.68h2a1 1 0 0 1 1 1Zm-8-9a4 4 0 1 0 4 4a4 4 0 0 0-4-4m0 6a2 2 0 1 1 2-2a2 2 0 0 1-2 2"/>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="white"
+                >
+                  <path d="M19 6.5h-1.28l-.32-1a3 3 0 0 0-2.84-2H9.44A3 3 0 0 0 6.6 5.55l-.32 1H5a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-8a3 3 0 0 0-3-3.05m1 11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h2a1 1 0 0 0 1-.68l.54-1.64a1 1 0 0 1 .95-.68h5.12a1 1 0 0 1 .95.68l.54 1.64a1 1 0 0 0 .9.68h2a1 1 0 0 1 1 1Zm-8-9a4 4 0 1 0 4 4a4 4 0 0 0-4-4m0 6a2 2 0 1 1 2-2a2 2 0 0 1-2 2" />
                 </svg>
               </div>
             </div>
@@ -111,7 +118,7 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
                 <label className="text-sm text-gray-400 mb-1 block">昵称 *</label>
                 <Input
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={e => setName(e.target.value)}
                   placeholder="请输入昵称"
                   maxLength={50}
                   className="bg-[#000] border-[#000] text-white"
@@ -122,7 +129,7 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
                 <label className="text-sm text-gray-400 mb-1 block">个性签名</label>
                 <Textarea
                   value={introduction}
-                  onChange={(e) => setIntroduction(e.target.value)}
+                  onChange={e => setIntroduction(e.target.value)}
                   placeholder="请输入个性签名"
                   maxLength={50}
                   className="bg-[#000] border-[#000] text-white h-20"
@@ -143,7 +150,7 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
                 onClick={handleSubmit}
                 disabled={loading}
               >
-                {loading ? "更新中..." : "确认"}
+                {loading ? '更新中...' : '确认'}
               </Button>
             </div>
           </div>
@@ -159,4 +166,4 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
   );
 };
 
-export default UpdateInfoModal; 
+export default UpdateInfoModal;

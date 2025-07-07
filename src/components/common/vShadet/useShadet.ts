@@ -31,6 +31,6 @@ export function useShadet(options: ShadetOptions) {
   }
 
   return {
-    close
+    close,
   };
-} 
+}

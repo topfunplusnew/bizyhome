@@ -1,9 +1,8 @@
-import * as React from "react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import * as React from 'react';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
-interface FileInputProps
-  extends React.InputHTMLAttributes<HTMLInputElement> {
+interface FileInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   onFileChange?: (file: File | null) => void;
   preview?: boolean;
 }
@@ -49,22 +48,22 @@ const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
 
     // 是否为图片文件
     const isImageFile = selectedFile?.type.startsWith('image/');
-    
+
     // 是否显示预览
     const showPreview = preview && isImageFile && previewUrl;
 
     return (
-      <div className={cn("flex flex-col gap-2", className)}>
+      <div className={cn('flex flex-col gap-2', className)}>
         <div className="flex items-center gap-2">
-          <Button 
-            type="button" 
-            variant="outline" 
+          <Button
+            type="button"
+            variant="outline"
             onClick={() => fileInputRef.current?.click()}
             className="flex-1"
           >
             {selectedFile ? '更换文件' : '选择文件'}
           </Button>
-          
+
           {selectedFile && (
             <Button
               type="button"
@@ -85,11 +84,7 @@ const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
 
         {showPreview && (
           <div className="mt-2 relative w-full h-32 bg-gray-100 rounded-md overflow-hidden">
-            <img
-              src={previewUrl!}
-              alt="Preview"
-              className="w-full h-full object-contain"
-            />
+            <img src={previewUrl!} alt="Preview" className="w-full h-full object-contain" />
           </div>
         )}
 
@@ -97,7 +92,7 @@ const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
           type="file"
           className="sr-only"
           onChange={handleFileChange}
-          ref={(e) => {
+          ref={e => {
             // 同时更新两个ref
             if (typeof ref === 'function') {
               ref(e);
@@ -114,6 +109,6 @@ const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
   }
 );
 
-FileInput.displayName = "FileInput";
+FileInput.displayName = 'FileInput';
 
-export { FileInput }; 
+export { FileInput };

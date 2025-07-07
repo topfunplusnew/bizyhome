@@ -22,29 +22,29 @@ export interface WorkflowCacheState extends WorkflowPageState {
 }
 
 // 缓存更新队列，防止渲染周期内的状态更新
-const updateQueue: {pageName: string, state: Partial<WorkflowCacheState>}[] = [];
+const updateQueue: { pageName: string; state: Partial<WorkflowCacheState> }[] = [];
 let isProcessingQueue = false;
 
 // 处理更新队列
 const processUpdateQueue = (set: any) => {
   if (isProcessingQueue || updateQueue.length === 0) return;
-  
+
   isProcessingQueue = true;
-  
+
   setTimeout(() => {
     // 收集同一个页面的多次更新，只应用最后一次
     const updates = new Map<string, Partial<WorkflowCacheState>>();
-    
+
     // 合并同一页面的多次更新
-    updateQueue.forEach(({pageName, state}) => {
+    updateQueue.forEach(({ pageName, state }) => {
       const existing = updates.get(pageName) || {};
-      updates.set(pageName, {...existing, ...state});
+      updates.set(pageName, { ...existing, ...state });
     });
-    
+
     // 应用合并后的更新
     set((prevState: any) => {
-      const newPagesCache = {...prevState.pagesCache};
-      
+      const newPagesCache = { ...prevState.pagesCache };
+
       updates.forEach((state, pageName) => {
         const currentCache = prevState.pagesCache[pageName] || {
           workflows: [],
@@ -52,18 +52,18 @@ const processUpdateQueue = (set: any) => {
           currentPage: 1,
           scrollPosition: 0,
         };
-        
+
         newPagesCache[pageName] = {
           ...currentCache,
           ...state,
         };
       });
-      
+
       return {
-        pagesCache: newPagesCache
+        pagesCache: newPagesCache,
       };
     });
-    
+
     // 清空队列
     updateQueue.length = 0;
     isProcessingQueue = false;
@@ -76,19 +76,19 @@ interface WorkflowStoreState {
   pageStates: Record<string, WorkflowPageState>;
   // 缓存数据
   pagesCache: Record<string, WorkflowCacheState>;
-  
+
   // 更新指定页面的状态
   updatePageState: (pageName: string, state: Partial<WorkflowPageState>) => void;
-  
+
   // 获取指定页面的缓存
   getCachedData: (pageName: string) => WorkflowCacheState | null;
-  
+
   // 更新指定页面的缓存
   updatePageCache: (pageName: string, state: Partial<WorkflowCacheState>) => void;
-  
+
   // 清除指定页面的缓存
   clearPageCache: (pageName: string) => void;
-  
+
   // 清除所有缓存
   clearAllCache: () => void;
 }
@@ -99,10 +99,10 @@ export const useWorkflowStore = create<WorkflowStoreState>()((set, get) => ({
     workbench: { currentPage: 1, scrollPosition: 0 },
   },
   pagesCache: {},
-  
+
   // 更新指定页面的状态
   updatePageState: (pageName, state) => {
-    set((prevState) => ({
+    set(prevState => ({
       pageStates: {
         ...prevState.pageStates,
         [pageName]: {
@@ -112,42 +112,42 @@ export const useWorkflowStore = create<WorkflowStoreState>()((set, get) => ({
       },
     }));
   },
-  
+
   // 获取指定页面的缓存
-  getCachedData: (pageName) => {
+  getCachedData: pageName => {
     const cache = get().pagesCache[pageName];
     return cache || null;
   },
-  
+
   // 更新指定页面的缓存
   updatePageCache: (pageName, state) => {
     // 为调试添加日志
     if (state.scrollPosition !== undefined) {
       console.log('工作流缓存更新:', pageName, '滚动位置:', state.scrollPosition);
     }
-    
+
     // 立即确保pageStates中也有相同的滚动位置
     if (state.scrollPosition !== undefined) {
-      set((prevState) => ({
+      set(prevState => ({
         pageStates: {
           ...prevState.pageStates,
           [pageName]: {
             ...(prevState.pageStates[pageName] || { currentPage: 1, scrollPosition: 0 }),
-            scrollPosition: state.scrollPosition as number
+            scrollPosition: state.scrollPosition as number,
           },
         },
       }));
     }
-    
+
     // 添加到更新队列，而不是直接更新状态
-    updateQueue.push({pageName, state});
+    updateQueue.push({ pageName, state });
     // 处理队列
     processUpdateQueue(set);
   },
-  
+
   // 清除指定页面的缓存
-  clearPageCache: (pageName) => {
-    set((prevState) => {
+  clearPageCache: pageName => {
+    set(prevState => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { [pageName]: _, ...rest } = prevState.pagesCache;
       return {
@@ -155,7 +155,7 @@ export const useWorkflowStore = create<WorkflowStoreState>()((set, get) => ({
       };
     });
   },
-  
+
   // 清除所有缓存
   clearAllCache: () => {
     set({ pagesCache: {} });
@@ -164,21 +164,21 @@ export const useWorkflowStore = create<WorkflowStoreState>()((set, get) => ({
 
 // 添加一个便捷的hook用于获取全部状态
 export const useWorkflowState = () => {
-  const { 
-    pageStates, 
-    updatePageState, 
-    getCachedData, 
+  const {
+    pageStates,
+    updatePageState,
+    getCachedData,
     updatePageCache,
     clearPageCache,
-    clearAllCache
+    clearAllCache,
   } = useWorkflowStore();
-  
-  return { 
-    pageStates, 
-    updatePageState, 
-    getCachedData, 
+
+  return {
+    pageStates,
+    updatePageState,
+    getCachedData,
     updatePageCache,
     clearPageCache,
-    clearAllCache
+    clearAllCache,
   };
-}; 
+};

@@ -1,6 +1,6 @@
 'use client';
 
-import { toast } from "@/components/ui/use-toast";
+import { toast } from '@/components/ui/use-toast';
 
 type ToastType = 'default' | 'success' | 'error' | 'warning' | 'info';
 
@@ -20,15 +20,15 @@ export const showPCToast = (options: ShowToastOptions | string) => {
   if (typeof options === 'string') {
     return toast({
       title: options,
-      variant: "default",
+      variant: 'default',
       duration: 3000,
     });
   }
 
   // 处理不同类型的通知样式
-  let variant: "default" | "destructive" = "default";
+  let variant: 'default' | 'destructive' = 'default';
   if (options.type === 'error') {
-    variant = "destructive";
+    variant = 'destructive';
   }
 
   return toast({
@@ -89,4 +89,4 @@ export const showInfoToast = (message: string, description?: string) => {
     description,
     type: 'info',
   });
-}; 
+};

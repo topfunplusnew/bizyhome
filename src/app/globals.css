@@ -2,11 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-
-
 @layer base {
   :root {
-
     --background: 0 0% 100%;
 
     --foreground: 0 0% 3.9%;
@@ -55,10 +52,9 @@
 
     --chart-5: 27 87% 67%;
 
-    --radius: 0.5rem
+    --radius: 0.5rem;
   }
   .dark {
-
     --background: 0 0% 3.9%;
 
     --foreground: 0 0% 98%;
@@ -105,11 +101,9 @@
 
     --chart-4: 280 65% 60%;
 
-    --chart-5: 340 75% 55%
+    --chart-5: 340 75% 55%;
   }
 }
-
-
 
 @layer base {
   * {
@@ -119,7 +113,6 @@
     @apply bg-background text-foreground;
   }
 }
-
 
 .mask-bg {
   background-image: url('../assets/images/mask-bg.webp');
@@ -135,20 +128,20 @@
   margin: 4px 0;
 }
 
-.scrollbar-custom::-webkit-scrollbar-thumb {  
+.scrollbar-custom::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.2);
   border-radius: 10px;
   transition: all 0.3s;
 }
 
-.scrollbar-custom::-webkit-scrollbar-thumb:hover {  
+.scrollbar-custom::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.3);
 }
 
 .scrollbar-custom {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.2) rgba(255, 255, 255, 0.05);
-} 
+}
 
 .scrollbar-thin::-webkit-scrollbar {
   height: 4px;
@@ -167,10 +160,8 @@
   background: rgba(148, 163, 184, 0.6);
 }
 
-
-
 .markdown-content {
-  color: #F9FAFB;
+  color: #f9fafb;
   padding: 16px;
 }
 
@@ -200,7 +191,8 @@
   line-height: 1.6;
 }
 
-.markdown-content ul, .markdown-content ol {
+.markdown-content ul,
+.markdown-content ol {
   margin-left: 24px;
   margin-bottom: 16px;
 }
@@ -210,14 +202,14 @@
 }
 
 .markdown-content a {
-  color: #7C3AED;
+  color: #7c3aed;
   text-decoration: underline;
 }
 
 .markdown-content blockquote {
   border-left: 4px solid #4e4e4e;
   padding-left: 16px;
-  color: #9CA3AF;
+  color: #9ca3af;
   margin: 16px 0;
 }
 
@@ -228,14 +220,14 @@
 }
 
 .markdown-content code {
-  background-color: #1E1E1E;
+  background-color: #1e1e1e;
   padding: 2px 4px;
   border-radius: 4px;
   font-family: monospace;
 }
 
 .markdown-content pre {
-  background-color: #1E1E1E;
+  background-color: #1e1e1e;
   padding: 16px;
   border-radius: 4px;
   overflow-x: auto;
@@ -253,7 +245,8 @@
   margin: 16px 0;
 }
 
-.markdown-content th, .markdown-content td {
+.markdown-content th,
+.markdown-content td {
   border: 1px solid #4e4e4e;
   padding: 8px 12px;
   text-align: left;

@@ -1,6 +1,6 @@
-"use client";
-import Image from "next/image";
-import { useState } from "react";
+'use client';
+import Image from 'next/image';
+import { useState } from 'react';
 import defaultPic from '@/assets/images/default-pic.png';
 
 interface ImageProps {
@@ -11,11 +11,14 @@ interface ImageProps {
   className?: string;
 }
 
-const DefaultImage = ({width}: {width: number}) => {
+const DefaultImage = ({ width }: { width: number }) => {
   const calculatedHeight = width * 1.2;
   return (
-    <div style={{height: `${calculatedHeight}px`}} className="w-full flex flex-col items-center pt-[24%] box-border bg-gray-900/30">
-      <Image src={defaultPic} alt="暂无图片" width={width/2} height={calculatedHeight/2} />
+    <div
+      style={{ height: `${calculatedHeight}px` }}
+      className="w-full flex flex-col items-center pt-[24%] box-border bg-gray-900/30"
+    >
+      <Image src={defaultPic} alt="暂无图片" width={width / 2} height={calculatedHeight / 2} />
       <p className="text-gray-400">暂无图片</p>
     </div>
   );
@@ -29,25 +32,25 @@ const isVideoFile = (url: string): boolean => {
 };
 
 // 视频组件
-const VideoComponent = ({ 
-  videoUrl, 
-  thumbnailUrl, 
-  alt, 
-  width, 
-  className 
-}: { 
-  videoUrl: string; 
-  thumbnailUrl: string; 
-  alt: string; 
-  width: number; 
+const VideoComponent = ({
+  videoUrl,
+  thumbnailUrl,
+  alt,
+  width,
+  className,
+}: {
+  videoUrl: string;
+  thumbnailUrl: string;
+  alt: string;
+  width: number;
   className?: string;
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const calculatedHeight = width * 1.2;
 
   return (
-    <div 
-      className={`relative overflow-hidden w-full ${className}`} 
+    <div
+      className={`relative overflow-hidden w-full ${className}`}
       style={{ height: calculatedHeight }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -75,21 +78,16 @@ const VideoComponent = ({
   );
 };
 
-const CustomImage: React.FC<ImageProps> = ({
-  picUrl,
-  alt = '图片',
-  width = 200,
-  className
-}) => {  
-  
+const CustomImage: React.FC<ImageProps> = ({ picUrl, alt = '图片', width = 200, className }) => {
   if (!picUrl) {
     return <DefaultImage width={width} />;
   } else if (Array.isArray(picUrl) && picUrl.length > 0 && picUrl[0] !== '') {
     const finalPicUrl = picUrl[0];
-    const fullUrl = typeof finalPicUrl === 'string' && finalPicUrl.startsWith('https') 
-      ? finalPicUrl 
-      : `https://bizyair-prod.oss-cn-shanghai.aliyuncs.com${finalPicUrl}`;
-      
+    const fullUrl =
+      typeof finalPicUrl === 'string' && finalPicUrl.startsWith('https')
+        ? finalPicUrl
+        : `https://bizyair-prod.oss-cn-shanghai.aliyuncs.com${finalPicUrl}`;
+
     const calculatedHeight = width * 1.2;
 
     // 检查是否为视频
@@ -107,7 +105,10 @@ const CustomImage: React.FC<ImageProps> = ({
     }
 
     return (
-      <div className={`relative overflow-hidden w-full ${className}`} style={{ height: calculatedHeight }}>
+      <div
+        className={`relative overflow-hidden w-full ${className}`}
+        style={{ height: calculatedHeight }}
+      >
         <Image
           src={fullUrl}
           alt={alt}
@@ -120,10 +121,10 @@ const CustomImage: React.FC<ImageProps> = ({
     );
   } else if (typeof picUrl === 'string' && picUrl !== '') {
     const finalPicUrl = picUrl;
-    const fullUrl = finalPicUrl.startsWith('https') 
-      ? finalPicUrl 
+    const fullUrl = finalPicUrl.startsWith('https')
+      ? finalPicUrl
       : `https://bizyair-prod.oss-cn-shanghai.aliyuncs.com${finalPicUrl}`;
-      
+
     const calculatedHeight = width * 1.2;
 
     // 检查是否为视频
@@ -141,7 +142,10 @@ const CustomImage: React.FC<ImageProps> = ({
     }
 
     return (
-      <div className={`relative overflow-hidden w-full ${className}`} style={{ height: calculatedHeight }}>
+      <div
+        className={`relative overflow-hidden w-full ${className}`}
+        style={{ height: calculatedHeight }}
+      >
         <Image
           src={fullUrl}
           alt={alt}

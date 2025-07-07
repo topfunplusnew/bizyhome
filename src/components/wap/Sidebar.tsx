@@ -12,7 +12,7 @@ export default function Sidebar({ currentPath }: SidebarProps) {
   // 获取当前URL中的path参数，如果没有则使用传入的currentPath
   const urlPath = searchParams?.get('path');
   const effectivePath = urlPath || currentPath;
-  
+
   const menuItems = [
     { path: 'official', label: '快速开始' },
     { path: 'publicity', label: '工作流' },
@@ -28,8 +28,7 @@ export default function Sidebar({ currentPath }: SidebarProps) {
 
   return (
     <div className="text-white p-4 pr-0 box-border relative flex">
-      
-      {menuItems.map((item) => (
+      {menuItems.map(item => (
         <Link
           key={item.path}
           href={`/community?${createQueryString(item.path)}`}
@@ -37,13 +36,11 @@ export default function Sidebar({ currentPath }: SidebarProps) {
             effectivePath === item.path ? 'bg-[#6D28D9]' : ''
           }`}
         >
-          <span className='flex items-center gap-1'>
-            <span className='text-sm'>
-              {item.label}
-            </span>
+          <span className="flex items-center gap-1">
+            <span className="text-sm">{item.label}</span>
           </span>
         </Link>
       ))}
     </div>
   );
-} 
+}

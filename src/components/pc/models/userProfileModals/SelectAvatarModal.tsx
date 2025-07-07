@@ -1,7 +1,7 @@
 'use client';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 // import Image from "next/image";
-import { useState } from "react";
+import { useState } from 'react';
 
 interface SelectAvatarModalProps {
   open: boolean;
@@ -25,7 +25,7 @@ const SelectAvatarModal = ({ open, onOpenChange, onSelect }: SelectAvatarModalPr
     'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/BRuIn69IDL74l0K5qqi4HA3GEqLSS209.webp',
     'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/NXywfJUeDimurtmtVmVM8PrkuFwyafoN.webp',
     'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/8JHxWscVaxw3at3uzhKqb2HR6V1O2YGr.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/McHuaZdFjCoqUf57m4j5XVanuDDRJTo1.webp'
+    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/McHuaZdFjCoqUf57m4j5XVanuDDRJTo1.webp',
   ];
 
   const handleSelect = (avatarUrl: string) => {
@@ -40,7 +40,7 @@ const SelectAvatarModal = ({ open, onOpenChange, onSelect }: SelectAvatarModalPr
         <DialogHeader>
           <DialogTitle className="text-white text-lg mb-4">选择头像</DialogTitle>
         </DialogHeader>
-        
+
         <div className="grid grid-cols-4 gap-4">
           {avatarList.map((avatarUrl, index) => (
             <div
@@ -50,11 +50,7 @@ const SelectAvatarModal = ({ open, onOpenChange, onSelect }: SelectAvatarModalPr
               }`}
               onClick={() => handleSelect(avatarUrl)}
             >
-              <img
-                src={avatarUrl}
-                alt={`Avatar ${index + 1}`}
-                className="object-cover"
-              />
+              <img src={avatarUrl} alt={`Avatar ${index + 1}`} className="object-cover" />
             </div>
           ))}
         </div>
@@ -63,4 +59,4 @@ const SelectAvatarModal = ({ open, onOpenChange, onSelect }: SelectAvatarModalPr
   );
 };
 
-export default SelectAvatarModal; 
+export default SelectAvatarModal;

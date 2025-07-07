@@ -1,6 +1,6 @@
 'use client';
 
-import HomeHead from "@/components/pc/models/homeHead";
+import HomeHead from '@/components/pc/models/homeHead';
 import MainContent from './MainContent';
 import Sidebar from '../../../components/pc/models/Sidebar';
 import { useSearchParams } from 'next/navigation';
@@ -22,13 +22,25 @@ export default function CommunityPage() {
     switch (currentPath) {
       case 'official':
         return (
-          <Suspense fallback={<div className="flex justify-center items-center h-full overflow-hidden">加载中...</div>}>
+          <Suspense
+            fallback={
+              <div className="flex justify-center items-center h-full overflow-hidden">
+                加载中...
+              </div>
+            }
+          >
             <QuickStartContent />
           </Suspense>
         );
       case 'publicity':
         return (
-          <Suspense fallback={<div className="flex justify-center items-center h-full overflow-hidden">加载中...</div>}>
+          <Suspense
+            fallback={
+              <div className="flex justify-center items-center h-full overflow-hidden">
+                加载中...
+              </div>
+            }
+          >
             <WorkflowsContent />
           </Suspense>
         );
@@ -36,7 +48,13 @@ export default function CommunityPage() {
         return <MainContent />;
       case 'my':
         return (
-          <Suspense fallback={<div className="flex justify-center items-center h-full overflow-hidden">加载中...</div>}>
+          <Suspense
+            fallback={
+              <div className="flex justify-center items-center h-full overflow-hidden">
+                加载中...
+              </div>
+            }
+          >
             <Mine />
           </Suspense>
         );
@@ -52,9 +70,7 @@ export default function CommunityPage() {
         <div className="flex-shrink-0">
           <Sidebar currentPath={currentPath} />
         </div>
-        <div className="flex-1 h-full overflow-hidden">
-          {renderContent()}
-        </div>
+        <div className="flex-1 h-full overflow-hidden">{renderContent()}</div>
       </div>
     </>
   );

@@ -1,22 +1,21 @@
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@/components/ui/table';
 import { clientFetch } from '@/utils/clientFetch';
-import { useToast } from "@/components/ui/use-toast"
-import { formatCoinAmount } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { useToast } from '@/components/ui/use-toast';
+import { formatCoinAmount } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import QrCodeDisplay from '@/components/common/QrCodeDisplay';
 import { usePaymentStatus } from '@/hooks/use-payment-status';
 import { eventManager } from '@/lib/eventManager';
-
 
 interface OrderData {
   order_no: string;
@@ -43,7 +42,7 @@ const orderOptions = [
   { value: 'refund_processing', label: '退款处理中', color: '#F59E0B' },
   { value: 'refund_success', label: '退款成功', color: '#16A34A' },
   { value: 'refund_closed', label: '退款关闭', color: '#16A34A' },
-  { value: 'refund_abnormal', label: '退款异常', color: '#EF4444' }
+  { value: 'refund_abnormal', label: '退款异常', color: '#EF4444' },
 ];
 
 const TopupHistoryModal: React.FC = () => {
@@ -52,12 +51,12 @@ const TopupHistoryModal: React.FC = () => {
   const [currentOrder, setCurrentOrder] = useState<OrderData | null>(null);
   const pageSize = 10;
   const { toast } = useToast();
-  
+
   // 支付记录数据状态
   const [payList, setPayList] = useState<PayListData>({ total: 0, list: [] });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
-  
+
   // 支付相关状态
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [cancelLoading, setCancelLoading] = useState(false);
@@ -72,11 +71,11 @@ const TopupHistoryModal: React.FC = () => {
     },
     onFailed: () => {
       toast({
-        title: "支付失败",
-        description: "请重新发起支付",
-        variant: "destructive",
-      })
-    }
+        title: '支付失败',
+        description: '请重新发起支付',
+        variant: 'destructive',
+      });
+    },
   });
 
   // 获取支付记录
@@ -84,19 +83,19 @@ const TopupHistoryModal: React.FC = () => {
     try {
       setLoading(true);
       setError(null);
-      
+
       let url = `/y/v1/pay/page?current=${currentPage}&page_size=${pageSize}`;
       if (statusFilter) {
         url += `&status=${statusFilter}`;
       }
-      
+
       console.log('获取充值记录:', url);
-      
+
       const response = await clientFetch(url, {
-        method: 'GET'
+        method: 'GET',
       });
       console.log('充值记录响应:', response);
-      
+
       if (response?.data) {
         const { total, list } = response.data;
         setPayList({ total: total || 0, list: list || [] });
@@ -107,9 +106,9 @@ const TopupHistoryModal: React.FC = () => {
       console.error('获取充值记录出错:', err);
       setError(err instanceof Error ? err : new Error('获取充值记录失败'));
       toast({
-        title: "获取充值记录出错",
-        description: err instanceof Error ? err.message : "请稍后再试",
-        variant: "destructive",
+        title: '获取充值记录出错',
+        description: err instanceof Error ? err.message : '请稍后再试',
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
@@ -134,7 +133,7 @@ const TopupHistoryModal: React.FC = () => {
   const copyOrderNo = (text: string) => {
     navigator.clipboard.writeText(text);
     toast({
-      title: "订单号已复制",
+      title: '订单号已复制',
     });
   };
 
@@ -143,7 +142,7 @@ const TopupHistoryModal: React.FC = () => {
     const statusOption = orderOptions.find(option => option.value === status);
     return {
       label: statusOption?.label || '未知状态',
-      color: statusOption?.color || '#94A3B8'
+      color: statusOption?.color || '#94A3B8',
     };
   };
 
@@ -151,19 +150,19 @@ const TopupHistoryModal: React.FC = () => {
   const handleGetPaymentCode = async (orderNo: string) => {
     try {
       setPaymentLoading(true);
-              const response = await clientFetch(`/y/v1/pay/orders/${orderNo}`, {
-        method: 'GET'
+      const response = await clientFetch(`/y/v1/pay/orders/${orderNo}`, {
+        method: 'GET',
       });
       console.log('支付订单状态:', response);
-      
+
       if (response?.data?.url) {
         // 设置支付数据并显示二维码
         payment.setPaymentData({
           orderNo: orderNo,
           codeUrl: response.data.url,
-          expireAt: new Date(Date.now() + 15 * 60 * 1000).toISOString() 
+          expireAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
         });
-        
+
         // 启动倒计时和状态检查
         payment.startCountdown(new Date(Date.now() + 15 * 60 * 1000).toISOString());
         payment.startStatusCheck(orderNo);
@@ -175,27 +174,27 @@ const TopupHistoryModal: React.FC = () => {
     } catch (err) {
       console.error('获取支付二维码出错:', err);
       toast({
-        title: "获取支付二维码出错",
-        description: "请稍后再试",
-        variant: "destructive",
+        title: '获取支付二维码出错',
+        description: '请稍后再试',
+        variant: 'destructive',
       });
     } finally {
       setPaymentLoading(false);
     }
   };
-  
+
   const handlePayButtonClick = (order: OrderData) => {
     try {
       setCurrentOrder(order);
       console.log('支付订单:', order.order_no);
-      
+
       if (order.status === 'not_pay') {
         handleGetPaymentCode(order.order_no);
       } else {
         toast({
-          title: "订单状态错误",
-          description: "只能对未支付的订单进行支付操作",
-          variant: "destructive",
+          title: '订单状态错误',
+          description: '只能对未支付的订单进行支付操作',
+          variant: 'destructive',
         });
       }
     } catch (error) {
@@ -208,12 +207,12 @@ const TopupHistoryModal: React.FC = () => {
     try {
       setCancelLoading(true);
       console.log('退单订单:', orderNo);
-              const result = await clientFetch(`/y/v1/pay/orders/${orderNo}`, {
-        method: 'DELETE'
+      const result = await clientFetch(`/y/v1/pay/orders/${orderNo}`, {
+        method: 'DELETE',
       });
       toast({
-        title: "退单成功",
-        description: "订单已取消",
+        title: '退单成功',
+        description: '订单已取消',
       });
       // 刷新订单列表
       fetchPaymentHistory();
@@ -221,9 +220,9 @@ const TopupHistoryModal: React.FC = () => {
     } catch (err) {
       console.error('退单请求失败:', err);
       toast({
-        title: "退单请求失败",
-        description: "请稍后再试",
-        variant: "destructive",
+        title: '退单请求失败',
+        description: '请稍后再试',
+        variant: 'destructive',
       });
     } finally {
       setCancelLoading(false);
@@ -236,9 +235,9 @@ const TopupHistoryModal: React.FC = () => {
       await payment.refreshQrCode(currentOrder.product_id);
     } else {
       toast({
-        title: "无法刷新二维码",
-        description: "请重新发起支付",
-        variant: "destructive",
+        title: '无法刷新二维码',
+        description: '请重新发起支付',
+        variant: 'destructive',
       });
     }
   };
@@ -254,7 +253,7 @@ const TopupHistoryModal: React.FC = () => {
       <div className="flex items-center p-4 border-b border-slate-800">
         <h2 className="text-xl font-bold">充值记录</h2>
       </div>
-      
+
       {/* 主体内容 */}
       <div className="p-6 overflow-y-auto flex-1">
         {/* 筛选条件 */}
@@ -279,12 +278,16 @@ const TopupHistoryModal: React.FC = () => {
                 viewBox="0 0 20 20"
                 fill="currentColor"
               >
-                <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                <path
+                  fillRule="evenodd"
+                  d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                  clipRule="evenodd"
+                />
               </svg>
             </div>
           </div>
         </div>
-        
+
         {/* 表格区域 */}
         <div className="overflow-hidden rounded-md border border-[#1c2537]">
           <Table>
@@ -303,9 +306,25 @@ const TopupHistoryModal: React.FC = () => {
                 <TableRow>
                   <TableCell colSpan={6} className="text-center py-10">
                     <div className="flex justify-center items-center">
-                      <svg className="animate-spin h-5 w-5 text-violet-500 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      <svg
+                        className="animate-spin h-5 w-5 text-violet-500 mr-2"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle
+                          className="opacity-25"
+                          cx="12"
+                          cy="12"
+                          r="10"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                        ></circle>
+                        <path
+                          className="opacity-75"
+                          fill="currentColor"
+                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                        ></path>
                       </svg>
                     </div>
                   </TableCell>
@@ -320,8 +339,8 @@ const TopupHistoryModal: React.FC = () => {
                 payList.list.map((item: OrderData) => {
                   const statusInfo = getStatusInfo(item.status);
                   return (
-                    <TableRow 
-                      key={item.order_no} 
+                    <TableRow
+                      key={item.order_no}
                       className="border-b border-[#1c2537] hover:bg-[#131d31]"
                     >
                       <TableCell className="py-5">
@@ -329,14 +348,26 @@ const TopupHistoryModal: React.FC = () => {
                           <div className="truncate max-w-[220px] mr-1" title={item.order_no}>
                             {item.order_no}
                           </div>
-                          <button 
+                          <button
                             onClick={() => copyOrderNo(item.order_no)}
                             className="flex-shrink-0"
                             title="复制订单号"
                           >
                             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                              <rect x="5" y="1" width="10" height="10" rx="1" stroke="#94a3b8" strokeWidth="1.5"/>
-                              <path d="M3 5H2C1.44772 5 1 5.44772 1 6V14C1 14.5523 1.44772 15 2 15H10C10.5523 15 11 14.5523 11 14V13" stroke="#94a3b8" strokeWidth="1.5"/>
+                              <rect
+                                x="5"
+                                y="1"
+                                width="10"
+                                height="10"
+                                rx="1"
+                                stroke="#94a3b8"
+                                strokeWidth="1.5"
+                              />
+                              <path
+                                d="M3 5H2C1.44772 5 1 5.44772 1 6V14C1 14.5523 1.44772 15 2 15H10C10.5523 15 11 14.5523 11 14V13"
+                                stroke="#94a3b8"
+                                strokeWidth="1.5"
+                              />
                             </svg>
                           </button>
                         </div>
@@ -347,11 +378,17 @@ const TopupHistoryModal: React.FC = () => {
                         <div className="flex whitespace-nowrap items-center">
                           {item.platform === 'wechat' ? (
                             <svg className="w-4 h-4 mr-1" viewBox="0 0 24 24">
-                              <path fill="#00C800" d="M12 3C6.656 3 2 6.643 2 11.5c0 2.798 1.577 5.223 3.906 6.744c.174.383.143.852.115 1.293c-.01.16-.021.316-.021.463a1 1 0 0 0 1 1c1.25 0 2.071-.411 2.639-.81c.197-.14.357-.272.45-.345q.93.154 1.911.155c5.344 0 10-3.643 10-8.5a7.43 7.43 0 0 0-.96-3.658l-.003.002l-11 7a1 1 0 0 1-1.405-.348l-2-3.5a1 1 0 0 1 1.383-1.353l1.58.947a1 1 0 0 0 .944.046l9.297-4.427C17.974 4.228 15.103 3 12 3" />
+                              <path
+                                fill="#00C800"
+                                d="M12 3C6.656 3 2 6.643 2 11.5c0 2.798 1.577 5.223 3.906 6.744c.174.383.143.852.115 1.293c-.01.16-.021.316-.021.463a1 1 0 0 0 1 1c1.25 0 2.071-.411 2.639-.81c.197-.14.357-.272.45-.345q.93.154 1.911.155c5.344 0 10-3.643 10-8.5a7.43 7.43 0 0 0-.96-3.658l-.003.002l-11 7a1 1 0 0 1-1.405-.348l-2-3.5a1 1 0 0 1 1.383-1.353l1.58.947a1 1 0 0 0 .944.046l9.297-4.427C17.974 4.228 15.103 3 12 3"
+                              />
                             </svg>
                           ) : (
                             <svg className="w-4 h-4 mr-1" viewBox="0 0 48 48">
-                              <path fill="#00A0E9" d="M24 0C37.2548 0 48 10.7452 48 24C48 37.2548 37.2548 48 24 48C10.7452 48 0 37.2548 0 24C0 10.7452 10.7452 0 24 0ZM24 4.36364C13.1551 4.36364 4.36364 13.1551 4.36364 24C4.36364 34.8449 13.1551 43.6364 24 43.6364C30.7379 43.6364 36.6832 40.2427 40.2199 35.0715C38.7865 34.647 36.4967 33.9121 33.537 32.6689C32.3002 32.1494 30.4531 31.3299 27.9958 30.2104C25.0556 33.1735 20.769 36 16.1742 36C12.9855 35.9844 7.63636 34.3728 7.63636 29.3458C7.63636 24.3188 12.5923 23.1225 15.8076 23.1225C17.7535 23.1225 21.1973 24.1964 26.1389 26.3443L26.2149 26.3741C27.5413 24.7514 28.4513 22.867 28.9459 20.7208L29.0455 20.2571L20.3944 20.2571C19.0841 20.257 17.6773 20.2569 16.1742 20.2568V17.9371L22.032 17.9367V15.0371L13.8306 15.0375V13.2977L22.032 13.2971L22.033 9.81818H26.72L26.7196 13.2971L36.0941 13.2977V15.0375L26.7196 15.0371V17.9367L34.2059 17.9371C34.0959 18.661 33.9722 19.3186 33.8347 19.91L33.7506 20.2568C33.4061 21.5023 32.6313 23.3162 31.4262 25.6986C31.1062 26.3312 30.6437 27.0626 30.0599 27.838C31.904 28.5215 33.771 29.1844 35.6605 29.8275C38.1068 30.6601 40.2216 31.3339 42.005 31.8487C43.0543 29.445 43.6364 26.7905 43.6364 24C43.6364 13.1551 34.8449 4.36364 24 4.36364ZM10.3154 28.5436C10.3154 31.7418 17.0047 33.0159 22.4246 29.6497C23.0347 29.2707 23.6048 28.8664 24.1348 28.4369L24.1166 28.4286L23.69 28.1665C20.308 26.1089 17.6806 24.9932 15.8076 24.8194C14.0892 24.66 10.3154 25.3455 10.3154 28.5436ZM29.0455 20.2568L29.0455 20.2571L31.2536 20.2574L29.0455 20.2568Z" />
+                              <path
+                                fill="#00A0E9"
+                                d="M24 0C37.2548 0 48 10.7452 48 24C48 37.2548 37.2548 48 24 48C10.7452 48 0 37.2548 0 24C0 10.7452 10.7452 0 24 0ZM24 4.36364C13.1551 4.36364 4.36364 13.1551 4.36364 24C4.36364 34.8449 13.1551 43.6364 24 43.6364C30.7379 43.6364 36.6832 40.2427 40.2199 35.0715C38.7865 34.647 36.4967 33.9121 33.537 32.6689C32.3002 32.1494 30.4531 31.3299 27.9958 30.2104C25.0556 33.1735 20.769 36 16.1742 36C12.9855 35.9844 7.63636 34.3728 7.63636 29.3458C7.63636 24.3188 12.5923 23.1225 15.8076 23.1225C17.7535 23.1225 21.1973 24.1964 26.1389 26.3443L26.2149 26.3741C27.5413 24.7514 28.4513 22.867 28.9459 20.7208L29.0455 20.2571L20.3944 20.2571C19.0841 20.257 17.6773 20.2569 16.1742 20.2568V17.9371L22.032 17.9367V15.0371L13.8306 15.0375V13.2977L22.032 13.2971L22.033 9.81818H26.72L26.7196 13.2971L36.0941 13.2977V15.0375L26.7196 15.0371V17.9367L34.2059 17.9371C34.0959 18.661 33.9722 19.3186 33.8347 19.91L33.7506 20.2568C33.4061 21.5023 32.6313 23.3162 31.4262 25.6986C31.1062 26.3312 30.6437 27.0626 30.0599 27.838C31.904 28.5215 33.771 29.1844 35.6605 29.8275C38.1068 30.6601 40.2216 31.3339 42.005 31.8487C43.0543 29.445 43.6364 26.7905 43.6364 24C43.6364 13.1551 34.8449 4.36364 24 4.36364ZM10.3154 28.5436C10.3154 31.7418 17.0047 33.0159 22.4246 29.6497C23.0347 29.2707 23.6048 28.8664 24.1348 28.4369L24.1166 28.4286L23.69 28.1665C20.308 26.1089 17.6806 24.9932 15.8076 24.8194C14.0892 24.66 10.3154 25.3455 10.3154 28.5436ZM29.0455 20.2568L29.0455 20.2571L31.2536 20.2574L29.0455 20.2568Z"
+                              />
                             </svg>
                           )}
                           {formatCoinAmount(item.amount / 100)} BZ币
@@ -359,8 +396,8 @@ const TopupHistoryModal: React.FC = () => {
                       </TableCell>
                       <TableCell className="py-5">
                         <div className="flex items-center">
-                          <div 
-                            className="w-3 h-3 rounded-full mr-2 flex-shrink-0" 
+                          <div
+                            className="w-3 h-3 rounded-full mr-2 flex-shrink-0"
                             style={{ backgroundColor: statusInfo.color }}
                           ></div>
                           <span style={{ color: statusInfo.color }}>{statusInfo.label}</span>
@@ -377,11 +414,29 @@ const TopupHistoryModal: React.FC = () => {
                               disabled={paymentLoading}
                             >
                               {paymentLoading && currentOrder?.order_no === item.order_no ? (
-                                <svg className="animate-spin h-4 w-4 mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                <svg
+                                  className="animate-spin h-4 w-4 mr-1"
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                >
+                                  <circle
+                                    className="opacity-25"
+                                    cx="12"
+                                    cy="12"
+                                    r="10"
+                                    stroke="currentColor"
+                                    strokeWidth="4"
+                                  ></circle>
+                                  <path
+                                    className="opacity-75"
+                                    fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                  ></path>
                                 </svg>
-                              ) : '支付'}
+                              ) : (
+                                '支付'
+                              )}
                             </Button>
                             <Button
                               variant="outline"
@@ -407,7 +462,7 @@ const TopupHistoryModal: React.FC = () => {
             </TableBody>
           </Table>
         </div>
-        
+
         {/* 分页 */}
         {pageCount > 1 && (
           <div className="flex justify-center mt-6">
@@ -431,9 +486,9 @@ const TopupHistoryModal: React.FC = () => {
       </div>
 
       {/* 微信支付弹窗 - 使用usePaymentStatus中的状态和方法 */}
-      <Dialog 
-        open={payment.showQrCode} 
-        onOpenChange={(open) => {
+      <Dialog
+        open={payment.showQrCode}
+        onOpenChange={open => {
           if (!open) {
             payment.closePaymentDialog();
           }
@@ -443,19 +498,17 @@ const TopupHistoryModal: React.FC = () => {
           <DialogTitle className="text-xl font-bold mb-4 text-center">微信支付</DialogTitle>
           <div className="flex flex-col items-center">
             {payment.paymentData?.codeUrl && (
-              <QrCodeDisplay 
-                codeUrl={payment.paymentData.codeUrl} 
+              <QrCodeDisplay
+                codeUrl={payment.paymentData.codeUrl}
                 loading={payment.loading}
                 size={240}
               />
             )}
-            <p className="text-sm text-center mb-4">
-              请使用微信扫一扫，扫描二维码完成支付
-            </p>
+            <p className="text-sm text-center mb-4">请使用微信扫一扫，扫描二维码完成支付</p>
             <p className="text-sm text-center text-slate-400">
               二维码有效期: {payment.remainingTime}
             </p>
-            
+
             {payment.expiryTimestamp <= 0 && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70">
                 <button
@@ -466,7 +519,12 @@ const TopupHistoryModal: React.FC = () => {
                   {payment.loading ? (
                     <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-white"></div>
                   ) : (
-                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="32"
+                      height="32"
+                      viewBox="0 0 24 24"
+                    >
                       <path
                         fill="#fff"
                         d="M5.463 4.433A9.96 9.96 0 0 1 12 2c5.523 0 10 4.477 10 10c0 2.136-.67 4.116-1.81 5.74L17 12h3A8 8 0 0 0 6.46 6.228zm13.074 15.134A9.96 9.96 0 0 1 12 22C6.477 22 2 17.523 2 12c0-2.136.67-4.116 1.81-5.74L7 12H4a8 8 0 0 0 13.54 5.772z"
@@ -480,15 +538,27 @@ const TopupHistoryModal: React.FC = () => {
           </div>
         </DialogContent>
       </Dialog>
-      
+
       {/* 支付结果弹窗 */}
       <Dialog open={payment.showResult} onOpenChange={payment.setShowResult}>
         <DialogContent className="sm:max-w-[400px]">
           <DialogTitle className="sr-only">支付结果</DialogTitle>
           <div className="flex flex-col items-center p-6">
             <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mb-4">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M20 6L9 17L4 12" stroke="#10B981" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <svg
+                width="32"
+                height="32"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M20 6L9 17L4 12"
+                  stroke="#10B981"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </div>
             <h2 className="text-xl font-bold mb-2">支付成功</h2>
@@ -500,4 +570,4 @@ const TopupHistoryModal: React.FC = () => {
   );
 };
 
-export default TopupHistoryModal; 
+export default TopupHistoryModal;

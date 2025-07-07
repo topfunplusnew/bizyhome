@@ -1,6 +1,6 @@
 'use client';
 
-import HomeHead from "@/components/wap/homeHead";
+import HomeHead from '@/components/wap/homeHead';
 import MainContent from './MainContent';
 import { useSearchParams } from 'next/navigation';
 
@@ -21,13 +21,17 @@ export default function CommunityPage() {
     switch (currentPath) {
       case 'official':
         return (
-          <Suspense fallback={<div className="flex justify-center items-center h-full">加载中...</div>}>
+          <Suspense
+            fallback={<div className="flex justify-center items-center h-full">加载中...</div>}
+          >
             <QuickStartContent />
           </Suspense>
         );
       case 'publicity':
         return (
-          <Suspense fallback={<div className="flex justify-center items-center h-full">加载中...</div>}>
+          <Suspense
+            fallback={<div className="flex justify-center items-center h-full">加载中...</div>}
+          >
             <WorkflowsContent />
           </Suspense>
         );
@@ -35,7 +39,9 @@ export default function CommunityPage() {
         return <MainContent />;
       case 'my':
         return (
-          <Suspense fallback={<div className="flex justify-center items-center h-full">加载中...</div>}>
+          <Suspense
+            fallback={<div className="flex justify-center items-center h-full">加载中...</div>}
+          >
             <Mine />
           </Suspense>
         );
@@ -48,9 +54,7 @@ export default function CommunityPage() {
     <>
       <HomeHead />
       <div className="flex w-full h-[calc(100vh-100px)] overflow-hidden">
-        <div className="flex-1 h-full">
-          {renderContent()}
-        </div>
+        <div className="flex-1 h-full">{renderContent()}</div>
       </div>
     </>
   );

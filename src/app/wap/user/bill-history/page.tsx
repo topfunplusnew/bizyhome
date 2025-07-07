@@ -4,8 +4,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import { clientFetch } from '@/utils/clientFetch';
-import { useToast } from "@/components/ui/use-toast"
-import { formatCoinAmount } from "@/lib/utils";
+import { useToast } from '@/components/ui/use-toast';
+import { formatCoinAmount } from '@/lib/utils';
 import { IconChevronLeft, IconCalendar, IconClock, IconChevronRight } from '@tabler/icons-react';
 
 interface BillItem {
@@ -25,7 +25,7 @@ interface RecentBillItem {
 const currentYear = new Date().getFullYear();
 const yearOptions = Array.from({ length: 3 }, (_, i) => ({
   label: `${currentYear - i}年`,
-  value: currentYear - i
+  value: currentYear - i,
 }));
 
 export default function BillHistoryPage() {
@@ -33,28 +33,30 @@ export default function BillHistoryPage() {
   const { toast } = useToast();
   // 标签状态
   const [activeTab, setActiveTab] = useState<'yearly' | 'recent'>('yearly');
-  
+
   // 账单层级状态
-  const [currentBillLevel, setCurrentBillLevel] = useState<'yearly' | 'monthly' | 'daily'>('yearly');
+  const [currentBillLevel, setCurrentBillLevel] = useState<'yearly' | 'monthly' | 'daily'>(
+    'yearly'
+  );
   const [selectedMonth, setSelectedMonth] = useState('');
   const [selectedDay, setSelectedDay] = useState('');
-  
+
   // 选中的年份
   const [selectedYear, setSelectedYear] = useState(currentYear);
-  
+
   // 数据状态
   const [yearlyBillList, setYearlyBillList] = useState<BillItem[]>([]);
   const [monthlyBillList, setMonthlyBillList] = useState<BillItem[]>([]);
   const [dailyBillList, setDailyBillList] = useState<BillItem[]>([]);
   const [recentBillList, setRecentBillList] = useState<RecentBillItem[]>([]);
   const [loading, setLoading] = useState(false);
-  
+
   // 总数据量和分页
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const pageSize = 10;
   const pageCount = Math.ceil(totalCount / pageSize);
-  
+
   // 检查登录状态
   useEffect(() => {
     const authToken = Cookies.get('auth_token');
@@ -69,46 +71,46 @@ export default function BillHistoryPage() {
     setLoading(true);
     try {
       const response = await clientFetch('/y/v1/invoices/recent_cost', {
-        method: 'GET'
+        method: 'GET',
       });
-      
+
       if (response?.data?.prompt_results) {
         const fullDataList = response.data.prompt_results;
-        
+
         // 设置总数量
         setTotalCount(fullDataList.length);
-        
+
         // 根据当前页码和每页数量计算要显示的数据
         const startIndex = (currentPage - 1) * pageSize;
         const endIndex = startIndex + pageSize;
-      
+
         const paginatedData = fullDataList.slice(startIndex, endIndex);
         setRecentBillList(paginatedData);
       }
     } catch (error) {
       console.error('获取最近消费数据失败:', error);
       toast({
-        title: "获取最近消费数据失败",
-        variant: "destructive",
+        title: '获取最近消费数据失败',
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
     }
   }, [currentPage, pageSize, toast]);
-  
+
   // 获取年度账单数据
   const fetchYearlyData = useCallback(async () => {
     setLoading(true);
     try {
       const params = {
-        year: selectedYear.toString()
+        year: selectedYear.toString(),
       };
 
       const response = await clientFetch('/y/v1/invoices/year_cost', {
         method: 'GET',
-        param: params
+        param: params,
       });
-      
+
       if (response?.data?.by_time_results) {
         setYearlyBillList(response.data.by_time_results);
         setTotalCount(response.data.by_time_results.length);
@@ -116,8 +118,8 @@ export default function BillHistoryPage() {
     } catch (error) {
       console.error('获取年度账单数据失败:', error);
       toast({
-        title: "获取年度账单数据失败",
-        variant: "destructive",
+        title: '获取年度账单数据失败',
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
@@ -130,26 +132,26 @@ export default function BillHistoryPage() {
     try {
       // 使用传入的月份参数或状态中的月份
       const month = monthParam || selectedMonth;
-      
+
       if (!month) {
         throw new Error('月份参数不能为空');
       }
-      
+
       const params = { month };
       const response = await clientFetch('/y/v1/invoices/month_cost', {
         method: 'GET',
-        param: params
+        param: params,
       });
-      
+
       if (response?.data?.by_time_results) {
         setMonthlyBillList(response.data.by_time_results);
         setTotalCount(response.data.by_time_results.length);
-      } 
+      }
     } catch (error) {
       console.error('获取月度账单数据失败:', error);
       toast({
-        title: "获取月度账单数据失败",
-        variant: "destructive",
+        title: '获取月度账单数据失败',
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
@@ -162,26 +164,26 @@ export default function BillHistoryPage() {
     try {
       // 使用传入的日期参数或状态中的日期
       const day = dayParam || selectedDay;
-      
+
       if (!day) {
         throw new Error('日期参数不能为空');
       }
-      
+
       const params = { day };
       const response = await clientFetch('/y/v1/invoices/day_cost', {
         method: 'GET',
-        param: params
+        param: params,
       });
-      
+
       if (response?.data?.by_time_results) {
         setDailyBillList(response.data?.by_time_results);
         setTotalCount(response.data?.by_time_results?.length);
-      } 
+      }
     } catch (error) {
       console.error('获取日度账单数据失败:', error);
       toast({
-        title: "获取日度账单数据失败",
-        variant: "destructive",
+        title: '获取日度账单数据失败',
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
@@ -242,31 +244,31 @@ export default function BillHistoryPage() {
   // 格式化时间显示
   const formatTime = (time: string) => {
     if (!time) return '';
-    
+
     // 处理年度账单中的时间格式 (YYYY-MM)
     if (time.match(/^\d{4}-\d{2}$/)) {
       const [month] = time.split('-');
       return `${month}月`;
     }
-    
+
     // 处理月度账单中的时间格式 (YYYY-MM-DD)
     if (time.match(/^\d{4}-\d{2}-\d{2}$/)) {
       const [day] = time.split('-');
       return `${day}日`;
     }
-    
+
     // 处理日度账单中的时间格式 (YYYY-MM-DD HH:MM)
     if (time.match(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/)) {
       const parts = time.split(' ');
       return parts[1];
     }
-    
+
     // 处理最近消费中的时间格式 (YYYY-MM-DD HH:MM:SS)
     if (time.includes(' ')) {
       const [date] = time.split(' ');
       return date;
     }
-    
+
     return time;
   };
 
@@ -299,20 +301,20 @@ export default function BillHistoryPage() {
   // 渲染面包屑导航
   const renderBreadcrumb = () => {
     if (activeTab !== 'yearly') return null;
-    
+
     return (
       <div className="flex items-center text-sm mb-4 py-2 px-2 bg-[#0f172a] rounded-lg">
-        <span 
+        <span
           className={`cursor-pointer ${currentBillLevel === 'yearly' ? 'text-violet-400' : 'text-gray-300 hover:text-white'}`}
           onClick={() => backToYearly()}
         >
           {selectedYear}年账单
         </span>
-        
+
         {(currentBillLevel === 'monthly' || currentBillLevel === 'daily') && (
           <>
             <span className="mx-1 text-gray-500">/</span>
-            <span 
+            <span
               className={`cursor-pointer ${currentBillLevel === 'monthly' ? 'text-violet-400' : 'text-gray-300 hover:text-white'}`}
               onClick={() => {
                 if (currentBillLevel === 'daily') {
@@ -324,13 +326,11 @@ export default function BillHistoryPage() {
             </span>
           </>
         )}
-        
+
         {currentBillLevel === 'daily' && (
           <>
             <span className="mx-1 text-gray-500">/</span>
-            <span className="text-violet-400">
-              {selectedDay.split('-')[2]}日
-            </span>
+            <span className="text-violet-400">{selectedDay.split('-')[2]}日</span>
           </>
         )}
       </div>
@@ -359,10 +359,7 @@ export default function BillHistoryPage() {
     <div className="bg-[#020617] min-h-screen text-white pb-16">
       {/* 顶部导航 */}
       <div className="fixed top-0 left-0 right-0 h-14 flex items-center px-4 bg-[#020617] z-10 border-b border-gray-800">
-        <button 
-          onClick={() => router.back()} 
-          className="flex items-center justify-center"
-        >
+        <button onClick={() => router.back()} className="flex items-center justify-center">
           <IconChevronLeft size={24} />
         </button>
         <h1 className="ml-4 text-lg font-medium">消费账单</h1>
@@ -371,20 +368,20 @@ export default function BillHistoryPage() {
       <div className="mt-16 px-4">
         {/* 标签切换 */}
         <div className="bg-[#1e293b] rounded-lg flex mb-4">
-          <button 
+          <button
             className={`flex-1 py-2.5 text-center text-sm rounded-lg ${activeTab === 'yearly' ? 'bg-[#334155] text-white' : 'text-gray-400'}`}
             onClick={() => handleTabChange('yearly')}
           >
             年度账单
           </button>
-          <button 
+          <button
             className={`flex-1 py-2.5 text-center text-sm rounded-lg ${activeTab === 'recent' ? 'bg-[#334155] text-white' : 'text-gray-400'}`}
             onClick={() => handleTabChange('recent')}
           >
             最近消费
           </button>
         </div>
-        
+
         {/* 年度选择器 - 仅在年度账单视图和年度层级中显示 */}
         {activeTab === 'yearly' && currentBillLevel === 'yearly' && (
           <div className="mb-4">
@@ -406,10 +403,10 @@ export default function BillHistoryPage() {
             </div>
           </div>
         )}
-        
+
         {/* 面包屑导航 */}
         {renderBreadcrumb()}
-        
+
         {/* 账单列表 */}
         {loading ? (
           <div className="flex justify-center items-center h-[300px]">
@@ -422,8 +419,8 @@ export default function BillHistoryPage() {
               <div className="space-y-4">
                 {yearlyBillList.length > 0 ? (
                   yearlyBillList.map((item, index) => (
-                    <div 
-                      key={index} 
+                    <div
+                      key={index}
                       className="bg-[#0f172a] rounded-lg p-4 border border-[#1e293b] relative"
                       onClick={() => handleRowClick(item)}
                     >
@@ -436,18 +433,22 @@ export default function BillHistoryPage() {
                           {formatCoinAmount(calculateTotal(item))} 币
                         </span>
                       </div>
-                      
+
                       <div className="grid grid-cols-2 gap-2 text-sm">
                         <div className="bg-[#1e293b] rounded-md p-2.5">
                           <div className="text-gray-400 mb-1">充值金币</div>
-                          <div className="text-amber-500 font-medium">{formatCoinAmount(item.charge_amount)}</div>
+                          <div className="text-amber-500 font-medium">
+                            {formatCoinAmount(item.charge_amount)}
+                          </div>
                         </div>
                         <div className="bg-[#1e293b] rounded-md p-2.5">
                           <div className="text-gray-400 mb-1">赠送银币</div>
-                          <div className="text-amber-500 font-medium">{formatCoinAmount(item.gift_amount)}</div>
+                          <div className="text-amber-500 font-medium">
+                            {formatCoinAmount(item.gift_amount)}
+                          </div>
                         </div>
                       </div>
-                      
+
                       <div className="absolute right-6 pt-4 top-1/2 -translate-y-1/2">
                         <IconChevronRight size={18} className="text-gray-500" />
                       </div>
@@ -461,14 +462,14 @@ export default function BillHistoryPage() {
                 )}
               </div>
             )}
-            
+
             {currentBillLevel === 'monthly' && (
               // 月度账单列表
               <div className="space-y-4">
                 {monthlyBillList.length > 0 ? (
                   monthlyBillList.map((item, index) => (
-                    <div 
-                      key={index} 
+                    <div
+                      key={index}
                       className="bg-[#0f172a] rounded-lg p-4 border border-[#1e293b] relative"
                       onClick={() => handleRowClick(item)}
                     >
@@ -481,18 +482,22 @@ export default function BillHistoryPage() {
                           {formatCoinAmount(calculateTotal(item))} 币
                         </span>
                       </div>
-                      
+
                       <div className="grid grid-cols-2 gap-2 text-sm">
                         <div className="bg-[#1e293b] rounded-md p-2.5">
                           <div className="text-gray-400 mb-1">充值金币</div>
-                          <div className="text-amber-500 font-medium">{formatCoinAmount(item.charge_amount)}</div>
+                          <div className="text-amber-500 font-medium">
+                            {formatCoinAmount(item.charge_amount)}
+                          </div>
                         </div>
                         <div className="bg-[#1e293b] rounded-md p-2.5">
-                          <div className="text-gray-400 mb-1" >赠送银币</div>
-                          <div className="text-amber-500 font-medium">{formatCoinAmount(item.gift_amount)}</div>
+                          <div className="text-gray-400 mb-1">赠送银币</div>
+                          <div className="text-amber-500 font-medium">
+                            {formatCoinAmount(item.gift_amount)}
+                          </div>
                         </div>
                       </div>
-                      
+
                       <div className="absolute right-6 pt-4  top-1/2 -translate-y-1/2">
                         <IconChevronRight size={18} className="text-gray-500" />
                       </div>
@@ -506,14 +511,14 @@ export default function BillHistoryPage() {
                 )}
               </div>
             )}
-            
+
             {currentBillLevel === 'daily' && (
               // 日度账单列表
               <div className="space-y-4">
                 {dailyBillList.length > 0 ? (
                   dailyBillList.map((item, index) => (
-                    <div 
-                      key={index} 
+                    <div
+                      key={index}
                       className="bg-[#0f172a] rounded-lg p-4 border border-[#1e293b]"
                     >
                       <div className="flex justify-between items-center mb-3">
@@ -525,15 +530,19 @@ export default function BillHistoryPage() {
                           {formatCoinAmount(calculateTotal(item))} 币
                         </span>
                       </div>
-                      
+
                       <div className="grid grid-cols-2 gap-2 text-sm">
                         <div className="bg-[#1e293b] rounded-md p-2.5">
                           <div className="text-gray-400 mb-1">充值金币</div>
-                          <div className="text-amber-500 font-medium">{formatCoinAmount(item.charge_amount)}</div>
+                          <div className="text-amber-500 font-medium">
+                            {formatCoinAmount(item.charge_amount)}
+                          </div>
                         </div>
                         <div className="bg-[#1e293b] rounded-md p-2.5">
                           <div className="text-gray-400 mb-1">赠送银币</div>
-                          <div className="text-amber-500 font-medium">{formatCoinAmount(item.gift_amount)}</div>
+                          <div className="text-amber-500 font-medium">
+                            {formatCoinAmount(item.gift_amount)}
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -552,10 +561,7 @@ export default function BillHistoryPage() {
           <div className="space-y-4">
             {recentBillList.length > 0 ? (
               recentBillList.map((item, index) => (
-                <div 
-                  key={index} 
-                  className="bg-[#0f172a] rounded-lg p-4 border border-[#1e293b]"
-                >
+                <div key={index} className="bg-[#0f172a] rounded-lg p-4 border border-[#1e293b]">
                   <div className="flex justify-between items-center mb-3">
                     <div className="flex items-center text-sm">
                       <IconClock size={16} className="mr-2 text-gray-400" />
@@ -565,19 +571,21 @@ export default function BillHistoryPage() {
                       {formatCoinAmount(calculateTotal(item))} 币
                     </span>
                   </div>
-                  
+
                   <div className="text-sm">
-                    <div className="mb-2 text-gray-400 truncate">
-                      ID: {item.prompt_id}
-                    </div>
+                    <div className="mb-2 text-gray-400 truncate">ID: {item.prompt_id}</div>
                     <div className="grid grid-cols-2 gap-2">
                       <div className="bg-[#1e293b] rounded-md p-2.5">
                         <div className="text-gray-400 mb-1">充值金币</div>
-                        <div className="text-amber-500 font-medium">{formatCoinAmount(item.charge_amount)}</div>
+                        <div className="text-amber-500 font-medium">
+                          {formatCoinAmount(item.charge_amount)}
+                        </div>
                       </div>
                       <div className="bg-[#1e293b] rounded-md p-2.5">
                         <div className="text-gray-400 mb-1">赠送银币</div>
-                        <div className="text-amber-500 font-medium">{formatCoinAmount(item.gift_amount)}</div>
+                        <div className="text-amber-500 font-medium">
+                          {formatCoinAmount(item.gift_amount)}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -612,7 +620,7 @@ export default function BillHistoryPage() {
             </div>
           </div>
         )}
-        
+
         {/* 账单说明 */}
         {/* <div className="mt-6 px-1">
           <h3 className="text-lg font-medium mb-3">账单说明</h3>
@@ -625,4 +633,4 @@ export default function BillHistoryPage() {
       </div>
     </div>
   );
-} 
+}

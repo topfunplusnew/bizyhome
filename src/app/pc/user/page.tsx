@@ -2,9 +2,5 @@
 // import HomeFoot from "@/components/pc/models/homeFoot";
 
 export default async function TopUpPage() {
-  return (
-    <>
-    
-    </>
-  );
+  return <></>;
 }

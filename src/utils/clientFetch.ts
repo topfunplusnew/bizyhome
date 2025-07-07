@@ -1,10 +1,7 @@
 import Cookies from 'js-cookie';
-import { showErrorToast } from "@/utils/toast"; 
+import { showErrorToast } from '@/utils/toast';
 
-const witeList = [
-  '/x/v1/user/metadata',
-  '/y/v1/wallet'
-]
+const witeList = ['/x/v1/user/metadata', '/y/v1/wallet'];
 // 获取host的函数
 const getHost = () => {
   return `${window.location.origin}/api`;
@@ -20,7 +17,6 @@ interface Options {
 }
 
 export async function clientFetch(url: string, options?: Options): Promise<any> {
-
   options = options || {};
   options.method = options.method || 'GET';
   if (options.param) {
@@ -44,33 +40,33 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
   if (options.body) {
     options.body = JSON.stringify(options.body);
   }
-  options.credentials = 'include'
+  options.credentials = 'include';
   options.headers = options.headers || {};
   const authToken = Cookies.get('auth_token');
   if (authToken) {
     options.headers['Authorization'] = `Bearer ${authToken}`;
   }
   const toLogin = () => {
-    sessionStorage.setItem('previousPage', window.location.href)
-    console.log(url)
+    sessionStorage.setItem('previousPage', window.location.href);
+    console.log(url);
     if (witeList.includes(url)) {
-      return
+      return;
     }
     setTimeout(() => {
       window.location.href = '/login';
-    }, 100)
-  }
-  
+    }, 100);
+  };
+
   // 使用getHost函数
   const host = getHost();
   const response = await fetch(`${host}${url}`, options);
   if (response.status === 401) {
-    toLogin()
-    return
+    toLogin();
+    return;
   }
   if (response.status === 502 || response.status === 503) {
-    showErrorToast('服务开小差了，请稍后重试。')
-    return
+    showErrorToast('服务开小差了，请稍后重试。');
+    return;
   }
   // if (!response.ok) {
   //   return {
@@ -85,33 +81,31 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
   } else {
     data = await response.json();
   }
-  
-  
+
   if (!witeList.includes(url)) {
     if (data && data.code == '401') {
-      toLogin()
+      toLogin();
     }
     if (data && data.data && data.data.code == '401') {
-      toLogin()
+      toLogin();
     }
     if (data && data.data && data.data.error && data.data.error.code == '401') {
-      toLogin()
+      toLogin();
     }
   }
-  
+
   if (data.code != 20000 && data.code != 200) {
-    
     if (data.code == '401' && witeList.includes(url)) {
-      return
+      return;
     }
-    showErrorToast(data.message || '请求失败，请稍后重试')
+    showErrorToast(data.message || '请求失败，请稍后重试');
     // console.error(url, options, data)
     if (data.code == '30037') {
       setTimeout(() => {
-        history.go(-1)
-      }, 2500)
+        history.go(-1);
+      }, 2500);
     }
-    throw new Error(data.message)
+    throw new Error(data.message);
   }
   return data;
 }

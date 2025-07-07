@@ -15,7 +15,7 @@ export interface Model {
     used_count: number;
     forked_count: number;
     liked_count: number;
-  }
+  };
 }
 
 // 页面缓存数据接口
@@ -42,4 +42,4 @@ export interface PageState {
     selectedModelTypes?: string[];
     selectedBaseModels?: string[];
   };
-} 
+}

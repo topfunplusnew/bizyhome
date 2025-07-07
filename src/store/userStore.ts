@@ -38,15 +38,15 @@ interface UserState {
   // 用户数据
   metadata: UserMetadata | null;
   wallet: UserWallet | null;
-  
+
   // 加载状态
   isLoading: boolean;
   isError: boolean;
   errorMessage: string;
-  
+
   // 缓存控制
   lastFetchedTime: number | null;
-  
+
   // 方法
   fetchUserMetadata: (forceRefresh?: boolean) => Promise<UserMetadata | null>;
   fetchUserWallet: (forceRefresh?: boolean) => Promise<UserWallet | null>;
@@ -64,132 +64,118 @@ export const useUserStore = create<UserState>((set, get) => ({
   isError: false,
   errorMessage: '',
   lastFetchedTime: null,
-  
+
   fetchUserMetadata: async (forceRefresh = false) => {
     const { metadata, lastFetchedTime } = get();
     const now = Date.now();
-    
+
     // 如果有缓存并且缓存未过期，且不强制刷新，则使用缓存
-    if (
-      !forceRefresh && 
-      metadata && 
-      lastFetchedTime && 
-      now - lastFetchedTime < CACHE_EXPIRY_TIME
-    ) {
+    if (!forceRefresh && metadata && lastFetchedTime && now - lastFetchedTime < CACHE_EXPIRY_TIME) {
       return metadata;
     }
-    
+
     // 设置加载状态
     set({ isLoading: true, isError: false, errorMessage: '' });
-    
-      const metadataResponse = await clientFetch('/x/v1/user/metadata');
-      // console.log(metadataResponse.data,'metadataResponse.data-----------');
-      
-      if (metadataResponse && metadataResponse.data) {
-        
-        const userData = metadataResponse.data;
-        
-        // 更新状态
-        set({ 
-          metadata: userData, 
-          isLoading: false,
-          lastFetchedTime: now
-        });
-        
-        return userData;
-      } else {
-        set({ 
-          isLoading: false, 
-          isError: true, 
-          errorMessage: metadataResponse && metadataResponse.error || '获取用户信息失败'
-        });
-        return null;
-      }
 
+    const metadataResponse = await clientFetch('/x/v1/user/metadata');
+    // console.log(metadataResponse.data,'metadataResponse.data-----------');
+
+    if (metadataResponse && metadataResponse.data) {
+      const userData = metadataResponse.data;
+
+      // 更新状态
+      set({
+        metadata: userData,
+        isLoading: false,
+        lastFetchedTime: now,
+      });
+
+      return userData;
+    } else {
+      set({
+        isLoading: false,
+        isError: true,
+        errorMessage: (metadataResponse && metadataResponse.error) || '获取用户信息失败',
+      });
+      return null;
+    }
   },
-  
+
   fetchUserWallet: async (forceRefresh = false) => {
     const { wallet, lastFetchedTime } = get();
     const now = Date.now();
-    
+
     // 如果有缓存并且缓存未过期，且不强制刷新，则使用缓存
-    if (
-      !forceRefresh && 
-      wallet && 
-      lastFetchedTime && 
-      now - lastFetchedTime < CACHE_EXPIRY_TIME
-    ) {
+    if (!forceRefresh && wallet && lastFetchedTime && now - lastFetchedTime < CACHE_EXPIRY_TIME) {
       return wallet;
     }
-    
+
     // 设置加载状态
     set({ isLoading: true, isError: false, errorMessage: '' });
-    
-      const walletResponse = await clientFetch('/y/v1/wallet');
-      
-      if (walletResponse.data) {
-        const walletData = walletResponse.data;
-        
-        // 更新状态
-        set({ 
-          wallet: walletData, 
-          isLoading: false,
-          lastFetchedTime: now
-        });
-        
-        return walletData;
-      } else {
-        // 处理错误情况
-        set({ 
-          isLoading: false, 
-          isError: true, 
-          errorMessage: walletResponse.error || '获取钱包信息失败'
-        });
-        return null;
-      }
 
+    const walletResponse = await clientFetch('/y/v1/wallet');
+
+    if (walletResponse.data) {
+      const walletData = walletResponse.data;
+
+      // 更新状态
+      set({
+        wallet: walletData,
+        isLoading: false,
+        lastFetchedTime: now,
+      });
+
+      return walletData;
+    } else {
+      // 处理错误情况
+      set({
+        isLoading: false,
+        isError: true,
+        errorMessage: walletResponse.error || '获取钱包信息失败',
+      });
+      return null;
+    }
   },
-  
+
   clearUserData: () => {
-    set({ 
-      metadata: null, 
+    set({
+      metadata: null,
       wallet: null,
       lastFetchedTime: null,
       isError: false,
-      errorMessage: ''
+      errorMessage: '',
     });
   },
-  
-  updateUserMetadata: async (data) => {
+
+  updateUserMetadata: async data => {
     set({ isLoading: true, isError: false, errorMessage: '' });
-    
-      const response = await clientFetch('/x/v1/user/metadata', {
-        method: 'PUT',
-        body: data
+
+    const response = await clientFetch('/x/v1/user/metadata', {
+      method: 'PUT',
+      body: data,
+    });
+
+    if (response.success) {
+      // 更新成功后，重新获取最新的用户数据
+      await get().fetchUserMetadata(true);
+
+      // 触发用户更新事件，通知其他组件
+      eventManager.emit('user:update');
+
+      set({ isLoading: false });
+      return true;
+    } else {
+      set({
+        isLoading: false,
+        isError: true,
+        errorMessage: response.error || '更新用户信息失败',
       });
-      
-      if (response.success) {
-        // 更新成功后，重新获取最新的用户数据
-        await get().fetchUserMetadata(true);
-        
-        // 触发用户更新事件，通知其他组件
-        eventManager.emit('user:update');
-        
-        set({ isLoading: false });
-        return true;
-      } else {
-        set({ 
-          isLoading: false, 
-          isError: true, 
-          errorMessage: response.error || '更新用户信息失败'
-        });
-        return false;
-      }
-  
-  }
+      return false;
+    }
+  },
 }));
 
 // 监听登出事件，清除用户数据
 eventManager.on('user:logout', () => {
   useUserStore.getState().clearUserData();
-}); 
+});

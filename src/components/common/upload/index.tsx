@@ -31,7 +31,7 @@ const UploadModule = (props: EnhancedUploadProps) => {
     status?: string;
   }>({});
   const [currentFilePath, setCurrentFilePath] = useState('');
-  
+
   const allowedExtensions = props.accept || DEFAULT_ALLOWED_EXTENSIONS;
   const { disableUpload, uploadSuccessful, uploadFile, interrupt, cancel } = useUpload(
     props.modelType as string,
@@ -68,7 +68,9 @@ const UploadModule = (props: EnhancedUploadProps) => {
   // 计算实际的状态，考虑外部控制
   const isActuallyCompleted = props.isExternallyCompleted || uploadSuccessful;
   const actuallyDisableUpload = props.isExternallyCompleted || disableUpload;
-  const actualFileName = props.isExternallyCompleted ? props.externalFileName : (currentFilePath || uploadInfo.fileName);
+  const actualFileName = props.isExternallyCompleted
+    ? props.externalFileName
+    : currentFilePath || uploadInfo.fileName;
   const actualProgress = props.isExternallyCompleted ? 100 : uploadProgress;
 
   const handleCancel = () => {
@@ -143,9 +145,7 @@ const UploadModule = (props: EnhancedUploadProps) => {
             />
           </svg>
         </div>
-        <p className="text-[rgba(156, 163, 175, 1)] text-center">
-          点击或拖拽文件上传
-        </p>
+        <p className="text-[rgba(156, 163, 175, 1)] text-center">点击或拖拽文件上传</p>
         <input
           accept={allowedExtensions}
           className="cursor-pointer opacity-0 w-full h-full absolute left-0 top-0"
@@ -202,9 +202,8 @@ const UploadModule = (props: EnhancedUploadProps) => {
           </div>
         </div>
       )}
-      
     </div>
   );
 };
 
-export default UploadModule; 
+export default UploadModule;

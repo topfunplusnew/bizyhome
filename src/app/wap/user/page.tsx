@@ -4,14 +4,23 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import { clientFetch } from '@/utils/clientFetch';
-import { useToast } from "@/components/ui/use-toast"
-import { formatCoinAmount } from "@/lib/utils";
-import { IconChevronLeft, IconCopy, IconCamera, IconWallet, IconHistory, IconFileInvoice, IconKey, IconEdit } from '@tabler/icons-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { eventManager } from "@/lib/eventManager";
+import { useToast } from '@/components/ui/use-toast';
+import { formatCoinAmount } from '@/lib/utils';
+import {
+  IconChevronLeft,
+  IconCopy,
+  IconCamera,
+  IconWallet,
+  IconHistory,
+  IconFileInvoice,
+  IconKey,
+  IconEdit,
+} from '@tabler/icons-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { eventManager } from '@/lib/eventManager';
 import { useUserStore } from '@/store/userStore';
 
 // interface UserMetadata {
@@ -40,12 +49,12 @@ export default function UserPage() {
   const router = useRouter();
   const { toast } = useToast();
   // 使用userStore
-  const { 
-    metadata: userMetadata, 
-    wallet: userWallet, 
+  const {
+    metadata: userMetadata,
+    wallet: userWallet,
     // isLoading: storeLoading,
     fetchUserMetadata,
-    fetchUserWallet
+    fetchUserWallet,
   } = useUserStore();
   // 本地加载状态
   const [loading, setLoading] = useState(false);
@@ -57,7 +66,7 @@ export default function UserPage() {
   const [editIntroduction, setEditIntroduction] = useState('');
   const [editAvatar, setEditAvatar] = useState('');
   const [updating, setUpdating] = useState(false);
-  
+
   // 初始化编辑表单数据
   const initEditForm = () => {
     if (userMetadata) {
@@ -77,26 +86,25 @@ export default function UserPage() {
         router.push('/');
         return;
       }
-      
+
       // 使用userStore获取用户数据，当页面首次加载时强制刷新
       await fetchUserMetadata(true);
       await fetchUserWallet(true);
-      
     } catch (error) {
       console.error('获取用户数据失败:', error);
       toast({
-        title: "获取用户数据失败",
-        variant: "destructive",
+        title: '获取用户数据失败',
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
     }
   }, [router, toast, fetchUserMetadata, fetchUserWallet]);
-  
+
   // 页面加载时获取数据
   useEffect(() => {
     loadUserData();
-    
+
     // 监听用户数据更新事件
     eventManager.on('user:update', loadUserData);
     return () => {
@@ -108,9 +116,9 @@ export default function UserPage() {
   const handleUpdateInfo = async () => {
     if (!editName.trim()) {
       toast({
-        title: "错误",
-        description: "昵称不能为空",
-        variant: "destructive",
+        title: '错误',
+        description: '昵称不能为空',
+        variant: 'destructive',
       });
       return;
     }
@@ -122,21 +130,21 @@ export default function UserPage() {
         body: {
           name: editName,
           introduction: editIntroduction,
-          avatar: editAvatar
-        }
+          avatar: editAvatar,
+        },
       });
-      
+
       toast({
-        title: "更新成功",
-        description: "个人信息已更新",
+        title: '更新成功',
+        description: '个人信息已更新',
       });
       setEditModalOpen(false);
       loadUserData();
     } catch (error) {
       toast({
-        title: "更新失败",
-        description: error instanceof Error ? error.message : "请稍后重试",
-        variant: "destructive",
+        title: '更新失败',
+        description: error instanceof Error ? error.message : '请稍后重试',
+        variant: 'destructive',
       });
     } finally {
       setUpdating(false);
@@ -152,31 +160,31 @@ export default function UserPage() {
   // 复制用户ID
   const copyUserId = async () => {
     if (userMetadata?.id) {
-        await navigator.clipboard.writeText(userMetadata.id);
-        toast({
-          title: "复制成功",
-          description: "用户ID已复制到剪贴板",
-          duration: 1000,
-          className: "bg-green-500/60 text-white border-green-600",
-        });
+      await navigator.clipboard.writeText(userMetadata.id);
+      toast({
+        title: '复制成功',
+        description: '用户ID已复制到剪贴板',
+        duration: 1000,
+        className: 'bg-green-500/60 text-white border-green-600',
+      });
     }
   };
 
   // 登出
   const logout = () => {
     if (location.host.search('bizyair') != -1) {
-        Cookies.remove('auth_token', {
-            domain: '.bizyair.cn'
-        })
-        Cookies.remove('auth_token');
+      Cookies.remove('auth_token', {
+        domain: '.bizyair.cn',
+      });
+      Cookies.remove('auth_token');
     } else {
-        Cookies.remove('auth_token');
+      Cookies.remove('auth_token');
     }
     router.push('/');
     toast({
-      title: "登出成功",
-      description: "您已成功退出账号",
-      className: "bg-[#6D28D9]"
+      title: '登出成功',
+      description: '您已成功退出账号',
+      className: 'bg-[#6D28D9]',
     });
   };
 
@@ -195,17 +203,14 @@ export default function UserPage() {
     'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/5YPQStbsKrGqkZzwGvkHXzGhy2XX5bcb.webp',
     'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/yXPbljOblCjqRTWgbcHIhV6Qmtbo3Q3M.webp',
     'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/6GjafFtlRKO0Tb7j4pQFSUHBsRinI8Fl.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/qcVtbtFeBtk1bejEQ2lik4uUfvF6grKK.webp'
+    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/qcVtbtFeBtk1bejEQ2lik4uUfvF6grKK.webp',
   ];
 
   return (
     <div className="bg-[#020617] min-h-screen text-white pb-16">
       {/* 顶部导航 */}
       <div className="fixed top-0 left-0 right-0 h-14 flex items-center px-4 bg-[#020617] z-10 border-b border-gray-800">
-        <button 
-          onClick={() => router.back()} 
-          className="flex items-center justify-center"
-        >
+        <button onClick={() => router.back()} className="flex items-center justify-center">
           <IconChevronLeft size={24} />
         </button>
         <h1 className="ml-4 text-lg font-medium">用户中心</h1>
@@ -220,14 +225,14 @@ export default function UserPage() {
           <>
             {/* 用户信息卡片 */}
             <div className="bg-[#0f172a] rounded-xl p-4 mb-4 shadow-md relative">
-              <button 
+              <button
                 className="absolute right-3 top-8 p-1.5 rounded-full bg-slate-700/50"
                 onClick={() => {
                   initEditForm();
                   setEditModalOpen(true);
                 }}
               >
-                <IconEdit size={20}  />
+                <IconEdit size={20} />
               </button>
               <div className="flex items-center gap-3">
                 <div className="relative">
@@ -235,32 +240,53 @@ export default function UserPage() {
                     width={64}
                     height={64}
                     className="w-16 h-16 rounded-full"
-                    src={userMetadata?.avatar || "https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp"}
+                    src={
+                      userMetadata?.avatar ||
+                      'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp'
+                    }
                     alt="用户头像"
                     priority
                     unoptimized
                   />
                   {userMetadata?.level === 2 && (
-                    <svg className="crown-icon absolute -bottom-2 left-1/2 transform -translate-x-1/2" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="4359" width="24" height="24">
-                      <path d="M510.955102 831.738776c-23.510204 0-45.453061-9.926531-61.64898-27.167347L138.971429 468.114286c-28.734694-31.346939-29.779592-79.412245-1.567347-111.804082l117.55102-135.314286c15.673469-18.285714 38.661224-28.734694 63.216327-28.734694H705.306122c24.032653 0 47.020408 10.44898 62.693878 28.734694l118.073469 135.314286c28.212245 32.391837 27.689796 80.457143-1.567347 111.804082L572.081633 804.571429c-15.673469 17.240816-38.138776 27.167347-61.126531 27.167347z" fill="#F2CB51" p-id="4360"></path>
-                      <path d="M506.77551 642.612245c-5.22449 0-10.971429-2.089796-15.15102-6.269388l-203.755102-208.979592c-7.836735-8.359184-7.836735-21.420408 0.522449-29.779592 8.359184-7.836735 21.420408-7.836735 29.779592 0.522449l189.12653 193.828572 199.053061-194.351021c8.359184-7.836735 21.420408-7.836735 29.779592 0.522449 7.836735 8.359184 7.836735 21.420408-0.522449 29.779592l-214.204081 208.979592c-4.179592 3.657143-9.404082 5.746939-14.628572 5.746939z" fill="#FFF7E1" p-id="4361"></path>
+                    <svg
+                      className="crown-icon absolute -bottom-2 left-1/2 transform -translate-x-1/2"
+                      viewBox="0 0 1024 1024"
+                      version="1.1"
+                      xmlns="http://www.w3.org/2000/svg"
+                      p-id="4359"
+                      width="24"
+                      height="24"
+                    >
+                      <path
+                        d="M510.955102 831.738776c-23.510204 0-45.453061-9.926531-61.64898-27.167347L138.971429 468.114286c-28.734694-31.346939-29.779592-79.412245-1.567347-111.804082l117.55102-135.314286c15.673469-18.285714 38.661224-28.734694 63.216327-28.734694H705.306122c24.032653 0 47.020408 10.44898 62.693878 28.734694l118.073469 135.314286c28.212245 32.391837 27.689796 80.457143-1.567347 111.804082L572.081633 804.571429c-15.673469 17.240816-38.138776 27.167347-61.126531 27.167347z"
+                        fill="#F2CB51"
+                        p-id="4360"
+                      ></path>
+                      <path
+                        d="M506.77551 642.612245c-5.22449 0-10.971429-2.089796-15.15102-6.269388l-203.755102-208.979592c-7.836735-8.359184-7.836735-21.420408 0.522449-29.779592 8.359184-7.836735 21.420408-7.836735 29.779592 0.522449l189.12653 193.828572 199.053061-194.351021c8.359184-7.836735 21.420408-7.836735 29.779592 0.522449 7.836735 8.359184 7.836735 21.420408-0.522449 29.779592l-214.204081 208.979592c-4.179592 3.657143-9.404082 5.746939-14.628572 5.746939z"
+                        fill="#FFF7E1"
+                        p-id="4361"
+                      ></path>
                     </svg>
                   )}
                 </div>
                 <div className="flex-1">
                   <p className="text-lg font-semibold leading-6 truncate max-w-[200px] flex items-center">
-                    {userMetadata?.name || "用户名"}
+                    {userMetadata?.name || '用户名'}
                     {userMetadata?.level === 2 && (
-                      <span className="ml-2 text-xs px-2 py-0.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-black rounded-sm font-medium">VIP</span>
+                      <span className="ml-2 text-xs px-2 py-0.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-black rounded-sm font-medium">
+                        VIP
+                      </span>
                     )}
                   </p>
                   <p className="text-sm mt-1 leading-[22px] text-[#94A3B8]">
-                    {userMetadata?.introduction || "BizyAir用户"}
+                    {userMetadata?.introduction || 'BizyAir用户'}
                   </p>
                   <p className="text-xs mt-1 leading-[22px] text-[#94A3B8] flex items-center gap-1.5">
-                    ID: <span className="truncate">{userMetadata?.id || "未知ID"}</span>
-                    <IconCopy 
-                      size={16} 
+                    ID: <span className="truncate">{userMetadata?.id || '未知ID'}</span>
+                    <IconCopy
+                      size={16}
                       className="cursor-pointer text-gray-500"
                       onClick={copyUserId}
                     />
@@ -285,19 +311,20 @@ export default function UserPage() {
               </div>
               <div className="flex justify-between items-center w-full text-[#1F2937] mt-3.5">
                 <span className="text-[#B45309] text-2xl truncate overflow-hidden">
-                  {userWallet?.total_balance || 0}<span className="text-sm ml-1">币</span>
+                  {userWallet?.total_balance || 0}
+                  <span className="text-sm ml-1">币</span>
                 </span>
-                <button 
+                <button
                   className="h-8 px-3 rounded-full text-sm text-white text-center cursor-pointer bg-gradient-to-r from-[#FF740A] to-[#FFB200] hover:from-[#FFB200] hover:to-[#FFB200] flex items-center"
                   onClick={() => router.push('/wap/user/topup')}
                 >
                   充值
                 </button>
               </div>
-              
+
               <div className="mt-4 -mx-4 -mb-4 py-3 px-4 bg-black/20 backdrop-blur-md">
                 <div className="flex justify-between text-[#1F2937] ">
-                  <div className='ml-1'>
+                  <div className="ml-1">
                     <span className="flex items-center gap-2">
                       <Image
                         width={20}
@@ -311,7 +338,7 @@ export default function UserPage() {
                       赠送银币
                     </span>
                     <span className="block text-lg text-[#B45309] mt-1 font-medium">
-                      {formatBalance(userWallet?.gift_balance || "0")}
+                      {formatBalance(userWallet?.gift_balance || '0')}
                     </span>
                   </div>
                   <div>
@@ -328,7 +355,7 @@ export default function UserPage() {
                       充值金币
                     </span>
                     <span className="block text-lg text-[#B45309] mt-1 font-medium">
-                      {formatBalance(userWallet?.charge_balance || "0")}
+                      {formatBalance(userWallet?.charge_balance || '0')}
                     </span>
                   </div>
                 </div>
@@ -344,7 +371,7 @@ export default function UserPage() {
                 <IconWallet size={16} className="mr-2" />
                 <span className="text-sm">我的钱包</span>
               </button>
-              
+
               <button
                 onClick={() => router.push('/wap/user/topup-history')}
                 className="flex items-center justify-center h-12 rounded-lg bg-[#1e293b] hover:bg-slate-800 transition-colors"
@@ -352,7 +379,7 @@ export default function UserPage() {
                 <IconHistory size={16} className="mr-2" />
                 <span className="text-sm">充值记录</span>
               </button>
-              
+
               <button
                 onClick={() => router.push('/wap/user/bill-history')}
                 className="flex items-center justify-center h-12 rounded-lg bg-[#1e293b] hover:bg-slate-800 transition-colors"
@@ -360,7 +387,7 @@ export default function UserPage() {
                 <IconFileInvoice size={16} className="mr-2" />
                 <span className="text-sm">消费账单</span>
               </button>
-              
+
               <button
                 onClick={() => router.push('/wap/user/api-key')}
                 className="flex items-center justify-center h-12 rounded-lg bg-[#1e293b] hover:bg-slate-800 transition-colors"
@@ -387,14 +414,20 @@ export default function UserPage() {
           <DialogHeader>
             <DialogTitle className="text-lg font-medium mb-4">编辑个人信息</DialogTitle>
           </DialogHeader>
-          
+
           <div className="space-y-5">
             <div className="flex justify-center">
-              <div className="relative w-20 h-20 group cursor-pointer" onClick={() => setShowAvatarModal(true)}>
+              <div
+                className="relative w-20 h-20 group cursor-pointer"
+                onClick={() => setShowAvatarModal(true)}
+              >
                 <img
                   width={80}
                   height={80}
-                  src={editAvatar || "https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp"}
+                  src={
+                    editAvatar ||
+                    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp'
+                  }
                   alt="Avatar"
                   className="w-20 h-20 rounded-full object-cover"
                 />
@@ -408,7 +441,7 @@ export default function UserPage() {
               <label className="text-sm text-gray-400 mb-1 block">昵称 *</label>
               <Input
                 value={editName}
-                onChange={(e) => setEditName(e.target.value)}
+                onChange={e => setEditName(e.target.value)}
                 placeholder="请输入昵称"
                 maxLength={50}
                 className="bg-[#000] border-[#000] text-white"
@@ -419,7 +452,7 @@ export default function UserPage() {
               <label className="text-sm text-gray-400 mb-1 block">个性签名</label>
               <Textarea
                 value={editIntroduction}
-                onChange={(e) => setEditIntroduction(e.target.value)}
+                onChange={e => setEditIntroduction(e.target.value)}
                 placeholder="请输入个性签名"
                 maxLength={50}
                 className="bg-[#000] border-[#000] text-white h-20"
@@ -439,7 +472,7 @@ export default function UserPage() {
                 onClick={handleUpdateInfo}
                 disabled={updating}
               >
-                {updating ? "更新中..." : "确认"}
+                {updating ? '更新中...' : '确认'}
               </Button>
             </div>
           </div>
@@ -452,7 +485,7 @@ export default function UserPage() {
           <DialogHeader>
             <DialogTitle className="text-lg font-medium mb-4">选择头像</DialogTitle>
           </DialogHeader>
-          
+
           <div className="grid grid-cols-3 gap-3">
             {avatarList.map((avatarUrl, index) => (
               <div
@@ -474,4 +507,4 @@ export default function UserPage() {
       </Dialog>
     </div>
   );
-} 
+}

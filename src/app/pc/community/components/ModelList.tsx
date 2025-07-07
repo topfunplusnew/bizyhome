@@ -3,28 +3,24 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { clientFetch } from '@/utils/clientFetch';
 import Image from 'next/image';
-import CustomImage from '@/components/pc/models/customImage'
+import CustomImage from '@/components/pc/models/customImage';
 import { debounce } from '@/utils/utils';
 import { formatCoinAmount } from '@/lib/utils';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select"
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import iconamoonSearchLight from '@/assets/images/iconamoon--search-light.svg'
+} from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import iconamoonSearchLight from '@/assets/images/iconamoon--search-light.svg';
 
-import iconUsedCount from '@/assets/images/icon-used-count.svg'
-import iconForkedCount from '@/assets/images/icon-forked-count.svg'
-import iconLikedCount from '@/assets/images/icon-liked-count.svg'
+import iconUsedCount from '@/assets/images/icon-used-count.svg';
+import iconForkedCount from '@/assets/images/icon-forked-count.svg';
+import iconLikedCount from '@/assets/images/icon-liked-count.svg';
 import downloadIcon from '@/assets/images/icon-model-download.svg';
 // import iconPlay from '@/assets/images/solar--play-outline.svg';
 
@@ -33,23 +29,27 @@ import VTooltip from '@/components/pc/models/vTooltip';
 // import { useRouter } from 'next/navigation';
 
 interface ModelListProps {
-  pageName: string;                      // 页面名称，用于缓存
-  title: string;                         // 页面标题
-  mode: string;                          // API 请求模式: 'official', 'publicity', 'my' 等
-  pageState: PageState;                  // 页面状态
+  pageName: string; // 页面名称，用于缓存
+  title: string; // 页面标题
+  mode: string; // API 请求模式: 'official', 'publicity', 'my' 等
+  pageState: PageState; // 页面状态
   updatePageState: (pageName: string, state: any) => void; // 更新页面状态方法
-  getCachedData: (pageName: string) => PageCacheData | null;   // 获取缓存数据方法
+  getCachedData: (pageName: string) => PageCacheData | null; // 获取缓存数据方法
   updatePageCache: (pageName: string, data: PageCacheData) => void; // 更新缓存数据方法
-  uploadButtonText?: string;            // 上传按钮文字
-  searchPlaceholder?: string;           // 搜索框占位文字
-  modelTypes?: string[];                // 模型类型过滤
+  uploadButtonText?: string; // 上传按钮文字
+  searchPlaceholder?: string; // 搜索框占位文字
+  modelTypes?: string[]; // 模型类型过滤
   onModelClick?: (modelId: string) => void; // 模型点击回调
-  defaultSelectedModelTypes?: string[];  // 默认选中的模型类型
-  defaultSelectedBaseModels?: string[];  // 默认选中的基础模型
+  defaultSelectedModelTypes?: string[]; // 默认选中的模型类型
+  defaultSelectedBaseModels?: string[]; // 默认选中的基础模型
 }
 
 // 通用的错误处理函数
-const handleApiError = (error: any, componentMounted: boolean, errorSetter: (msg: string | null) => void) => {
+const handleApiError = (
+  error: any,
+  componentMounted: boolean,
+  errorSetter: (msg: string | null) => void
+) => {
   console.error('API请求失败:', error);
   if (componentMounted) {
     errorSetter('加载失败，请重试');
@@ -75,13 +75,12 @@ export default function ModelList({
   getCachedData,
   updatePageCache,
   // uploadButtonText = "上传模型",
-  searchPlaceholder = "搜索内容...",
+  searchPlaceholder = '搜索内容...',
   modelTypes = [],
   onModelClick,
   defaultSelectedModelTypes = [],
-  defaultSelectedBaseModels = []
+  defaultSelectedBaseModels = [],
 }: ModelListProps) {
-
   // 从缓存或初始状态获取数据
   const cachedData = getCachedData(pageName);
   const initialPage = cachedData?.currentPage || pageState?.[pageName]?.currentPage || 1;
@@ -93,14 +92,20 @@ export default function ModelList({
   const [keyword, setKeyword] = useState(cachedData?.keyword || '');
   const [sort, setSort] = useState(cachedData?.sort || 'Recently');
   const [baseModel] = useState(cachedData?.baseModel || '');
-  const [selectedModelTypes, setSelectedModelTypes] = useState<string[]>(cachedData?.selectedModelTypes || defaultSelectedModelTypes);
-  const [selectedBaseModels, setSelectedBaseModels] = useState<string[]>(cachedData?.selectedBaseModels || defaultSelectedBaseModels);
+  const [selectedModelTypes, setSelectedModelTypes] = useState<string[]>(
+    cachedData?.selectedModelTypes || defaultSelectedModelTypes
+  );
+  const [selectedBaseModels, setSelectedBaseModels] = useState<string[]>(
+    cachedData?.selectedBaseModels || defaultSelectedBaseModels
+  );
   const [baseModels, setBaseModels] = useState<{ label: string; value: string }[]>([]);
   const [dictData, setDictData] = useState<any>({});
 
   // 使用保存的状态初始化
   const [currentPage, setCurrentPage] = useState(initialPage);
-  const [hasMore, setHasMore] = useState(cachedData?.hasMore !== undefined ? cachedData.hasMore : true);
+  const [hasMore, setHasMore] = useState(
+    cachedData?.hasMore !== undefined ? cachedData.hasMore : true
+  );
   const containerRef = useRef<HTMLDivElement>(null);
   const [imageWidth, setImageWidth] = useState(300);
   const [gridCols, setGridCols] = useState(4);
@@ -114,40 +119,54 @@ export default function ModelList({
   // const router = useRouter();
 
   // 防抖处理的保存状态函数
-  const debouncedSaveStateToCache = useMemo(() => debounce(() => {
-    if (containerRef.current) {
-      const scrollPos = containerRef.current.scrollTop;
-      
-      // 更新状态
-      updatePageState(pageName, {
-        currentPage,
-        scrollPosition: scrollPos,
-        keyword,
-        sort,
-        baseModel,
-        selectedModelTypes,
-        selectedBaseModels
-      });
-      
-      // 同时更新完整缓存数据，确保滚动位置在两个地方都保存
-      if (models.length > 0) {
-        updatePageCache(pageName, {
-          models,
-          hasMore,
-          currentPage,
-          scrollPosition: scrollPos,
-          keyword,
-          sort,
-          baseModel,
-          selectedModelTypes,
-          selectedBaseModels
-        });
-      }
+  const debouncedSaveStateToCache = useMemo(
+    () =>
+      debounce(() => {
+        if (containerRef.current) {
+          const scrollPos = containerRef.current.scrollTop;
 
-      lastSaveTimeRef.current = Date.now();
-    }
-  }, 200), [pageName, currentPage, sort, baseModel, updatePageState, selectedModelTypes, selectedBaseModels, models, hasMore, updatePageCache]);
+          // 更新状态
+          updatePageState(pageName, {
+            currentPage,
+            scrollPosition: scrollPos,
+            keyword,
+            sort,
+            baseModel,
+            selectedModelTypes,
+            selectedBaseModels,
+          });
 
+          // 同时更新完整缓存数据，确保滚动位置在两个地方都保存
+          if (models.length > 0) {
+            updatePageCache(pageName, {
+              models,
+              hasMore,
+              currentPage,
+              scrollPosition: scrollPos,
+              keyword,
+              sort,
+              baseModel,
+              selectedModelTypes,
+              selectedBaseModels,
+            });
+          }
+
+          lastSaveTimeRef.current = Date.now();
+        }
+      }, 200),
+    [
+      pageName,
+      currentPage,
+      sort,
+      baseModel,
+      updatePageState,
+      selectedModelTypes,
+      selectedBaseModels,
+      models,
+      hasMore,
+      updatePageCache,
+    ]
+  );
 
   // 组件挂载和卸载处理
   useEffect(() => {
@@ -178,7 +197,7 @@ export default function ModelList({
           scrollPosition: currentScrollPosition,
           keyword,
           sort,
-          baseModel
+          baseModel,
         });
 
         // 同步更新完整缓存
@@ -190,7 +209,7 @@ export default function ModelList({
             scrollPosition: currentScrollPosition,
             keyword,
             sort,
-            baseModel
+            baseModel,
           });
         }
       }
@@ -219,7 +238,7 @@ export default function ModelList({
           scrollPosition: currentScrollPosition,
           keyword,
           sort,
-          baseModel
+          baseModel,
         });
 
         // 同步更新完整缓存
@@ -232,7 +251,7 @@ export default function ModelList({
             scrollPosition: currentScrollPosition,
             keyword,
             sort,
-            baseModel
+            baseModel,
           });
         }
       }
@@ -252,134 +271,145 @@ export default function ModelList({
 
     setBaseModels(res.data);
     baseModelsLoadedRef.current = true;
-
   };
 
   // 获取模型数据
-  const fetchModels = useCallback(debounce(async (page = 1, modelTypes: string[] = [], baseModels: string[] = [], sort: string = 'Recently', keyword: string = '') => {
-    // 如果组件已卸载，不执行任何操作
-    if (!isComponentMounted.current) return;
+  const fetchModels = useCallback(
+    debounce(
+      async (
+        page = 1,
+        modelTypes: string[] = [],
+        baseModels: string[] = [],
+        sort: string = 'Recently',
+        keyword: string = ''
+      ) => {
+        // 如果组件已卸载，不执行任何操作
+        if (!isComponentMounted.current) return;
 
-    // 更新记录和状态
-    lastLoadedPageRef.current = page;
-    loadingRef.current = true;
+        // 更新记录和状态
+        lastLoadedPageRef.current = page;
+        loadingRef.current = true;
 
-    // 设置加载状态
-    if (page === 1) {
-      setLoading(true);
-    } else {
-      setPageLoading(true);
-    }
+        // 设置加载状态
+        if (page === 1) {
+          setLoading(true);
+        } else {
+          setPageLoading(true);
+        }
 
-    // 捕获当前的筛选值，避免闭包问题
-    const currentKeyword = keyword;
-    const currentSort = sort;
-    const currentBaseModel = baseModel;
+        // 捕获当前的筛选值，避免闭包问题
+        const currentKeyword = keyword;
+        const currentSort = sort;
+        const currentBaseModel = baseModel;
 
-    const api = () => {
-      let url = '/x/v1/bizy_models/official';
-      if (mode === 'publicity') {
-        url = `/x/v1/bizy_models/community`;
-      } else if (mode === 'my' || mode === 'my_fork') {
-        url = `/x/v1/bizy_models/${mode}`;
-      }
-      const param: any = {
-        current: page.toString(),
-        page_size: '28',
-        keyword: currentKeyword,
-        sort: currentSort,
-        model_types: modelTypes,
-        base_models: baseModels
-      }
-      if (mode === 'official') {
-        param.mode = mode
-      }
-      return clientFetch(url, {
-        method: 'get',
-        param
-      });
-    }
-
-    // 发起API请求
-    const [error, res] = await safeAwait(api());
-
-    // 重置加载状态的函数
-    const resetLoadingState = () => {
-      if (isComponentMounted.current) {
-        setLoading(false);
-        setPageLoading(false);
-      }
-      loadingRef.current = false;
-    };
-
-    // 处理错误情况
-    if (error) {
-      handleApiError(error, isComponentMounted.current, setError);
-      resetLoadingState();
-      return;
-    }
-
-    // 如果组件已卸载，不处理响应
-    if (!isComponentMounted.current) {
-      resetLoadingState();
-      return;
-    }
-
-    // 处理API响应
-    const newModels = res?.data?.list || [];
-    const totalCount = res?.data?.total || 0;
-
-    // 如果没有数据，更新状态并返回
-    if (!newModels || newModels.length === 0) {
-      setModels([]);
-      setHasMore(false);
-      resetLoadingState();
-      return;
-    }
-
-    // 声明 totalLoaded 在函数作用域内
-    let totalLoaded = 0;
-
-    // 使用批量更新减少渲染次数
-    try {
-      // 更新模型数据
-      if (page === 1) {
-        setModels(newModels);
-        totalLoaded = newModels.length;
-      } else {
-        // 使用函数式更新，安全地获取最新值，避免依赖 models
-        setModels(prevModels => {
-          const combinedModels = [...prevModels, ...newModels];
-          totalLoaded = combinedModels.length;
-          return combinedModels;
-        });
-      }
-
-      const newHasMore = totalLoaded < totalCount;
-      setHasMore(newHasMore);
-
-      // 异步保存缓存，避免渲染期间更新状态
-      setTimeout(() => {
-        if (isComponentMounted.current) {
-          const updatedModels = page === 1 ? newModels : [...models, ...newModels];
-
-          updatePageCache(pageName, {
-            models: updatedModels,
-            hasMore: newHasMore,
-            currentPage: page,
+        const api = () => {
+          let url = '/x/v1/bizy_models/official';
+          if (mode === 'publicity') {
+            url = `/x/v1/bizy_models/community`;
+          } else if (mode === 'my' || mode === 'my_fork') {
+            url = `/x/v1/bizy_models/${mode}`;
+          }
+          const param: any = {
+            current: page.toString(),
+            page_size: '28',
             keyword: currentKeyword,
             sort: currentSort,
-            baseModel: currentBaseModel
+            model_types: modelTypes,
+            base_models: baseModels,
+          };
+          if (mode === 'official') {
+            param.mode = mode;
+          }
+          return clientFetch(url, {
+            method: 'get',
+            param,
           });
+        };
+
+        // 发起API请求
+        const [error, res] = await safeAwait(api());
+
+        // 重置加载状态的函数
+        const resetLoadingState = () => {
+          if (isComponentMounted.current) {
+            setLoading(false);
+            setPageLoading(false);
+          }
+          loadingRef.current = false;
+        };
+
+        // 处理错误情况
+        if (error) {
+          handleApiError(error, isComponentMounted.current, setError);
+          resetLoadingState();
+          return;
         }
-      }, 0);
-    } catch (e) {
-      console.error('更新状态时出错:', e);
-    } finally {
-      // 重置加载状态
-      resetLoadingState();
-    }
-  }, 300), [mode, modelTypes, pageName]);
+
+        // 如果组件已卸载，不处理响应
+        if (!isComponentMounted.current) {
+          resetLoadingState();
+          return;
+        }
+
+        // 处理API响应
+        const newModels = res?.data?.list || [];
+        const totalCount = res?.data?.total || 0;
+
+        // 如果没有数据，更新状态并返回
+        if (!newModels || newModels.length === 0) {
+          setModels([]);
+          setHasMore(false);
+          resetLoadingState();
+          return;
+        }
+
+        // 声明 totalLoaded 在函数作用域内
+        let totalLoaded = 0;
+
+        // 使用批量更新减少渲染次数
+        try {
+          // 更新模型数据
+          if (page === 1) {
+            setModels(newModels);
+            totalLoaded = newModels.length;
+          } else {
+            // 使用函数式更新，安全地获取最新值，避免依赖 models
+            setModels(prevModels => {
+              const combinedModels = [...prevModels, ...newModels];
+              totalLoaded = combinedModels.length;
+              return combinedModels;
+            });
+          }
+
+          const newHasMore = totalLoaded < totalCount;
+          setHasMore(newHasMore);
+
+          // 异步保存缓存，避免渲染期间更新状态
+          setTimeout(() => {
+            if (isComponentMounted.current) {
+              const updatedModels = page === 1 ? newModels : [...models, ...newModels];
+
+              updatePageCache(pageName, {
+                models: updatedModels,
+                hasMore: newHasMore,
+                currentPage: page,
+                keyword: currentKeyword,
+                sort: currentSort,
+                baseModel: currentBaseModel,
+              });
+            }
+          }, 0);
+        } catch (e) {
+          console.error('更新状态时出错:', e);
+        } finally {
+          // 重置加载状态
+          resetLoadingState();
+        }
+      },
+      300
+    ),
+    [mode, modelTypes, pageName]
+  );
 
   // 初始加载数据
   useEffect(() => {
@@ -491,7 +521,7 @@ export default function ModelList({
   const tagname = (tagId: string) => {
     const tag = dictData.tags?.find((tag: any) => tag.id === tagId);
     return tag?.label || tagId;
-  }
+  };
 
   // 响应式布局处理
   useEffect(() => {
@@ -547,7 +577,7 @@ export default function ModelList({
         scrollPosition: currentScrollPosition,
         keyword,
         sort,
-        baseModel
+        baseModel,
       });
 
       // 同步更新完整缓存
@@ -559,7 +589,7 @@ export default function ModelList({
           scrollPosition: currentScrollPosition,
           keyword,
           sort,
-          baseModel
+          baseModel,
         });
       }
     }
@@ -600,7 +630,7 @@ export default function ModelList({
 
   const handleModelTypeClick = (modelType: string) => {
     let newSelectedTypes: string[];
-    
+
     if (selectedModelTypes.includes(modelType)) {
       // 如果已选中，则移除
       newSelectedTypes = selectedModelTypes.filter(type => type !== modelType);
@@ -608,73 +638,79 @@ export default function ModelList({
       // 如果未选中，则添加
       newSelectedTypes = [...selectedModelTypes, modelType];
     }
-    
+
     setSelectedModelTypes(newSelectedTypes);
-    
+
     // 重置页面状态并请求数据
     setCurrentPage(1);
     fetchModels(1, newSelectedTypes);
   };
 
-  const handleBaseModelChange = useCallback((value: string) => {
-    let newSelectedBaseModels: string[];
-    
-    if (selectedBaseModels.includes(value)) {
-      // 如果已选中，则移除
-      newSelectedBaseModels = selectedBaseModels.filter(model => model !== value);
-    } else {
-      // 如果未选中，则添加
-      newSelectedBaseModels = [...selectedBaseModels, value];
-    }
-    
-    setSelectedBaseModels(newSelectedBaseModels);
-    
-    // 重置页面状态并请求数据
-    setCurrentPage(1);
-    fetchModels(1, selectedModelTypes, newSelectedBaseModels, sort, keyword);
-  }, [selectedModelTypes, selectedBaseModels]);
+  const handleBaseModelChange = useCallback(
+    (value: string) => {
+      let newSelectedBaseModels: string[];
+
+      if (selectedBaseModels.includes(value)) {
+        // 如果已选中，则移除
+        newSelectedBaseModels = selectedBaseModels.filter(model => model !== value);
+      } else {
+        // 如果未选中，则添加
+        newSelectedBaseModels = [...selectedBaseModels, value];
+      }
+
+      setSelectedBaseModels(newSelectedBaseModels);
+
+      // 重置页面状态并请求数据
+      setCurrentPage(1);
+      fetchModels(1, selectedModelTypes, newSelectedBaseModels, sort, keyword);
+    },
+    [selectedModelTypes, selectedBaseModels]
+  );
 
   // 修改搜索框的onChange
-  const handleKeywordChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const newKeyword = e.target.value;
-    setKeyword(newKeyword);
-    // 使用新的值直接更新状态和发送请求
-    setCurrentPage(1);
-    // setModels([]);
-    if (containerRef.current) {
-      containerRef.current.scrollTop = 0;
-    }
-    setHasMore(true);
-    updatePageState(pageName, { 
-      currentPage: 1,
-      keyword: newKeyword,
-      sort,
-      baseModel
-    });
-    fetchModels(1, selectedModelTypes, selectedBaseModels, sort, newKeyword);
-  }, [pageName, sort, baseModel, selectedModelTypes, selectedBaseModels]);
+  const handleKeywordChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const newKeyword = e.target.value;
+      setKeyword(newKeyword);
+      // 使用新的值直接更新状态和发送请求
+      setCurrentPage(1);
+      // setModels([]);
+      if (containerRef.current) {
+        containerRef.current.scrollTop = 0;
+      }
+      setHasMore(true);
+      updatePageState(pageName, {
+        currentPage: 1,
+        keyword: newKeyword,
+        sort,
+        baseModel,
+      });
+      fetchModels(1, selectedModelTypes, selectedBaseModels, sort, newKeyword);
+    },
+    [pageName, sort, baseModel, selectedModelTypes, selectedBaseModels]
+  );
 
   // 修改排序的onChange
-  const handleSortChange = useCallback((newSort: string) => {
-    setSort(newSort);
-    // 使用新的值直接更新状态和发送请求
-    setCurrentPage(1);
-    // setModels([]);
-    setHasMore(true);
-    if (containerRef.current) {
-      containerRef.current.scrollTop = 0;
-    }
-    updatePageState(pageName, { 
-      currentPage: 1,
-      keyword,
-      sort: newSort,
-      baseModel
-    });
-    fetchModels(1, selectedModelTypes, selectedBaseModels, newSort, keyword);
-  }, [pageName, keyword, baseModel, selectedModelTypes, selectedBaseModels]);
-
-
-
+  const handleSortChange = useCallback(
+    (newSort: string) => {
+      setSort(newSort);
+      // 使用新的值直接更新状态和发送请求
+      setCurrentPage(1);
+      // setModels([]);
+      setHasMore(true);
+      if (containerRef.current) {
+        containerRef.current.scrollTop = 0;
+      }
+      updatePageState(pageName, {
+        currentPage: 1,
+        keyword,
+        sort: newSort,
+        baseModel,
+      });
+      fetchModels(1, selectedModelTypes, selectedBaseModels, newSort, keyword);
+    },
+    [pageName, keyword, baseModel, selectedModelTypes, selectedBaseModels]
+  );
 
   if (loading && models.length === 0) {
     return (
@@ -696,7 +732,6 @@ export default function ModelList({
 
   return (
     <div className="p-4 pr-0 h-[calc(100vh-100px)] box-border flex flex-col overflow-hidden relative">
-
       {pageLoading && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="flex flex-col items-center">
@@ -705,12 +740,12 @@ export default function ModelList({
           </div>
         </div>
       )}
-  
+
       <div className="mb-6 space-y-4">
         <div className="flex flex-wrap items-center gap-4 pr-4">
-          <div className='flex items-center flex-1'>
-            <h3 className='font-bold text-xl w-32'>{title}</h3>
-            <div className='relative flex-1'>
+          <div className="flex items-center flex-1">
+            <h3 className="font-bold text-xl w-32">{title}</h3>
+            <div className="relative flex-1">
               <Input
                 type="text"
                 placeholder={searchPlaceholder}
@@ -718,73 +753,70 @@ export default function ModelList({
                 value={keyword}
                 onChange={handleKeywordChange}
               />
-              <Image className='absolute left-3 top-1/2 -translate-y-1/2' src={iconamoonSearchLight} alt='search' width={20} height={20} />
+              <Image
+                className="absolute left-3 top-1/2 -translate-y-1/2"
+                src={iconamoonSearchLight}
+                alt="search"
+                width={20}
+                height={20}
+              />
             </div>
           </div>
-          <div className='flex items-center gap-2'>
+          <div className="flex items-center gap-2">
             {/* <Button className='px-4 py-2 bg-[#6D28D9] text-white rounded hover:bg-[#6D28D9]/80'>{uploadButtonText}</Button> */}
-            <div className='bg-slate-900 py-[2px] rounded'>
-              <Select
-                value={sort}
-                onValueChange={(e) => handleSortChange(e)}
-              >
+            <div className="bg-slate-900 py-[2px] rounded">
+              <Select value={sort} onValueChange={e => handleSortChange(e)}>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="排序" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Recently">最近</SelectItem>
-                  {
-                    (pageName !== 'official' && pageName !== 'workflows') && (
-                      <SelectItem value="Most Used">最多使用</SelectItem>
-                    )
-                  }
+                  {pageName !== 'official' && pageName !== 'workflows' && (
+                    <SelectItem value="Most Used">最多使用</SelectItem>
+                  )}
                   <SelectItem value="Most Forked">最多克隆</SelectItem>
-                  {
-                    (pageName === 'official' || pageName === 'workflows') && (
-                      <SelectItem value="Most Downloaded">最多下载</SelectItem>
-                    )
-                  }
+                  {(pageName === 'official' || pageName === 'workflows') && (
+                    <SelectItem value="Most Downloaded">最多下载</SelectItem>
+                  )}
                   <SelectItem value="Most Liked">最多点赞</SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            <div className='bg-slate-900 px-4 rounded box-border border border-slate-800'>
+            <div className="bg-slate-900 px-4 rounded box-border border border-slate-800">
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button className='h-9 text-base bg-slate-900 hover:bg-slate-900 text-white'>筛选</Button>
+                  <Button className="h-9 text-base bg-slate-900 hover:bg-slate-900 text-white">
+                    筛选
+                  </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-60 z-10">
-                  {
-                    (pageName === 'models' || pageName === 'my') && (<>
-                      <div className='text-sm font-bold mb-2'>模型类型</div>
-                      <div className='flex gap-1 flex-wrap'>
-                        {
-                          modelTypes.map((modelType, i) => (
-                            <div 
-                              key={i} 
-                              className={`px-2 py-1 cursor-pointer ${selectedModelTypes.includes(modelType) ? 'bg-[#6D28D9]' : 'hover:bg-[#3A3A3A]'}`}
-                              onClick={() => handleModelTypeClick(modelType)}
-                            >
-                              {modelType}
-                            </div>
-                          ))
-                        }
+                  {(pageName === 'models' || pageName === 'my') && (
+                    <>
+                      <div className="text-sm font-bold mb-2">模型类型</div>
+                      <div className="flex gap-1 flex-wrap">
+                        {modelTypes.map((modelType, i) => (
+                          <div
+                            key={i}
+                            className={`px-2 py-1 cursor-pointer ${selectedModelTypes.includes(modelType) ? 'bg-[#6D28D9]' : 'hover:bg-[#3A3A3A]'}`}
+                            onClick={() => handleModelTypeClick(modelType)}
+                          >
+                            {modelType}
+                          </div>
+                        ))}
                       </div>
-                    </>)
-                  }
-                  <div className='text-sm font-bold my-4'>基础模型</div>
-                  <div className='flex gap-1 flex-wrap'>
-                    {
-                      baseModels.map((baseModel, i) => (
-                        <div 
-                          key={i} 
-                          className={`px-2 py-1 cursor-pointer ${selectedBaseModels.includes(baseModel.value) ? 'bg-[#6D28D9]' : 'hover:bg-[#3A3A3A]'}`}
-                          onClick={() => handleBaseModelChange(baseModel.value)}
-                        >
-                          {baseModel.label}
-                        </div>
-                      ))
-                    }
+                    </>
+                  )}
+                  <div className="text-sm font-bold my-4">基础模型</div>
+                  <div className="flex gap-1 flex-wrap">
+                    {baseModels.map((baseModel, i) => (
+                      <div
+                        key={i}
+                        className={`px-2 py-1 cursor-pointer ${selectedBaseModels.includes(baseModel.value) ? 'bg-[#6D28D9]' : 'hover:bg-[#3A3A3A]'}`}
+                        onClick={() => handleBaseModelChange(baseModel.value)}
+                      >
+                        {baseModel.label}
+                      </div>
+                    ))}
                   </div>
                 </PopoverContent>
               </Popover>
@@ -793,16 +825,16 @@ export default function ModelList({
         </div>
       </div>
 
-      <div 
+      <div
         ref={containerRef}
         className="flex-1 pr-4 overflow-y-auto scrollbar-custom"
-        onScroll={(e) => {
+        onScroll={e => {
           // 保存状态
           debouncedSaveStateToCache();
           // 滚动加载逻辑
           const container = e.currentTarget;
           const { scrollTop, scrollHeight, clientHeight } = container;
-  
+
           if (
             !loadingRef.current &&
             !loading &&
@@ -816,32 +848,36 @@ export default function ModelList({
               if (lastLoadedPageRef.current === currentPage) {
                 // 计算下一页页码
                 const nextPage = currentPage + 1;
-  
+
                 // 先设置加载标志，防止重复触发
                 loadingRef.current = true;
-  
+
                 // 更新状态并加载下一页
                 setCurrentPage(nextPage);
                 updatePageState(pageName, {
                   currentPage: nextPage,
-                  scrollPosition: scrollTop // 同时更新滚动位置
+                  scrollPosition: scrollTop, // 同时更新滚动位置
                 });
                 lastLoadedPageRef.current = nextPage;
                 fetchModels(nextPage, selectedModelTypes, selectedBaseModels, sort, keyword);
               }
             }
           }
-        }}>
+        }}
+      >
         {models.length === 0 && !loading ? (
           <div className="flex flex-col items-center justify-center h-full">
             <p className="text-gray-400 mb-4">没有找到相关内容</p>
           </div>
         ) : (
-          <div className="grid gap-4" style={{
-            display: 'grid',
-            gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
-            gap: '1rem'
-          }}>
+          <div
+            className="grid gap-4"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: `repeat(${gridCols}, minmax(0, 1fr))`,
+              gap: '1rem',
+            }}
+          >
             {models.map((model: any, i) => (
               <div
                 key={i}
@@ -856,37 +892,38 @@ export default function ModelList({
                     width={imageWidth}
                     className="object-cover w-full h-full"
                   />
-                  <div className='absolute left-2 top-3 h-[34px] flex items-center justify-start z-10 text-white font-inter text-base font-bold bg-[#25252566] backdrop-blur-sm px-2 rounded-[6px]'>
+                  <div className="absolute left-2 top-3 h-[34px] flex items-center justify-start z-10 text-white font-inter text-base font-bold bg-[#25252566] backdrop-blur-sm px-2 rounded-[6px]">
                     {model.type}
                   </div>
                   <div className="p-4 absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent">
-                    <VTooltip content={model.name} >
+                    <VTooltip content={model.name}>
                       <h3 className="text-white mb-2 truncate w-full">
                         {model.tags && (
-                          <span className='text-xs text-white bg-[#c60003] px-1 inline-block h-[18px] rounded mr-2'>{tagname(model.tags[0])}</span>
+                          <span className="text-xs text-white bg-[#c60003] px-1 inline-block h-[18px] rounded mr-2">
+                            {tagname(model.tags[0])}
+                          </span>
                         )}
                         <span>{model.name}</span>
                       </h3>
                     </VTooltip>
                     <div className="flex gap-3 text-sm text-gray-400">
-                      {
-                        model.type === 'Workflow' ?
-                        <span className='flex items-center gap-2'>
-                          <Image src={downloadIcon} alt='used' width={16} height={16} />
+                      {model.type === 'Workflow' ? (
+                        <span className="flex items-center gap-2">
+                          <Image src={downloadIcon} alt="used" width={16} height={16} />
                           {formatCoinAmount(model.counter?.downloaded_count || 0)}
                         </span>
-                        :
-                        <span className='flex items-center gap-2'>
-                          <Image src={iconUsedCount} alt='used' width={16} height={16} />
+                      ) : (
+                        <span className="flex items-center gap-2">
+                          <Image src={iconUsedCount} alt="used" width={16} height={16} />
                           {formatCoinAmount(model.counter?.used_count || 0)}
                         </span>
-                      }
-                      <span className='flex items-center gap-2'>
-                        <Image src={iconForkedCount} alt='forked' width={16} height={16} />
+                      )}
+                      <span className="flex items-center gap-2">
+                        <Image src={iconForkedCount} alt="forked" width={16} height={16} />
                         {formatCoinAmount(model.counter?.forked_count || 0)}
                       </span>
-                      <span className='flex items-center gap-2'>
-                        <Image src={iconLikedCount} alt='liked' width={16} height={16} />
+                      <span className="flex items-center gap-2">
+                        <Image src={iconLikedCount} alt="liked" width={16} height={16} />
                         {formatCoinAmount(model.counter?.liked_count || 0)}
                       </span>
                     </div>
@@ -906,17 +943,11 @@ export default function ModelList({
             ))}
           </div>
         )}
-        {loading && (
-          <div className="text-center py-4 text-gray-400">
-            加载中...
-          </div>
-        )}
+        {loading && <div className="text-center py-4 text-gray-400">加载中...</div>}
         {!hasMore && models.length > 0 && (
-          <div className="text-center py-4 text-gray-400">
-            没有更多数据了
-          </div>
+          <div className="text-center py-4 text-gray-400">没有更多数据了</div>
         )}
       </div>
     </div>
   );
-} 
+}

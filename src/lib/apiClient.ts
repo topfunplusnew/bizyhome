@@ -1,17 +1,19 @@
 // src/lib/apiClient.ts
-import axios, { AxiosResponse, AxiosError } from "axios";
+import axios, { AxiosResponse, AxiosError } from 'axios';
 import qs from 'qs';
-import { ErrorNo, ErrorNoSmg, errnos, ErrorHandler } from "@/lib/errorHandler";
-import { decrypt } from "../lib/decode"
-import { whiteUrls } from "./whiteList"
+import { ErrorNo, ErrorNoSmg, errnos, ErrorHandler } from '@/lib/errorHandler';
+import { decrypt } from '../lib/decode';
+import { whiteUrls } from './whiteList';
 // 环境变量配置
-const BIZYAIR_Y_SERVER_ADDRESS = `${process.env.NEXT_PUBLIC_API_URL}/y/v1` || "http://localhost:3000/api";
-const BIZYAIR_W_SERVER_ADDRESS = `${process.env.NEXT_PUBLIC_API_URL}/w/v1` || "http://localhost:3000/api";
-const BIZYAIR_SERVER_ADDRESS = `${process.env.NEXT_PUBLIC_API_URL}/x/v1` || "http://localhost:3000/api";
-
+const BIZYAIR_Y_SERVER_ADDRESS =
+  `${process.env.NEXT_PUBLIC_API_URL}/y/v1` || 'http://localhost:3000/api';
+const BIZYAIR_W_SERVER_ADDRESS =
+  `${process.env.NEXT_PUBLIC_API_URL}/w/v1` || 'http://localhost:3000/api';
+const BIZYAIR_SERVER_ADDRESS =
+  `${process.env.NEXT_PUBLIC_API_URL}/x/v1` || 'http://localhost:3000/api';
 
 const BIZYAIR_PRODUCTION_TEST = process.env.NEXT_PUBLIC_BIZYAIR_PRODUCTION_TEST;
-const CLIENT_VERSION = process.env.NEXT_PUBLIC_CLIENT_VERSION || "1.0.0";
+const CLIENT_VERSION = process.env.NEXT_PUBLIC_CLIENT_VERSION || '1.0.0';
 
 // 定义通用的 API 响应结构
 interface ApiResponse<T = any> {
@@ -20,13 +22,11 @@ interface ApiResponse<T = any> {
   error?: ErrorNo | ErrorNoSmg;
 }
 
-
-
 class APIClient {
-  getBizyModels(): { data: any; error: any; } | PromiseLike<{ data: any; error: any; }> {
+  getBizyModels(): { data: any; error: any } | PromiseLike<{ data: any; error: any }> {
     throw new Error('Method not implemented.');
   }
-  getModelVersions(versionIds: string[]): { data: any; } | PromiseLike<{ data: any; }> {
+  getModelVersions(versionIds: string[]): { data: any } | PromiseLike<{ data: any }> {
     throw new Error(`Method not implemented.${versionIds}`);
   }
   private errorHandler: ErrorHandler;
@@ -34,7 +34,7 @@ class APIClient {
   constructor() {
     this.errorHandler = new ErrorHandler();
   }
-  private ClientApiKey = ''
+  private ClientApiKey = '';
   // 添加白名单配置
   private readonly whiteList = whiteUrls;
 
@@ -44,7 +44,7 @@ class APIClient {
       // 将模式中的 {id} 等占位符转换为正则表达式
       const regexPattern = pattern.replace(/{[^/]+}/g, '[^/]+');
       const regex = new RegExp(regexPattern);
-      
+
       const isMatch = regex.test(url) || url.includes(pattern);
       return isMatch;
     });
@@ -54,44 +54,42 @@ class APIClient {
   private authHeader(url: string): { headers: Record<string, string> } | { error: ErrorNoSmg } {
     try {
       const headers: Record<string, string> = {
-        "content-type": "application/json",
-        "x-bizyair-client-version": CLIENT_VERSION,
+        'content-type': 'application/json',
+        'x-bizyair-client-version': CLIENT_VERSION,
         'x-Header-From': 'website',
-        'lang': 'zh',
+        lang: 'zh',
       };
 
       // 先获取token
       const decryptedToken = this.ClientApiKey ? decrypt(this.ClientApiKey) : '';
-      
+
       // 有token则正常授权
       if (decryptedToken) {
         headers.authorization = `Bearer ${decryptedToken as string}`;
         if (BIZYAIR_PRODUCTION_TEST) {
-          headers["x-bizyair-production-test"] = BIZYAIR_PRODUCTION_TEST;
+          headers['x-bizyair-production-test'] = BIZYAIR_PRODUCTION_TEST;
         }
         return { headers };
       }
-      
+
       // 没有token则判断是否在白名单中
       if (this.isInWhiteList(url)) {
         return { headers }; // 在白名单中直接返回基础headers
       }
-      
+
       // 没有token且不在白名单，返回401错误
-      return { error: new ErrorNoSmg(401, "UNAUTHORIZED", null, "无效token") };
-      
+      return { error: new ErrorNoSmg(401, 'UNAUTHORIZED', null, '无效token') };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Invalid API key";
-      return { error: new ErrorNoSmg(401, "UNAUTHORIZED", null, errorMessage) };
+      const errorMessage = error instanceof Error ? error.message : 'Invalid API key';
+      return { error: new ErrorNoSmg(401, 'UNAUTHORIZED', null, errorMessage) };
     }
   }
 
   // 通用 GET 请求
   private async doGet<T>(url: string, params?: Record<string, any>): Promise<ApiResponse<T>> {
-  
     try {
       const auth = this.authHeader(url);
-      if ("error" in auth) {
+      if ('error' in auth) {
         return { success: false, ...auth.error };
       }
       const response: AxiosResponse<T> = await axios.get(url, {
@@ -109,10 +107,9 @@ class APIClient {
   private async doPost<T>(url: string, data?: any): Promise<ApiResponse<T>> {
     try {
       const auth = this.authHeader(url);
-      if ("error" in auth) {
+      if ('error' in auth) {
         return { success: false, ...auth.error };
       }
-
 
       const response: AxiosResponse<T> = await axios.post(url, data, {
         headers: auth.headers,
@@ -128,10 +125,9 @@ class APIClient {
   private async doPut<T>(url: string, data?: any): Promise<ApiResponse<T>> {
     try {
       const auth = this.authHeader(url);
-      if ("error" in auth) {
+      if ('error' in auth) {
         return { success: false, ...auth.error };
       }
-
 
       const response: AxiosResponse<T> = await axios.put(url, data, {
         headers: auth.headers,
@@ -147,10 +143,9 @@ class APIClient {
   private async doDelete<T>(url: string): Promise<ApiResponse<T>> {
     try {
       const auth = this.authHeader(url);
-      if ("error" in auth) {
+      if ('error' in auth) {
         return { success: false, ...auth.error };
       }
-
 
       const response: AxiosResponse<T> = await axios.delete(url, {
         headers: auth.headers,
@@ -170,26 +165,29 @@ class APIClient {
         success: false,
         error: new ErrorNoSmg(
           err.response?.status || 500,
-          ((err.response?.data as any) && (err.response?.data as any).code) || "UNKNOWN_ERROR",
+          ((err.response?.data as any) && (err.response?.data as any).code) || 'UNKNOWN_ERROR',
           null,
           ((err.response?.data as any) && (err.response?.data as any).message) || err.message
         ),
       };
     } else if (error instanceof Error) {
-      return { success: false, error: new ErrorNoSmg(500, "UNKNOWN_ERROR", null, error.message) };
+      return { success: false, error: new ErrorNoSmg(500, 'UNKNOWN_ERROR', null, error.message) };
     } else {
-      return { success: false, error: new ErrorNoSmg(500, "UNKNOWN_ERROR", null, "An unknown error occurred") };
+      return {
+        success: false,
+        error: new ErrorNoSmg(500, 'UNKNOWN_ERROR', null, 'An unknown error occurred'),
+      };
     }
   }
 
   setApiKey(apiKey: string | null): void {
     if (apiKey) {
-      this.ClientApiKey = apiKey.replace('Bearer ', '')
+      this.ClientApiKey = apiKey.replace('Bearer ', '');
     } else {
-      this.ClientApiKey = ''
+      this.ClientApiKey = '';
     }
   }
-  
+
   // 用户信息
   async userInfo(): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/user/info`;
@@ -216,39 +214,52 @@ class APIClient {
     const url = `${BIZYAIR_Y_SERVER_ADDRESS}/coins`;
     return this.doGet(url, params);
   }
-//--------------------------------充值相关
+  //--------------------------------充值相关
   // 获取充值产品列表
   async getProducts(): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_Y_SERVER_ADDRESS}/products`;
-    
+
     return this.doGet(url);
   }
 
   // 支付产品
-  async payProduct(productId: string, paymentMethod: string): Promise<ApiResponse<{ 
-    code_url: string;
-    expire_at: string;
-    order_no: string;
-  }>> {
+  async payProduct(
+    productId: string,
+    paymentMethod: string
+  ): Promise<
+    ApiResponse<{
+      code_url: string;
+      expire_at: string;
+      order_no: string;
+    }>
+  > {
     const url = `${BIZYAIR_Y_SERVER_ADDRESS}/pay/product/${productId}`;
     const payload = { product_id: productId, platform: paymentMethod };
     return this.doPost(url, payload);
   }
 
   // 检查订单状态
-  async checkOrderStatus(orderNo: string): Promise<ApiResponse<{ 
-    status: string;
-    order_no: string;
-  }>> {
+  async checkOrderStatus(orderNo: string): Promise<
+    ApiResponse<{
+      status: string;
+      order_no: string;
+    }>
+  > {
     const url = `${BIZYAIR_Y_SERVER_ADDRESS}/pay/orders/${orderNo}`;
     return this.doGet(url);
   }
 
   // 获取支付订单列表
-  async listPayOrders(current: number = 1, pageSize: number = 10, status?: string): Promise<ApiResponse<{
-    total: number;
-    list: any[]
-  }>> {
+  async listPayOrders(
+    current: number = 1,
+    pageSize: number = 10,
+    status?: string
+  ): Promise<
+    ApiResponse<{
+      total: number;
+      list: any[];
+    }>
+  > {
     let url = `${BIZYAIR_Y_SERVER_ADDRESS}/pay/page?current=${current}&page_size=${pageSize}`;
     if (status) {
       url += `&status=${status}`;
@@ -260,8 +271,6 @@ class APIClient {
     return this.doDelete(url);
   }
 
-
-
   // 登出
   async logout(): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/user/logout`;
@@ -269,25 +278,32 @@ class APIClient {
   }
 
   // 获取API密钥列表
-  async getApiKeys(current: number = 1, pageSize: number = 10): Promise<ApiResponse<{
-    total: number;
-    list: any[]
-  }>> {
+  async getApiKeys(
+    current: number = 1,
+    pageSize: number = 10
+  ): Promise<
+    ApiResponse<{
+      total: number;
+      list: any[];
+    }>
+  > {
     const url = `${BIZYAIR_SERVER_ADDRESS}/api_key`;
     const params = { current, page_size: pageSize };
     return this.doGet(url, params);
   }
-  
+
   // 创建新的API密钥
-  async createApiKey(description: string): Promise<ApiResponse<{
-    key: string;
-    id: string;
-  }>> {
+  async createApiKey(description: string): Promise<
+    ApiResponse<{
+      key: string;
+      id: string;
+    }>
+  > {
     const url = `${BIZYAIR_SERVER_ADDRESS}/api_key`;
     const payload = { description };
     return this.doPost(url, payload);
   }
-  
+
   // 删除API密钥
   async deleteApiKey(id: string): Promise<ApiResponse<{ success: boolean }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/api_key/${id}`;
@@ -314,7 +330,7 @@ class APIClient {
     console.log(type);
     // const params = isStringValid(type) ? { type } : undefined;
     // console.log(url, params);
-    return this.doGet(url, {type});
+    return this.doGet(url, { type });
   }
 
   // 提交文件
@@ -330,16 +346,24 @@ class APIClient {
   }
 
   // 获取输入资源
-  async getInputResource(urlArg: string, ext: string, current: number, pageSize: number): Promise<ApiResponse<{ data: any }>> {
+  async getInputResource(
+    urlArg: string,
+    ext: string,
+    current: number,
+    pageSize: number
+  ): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/input_resource?url=${urlArg}&ext=${ext}&current=${current}&page_size=${pageSize}`;
     return this.doGet(url);
   }
 
   // 提交模型
-  async commitBizyModel(payload: any): Promise<ApiResponse<{
-    id(id: any, version_ids: any, clientId: string): unknown;
-    version_ids(id: any, version_ids: any, clientId: string): unknown; data: any 
-}>> {
+  async commitBizyModel(payload: any): Promise<
+    ApiResponse<{
+      id(id: any, version_ids: any, clientId: string): unknown;
+      version_ids(id: any, version_ids: any, clientId: string): unknown;
+      data: any;
+    }>
+  > {
     const url = `${BIZYAIR_SERVER_ADDRESS}/bizy_models`;
     return this.doPost(url, payload);
   }
@@ -360,7 +384,14 @@ class APIClient {
     sort?: string
   ): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/bizy_models/community`;
-    const params = { current, page_size: pageSize, keyword, model_types, base_models: baseModels, sort };
+    const params = {
+      current,
+      page_size: pageSize,
+      keyword,
+      model_types,
+      base_models: baseModels,
+      sort,
+    };
     return this.doGet(url, params);
   }
 
@@ -374,7 +405,14 @@ class APIClient {
     sort?: string
   ): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/bizy_models/official`;
-    const params = { current, page_size: pageSize, keyword, model_types: modelTypes, base_models: baseModels, sort };
+    const params = {
+      current,
+      page_size: pageSize,
+      keyword,
+      model_types: modelTypes,
+      base_models: baseModels,
+      sort,
+    };
     return this.doGet(url, params);
   }
 
@@ -389,12 +427,19 @@ class APIClient {
     sort?: string
   ): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/bizy_models/${mode}`;
-    const params = { current, page_size: pageSize, keyword, model_types: modelTypes, base_models: baseModels, sort };
+    const params = {
+      current,
+      page_size: pageSize,
+      keyword,
+      model_types: modelTypes,
+      base_models: baseModels,
+      sort,
+    };
     return this.doGet(url, params);
   }
 
   // 获取模型详情
-  async getModelDetail(modelId: string, source: string = ""): Promise<ApiResponse<{ data: any }>> {
+  async getModelDetail(modelId: string, source: string = ''): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/bizy_models/${modelId}/detail?source=${source}`;
     return this.doGet(url);
   }
@@ -417,7 +462,12 @@ class APIClient {
   }
 
   // 更新模型
-  async updateModel(modelId: number, name: string, type: string, versions: any[]): Promise<ApiResponse<{ data: any }>> {
+  async updateModel(
+    modelId: number,
+    name: string,
+    type: string,
+    versions: any[]
+  ): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/bizy_models/${modelId}`;
     const payload = { name, type, versions };
     return this.doPut(url, payload);
@@ -431,7 +481,7 @@ class APIClient {
 
   // 切换用户点赞
   async toggleUserLike(likeType: string, objectId: string): Promise<ApiResponse<{ data: any }>> {
-    if (likeType !== "model_version") {
+    if (likeType !== 'model_version') {
       return { success: false, error: errnos.UNSUPPORT_LIKE_TYPE };
     }
 
@@ -440,7 +490,10 @@ class APIClient {
   }
 
   // 获取下载 URL
-  async getDownloadUrl(sign: string, modelVersionId: number): Promise<ApiResponse<{ data: { url: string } }>> {
+  async getDownloadUrl(
+    sign: string,
+    modelVersionId: number
+  ): Promise<ApiResponse<{ data: { url: string } }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/files/temp-download/${sign}?version_id=${modelVersionId}`;
     return this.doGet(url);
   }
@@ -458,7 +511,11 @@ class APIClient {
   }
 
   // 更新数据集
-  async updateDataset(datasetId: number, name: string, versions: any[]): Promise<ApiResponse<{ data: any }>> {
+  async updateDataset(
+    datasetId: number,
+    name: string,
+    versions: any[]
+  ): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/datasets/${datasetId}`;
     const payload = { name, versions };
     return this.doPut(url, payload);
@@ -525,7 +582,7 @@ class APIClient {
     if (apiKey) {
       params['api_key'] = apiKey;
     }
-    
+
     return this.doGet(url, params);
   }
 
@@ -559,38 +616,45 @@ class APIClient {
     return this.doGet(url, params);
   }
 
-
-
-
-
-
-
-
   // 我的画布
-  async getComfyDraft(name: string, current: string, page_size: string): Promise<ApiResponse<{ data: any }>> {
+  async getComfyDraft(
+    name: string,
+    current: string,
+    page_size: string
+  ): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/comfy/draft?name=${encodeURIComponent(name)}&current=${current}&page_size=${page_size}`;
     console.log(url);
     return this.doGet(url);
   }
   // 创建画布
-  async createComfyDraft(name: string, create_mode = 'LOCAL', content_key: string, bizy_model_version_id: string): Promise<ApiResponse<{ data: any }>> {
+  async createComfyDraft(
+    name: string,
+    create_mode = 'LOCAL',
+    content_key: string,
+    bizy_model_version_id: string
+  ): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/comfy/draft?name=${encodeURIComponent(name)}`;
     const payload = {
       name,
       create_mode,
       content_key,
-      bizy_model_version_id
-    }
+      bizy_model_version_id,
+    };
     return this.doPost(url, payload);
   }
   // 保存画布
-  async saveComfyDraft(draft_id: number, content_key: string, checksum: string, node_num: number): Promise<ApiResponse<{ data: any }>> {
+  async saveComfyDraft(
+    draft_id: number,
+    content_key: string,
+    checksum: string,
+    node_num: number
+  ): Promise<ApiResponse<{ data: any }>> {
     const url = `${BIZYAIR_SERVER_ADDRESS}/comfy/draft/${draft_id}/save`;
     const payload = {
       content_key,
       checksum,
-      node_num
-    }
+      node_num,
+    };
     console.log(payload);
     return this.doPut(url, payload);
   }
@@ -600,8 +664,8 @@ class APIClient {
     const url = `${BIZYAIR_SERVER_ADDRESS}/comfy/draft/${draft_id}/rename`;
     console.log(url);
     const payload = {
-      name
-    }
+      name,
+    };
     return this.doPut(url, payload);
   }
   // 删除画布
@@ -649,7 +713,6 @@ class APIClient {
     const url = `${BIZYAIR_W_SERVER_ADDRESS}/comfy/task/output/${payload.ouput_id}`;
     return this.doDelete(url);
   }
-  
 }
 
 // 导出APIClient实例

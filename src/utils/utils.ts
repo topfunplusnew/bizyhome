@@ -1,10 +1,10 @@
 'use client';
 
-import { type ClassValue, clsx } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { type ClassValue, clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+  return twMerge(clsx(inputs));
 }
 
 // src/lib/utils.ts
@@ -27,7 +27,7 @@ export function isStringValid(
   }
 
   // 检查是否为字符串类型
-  if (typeof value !== "string") {
+  if (typeof value !== 'string') {
     return false;
   }
 
@@ -48,10 +48,12 @@ export function getPlatform() {
   if (typeof window !== 'undefined') {
     // 客户端检测设备类型
     const userAgent = window.navigator.userAgent;
-    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+      userAgent
+    );
     return isMobile ? 'wap' : 'pc';
   }
-  
+
   // 服务端使用环境变量
   return process.env.NEXT_PUBLIC_PLATFORM || 'pc';
 }
@@ -67,12 +69,12 @@ export function debounce<T extends (...args: any[]) => any>(
   wait: number = 300
 ): (...args: Parameters<T>) => void {
   let timeout: NodeJS.Timeout | null = null;
-  
-  return function(this: any, ...args: Parameters<T>) {
+
+  return function (this: any, ...args: Parameters<T>) {
     if (timeout) {
       clearTimeout(timeout);
     }
-    
+
     timeout = setTimeout(() => {
       func.apply(this, args);
     }, wait);
@@ -90,10 +92,10 @@ export function throttle<T extends (...args: any[]) => any>(
   wait: number = 300
 ): (...args: Parameters<T>) => void {
   let lastTime = 0;
-  
-  return function(this: any, ...args: Parameters<T>) {
+
+  return function (this: any, ...args: Parameters<T>) {
     const now = Date.now();
-    
+
     if (now - lastTime >= wait) {
       func.apply(this, args);
       lastTime = now;
@@ -101,14 +103,14 @@ export function throttle<T extends (...args: any[]) => any>(
   };
 }
 
-export function uuid25 () {
+export function uuid25() {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
   let result = '';
-  
+
   for (let i = 0; i < 25; i++) {
     const randomIndex = Math.floor(Math.random() * chars.length);
     result += chars[randomIndex];
   }
-  
+
   return result;
 }

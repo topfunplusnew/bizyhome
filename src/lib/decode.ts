@@ -2,7 +2,9 @@
 import * as forge from 'node-forge';
 
 // 从环境变量中获取私钥
-const privateKey = process.env.RSA_PRIVATE_KEY || `-----BEGIN RSA PRIVATE KEY-----
+const privateKey =
+  process.env.RSA_PRIVATE_KEY ||
+  `-----BEGIN RSA PRIVATE KEY-----
 MIIEpAIBAAKCAQEAuROqSPqhJlpv5R1wDl2sGuyA59Hf1y+VLR0w3cCyM6/WEQ4b
 +TBFfM5HeCLc2YVDybc0ZJxsEqCXKpTweMlQg063ECK4961icF3xL8DRfXkwpUFJ
 CfG24tLdXwWK3CJDb4RqGSyZm2F0mE/kqMpidsoJrXy24B4iSJrk5DGRSL1dChiL
@@ -51,7 +53,6 @@ export class TokenExpiredError extends Error {
  */
 const decrypt = (encryptedMessage: string): string | null | Error | unknown => {
   try {
-
     if (!encryptedMessage || typeof encryptedMessage !== 'string') {
       throw new Error('无效的加密消息');
     }
@@ -59,22 +60,22 @@ const decrypt = (encryptedMessage: string): string | null | Error | unknown => {
     const privateKeyObj = forge.pki.privateKeyFromPem(privateKey);
     const encrypted = forge.util.decode64(encryptedMessage);
     const decrypted = privateKeyObj.decrypt(encrypted, 'RSAES-PKCS1-V1_5');
-    
+
     // 解析数据
     const parsedData = JSON.parse(decrypted) as EncryptedData;
-    
+
     // 验证时间戳
     const now = Date.now();
     if (now - parsedData.timestamp > parsedData.expiresIn) {
       // throw new TokenExpiredError('Token已过期');
-      return false
+      return false;
     }
 
     return parsedData.data;
   } catch (error) {
     console.error('解密失败:', {
       message: (error as Error).message,
-      input: encryptedMessage?.substring(0, 100) + '...'
+      input: encryptedMessage?.substring(0, 100) + '...',
     });
     return error;
   }

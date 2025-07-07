@@ -2,7 +2,9 @@
 import JSEncrypt from 'jsencrypt';
 
 // 从环境变量获取公钥
-const publicKey = process.env.RSA_PUBLIC_KEY || `-----BEGIN PUBLIC KEY-----
+const publicKey =
+  process.env.RSA_PUBLIC_KEY ||
+  `-----BEGIN PUBLIC KEY-----
 MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuROqSPqhJlpv5R1wDl2s
 GuyA59Hf1y+VLR0w3cCyM6/WEQ4b+TBFfM5HeCLc2YVDybc0ZJxsEqCXKpTweMlQ
 g063ECK4961icF3xL8DRfXkwpUFJCfG24tLdXwWK3CJDb4RqGSyZm2F0mE/kqMpi
@@ -23,7 +25,7 @@ const encrypt = (message: string): string | null => {
     const dataWithExpiry = JSON.stringify({
       data: message,
       timestamp: Date.now(),
-      expiresIn: 30 * 24 * 60 * 60 * 1000 // 30 * 24小时（毫秒）
+      expiresIn: 30 * 24 * 60 * 60 * 1000, // 30 * 24小时（毫秒）
     });
 
     const encryptor = new JSEncrypt();

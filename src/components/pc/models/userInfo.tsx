@@ -2,9 +2,9 @@
 import Cookies from 'js-cookie';
 import { useState, useEffect } from 'react';
 // import { clientFetch } from '@/utils/clientFetch';
-import { useToast } from "@/components/ui/use-toast"
+import { useToast } from '@/components/ui/use-toast';
 // import { formatCoinAmount } from "@/lib/utils";
-import { Dialog, DialogContent, DialogHeader, DialogTitle} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuthStore } from '@/store/authStore';
 import { useUserStore } from '@/store/userStore';
 
@@ -23,20 +23,19 @@ interface UserInfoDialogProps {
 }
 
 const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
-  
   const { toast } = useToast();
   const { setAuthenticated } = useAuthStore();
-  const { 
-    metadata: userMetadata, 
+  const {
+    metadata: userMetadata,
     wallet: userWallet,
     isLoading: loading,
     fetchUserMetadata,
-    fetchUserWallet
+    fetchUserWallet,
   } = useUserStore();
-  
+
   // 用户数据状态
   const [dataLoaded, setDataLoaded] = useState(false);
-  
+
   // 子模态框状态
   const [walletOpen, setWalletOpen] = useState(false);
   const [topupHistoryOpen, setTopupHistoryOpen] = useState(false);
@@ -47,7 +46,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
   const [thirdPartyAuthOpen, setThirdPartyAuthOpen] = useState(false);
   // 复制按钮防抖
   const [copyDisabled, setCopyDisabled] = useState(false);
-  
+
   // 组件加载时预加载用户数据
   useEffect(() => {
     // 如果当前有认证token，则预加载用户数据
@@ -57,16 +56,16 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
       loadUserData();
     }
   }, [fetchUserMetadata, fetchUserWallet]);
-  
+
   // 加载用户数据
   const loadUserData = async () => {
     if (dataLoaded) return; // 如果已加载过数据，则不重复加载
-    
+
     try {
       // 使用userStore获取数据，第一次获取时强制刷新
       await fetchUserMetadata(true);
       await fetchUserWallet(true);
-      
+
       setDataLoaded(true);
     } catch (error) {
       console.error('获取用户数据失败:', error);
@@ -78,38 +77,38 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
       setAuthenticated(false);
     }
   };
-  
+
   const copyUserId = async () => {
     if (userMetadata?.id && !copyDisabled) {
-        setCopyDisabled(true);   
-        await navigator.clipboard.writeText(userMetadata.id);
-        toast({
-          title: "复制成功",
-          className: "bg-green-500/60 text-white border-green-600",
-          duration: 1000
-        });      
-        setTimeout(() => {
-          setCopyDisabled(false);
-        }, 1000);
+      setCopyDisabled(true);
+      await navigator.clipboard.writeText(userMetadata.id);
+      toast({
+        title: '复制成功',
+        className: 'bg-green-500/60 text-white border-green-600',
+        duration: 1000,
+      });
+      setTimeout(() => {
+        setCopyDisabled(false);
+      }, 1000);
     }
   };
   const logout = async () => {
     if (location.host.search('bizyair') != -1) {
-        Cookies.remove('auth_token', {
-            domain: '.bizyair.cn'
-        })
-        Cookies.remove('auth_token');
-    } else {
-        Cookies.remove('auth_token');
-    }
-      setAuthenticated(false);
-      toast({
-        title: "登出成功",
-        description: "您已成功退出账号",
-        className: "bg-[#6D28D9]"
+      Cookies.remove('auth_token', {
+        domain: '.bizyair.cn',
       });
-      // window.location.reload();
-      window.location.href = '/';
+      Cookies.remove('auth_token');
+    } else {
+      Cookies.remove('auth_token');
+    }
+    setAuthenticated(false);
+    toast({
+      title: '登出成功',
+      description: '您已成功退出账号',
+      className: 'bg-[#6D28D9]',
+    });
+    // window.location.reload();
+    window.location.href = '/';
   };
 
   const handleButtonClick = (content: ModalContentType) => {
@@ -148,7 +147,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
         <div className="relative group">
           {/* 触发元素 */}
           {triggerElement}
-          
+
           {/* 悬浮弹出层 */}
           <div className="absolute right-0 top-full mt-2 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
             <div className="w-[360px] bg-[#020617] border border-slate-800 shadow-lg rounded-xl">
@@ -171,17 +170,15 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
           <DialogHeader>
             <DialogTitle className="sr-only">我的 BZ 币</DialogTitle>
           </DialogHeader>
-          <WalletModal 
-            expiringGoldAmount={userWallet?.charge_balance_amount || 0} 
-            expiringSilverAmount={userWallet?.gift_balance_amount || 0} 
+          <WalletModal
+            expiringGoldAmount={userWallet?.charge_balance_amount || 0}
+            expiringSilverAmount={userWallet?.gift_balance_amount || 0}
           />
         </DialogContent>
       </Dialog>
 
       <Dialog open={topupHistoryOpen} onOpenChange={setTopupHistoryOpen}>
-        <DialogContent 
-          className=" max-w-[1000px] !w-[1000px] bg-[#0a0e1c] p-0 overflow-hidden" 
-        >
+        <DialogContent className=" max-w-[1000px] !w-[1000px] bg-[#0a0e1c] p-0 overflow-hidden">
           <DialogHeader>
             <DialogTitle className="sr-only">充值记录</DialogTitle>
           </DialogHeader>
@@ -216,13 +213,16 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
           <TopupModal onBack={() => setTopupOpen(false)} onSuccess={loadUserData} />
         </DialogContent>
       </Dialog>
-      
+
       <Dialog open={thirdPartyAuthOpen} onOpenChange={setThirdPartyAuthOpen}>
         <DialogContent className="w-[720px] max-w-[720px] bg-[#0a0e1c] p-0 overflow-hidden">
           <DialogHeader>
             <DialogTitle className="sr-only">三方账号</DialogTitle>
           </DialogHeader>
-          <ThirdPartyAuthModal onBack={() => setThirdPartyAuthOpen(false)} onSuccess={loadUserData} />
+          <ThirdPartyAuthModal
+            onBack={() => setThirdPartyAuthOpen(false)}
+            onSuccess={loadUserData}
+          />
         </DialogContent>
       </Dialog>
 
@@ -244,11 +244,17 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
       </div>
     ) : (
       <>
-        <div className="flex gap-4 items-center w-full box-border p-8 pb-4 pt-8 relative cursor-pointer" onClick={() => setUpdateInfoOpen(true)}>
+        <div
+          className="flex gap-4 items-center w-full box-border p-8 pb-4 pt-8 relative cursor-pointer"
+          onClick={() => setUpdateInfoOpen(true)}
+        >
           <div className="relative">
             <img
               className="w-14 h-14 rounded-full"
-              src={userMetadata?.avatar || "https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp"}
+              src={
+                userMetadata?.avatar ||
+                'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp'
+              }
               alt="User Avatar"
             />
             {/* {userMetadata?.level === 2 && (
@@ -260,54 +266,58 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
           </div>
           <div className="flex-1">
             <p className="text-lg font-semibold leading-6 truncate w-[194px] flex items-center">
-              {userMetadata?.name || "用户名"}
+              {userMetadata?.name || '用户名'}
               {userMetadata?.level === 2 && (
-                <span className="ml-2 text-xs px-1.5 py-0.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-black rounded-sm font-medium">VIP</span>
+                <span className="ml-2 text-xs px-1.5 py-0.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-black rounded-sm font-medium">
+                  VIP
+                </span>
               )}
             </p>
             <p className="text-xs leading-[22px] h-[22px] text-[#94A3B8]">
-              {userMetadata?.introduction || "BizyAir用户"}
+              {userMetadata?.introduction || 'BizyAir用户'}
             </p>
             <p className="text-xs leading-[22px] h-[22px] text-[#94A3B8] flex items-center gap-1.5">
-              ID: <span className="text-[10px]">{userMetadata?.id || "未知ID"}</span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" 
-                onClick={(e) => { 
-                  e.stopPropagation(); 
-                  copyUserId(); 
+              ID: <span className="text-[10px]">{userMetadata?.id || '未知ID'}</span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                onClick={e => {
+                  e.stopPropagation();
+                  copyUserId();
                 }}
                 className={`cursor-pointer transition-colors duration-300 ${copyDisabled ? 'opacity-50 cursor-not-allowed' : 'hover:text-violet-400'}`}
               >
                 <g
                   fill="none"
-                  stroke={copyDisabled ? "#94A3B8" : "#64748B"}
+                  stroke={copyDisabled ? '#94A3B8' : '#64748B'}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth="2"
                 >
-                  <path
-                    d="M7 9.667A2.667 2.667 0 0 1 9.667 7h8.666A2.667 2.667 0 0 1 21 9.667v8.666A2.667 2.667 0 0 1 18.333 21H9.667A2.667 2.667 0 0 1 7 18.333z"
-                  />
+                  <path d="M7 9.667A2.667 2.667 0 0 1 9.667 7h8.666A2.667 2.667 0 0 1 21 9.667v8.666A2.667 2.667 0 0 1 18.333 21H9.667A2.667 2.667 0 0 1 7 18.333z" />
                   <path d="M4.012 16.737A2 2 0 0 1 3 15V5c0-1.1.9-2 2-2h10c.75 0 1.158.385 1.5 1" />
                 </g>
               </svg>
             </p>
           </div>
-          <svg 
-            xmlns="http://www.w3.org/2000/svg" 
-            width="20" 
-            height="20" 
-            viewBox="0 0 24 24" 
-            fill="none" 
-            stroke="#94A3B8" 
-            strokeWidth="2" 
-            strokeLinecap="round" 
-            strokeLinejoin="round" 
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#94A3B8"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
             className="absolute top-1/2 right-8 -translate-y-1/2"
           >
             <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
         </div>
-        
+
         <div className="flex flex-col h-40 px-4 py-2 mx-8 rounded-lg bg-gradient-to-r from-[#FFF3E2] via-[#FCEACF] to-[#FFDBA6]">
           <div className="flex items-center gap-2 text-[#1F2937]">
             <img
@@ -319,16 +329,17 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
           </div>
           <div className="flex justify-between items-center w-full text-[#1F2937] mt-3.5">
             <span className="text-[#B45309] text-3xl truncate overflow-hidden">
-              {userWallet?.total_balance || 0}<span className="text-sm ml-1">币</span>
+              {userWallet?.total_balance || 0}
+              <span className="text-sm ml-1">币</span>
             </span>
-            <span 
-              onClick={() => setTopupOpen(true)} 
+            <span
+              onClick={() => setTopupOpen(true)}
               className="h-8 px-2.5 rounded-full text-sm text-white text-center cursor-pointer bg-gradient-to-r from-[#FF740A] to-[#FFB200] hover:from-[#FFB200] hover:to-[#FFB200] flex items-center"
             >
               充值
             </span>
           </div>
-          
+
           <div className="mt-auto -mb-3 -mx-12 py-2 px-12 bg-black/20 backdrop-blur">
             <div className="flex justify-between text-[#1F2937]">
               <div>
@@ -341,7 +352,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
                   赠送银币
                 </span>
                 <span className="block text-lg text-[#B45309] text-center cursor-pointer">
-                  {userWallet?.gift_balance || "0"}
+                  {userWallet?.gift_balance || '0'}
                 </span>
               </div>
               <div>
@@ -354,13 +365,13 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
                   充值金币
                 </span>
                 <span className="block text-lg text-[#B45309] text-center cursor-pointer">
-                  {userWallet?.charge_balance || "0"}
+                  {userWallet?.charge_balance || '0'}
                 </span>
               </div>
             </div>
           </div>
         </div>
-        
+
         <div className="px-4">
           <ProfileButtons onButtonClick={handleButtonClick} />
         </div>

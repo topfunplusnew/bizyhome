@@ -15,14 +15,14 @@ interface VUploadImageProps {
   onChangeFiles?: (files: FileList | null) => void;
 }
 
-const VUploadImage = ({ 
-  previewPrc, 
-  className, 
+const VUploadImage = ({
+  previewPrc,
+  className,
   modelValue,
   uploadType = 'image',
-  onChange, 
-  onDone, 
-  onChangeFiles 
+  onChange,
+  onDone,
+  onChangeFiles,
 }: VUploadImageProps) => {
   const [fileSrc, setFileSrc] = useState('');
   const [fileType, setFileType] = useState<'image' | 'video'>('image');
@@ -51,12 +51,12 @@ const VUploadImage = ({
     const files = target.files;
     setShowLoading(true);
     onChangeFiles?.(files);
-    
+
     if (files && files[0]) {
       const file = files[0];
       const currentFileType = getFileType(file);
       setFileType(currentFileType);
-      
+
       const objectUrl = URL.createObjectURL(file);
       setFileSrc(objectUrl);
       onChange?.(objectUrl);
@@ -64,24 +64,24 @@ const VUploadImage = ({
       try {
         if (currentFileType === 'image') {
           if (file.type === 'image/gif') {
-            const { url } = await imageToOss(file, "Image");
+            const { url } = await imageToOss(file, 'Image');
             setFileSrc(url);
             onChange?.(url);
           } else {
             const { file: webpFile } = await formatToWebp(file);
-            const { url } = await imageToOss(webpFile, "Image");
+            const { url } = await imageToOss(webpFile, 'Image');
             setFileSrc(url);
             onChange?.(url);
           }
         } else if (currentFileType === 'video') {
-          const { url } = await imageToOss(file, "Video");
+          const { url } = await imageToOss(file, 'Video');
           setFileSrc(url);
           onChange?.(url);
         }
       } catch (error) {
         console.error('文件上传失败:', error);
       }
-      
+
       setShowLoading(false);
       onDone?.();
     } else {
@@ -102,8 +102,11 @@ const VUploadImage = ({
     const src = previewPrc || modelValue;
     if (src) {
       setFileSrc(src);
-      const isVideo = src.includes('.mp4') || src.includes('.mov') || 
-                      src.includes('.avi') || src.includes('.webm');
+      const isVideo =
+        src.includes('.mp4') ||
+        src.includes('.mov') ||
+        src.includes('.avi') ||
+        src.includes('.webm');
       setFileType(isVideo ? 'video' : 'image');
     }
   }, [previewPrc, modelValue]);
@@ -162,12 +165,8 @@ const VUploadImage = ({
           accept={getAcceptType()}
         />
         {renderPreview()}
-        <div
-          className="w-[64%] h-1 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-slate-400 rounded-md"
-        ></div>
-        <div
-          className="w-1 h-[64%] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-slate-400 rounded-md"
-        ></div>
+        <div className="w-[64%] h-1 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-slate-400 rounded-md"></div>
+        <div className="w-1 h-[64%] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-slate-400 rounded-md"></div>
         {fileSrc && (
           <Trash2
             className="absolute right-2 top-2 z-30 cursor-pointer text-white bg-black/50 rounded p-1"
@@ -179,15 +178,17 @@ const VUploadImage = ({
       {showLoading && (
         <div className="fixed w-[100vw] h-[100vh] left-0 top-0 bg-black/40 z-13000">
           <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-            <Loader className="text-white animate-spin " size={96} style={{ animationDuration: '2s' }} />
+            <Loader
+              className="text-white animate-spin "
+              size={96}
+              style={{ animationDuration: '2s' }}
+            />
           </div>
-          <div className="fixed left-1/2 top-[60%] -translate-x-1/2 text-white">
-            加载中...
-          </div>
+          <div className="fixed left-1/2 top-[60%] -translate-x-1/2 text-white">加载中...</div>
         </div>
       )}
     </div>
   );
 };
 
-export default VUploadImage; 
+export default VUploadImage;

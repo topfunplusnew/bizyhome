@@ -43,4 +43,4 @@ export const ShadetStyles = `
       opacity: 0;
     }
   }
-`; 
+`;

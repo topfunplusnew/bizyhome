@@ -2,15 +2,25 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import MDEditor, { commands, ICommand } from '@uiw/react-md-editor';
 import { Maximize, Image, Video } from 'lucide-react';
 import { formatToWebp, imageToOss } from '../upload/imageToOss';
-import { useToast } from "@/hooks/use-toast";
+import { useToast } from '@/hooks/use-toast';
 import '@uiw/react-md-editor/markdown-editor.css';
 import '@uiw/react-markdown-preview/markdown.css';
 
 // 工具栏按钮类型定义
-export type ToolbarButton = 
-  | 'bold' | 'italic' | 'strikethrough' | 'title' | 'divider'
-  | 'link' | 'quote' | 'code' | 'comment' | 'image'
-  | 'table' | 'imageUpload' | 'videoUpload';
+export type ToolbarButton =
+  | 'bold'
+  | 'italic'
+  | 'strikethrough'
+  | 'title'
+  | 'divider'
+  | 'link'
+  | 'quote'
+  | 'code'
+  | 'comment'
+  | 'image'
+  | 'table'
+  | 'imageUpload'
+  | 'videoUpload';
 
 // Markdown 编辑器接口
 interface MarkdownEditorProps {
@@ -39,10 +49,20 @@ const ALLOWED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/ogg', 'video/avi'
 
 // 默认工具栏配置
 const DEFAULT_TOOLBAR: ToolbarButton[] = [
-  'bold', 'italic', 'strikethrough', 'title', 'divider',
-  'link', 'quote', 'code', 'divider',
+  'bold',
+  'italic',
+  'strikethrough',
+  'title',
   'divider',
-  'table', 'divider', 'imageUpload', 'videoUpload'
+  'link',
+  'quote',
+  'code',
+  'divider',
+  'divider',
+  'table',
+  'divider',
+  'imageUpload',
+  'videoUpload',
 ];
 
 const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
@@ -59,7 +79,7 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   const [text, setText] = useState(value);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -70,17 +90,20 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   }, [value]);
 
   // 处理输入变化
-  const handleChange = useCallback((val?: string) => {
-    const newValue = val || '';
-    setText(newValue);
-    onChange?.(newValue);
-  }, [onChange]);
+  const handleChange = useCallback(
+    (val?: string) => {
+      const newValue = val || '';
+      setText(newValue);
+      onChange?.(newValue);
+    },
+    [onChange]
+  );
 
   // 图片上传重试机制
   const uploadWithRetry = async (fileBlob: File, retryCount = 0): Promise<string> => {
     try {
       const { file } = await formatToWebp(fileBlob);
-      const { url } = await imageToOss(file, "Image");
+      const { url } = await imageToOss(file, 'Image');
       return url;
     } catch (error) {
       if (retryCount < 3) {
@@ -96,9 +119,9 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
     const invalidFiles = files.filter(file => !ALLOWED_TYPES.includes(file.type));
     if (invalidFiles.length > 0) {
       toast({
-        title: "文件类型错误",
-        description: "只支持图片文件 (jpg, png, gif, webp)",
-        variant: "destructive",
+        title: '文件类型错误',
+        description: '只支持图片文件 (jpg, png, gif, webp)',
+        variant: 'destructive',
       });
       return [];
     }
@@ -107,9 +130,9 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
     const oversizedFiles = files.filter(file => file.size > MAX_SIZE);
     if (oversizedFiles.length > 0) {
       toast({
-        title: "文件过大",
-        description: "图片大小不能超过 20MB",
-        variant: "destructive",
+        title: '文件过大',
+        description: '图片大小不能超过 20MB',
+        variant: 'destructive',
       });
       return [];
     }
@@ -117,33 +140,33 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
     try {
       setIsUploading(true);
       onUploadStart?.(true);
-      
+
       const urls: string[] = [];
       for (let i = 0; i < files.length; i++) {
         const url = await uploadWithRetry(files[i]);
         urls.push(url);
       }
-      
+
       if (urls.length === files.length) {
         toast({
-          title: "上传成功",
+          title: '上传成功',
           description: `成功上传 ${urls.length} 张图片`,
         });
         return urls;
       } else {
         toast({
-          title: "部分上传失败",
-          description: "部分文件上传失败",
-          variant: "destructive",
+          title: '部分上传失败',
+          description: '部分文件上传失败',
+          variant: 'destructive',
         });
         return urls;
       }
     } catch (error) {
       console.log(error);
       toast({
-        title: "上传失败",
-        description: "上传失败，请重试",
-        variant: "destructive",
+        title: '上传失败',
+        description: '上传失败，请重试',
+        variant: 'destructive',
       });
       return [];
     } finally {
@@ -156,14 +179,14 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
-    
+
     const urls = await handleUploadImg(files);
     if (urls.length > 0) {
       const imageMarkdown = urls.map(url => `![image](${url})`).join('\n');
       const newText = text + '\n' + imageMarkdown;
       handleChange(newText);
     }
-    
+
     // 清空文件输入
     e.target.value = '';
   };
@@ -174,9 +197,9 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
     const invalidFiles = files.filter(file => !ALLOWED_VIDEO_TYPES.includes(file.type));
     if (invalidFiles.length > 0) {
       toast({
-        title: "文件类型错误",
-        description: "只支持视频文件 (mp4, webm, ogg, avi, mov)",
-        variant: "destructive",
+        title: '文件类型错误',
+        description: '只支持视频文件 (mp4, webm, ogg, avi, mov)',
+        variant: 'destructive',
       });
       return [];
     }
@@ -185,9 +208,9 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
     const oversizedFiles = files.filter(file => file.size > MAX_VIDEO_SIZE);
     if (oversizedFiles.length > 0) {
       toast({
-        title: "文件过大",
-        description: "视频大小不能超过 100MB",
-        variant: "destructive",
+        title: '文件过大',
+        description: '视频大小不能超过 100MB',
+        variant: 'destructive',
       });
       return [];
     }
@@ -195,34 +218,34 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
     try {
       setIsUploading(true);
       onUploadStart?.(true);
-      
+
       const urls: string[] = [];
       for (let i = 0; i < files.length; i++) {
         // 直接上传视频文件，不需要转换格式
-        const { url } = await imageToOss(files[i], "Video");
+        const { url } = await imageToOss(files[i], 'Video');
         urls.push(url);
       }
-      
+
       if (urls.length === files.length) {
         toast({
-          title: "上传成功",
+          title: '上传成功',
           description: `成功上传 ${urls.length} 个视频`,
         });
         return urls;
       } else {
         toast({
-          title: "部分上传失败",
-          description: "部分视频上传失败",
-          variant: "destructive",
+          title: '部分上传失败',
+          description: '部分视频上传失败',
+          variant: 'destructive',
         });
         return urls;
       }
     } catch (error) {
       console.log(error);
       toast({
-        title: "上传失败",
-        description: "视频上传失败，请重试",
-        variant: "destructive",
+        title: '上传失败',
+        description: '视频上传失败，请重试',
+        variant: 'destructive',
       });
       return [];
     } finally {
@@ -235,14 +258,19 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   const handleVideoFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
-    
+
     const urls = await handleUploadVideo(files);
     if (urls.length > 0) {
-      const videoMarkdown = urls.map(url => `<video controls width="100%" style="max-width: 600px;">\n  <source src="${url}" type="video/mp4">\n  您的浏览器不支持视频播放。\n</video>`).join('\n\n');
+      const videoMarkdown = urls
+        .map(
+          url =>
+            `<video controls width="100%" style="max-width: 600px;">\n  <source src="${url}" type="video/mp4">\n  您的浏览器不支持视频播放。\n</video>`
+        )
+        .join('\n\n');
       const newText = text + '\n\n' + videoMarkdown;
       handleChange(newText);
     }
-    
+
     // 清空文件输入
     e.target.value = '';
   };
@@ -290,23 +318,23 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   // 构建工具栏命令
   const buildCommands = (): ICommand[] => {
     const commandMap: Record<ToolbarButton, ICommand | 'divider'> = {
-      'bold': commands.bold,
-      'italic': commands.italic,
-      'strikethrough': commands.strikethrough,
-      'title': commands.title,
-      'link': commands.link,
-      'quote': commands.quote,
-      'code': commands.code,
-      'comment': commands.comment,
-      'image': commands.image,
-      'table': commands.table,
-      'divider': commands.divider,
-      'imageUpload': imageUploadCommand,
-      'videoUpload': videoUploadCommand,
+      bold: commands.bold,
+      italic: commands.italic,
+      strikethrough: commands.strikethrough,
+      title: commands.title,
+      link: commands.link,
+      quote: commands.quote,
+      code: commands.code,
+      comment: commands.comment,
+      image: commands.image,
+      table: commands.table,
+      divider: commands.divider,
+      imageUpload: imageUploadCommand,
+      videoUpload: videoUploadCommand,
     };
 
     const result: ICommand[] = [];
-    
+
     toolbarButtons.forEach(buttonName => {
       const command = commandMap[buttonName];
       if (command === 'divider') {
@@ -326,7 +354,7 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
 
   // 全屏编辑器
   const renderFullscreenEditor = () => (
-    <div 
+    <div
       className="fixed top-0 left-0 w-screen h-screen z-[12000] bg-white dark:bg-gray-900"
       style={{ backgroundColor: theme === 'dark' ? '#1f2937' : '#ffffff' }}
     >
@@ -377,7 +405,8 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             placeholder: '请输入 Markdown 内容...',
             style: {
               fontSize: 14,
-              fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+              fontFamily:
+                'ui-monospace, SFMono-Regular, "SF Mono", Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
               lineHeight: 1.6,
               whiteSpace: 'pre-wrap',
             },
@@ -418,20 +447,24 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
         .markdown-line-breaks .w-md-editor-preview table tbody tr:nth-child(even) {
           background-color: #f8f9fa !important;
         }
-        
+
         /* 暗色模式下的表格样式 */
-        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview table th,
-        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview table td {
+        .markdown-line-breaks[data-color-mode='dark'] .w-md-editor-preview table th,
+        .markdown-line-breaks[data-color-mode='dark'] .w-md-editor-preview table td {
           border-color: #374151 !important;
         }
-        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview table th {
+        .markdown-line-breaks[data-color-mode='dark'] .w-md-editor-preview table th {
           background-color: #374151 !important;
           color: #f9fafb !important;
         }
-        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview table tbody tr:nth-child(even) {
+        .markdown-line-breaks[data-color-mode='dark']
+          .w-md-editor-preview
+          table
+          tbody
+          tr:nth-child(even) {
           background-color: #1f2937 !important;
         }
-        
+
         /* 代码块样式修复 */
         .markdown-line-breaks .w-md-editor-preview pre {
           white-space: pre !important;
@@ -440,7 +473,7 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
         .markdown-line-breaks .w-md-editor-preview pre code {
           white-space: pre !important;
         }
-        
+
         /* 行内代码样式修复 */
         .markdown-line-breaks .w-md-editor-preview p code,
         .markdown-line-breaks .w-md-editor-preview li code,
@@ -452,16 +485,16 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
           border-radius: 3px !important;
           font-size: 0.875em !important;
         }
-        
+
         /* 暗色模式下的行内代码 */
-        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview p code,
-        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview li code,
-        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview td code,
-        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview th code {
+        .markdown-line-breaks[data-color-mode='dark'] .w-md-editor-preview p code,
+        .markdown-line-breaks[data-color-mode='dark'] .w-md-editor-preview li code,
+        .markdown-line-breaks[data-color-mode='dark'] .w-md-editor-preview td code,
+        .markdown-line-breaks[data-color-mode='dark'] .w-md-editor-preview th code {
           background-color: #374151 !important;
           color: #f9fafb !important;
         }
-        
+
         /* 列表样式修复 */
         .markdown-line-breaks .w-md-editor-preview ul,
         .markdown-line-breaks .w-md-editor-preview ol {
@@ -472,7 +505,7 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
           white-space: pre-wrap !important;
           margin-bottom: 0.25rem !important;
         }
-        
+
         /* 引用样式修复 */
         .markdown-line-breaks .w-md-editor-preview blockquote {
           white-space: pre-wrap !important;
@@ -481,22 +514,26 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
           margin: 1rem 0 !important;
           font-style: italic !important;
         }
-        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview blockquote {
+        .markdown-line-breaks[data-color-mode='dark'] .w-md-editor-preview blockquote {
           border-left-color: #4b5563 !important;
         }
-        
+
         /* 视频样式 */
         .markdown-line-breaks .w-md-editor-preview video {
           max-width: 100% !important;
           height: auto !important;
           margin: 16px 0 !important;
           border-radius: 8px !important;
-          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+          box-shadow:
+            0 4px 6px -1px rgba(0, 0, 0, 0.1),
+            0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
         }
-        
+
         /* 暗色模式下的视频样式 */
-        .markdown-line-breaks[data-color-mode="dark"] .w-md-editor-preview video {
-          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2) !important;
+        .markdown-line-breaks[data-color-mode='dark'] .w-md-editor-preview video {
+          box-shadow:
+            0 4px 6px -1px rgba(0, 0, 0, 0.3),
+            0 2px 4px -1px rgba(0, 0, 0, 0.2) !important;
         }
       `}</style>
     </>

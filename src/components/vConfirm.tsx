@@ -15,7 +15,16 @@ interface ConfirmProps {
   open: boolean;
 }
 
-const ConfirmModal = ({ message, onConfirm, onCancel, confirmColor = 'bg-[#6D28D9]', confirmText = '确认', cancelText = '取消', isClickMode = true, open }: ConfirmProps) => {
+const ConfirmModal = ({
+  message,
+  onConfirm,
+  onCancel,
+  confirmColor = 'bg-[#6D28D9]',
+  confirmText = '确认',
+  cancelText = '取消',
+  isClickMode = true,
+  open,
+}: ConfirmProps) => {
   const handleOpenChange = (open: boolean) => {
     // 如果 isClickMode 为 false，则禁止点击背景关闭
     if (!open && isClickMode) {
@@ -29,14 +38,14 @@ const ConfirmModal = ({ message, onConfirm, onCancel, confirmColor = 'bg-[#6D28D
         <DialogTitle className="sr-only">确认框</DialogTitle>
         <div className="text-white mb-6 text-sm sm:text-base">{message}</div>
         <div className="flex justify-end gap-3">
-          <Button 
+          <Button
             onClick={onCancel}
             className="px-3 py-1.5 text-sm bg-gray-600 text-white rounded hover:bg-gray-700"
             size="sm"
           >
             {cancelText}
           </Button>
-          <Button 
+          <Button
             onClick={onConfirm}
             className={`px-3 py-1.5 text-sm text-white rounded ${confirmColor} hover:${confirmColor}/80`}
             size="sm"
@@ -56,8 +65,11 @@ interface ConfirmOptions {
   isClickMode?: boolean;
 }
 
-export const vConfirm = (message: React.ReactNode, options: ConfirmOptions = {}): Promise<boolean> => {
-  return new Promise((resolve) => {
+export const vConfirm = (
+  message: React.ReactNode,
+  options: ConfirmOptions = {}
+): Promise<boolean> => {
+  return new Promise(resolve => {
     const container = document.createElement('div');
     document.body.appendChild(container);
     const root = createRoot(container);

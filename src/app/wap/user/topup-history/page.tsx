@@ -3,10 +3,10 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import { clientFetch } from '@/utils/clientFetch';
-import { useToast } from "@/components/ui/use-toast"
-import { formatCoinAmount } from "@/lib/utils";
+import { useToast } from '@/components/ui/use-toast';
+import { formatCoinAmount } from '@/lib/utils';
 import { IconChevronLeft, IconCopy, IconRefresh } from '@tabler/icons-react';
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import QrCodeDisplay from '@/components/common/QrCodeDisplay';
 import { usePaymentStatus } from '@/hooks/use-payment-status';
 import { eventManager } from '@/lib/eventManager';
@@ -37,7 +37,7 @@ const orderOptions = [
   { value: 'refund_processing', label: '退款处理中', color: '#F59E0B' },
   { value: 'refund_success', label: '退款成功', color: '#16A34A' },
   { value: 'refund_closed', label: '退款关闭', color: '#16A34A' },
-  { value: 'refund_abnormal', label: '退款异常', color: '#EF4444' }
+  { value: 'refund_abnormal', label: '退款异常', color: '#EF4444' },
 ];
 
 export default function TopupHistoryPage() {
@@ -60,11 +60,11 @@ export default function TopupHistoryPage() {
     },
     onFailed: () => {
       toast({
-        title: "支付失败",
-        description: "请重新发起支付",
-        variant: "destructive",
-      })
-    }
+        title: '支付失败',
+        description: '请重新发起支付',
+        variant: 'destructive',
+      });
+    },
   });
 
   // 计算总页数
@@ -74,39 +74,39 @@ export default function TopupHistoryPage() {
   const fetchPaymentHistory = useCallback(async () => {
     try {
       setLoading(true);
-      
+
       // 检查是否已登录
       const authToken = Cookies.get('auth_token');
       if (!authToken) {
         router.push('/');
         return;
       }
-      
+
       let url = `/y/v1/pay/page?current=${currentPage}&page_size=${pageSize}`;
       if (statusFilter) {
         url += `&status=${statusFilter}`;
       }
-      
+
       const response = await clientFetch(url, {
-        method: 'GET'
+        method: 'GET',
       });
-      
+
       if (response?.data) {
         const { total, list } = response.data;
         setPayList({ total: total || 0, list: list || [] });
       } else {
         console.error('获取充值记录失败:', response);
         toast({
-          title: "获取充值记录失败",
-          variant: "destructive",
+          title: '获取充值记录失败',
+          variant: 'destructive',
         });
       }
     } catch (error) {
       console.error('获取充值记录出错:', error);
       toast({
-        title: "获取充值记录出错",
-        description: "请稍后再试",
-        variant: "destructive",
+        title: '获取充值记录出错',
+        description: '请稍后再试',
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
@@ -133,7 +133,7 @@ export default function TopupHistoryPage() {
   const copyOrderNo = async (text: string) => {
     await navigator.clipboard.writeText(text);
     toast({
-      title: "订单号已复制",
+      title: '订单号已复制',
     });
   };
 
@@ -142,7 +142,7 @@ export default function TopupHistoryPage() {
     const statusOption = orderOptions.find(option => option.value === status);
     return {
       label: statusOption?.label || '未知状态',
-      color: statusOption?.color || '#94A3B8'
+      color: statusOption?.color || '#94A3B8',
     };
   };
 
@@ -150,21 +150,21 @@ export default function TopupHistoryPage() {
   const handlePayButtonClick = async (order: OrderData) => {
     try {
       setCurrentOrder(order);
-      
+
       if (order.status === 'not_pay') {
         setLoading(true);
         const response = await clientFetch(`/y/v1/pay/orders/${order.order_no}`, {
-          method: 'GET'
+          method: 'GET',
         });
-        
+
         if (response?.data?.url) {
           // 设置支付数据并显示二维码
           payment.setPaymentData({
             orderNo: order.order_no,
             codeUrl: response.data.url,
-            expireAt: new Date(Date.now() + 15 * 60 * 1000).toISOString() 
+            expireAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
           });
-          
+
           // 启动倒计时和状态检查
           payment.startCountdown(new Date(Date.now() + 15 * 60 * 1000).toISOString());
           payment.startStatusCheck(order.order_no);
@@ -172,21 +172,21 @@ export default function TopupHistoryPage() {
         } else {
           throw new Error('获取支付二维码失败');
         }
-        
+
         setLoading(false);
       } else {
         toast({
-          title: "订单状态错误",
-          description: "只能对未支付的订单进行支付操作",
-          variant: "destructive",
+          title: '订单状态错误',
+          description: '只能对未支付的订单进行支付操作',
+          variant: 'destructive',
         });
       }
     } catch (error) {
       console.error('获取支付二维码出错:', error);
       toast({
-        title: "获取支付二维码出错",
-        description: "请稍后再试",
-        variant: "destructive",
+        title: '获取支付二维码出错',
+        description: '请稍后再试',
+        variant: 'destructive',
       });
       setLoading(false);
     }
@@ -196,20 +196,20 @@ export default function TopupHistoryPage() {
   const handleCancelOrder = async (orderNo: string) => {
     try {
       await clientFetch(`/y/v1/pay/orders/${orderNo}`, {
-        method: 'DELETE'
+        method: 'DELETE',
       });
       toast({
-        title: "退单成功",
-        description: "订单已取消",
+        title: '退单成功',
+        description: '订单已取消',
       });
       // 刷新订单列表
       fetchPaymentHistory();
     } catch (error) {
       console.error('退单请求失败:', error);
       toast({
-        title: "退单请求失败",
-        description: "请稍后再试",
-        variant: "destructive",
+        title: '退单请求失败',
+        description: '请稍后再试',
+        variant: 'destructive',
       });
     }
   };
@@ -220,9 +220,9 @@ export default function TopupHistoryPage() {
       await payment.refreshQrCode(currentOrder.product_id);
     } else {
       toast({
-        title: "无法刷新二维码",
-        description: "请重新发起支付",
-        variant: "destructive",
+        title: '无法刷新二维码',
+        description: '请重新发起支付',
+        variant: 'destructive',
       });
     }
   };
@@ -231,10 +231,7 @@ export default function TopupHistoryPage() {
     <div className="bg-[#020617] min-h-screen text-white pb-16">
       {/* 顶部导航 */}
       <div className="fixed top-0 left-0 right-0 h-14 flex items-center px-4 bg-[#020617] z-10 border-b border-gray-800">
-        <button 
-          onClick={() => router.back()} 
-          className="flex items-center justify-center"
-        >
+        <button onClick={() => router.back()} className="flex items-center justify-center">
           <IconChevronLeft size={24} />
         </button>
         <h1 className="ml-4 text-lg font-medium">充值记录</h1>
@@ -262,7 +259,11 @@ export default function TopupHistoryPage() {
                 viewBox="0 0 20 20"
                 fill="currentColor"
               >
-                <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                <path
+                  fillRule="evenodd"
+                  d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                  clipRule="evenodd"
+                />
               </svg>
             </div>
           </div>
@@ -275,18 +276,18 @@ export default function TopupHistoryPage() {
           </div>
         ) : payList.list.length > 0 ? (
           <div className="space-y-4">
-            {payList.list.map((item) => {
+            {payList.list.map(item => {
               const statusInfo = getStatusInfo(item.status);
               return (
-                <div 
-                  key={item.order_no} 
+                <div
+                  key={item.order_no}
                   className="bg-[#0f172a] rounded-lg p-4 border border-[#1e293b]"
                 >
                   {/* 订单头部 */}
                   <div className="flex justify-between items-center mb-3">
                     <div className="flex items-center">
-                      <div 
-                        className="w-2.5 h-2.5 rounded-full mr-2" 
+                      <div
+                        className="w-2.5 h-2.5 rounded-full mr-2"
                         style={{ backgroundColor: statusInfo.color }}
                       ></div>
                       <span style={{ color: statusInfo.color }} className="text-sm font-medium">
@@ -295,16 +296,13 @@ export default function TopupHistoryPage() {
                     </div>
                     <span className="text-sm text-gray-400">{item.created_at}</span>
                   </div>
-                  
+
                   {/* 订单内容 */}
                   <div className="mb-3">
                     <div className="flex items-center mb-2">
                       <span className="text-sm text-gray-400 mr-1">订单号:</span>
                       <div className="text-sm truncate max-w-[200px]">{item.order_no}</div>
-                      <button 
-                        onClick={() => copyOrderNo(item.order_no)} 
-                        className="ml-1"
-                      >
+                      <button onClick={() => copyOrderNo(item.order_no)} className="ml-1">
                         <IconCopy size={14} className="text-gray-400" />
                       </button>
                     </div>
@@ -317,18 +315,26 @@ export default function TopupHistoryPage() {
                       <div className="flex items-center">
                         {item.platform === 'wechat' ? (
                           <svg className="w-4 h-4 mr-1" viewBox="0 0 24 24">
-                            <path fill="#00C800" d="M12 3C6.656 3 2 6.643 2 11.5c0 2.798 1.577 5.223 3.906 6.744c.174.383.143.852.115 1.293c-.01.16-.021.316-.021.463a1 1 0 0 0 1 1c1.25 0 2.071-.411 2.639-.81c.197-.14.357-.272.45-.345q.93.154 1.911.155c5.344 0 10-3.643 10-8.5a7.43 7.43 0 0 0-.96-3.658l-.003.002l-11 7a1 1 0 0 1-1.405-.348l-2-3.5a1 1 0 0 1 1.383-1.353l1.58.947a1 1 0 0 0 .944.046l9.297-4.427C17.974 4.228 15.103 3 12 3" />
+                            <path
+                              fill="#00C800"
+                              d="M12 3C6.656 3 2 6.643 2 11.5c0 2.798 1.577 5.223 3.906 6.744c.174.383.143.852.115 1.293c-.01.16-.021.316-.021.463a1 1 0 0 0 1 1c1.25 0 2.071-.411 2.639-.81c.197-.14.357-.272.45-.345q.93.154 1.911.155c5.344 0 10-3.643 10-8.5a7.43 7.43 0 0 0-.96-3.658l-.003.002l-11 7a1 1 0 0 1-1.405-.348l-2-3.5a1 1 0 0 1 1.383-1.353l1.58.947a1 1 0 0 0 .944.046l9.297-4.427C17.974 4.228 15.103 3 12 3"
+                            />
                           </svg>
                         ) : (
                           <svg className="w-4 h-4 mr-1" viewBox="0 0 48 48">
-                            <path fill="#00A0E9" d="M24 0C37.2548 0 48 10.7452 48 24C48 37.2548 37.2548 48 24 48C10.7452 48 0 37.2548 0 24C0 10.7452 10.7452 0 24 0ZM24 4.36364C13.1551 4.36364 4.36364 13.1551 4.36364 24C4.36364 34.8449 13.1551 43.6364 24 43.6364C30.7379 43.6364 36.6832 40.2427 40.2199 35.0715C38.7865 34.647 36.4967 33.9121 33.537 32.6689C32.3002 32.1494 30.4531 31.3299 27.9958 30.2104C25.0556 33.1735 20.769 36 16.1742 36C12.9855 35.9844 7.63636 34.3728 7.63636 29.3458C7.63636 24.3188 12.5923 23.1225 15.8076 23.1225C17.7535 23.1225 21.1973 24.1964 26.1389 26.3443L26.2149 26.3741C27.5413 24.7514 28.4513 22.867 28.9459 20.7208L29.0455 20.2571L20.3944 20.2571C19.0841 20.257 17.6773 20.2569 16.1742 20.2568V17.9371L22.032 17.9367V15.0371L13.8306 15.0375V13.2977L22.032 13.2971L22.033 9.81818H26.72L26.7196 13.2971L36.0941 13.2977V15.0375L26.7196 15.0371V17.9367L34.2059 17.9371V20.2571C32.85 20.257 31.4305 20.2569 30 20.2568C30 20.2568 30.6736 23.1291 33.8347 19.91L33.7506 20.2568C33.4061 21.5023 32.6313 23.3162 31.4262 25.6986C31.1062 26.3312 30.6437 27.0626 30.0599 27.838C31.904 28.5215 33.771 29.1844 35.6605 29.8275C38.1068 30.6601 40.2216 31.3339 42.005 31.8487C43.0543 29.445 43.6364 26.7905 43.6364 24C43.6364 13.1551 34.8449 4.36364 24 4.36364Z" />
+                            <path
+                              fill="#00A0E9"
+                              d="M24 0C37.2548 0 48 10.7452 48 24C48 37.2548 37.2548 48 24 48C10.7452 48 0 37.2548 0 24C0 10.7452 10.7452 0 24 0ZM24 4.36364C13.1551 4.36364 4.36364 13.1551 4.36364 24C4.36364 34.8449 13.1551 43.6364 24 43.6364C30.7379 43.6364 36.6832 40.2427 40.2199 35.0715C38.7865 34.647 36.4967 33.9121 33.537 32.6689C32.3002 32.1494 30.4531 31.3299 27.9958 30.2104C25.0556 33.1735 20.769 36 16.1742 36C12.9855 35.9844 7.63636 34.3728 7.63636 29.3458C7.63636 24.3188 12.5923 23.1225 15.8076 23.1225C17.7535 23.1225 21.1973 24.1964 26.1389 26.3443L26.2149 26.3741C27.5413 24.7514 28.4513 22.867 28.9459 20.7208L29.0455 20.2571L20.3944 20.2571C19.0841 20.257 17.6773 20.2569 16.1742 20.2568V17.9371L22.032 17.9367V15.0371L13.8306 15.0375V13.2977L22.032 13.2971L22.033 9.81818H26.72L26.7196 13.2971L36.0941 13.2977V15.0375L26.7196 15.0371V17.9367L34.2059 17.9371V20.2571C32.85 20.257 31.4305 20.2569 30 20.2568C30 20.2568 30.6736 23.1291 33.8347 19.91L33.7506 20.2568C33.4061 21.5023 32.6313 23.3162 31.4262 25.6986C31.1062 26.3312 30.6437 27.0626 30.0599 27.838C31.904 28.5215 33.771 29.1844 35.6605 29.8275C38.1068 30.6601 40.2216 31.3339 42.005 31.8487C43.0543 29.445 43.6364 26.7905 43.6364 24C43.6364 13.1551 34.8449 4.36364 24 4.36364Z"
+                            />
                           </svg>
                         )}
-                        <span className="text-amber-500">{formatCoinAmount(item.amount / 100)} BZ币</span>
+                        <span className="text-amber-500">
+                          {formatCoinAmount(item.amount / 100)} BZ币
+                        </span>
                       </div>
                     </div>
                   </div>
-                  
+
                   {/* 操作按钮 */}
                   {item.status === 'not_pay' && (
                     <div className="flex space-x-3 mt-4">
@@ -352,7 +358,17 @@ export default function TopupHistoryPage() {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center h-[400px] text-gray-400">
-            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="48"
+              height="48"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <rect x="2" y="5" width="20" height="14" rx="2" />
               <line x1="2" y1="10" x2="22" y2="10" />
             </svg>
@@ -383,9 +399,9 @@ export default function TopupHistoryPage() {
       </div>
 
       {/* 微信支付弹窗 */}
-      <Dialog 
-        open={payment.showQrCode} 
-        onOpenChange={(open) => {
+      <Dialog
+        open={payment.showQrCode}
+        onOpenChange={open => {
           if (!open) {
             payment.closePaymentDialog();
           }
@@ -395,19 +411,17 @@ export default function TopupHistoryPage() {
           <DialogTitle className="text-xl font-bold mb-4 text-center">微信支付</DialogTitle>
           <div className="flex flex-col items-center">
             {payment.paymentData?.codeUrl && (
-              <QrCodeDisplay 
-                codeUrl={payment.paymentData.codeUrl} 
+              <QrCodeDisplay
+                codeUrl={payment.paymentData.codeUrl}
                 loading={payment.loading}
                 size={600}
               />
             )}
-            <p className="text-sm text-center my-3">
-              请使用微信扫一扫，扫描二维码完成支付
-            </p>
+            <p className="text-sm text-center my-3">请使用微信扫一扫，扫描二维码完成支付</p>
             <p className="text-sm text-center text-slate-400">
               二维码有效期: {payment.remainingTime}
             </p>
-            
+
             {payment.expiryTimestamp <= 0 && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 rounded-md">
                 <button
@@ -427,15 +441,27 @@ export default function TopupHistoryPage() {
           </div>
         </DialogContent>
       </Dialog>
-      
+
       {/* 支付结果弹窗 */}
       <Dialog open={payment.showResult} onOpenChange={payment.setShowResult}>
         <DialogContent className="max-w-[300px] bg-[#0f172a] border-[#1e293b]">
           <DialogTitle className="sr-only">支付结果</DialogTitle>
           <div className="flex flex-col items-center p-6">
             <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mb-4">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M20 6L9 17L4 12" stroke="#10B981" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <svg
+                width="32"
+                height="32"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M20 6L9 17L4 12"
+                  stroke="#10B981"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </div>
             <h2 className="text-xl font-bold mb-2">支付成功</h2>
@@ -445,4 +471,4 @@ export default function TopupHistoryPage() {
       </Dialog>
     </div>
   );
-} 
+}

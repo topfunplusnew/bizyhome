@@ -1,17 +1,17 @@
-"use client";
+'use client';
 
-import { useEffect } from "react";
+import { useEffect } from 'react';
 
 export default function GoogleAnalytics() {
   useEffect(() => {
     // 添加第一个脚本 - gtag.js
-    const gtagScript = document.createElement("script");
+    const gtagScript = document.createElement('script');
     gtagScript.async = true;
-    gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-YRBECG96Y4";
+    gtagScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-YRBECG96Y4';
     document.head.appendChild(gtagScript);
 
     // 添加初始化代码脚本
-    const initScript = document.createElement("script");
+    const initScript = document.createElement('script');
     initScript.innerHTML = `
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -19,7 +19,7 @@ export default function GoogleAnalytics() {
       gtag('config', 'G-YRBECG96Y4');
     `;
     document.head.appendChild(initScript);
-    
+
     return () => {
       // 清理函数
       if (document.head.contains(gtagScript)) {
@@ -40,4 +40,4 @@ declare global {
     dataLayer: any[];
     gtag: (...args: any[]) => void;
   }
-} 
+}

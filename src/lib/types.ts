@@ -10,7 +10,7 @@ export interface BizyModelCommitRequest {
 }
 
 // 模型类型
-export type ModelType = 
+export type ModelType =
   | 'Checkpoint'
   | 'TextualInversion'
   | 'Hypernetwork'
@@ -74,7 +74,7 @@ export interface ErrorResponse {
 }
 
 // WebSocket 事件类型
-export type WSEvent = 
+export type WSEvent =
   | { event: 'sync-progress'; data: SyncProgress }
   | { event: 'sync-complete'; data: SyncComplete }
   | { event: 'error'; data: WSError };
@@ -107,21 +107,23 @@ export const ModelCommitSchema = z.object({
     'Hypernetwork',
     'AestheticGradient',
     'LORA',
-    'ControlNet'
+    'ControlNet',
   ]),
-  versions: z.array(
-    z.object({
-      version_name: z.string().min(1).max(20),
-      file_sha256: z.string().regex(/^[a-fA-F0-9]{64}$/),
-      file_size: z.number().positive(),
-      release_notes: z.string().max(500).optional(),
-      dependencies: z.array(z.string()).optional()
-    })
-  ).min(1),
+  versions: z
+    .array(
+      z.object({
+        version_name: z.string().min(1).max(20),
+        file_sha256: z.string().regex(/^[a-fA-F0-9]{64}$/),
+        file_size: z.number().positive(),
+        release_notes: z.string().max(500).optional(),
+        dependencies: z.array(z.string()).optional(),
+      })
+    )
+    .min(1),
   description: z.string().max(1000).optional(),
   base_model: z.string().optional(),
   cover_image: z.string().url().optional(),
-  tags: z.array(z.string().max(15)).optional()
+  tags: z.array(z.string().max(15)).optional(),
 });
 
 export type ModelCommitSchemaType = z.infer<typeof ModelCommitSchema>;

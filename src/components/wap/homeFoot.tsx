@@ -1,4 +1,4 @@
-import Image from "next/image";
+import Image from 'next/image';
 import logo from '@/assets/images/logo.png';
 // import appIcon1 from '@/assets/images/app-icon1.svg';
 // import appIcon2 from '@/assets/images/app-icon2.svg';
@@ -23,33 +23,75 @@ export default function HomeFoot() {
           <div>
             <p className="text-xs mb-3 font-medium">页面</p>
             <p className="text-slate-400 text-xs mb-2">
-              <a className="text-slate-400" href="https://bizyair-price.siliconflow.com/" target="_blank" rel="noopener noreferrer">价格</a>
+              <a
+                className="text-slate-400"
+                href="https://bizyair-price.siliconflow.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                价格
+              </a>
             </p>
             <p className="text-slate-400 text-xs mb-2">
-              <a className="text-slate-400" href="https://bizyair-docs.siliconflow.com/" target="_blank" rel="noopener noreferrer">文档</a>
+              <a
+                className="text-slate-400"
+                href="https://bizyair-docs.siliconflow.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                文档
+              </a>
             </p>
           </div>
-          
+
           <div>
             <p className="text-xs mb-3 font-medium">下载</p>
             <p className="text-slate-400 text-xs mb-2">
-              <a className="text-slate-400" href="https://github.com/siliconflow/BizyAir/" target="_blank" rel="noopener noreferrer">BizyAir</a>
+              <a
+                className="text-slate-400"
+                href="https://github.com/siliconflow/BizyAir/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                BizyAir
+              </a>
             </p>
             <p className="text-slate-400 text-xs mb-2">
-              <a className="text-slate-400" href="https://bizy-air.oss-cn-beijing.aliyuncs.com/bizylink/BizyLink-Setup-latest.exe" target="_blank" rel="noopener noreferrer">BizyLink (Windows版)</a>
+              <a
+                className="text-slate-400"
+                href="https://bizy-air.oss-cn-beijing.aliyuncs.com/bizylink/BizyLink-Setup-latest.exe"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                BizyLink (Windows版)
+              </a>
             </p>
           </div>
-          
+
           <div>
             <p className="text-xs mb-3 font-medium">法律</p>
             <p className="text-slate-400 text-xs mb-2">
-              <a className="text-slate-400" href="https://docs.siliconflow.cn/cn/legals/terms-of-service" target="_blank">用户协议</a>
+              <a
+                className="text-slate-400"
+                href="https://docs.siliconflow.cn/cn/legals/terms-of-service"
+                target="_blank"
+              >
+                用户协议
+              </a>
             </p>
             <p className="text-slate-400 text-xs mb-2">
-              <a className="text-slate-400" href="https://docs.siliconflow.cn/cn/legals/privacy-policy" target="_blank">隐私政策</a>
+              <a
+                className="text-slate-400"
+                href="https://docs.siliconflow.cn/cn/legals/privacy-policy"
+                target="_blank"
+              >
+                隐私政策
+              </a>
             </p>
             <p className="text-slate-400 text-xs mb-2">
-              <a className="text-slate-400" href="mailto:jubao@siliconflow.cn" target="_blank">举报通道</a>
+              <a className="text-slate-400" href="mailto:jubao@siliconflow.cn" target="_blank">
+                举报通道
+              </a>
             </p>
           </div>
         </div>
@@ -57,7 +99,9 @@ export default function HomeFoot() {
           <div>
             <p className="text-xs mb-3 font-medium">联系我们</p>
             <p className="text-slate-400 text-xs mb-2">
-              <a className="text-slate-400" href="mailto:contact@siliconflow.cn" target="_blank">contact@siliconflow.cn</a>
+              <a className="text-slate-400" href="mailto:contact@siliconflow.cn" target="_blank">
+                contact@siliconflow.cn
+              </a>
             </p>
           </div>
         </div>

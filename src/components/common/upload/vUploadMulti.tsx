@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { useToast } from "@/components/ui/use-toast"
+import { useToast } from '@/components/ui/use-toast';
 import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { creatClient } from './ossClient';
 import { clientFetch } from '@/utils/clientFetch';
@@ -39,10 +45,13 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
   const [uploadedNumber, setUploadedNumber] = useState(0);
   const [uploadingFiles, setUploadingFiles] = useState<UploadFile[]>([]);
   const uploadListRef = useRef<HTMLUListElement | null>(null);
-  const { toast } = useToast()
+  const { toast } = useToast();
 
   const uploadFile = async (file: UploadFile) => {
-    const { oss, objectKey, md5Hash, sha256sum, fileId } = await creatClient(file as File, 'ComfyUI');
+    const { oss, objectKey, md5Hash, sha256sum, fileId } = await creatClient(
+      file as File,
+      'ComfyUI'
+    );
     if (fileId) {
       const index = fileList.findIndex(f => f === file);
       if (index !== -1) {
@@ -65,7 +74,7 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
             newFileList[index] = file;
             setFileList([...newFileList]);
           }
-        }
+        },
       });
       if (result && result.res && result.res.status === 200) {
         await clientFetch('/x/v1/file', {
@@ -74,9 +83,9 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
             md5Hash,
             sha256sum,
             objectKey,
-            type: 'DATASET'
-          }
-        })
+            type: 'DATASET',
+          },
+        });
         const index = fileList.findIndex(f => f === file);
         if (index !== -1) {
           const newFileList = [...fileList];
@@ -88,7 +97,7 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
         }
       }
     }
-    
+
     setUploadingFiles(prev => {
       const newFiles = [...prev];
       const index = newFiles.indexOf(file);
@@ -98,19 +107,19 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
       }
       return newFiles;
     });
-    
+
     startUpload();
   };
 
   const scrollToFile = (file: UploadFile) => {
     if (!uploadListRef.current) return;
-    
+
     const index = fileList.indexOf(file);
     if (index !== -1) {
       const listItem = uploadListRef.current.children[index] as HTMLElement;
       if (listItem) {
         uploadListRef.current.scrollTo({
-          top: listItem.offsetTop - 260
+          top: listItem.offsetTop - 260,
         });
       }
     }
@@ -134,7 +143,7 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
     setShowConfirm(false);
     startUpload();
   };
-  
+
   const cancelUpload = () => {
     setShowConfirm(false);
     setUploadQueue([]);
@@ -146,7 +155,7 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
     }
     onChange?.([]);
   };
-  
+
   const changeFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
     const target = e.target;
     if (target?.files) {
@@ -175,8 +184,8 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
             .replace(/\.JPEG/g, '');
           if (!text.includes(image)) {
             toast({
-                description: '缺少标题',
-                variant: 'destructive',
+              description: '缺少标题',
+              variant: 'destructive',
             });
             target.value = '';
             isValid = false;
@@ -210,7 +219,7 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
       onChange?.(newFileList);
       return newFileList;
     });
-    
+
     setUploadQueue(prev => {
       const newQueue = [...prev];
       const index = newQueue.findIndex(file => file === e);
@@ -219,11 +228,11 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
       }
       return newQueue;
     });
-    
+
     if (e.progress === 100) {
       setUploadedNumber(prev => prev - 1);
     }
-    
+
     e.client?.cancel();
   };
 
@@ -255,36 +264,32 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
                 strokeWidth="1.5"
                 color="currentColor"
               >
-                <path
-                  d="M11.57 21h-1.063c-4.01 0-6.015 0-7.261-1.546S2 15.42 2 10.444V7.22c0-1.917 0-2.876.324-3.595a2.94 2.94 0 0 1 .984-1.223C3.888 2 4.661 2 6.206 2c.99 0 1.485 0 1.918.202c.99.46 1.398 1.575 1.844 2.683l.539 1.337m-3.503 0h8.545c1.792 0 2.688 0 3.332.534c.278.23.518.528.704.874c.29.538.384 1.219.415 2.287"
-                />
-                <path
-                  d="M4.596 12.576c.43-1.15.647-1.724 1.067-2.085c.68-.582 1.657-.485 2.494-.485h9.095c2.477 0 3.716 0 4.334.797c1.06 1.368-.191 3.587-.695 4.93c-.904 2.408-1.356 3.612-2.256 4.346c-1.371 1.119-3.366.904-5.021.904H9.937c-3.543 0-5.314 0-6.236-1.096c-1.7-2.025.13-5.274.895-7.312"
-                />
+                <path d="M11.57 21h-1.063c-4.01 0-6.015 0-7.261-1.546S2 15.42 2 10.444V7.22c0-1.917 0-2.876.324-3.595a2.94 2.94 0 0 1 .984-1.223C3.888 2 4.661 2 6.206 2c.99 0 1.485 0 1.918.202c.99.46 1.398 1.575 1.844 2.683l.539 1.337m-3.503 0h8.545c1.792 0 2.688 0 3.332.534c.278.23.518.528.704.874c.29.538.384 1.219.415 2.287" />
+                <path d="M4.596 12.576c.43-1.15.647-1.724 1.067-2.085c.68-.582 1.657-.485 2.494-.485h9.095c2.477 0 3.716 0 4.334.797c1.06 1.368-.191 3.587-.695 4.93c-.904 2.408-1.356 3.612-2.256 4.346c-1.371 1.119-3.366.904-5.021.904H9.937c-3.543 0-5.314 0-6.236-1.096c-1.7-2.025.13-5.274.895-7.312" />
               </g>
             </svg>
           </span>
           <span className="word">
-            点击上传<br />
+            点击上传
+            <br />
             支持格式：PNG, JPG, JPEG, TXT
           </span>
           <input ref={fileInputRef} webkitdirectory={true} type="file" onChange={changeFiles} />
         </div>
       )}
-      
+
       {isUploading && (
         <div className="v-upload-progress">
           <p>
             <span>文件数量</span>
-            <span>{uploadedNumber}/{fileList.length}</span>
+            <span>
+              {uploadedNumber}/{fileList.length}
+            </span>
           </p>
-          <Progress 
-            value={(uploadedNumber / fileList.length) * 100} 
-            className="h-2 bg-slate-700"
-          />
+          <Progress value={(uploadedNumber / fileList.length) * 100} className="h-2 bg-slate-700" />
         </div>
       )}
-      
+
       {isUploading && (
         <ul ref={uploadListRef} className="v-upload-list custom-scrollbar">
           {fileList.map((e, i) => (
@@ -300,10 +305,7 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
                     </TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
-                <Progress
-                  value={e.progress || 0}
-                  className="h-2 bg-slate-700 progress"
-                />
+                <Progress value={e.progress || 0} className="h-2 bg-slate-700 progress" />
               </div>
               <span className="icon" onClick={() => cancelOss(e, i)}>
                 <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24">
@@ -317,7 +319,7 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
           ))}
         </ul>
       )}
-      
+
       <Dialog open={showConfirm} onOpenChange={setShowConfirm}>
         <DialogContent>
           <DialogHeader>
@@ -325,12 +327,14 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
           </DialogHeader>
           <p className="py-4">{tipsText}</p>
           <DialogFooter>
-            <Button variant="outline" onClick={cancelUpload}>取消</Button>
+            <Button variant="outline" onClick={cancelUpload}>
+              取消
+            </Button>
             <Button onClick={toUpload}>上传</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      
+
       <style jsx>{`
         .v-upload-multi {
           width: 100%;
@@ -444,4 +448,4 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
   );
 };
 
-export default VUploadMulti; 
+export default VUploadMulti;
