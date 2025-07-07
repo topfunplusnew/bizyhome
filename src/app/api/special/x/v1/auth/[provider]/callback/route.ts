@@ -21,7 +21,7 @@ export async function GET(request: NextRequest, context: any) {
           : `?user_id=${userId}&bind=true`;
       }
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL?.replace(
+        `${process.env.NEXT_PUBLIC_API_URL?.replace(
           '/x/v1',
           ''
         )}${request.nextUrl.pathname.replace('/api/special', '')}${bindUrlSearch}`,
@@ -106,7 +106,7 @@ export async function GET(request: NextRequest, context: any) {
           : `?user_id=${userId}`;
       }
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL?.replace(
+        `${process.env.NEXT_PUBLIC_API_URL?.replace(
           '/x/v1',
           ''
         )}${request.nextUrl.pathname.replace('/api/special', '')}${urlSearch}`,
