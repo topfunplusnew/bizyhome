@@ -115,7 +115,7 @@ interface Model {
   counter: {
     liked_count: number;
     forked_count: number;
-    download_count: number;
+    downloaded_count: number;
     used_count?: number;
   };
   created_at: string;
@@ -567,7 +567,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                 ) : (
                   <StatItem
                     icon={downloadIcon}
-                    count={model.counter?.download_count}
+                    count={model.counter?.downloaded_count}
                     alt="Download Count"
                   />
                 )}
