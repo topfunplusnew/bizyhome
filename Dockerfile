@@ -14,7 +14,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # 安装依赖
-RUN npm install
+RUN npm config set registry https://registry.npmmirror.com && npm install
 
 # 复制应用程序代码
 COPY . .
