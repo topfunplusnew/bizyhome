@@ -20,18 +20,15 @@ export default function OAuthCallbackPage() {
         showErrorAndRedirect('未找到认证提供商信息');
         return;
       }
-
-      const isBind = localStorage.getItem('oauth_is_bind') === 'true';
+      const isBind = localStorage.getItem('oauth_is_bind');
       const userId = localStorage.getItem('oauth_user_id');
+      console.log(isBind, 'isBind---------------');
+      console.log(userId, 'userId---------------');
       //如果是绑定流程，添加bind和userId参数
       let url = `/api/special/x/v1/auth/${provider}/callback?${queryString}&redirect_uri=${window.location.origin}`;
       if (isBind && userId) {
         url += `&bind=true&user_id=${userId}`;
       }
-      console.log(url, 'url---------------');
-
-      console.log('当前API根地址---------------:', process.env.NEXT_PUBLIC_API_URL);
-      console.log('OAuth callback 请求地址:', url);
       const response = await fetch(url, {
         method: 'GET',
         credentials: 'include',
@@ -41,21 +38,28 @@ export default function OAuthCallbackPage() {
       });
       if (!response || !response.ok) {
         const errorData = response ? await response.json().catch(() => ({})) : {};
-        showErrorAndRedirect(errorData.message || '认证失败');
+        const errorMessage = errorData.message || errorData.error || '';
+        showErrorAndRedirect(errorMessage);
         return;
       }
-
       const { data } = await response.json().catch(() => {
         showErrorAndRedirect('解析响应数据失败');
         return null;
       });
+      console.log('响应数据:', data);
+      if (data.code !== 20000) {
+        router.push(`/auth/failed?message=${encodeURIComponent(data.message)}`);
+        localStorage.removeItem('oauth_is_bind');
+        localStorage.removeItem('oauth_user_id');
+        localStorage.removeItem('oauth_is_switch');
+        return;
+      }
 
-      if (!data) return;
-
-      console.log('认证成功数据:', data);
       if (data.is_bind || data.bind_success) {
+        console.log('绑定成功:', data);
         // 绑定成功，清除localStorage
         const isSwitch = localStorage.getItem('oauth_is_switch') === 'true';
+
         localStorage.removeItem('oauth_is_bind');
         localStorage.removeItem('oauth_user_id');
         localStorage.removeItem('oauth_is_switch');
@@ -102,7 +106,7 @@ export default function OAuthCallbackPage() {
     };
 
     const showErrorAndRedirect = (message: string) => {
-      console.error('OAuth回调错误:', message);
+      console.log(1111);
       router.push(`/auth/failed?message=${encodeURIComponent(message || '未知错误')}`);
     };
 

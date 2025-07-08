@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import ParticleEffect from '@/components/pc/models/ParticleEffect';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -19,6 +19,13 @@ export default function LoginPage() {
   const [isCheckedAgreement, setIsCheckedAgreement] = useState(false);
   const [isCheckedKeep, setIsCheckedKeep] = useState(false);
   // const router = useRouter();
+
+  // 加载时清除与三方绑定相关
+  useEffect(() => {
+    localStorage.removeItem('oauth_is_bind');
+    localStorage.removeItem('oauth_user_id');
+    localStorage.removeItem('oauth_is_switch');
+  }, []);
 
   // const handleGithubLogin = () => {
   //   if (!isCheckedAgreement) {
