@@ -1,11 +1,7 @@
 # 第一阶段：构建阶段
 FROM swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/node:22-alpine3.20 AS builder
 
-# 接收构建参数
-ARG BUILD_TYPE=all
-
-# 设置环境变量
-ENV BUILD_TYPE=${BUILD_TYPE}
+ARG BUILD_ENV
 
 # 设置工作目录
 WORKDIR /app
@@ -19,25 +15,12 @@ RUN npm config set registry https://registry.npmmirror.com && npm install
 # 复制应用程序代码
 COPY . .
 
-# 根据BUILD_TYPE参数构建不同版本
-RUN echo "Building ${BUILD_TYPE} version of application..."
-RUN if [ "$BUILD_TYPE" = "pc" ]; then \
-        echo "Building PC version only" && \
-        npm run build:pc || npm run build; \
-    elif [ "$BUILD_TYPE" = "wap" ]; then \
-        echo "Building WAP version only" && \
-        npm run build:wap || npm run build; \
-    else \
-        echo "Building complete version" && \
-        npm run build; \
-    fi
+# 根据BUILD_ENV参数构建不同版本
+RUN echo "Building ${BUILD_ENV} version of application..."
+RUN npm run build:${BUILD_ENV}
 
 # 第二阶段：运行阶段
 FROM swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/node:22-alpine3.20
-
-# 接收构建参数
-ARG BUILD_TYPE=all
-ENV BUILD_TYPE=${BUILD_TYPE}
 
 # 设置工作目录
 WORKDIR /app
@@ -56,7 +39,7 @@ RUN npm install -g pm2
 EXPOSE 3000
 
 # 输出构建类型信息
-RUN echo "Currently running ${BUILD_TYPE} version"
+RUN echo "Currently running ${BUILD_ENV} version"
 
 # 使用 PM2 运行应用
 CMD ["pm2-runtime", "start", "npm", "--", "start"]
