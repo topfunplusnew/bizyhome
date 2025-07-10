@@ -5,11 +5,11 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "dev:pc": "cross-env NEXT_PUBLIC_PLATFORM=pc next dev --turbopack",
-    "dev:pc-uat": "cross-env NEXT_PUBLIC_PLATFORM=pc NEXT_PUBLIC_API_URL=https://uat-api.bizyair.cn  next dev --turbopack",
+    "dev:pc-uat": "cross-env NEXT_PUBLIC_PLATFORM=pc NEXT_PUBLIC_API_URL=https://uat-api.bizyair.cn NEXT_PUBLIC_COMFY_URL=https://uat87-comfy.bizyair.cn/ next dev --turbopack",
     "dev:wap": "cross-env NEXT_PUBLIC_PLATFORM=wap next dev --turbopack",
     "build": "next build",
     "build:pc": "cross-env NEXT_PUBLIC_PLATFORM=pc next build",
-    "build:pc-uat": "cross-env NEXT_PUBLIC_PLATFORM=pc NEXT_PUBLIC_API_URL=https://uat-api.bizyair.cn next build",
+    "build:pc-uat": "cross-env NEXT_PUBLIC_PLATFORM=pc NEXT_PUBLIC_API_URL=https://uat-api.bizyair.cn NEXT_PUBLIC_COMFY_URL=https://uat87-comfy.bizyair.cn/ next build",
     "build:wap": "cross-env NEXT_PUBLIC_PLATFORM=wap next build",
     "start": "next start",
     "lint": "next lint",
