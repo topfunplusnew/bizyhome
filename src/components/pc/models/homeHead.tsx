@@ -19,6 +19,7 @@ import { usePathname } from 'next/navigation';
 import { SplashCursor } from './splash-cursor';
 import UserInfoDialog from './userInfo';
 import { useState } from 'react';
+import { NotificationIcon } from './notification';
 
 interface HomeHeadProps {
   isMini?: boolean;
@@ -124,8 +125,8 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
           </ul>
         )}
 
-        <div className={cn('flex items-center', isMini ? '' : 'gap-8')}>
-          {/* <Image src={mdiLightBell} alt="" width={16} height={16} /> */}
+        <div className={cn('flex items-center', isMini ? 'gap-4' : 'gap-8')}>
+          {isAuthenticated && <NotificationIcon className="text-slate-300 hover:text-white mr-1" />}
           {isAuthenticated ? (
             <div className="relative group">
               {avatarPic ? (
