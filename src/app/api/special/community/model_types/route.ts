@@ -1,19 +1,19 @@
 import { NextResponse } from 'next/server';
 
-const modelTypes = [
-  { id: 1, name: 'Checkpoint' },
-  { id: 2, name: 'LoRA' },
-];
-
-const baseModelTypes = [
-  { id: 1, name: 'SD 1.5' },
-  { id: 2, name: 'SDXL' },
+const data = [
+  { id: 1, name: 'LoRA', value: 'LoRA' },
+  { id: 2, name: 'Controlnet', value: 'Controlnet' },
+  { id: 3, name: 'Checkpoint', value: 'Checkpoint' },
+  { id: 4, name: 'VAE', value: 'VAE' },
+  { id: 5, name: 'UNet', value: 'UNet' },
+  { id: 6, name: 'Upscaler', value: 'Upscaler' },
+  { id: 7, name: 'Detection', value: 'Detection' },
+  { id: 8, name: 'Other', value: 'Other' },
 ];
 
 export async function GET() {
   return NextResponse.json({
     code: 20000,
-    data: modelTypes,
-    base_model_types: baseModelTypes,
+    data,
   });
 }

@@ -1,5 +1,6 @@
 import Cookies from 'js-cookie';
 import { showErrorToast } from '@/utils/toast';
+import { debounce } from './utils';
 
 const witeList = ['/x/v1/user/metadata', '/y/v1/wallet'];
 // 获取host的函数
@@ -14,6 +15,7 @@ interface Options {
   headers?: any;
   credentials?: RequestCredentials;
   type?: 'json' | 'stream';
+  signal?: AbortSignal;
 }
 
 export async function clientFetch(url: string, options?: Options): Promise<any> {
@@ -22,7 +24,7 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
   if (options.param) {
     const urlParams = new URLSearchParams();
     for (const key in options.param) {
-      if (options.param[key]) {
+      if (options.param[key] != null && options.param[key] != undefined) {
         if (Array.isArray(options.param[key])) {
           // 如果是数组，为每个值添加同名参数
           options.param[key].forEach((value: any) => {
@@ -59,7 +61,17 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
 
   // 使用getHost函数
   const host = getHost();
-  const response = await fetch(`${host}${url}`, options);
+
+  // 创建fetch选项对象，只包含fetch API支持的选项
+  const fetchOptions: RequestInit = {
+    method: options.method,
+    headers: options.headers,
+    body: options.body,
+    credentials: options.credentials,
+    signal: options.signal,
+  };
+
+  const response = await fetch(`${host}${url}`, fetchOptions);
   if (response.status === 401) {
     toLogin();
     return;
@@ -98,14 +110,16 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
     if (data.code == '401' && witeList.includes(url)) {
       return;
     }
-    showErrorToast(data.message || '请求失败，请稍后重试');
+    debounce(() => {
+      showErrorToast(data.message || '请求失败，请稍后重试');
+    }, 400)();
     // console.error(url, options, data)
     if (data.code == '30037') {
       setTimeout(() => {
         history.go(-1);
       }, 2500);
     }
-    throw new Error(data.message);
+    throw new Error(data.message || '请求失败，请稍后重试');
   }
   return data;
 }

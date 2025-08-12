@@ -78,3 +78,13 @@ export function formatCoinAmount(amount: string | number, decimals = 1): string 
     return num.toString();
   }
 }
+
+export function canParseJson(json: string) {
+  try {
+    JSON.parse(json);
+    return true;
+  } catch (error) {
+    console.log(error);
+    return false;
+  }
+}

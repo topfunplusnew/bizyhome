@@ -17,48 +17,61 @@ import HomeCourse3 from './course3';
 
 // process.env.NEXT_PUBLIC_PLATFORM
 
-export default function HomePage() {
+export default function PCHomePage() {
   return (
     <div>
       <HomeHead />
       <div className="w-full overflow-hidden mask-bg bg-cover bg-center">
         <p className="h-[108px] text-center text-violet-600 text-[80px] mt-[106px] font-bold">
-          BizyAir
+          {/* BizyAir */}
+          在线使用
         </p>
         <p className="text-center text-slate-300 text-lg leading-loose mt-6">
-          打破硬件束缚，将云端 GPU 资源与本地 ComfyUI 无缝连接，解决本地算力不足问题
+          {/* 打破硬件束缚，将云端 GPU 资源与本地 ComfyUI 无缝连接，解决本地算力不足问题 */}
+          无门槛在线使用丰富的预装插件和模型。
           <br />
-          内置众多精选模型与节点，无需复杂配置，开箱即用
+          {/* 内置众多精选模型与节点，无需复杂配置，开箱即用 */}
+          灵活调整工作流，可自由导出为 API、AI 应用。
           <br />
-          更支持上传自定义模型和节点，满足多样化需求
+          {/* 更支持上传自定义模型和节点，满足多样化需求 */}
+          实现从设计到部署的无缝衔接。
         </p>
         <div className="flex justify-center mt-8">
           <a
             className="text-white text-lg px-10 py-2 bg-gradient-to-r from-[#743aed] to-[#3961ff] rounded-[120px] justify-center items-center gap-3 inline-flex"
-            href="https://github.com/siliconflow/BizyAir/"
-            target="_blank"
+            href="/community"
+            target="_self"
             rel="noopener noreferrer"
           >
-            立即使用 BizyAir
-            <Image src={svgGithub} alt="" width={24} height={24} />
+            立即使用
+            {/* <Image src={svgGithub} alt="" width={24} height={24} /> */}
           </a>
         </div>
         <HomeBizyair />
       </div>
-      <p className="text-center text-violet-600 text-[56px] mt-24 font-bold">BizyLink</p>
-      <p className="text-center text-slate-300 text-lg leading-loose py-6">
-        BizyLink：不仅仅是一款 ComfyUI 启动器
+      <p className="text-center text-violet-600 text-[56px] mt-24 font-bold">BizyAir</p>
+      <p className="text-center text-slate-300 text-lg leading-loose mt-6">
+        打破硬件束缚，将云端 GPU 资源与本地 ComfyUI 无缝连接，解决本地算力不足问题
         <br />
-        BizyLink 是面向 ComfyUI + BizyAir 生态的智能启动器，让广大 AI 创作者快速上手 ComfyUI。
+        内置众多精选模型与节点，无需复杂配置，开箱即用
         <br />
-        BizyLink在传统启动器基础功能之上，提供各种便捷式功能与强大的版本管理工具，简化环境配置流程。
+        更支持上传自定义模型和节点，满足多样化需求
       </p>
-      <div className="flex justify-center pb-10">
-        <a
+      <div className="flex justify-center pb-10 mt-8">
+        {/* <a
           className="px-10 py-3 text-lg bg-gradient-to-r from-[#743aed] to-[#3961ff] rounded-[120px] justify-center items-center gap-3 inline-flex"
           href="https://bizy-air.oss-cn-beijing.aliyuncs.com/bizylink/BizyLink-Setup-latest.exe"
         >
           一键使用请下载 BizyLink
+        </a> */}
+        <a
+          className="text-white text-lg px-10 py-2 bg-gradient-to-r from-[#743aed] to-[#3961ff] rounded-[120px] justify-center items-center gap-3 inline-flex"
+          href="https://github.com/siliconflow/BizyAir/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          立即使用 BizyAir
+          <Image src={svgGithub} alt="" width={24} height={24} />
         </a>
       </div>
       <div className={`flex justify-center mt-10 w-[1420px] mx-auto`}>
@@ -108,7 +121,7 @@ export default function HomePage() {
               <span className="font-normal ">一键加载/共享配置文件</span>
               <p className="mt-3">
                 <span className="text-xl font-normal ">好友间的插件也可以</span>
-                <span className="text-[#bd9cf6] text-xl font-normal ">分享和克隆</span>
+                <span className="text-[#bd9cf6] text-xl font-normal ">分享和收藏</span>
               </p>
             </div>
           </div>

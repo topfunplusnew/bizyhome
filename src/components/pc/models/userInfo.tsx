@@ -34,7 +34,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
   } = useUserStore();
 
   // 用户数据状态
-  const [dataLoaded, setDataLoaded] = useState(false);
+  // const [dataLoaded, setDataLoaded] = useState(false);
 
   // 子模态框状态
   const [walletOpen, setWalletOpen] = useState(false);
@@ -59,14 +59,14 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
 
   // 加载用户数据
   const loadUserData = async () => {
-    if (dataLoaded) return; // 如果已加载过数据，则不重复加载
+    console.log('userMetadata', userMetadata);
+    // if (dataLoaded) return; // 如果已加载过数据，则不重复加载
 
     try {
       // 使用userStore获取数据，第一次获取时强制刷新
       await fetchUserMetadata(true);
       await fetchUserWallet(true);
-
-      setDataLoaded(true);
+      // setDataLoaded(true);
     } catch (error) {
       console.error('获取用户数据失败:', error);
       // toast({
@@ -231,7 +231,9 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
         open={updateInfoOpen}
         onOpenChange={setUpdateInfoOpen}
         userMetadata={userMetadata || { id: '', name: '', introduction: '' }}
-        onSuccess={loadUserData}
+        onSuccess={() => {
+          loadUserData();
+        }}
       />
     </>
   );

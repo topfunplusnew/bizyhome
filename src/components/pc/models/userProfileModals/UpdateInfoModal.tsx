@@ -30,7 +30,7 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
   const [loading, setLoading] = useState(false);
   const [showAvatarModal, setShowAvatarModal] = useState(false);
   const { toast } = useToast();
-  const { updateUserMetadata } = useUserStore();
+  const { updateUserMetadata, metadata } = useUserStore();
 
   useEffect(() => {
     setName(userMetadata.name || '');
@@ -59,9 +59,15 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
       toast({
         title: '更新成功',
         description: '个人信息已更新',
+        duration: 3000,
+        className: 'bg-green-500/60 text-white border-green-600',
       });
       onSuccess();
       onOpenChange(false);
+      if (metadata) {
+        metadata.avatar = avatar;
+      }
+      // fetchUserMetadata
     } catch (error) {
       toast({
         title: '更新失败',

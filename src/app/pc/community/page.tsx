@@ -12,6 +12,7 @@ import { lazy, Suspense } from 'react';
 const QuickStartContent = lazy(() => import('./QuickStartContent'));
 const WorkflowsContent = lazy(() => import('./WorkflowsContent'));
 const Mine = lazy(() => import('./Mine'));
+const AiApp = lazy(() => import('./AiApp'));
 
 export default function CommunityPage() {
   const searchParams = useSearchParams();
@@ -46,6 +47,18 @@ export default function CommunityPage() {
         );
       case 'models':
         return <MainContent />;
+      case 'app':
+        return (
+          <Suspense
+            fallback={
+              <div className="flex justify-center items-center h-full overflow-hidden">
+                加载中...
+              </div>
+            }
+          >
+            <AiApp />
+          </Suspense>
+        );
       case 'my':
         return (
           <Suspense

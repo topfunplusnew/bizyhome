@@ -92,7 +92,7 @@ const CustomImage: React.FC<ImageProps> = ({ picUrl, alt = '图片', width = 200
 
     // 检查是否为视频
     if (isVideoFile(fullUrl)) {
-      const thumbnailUrl = `${fullUrl}?x-oss-process=video/snapshot,t_000,f_jpg,w_300,h_600`;
+      const thumbnailUrl = `${fullUrl}?x-oss-process=video/snapshot,t_000,f_jpg`;
       return (
         <VideoComponent
           videoUrl={fullUrl}
@@ -129,7 +129,7 @@ const CustomImage: React.FC<ImageProps> = ({ picUrl, alt = '图片', width = 200
 
     // 检查是否为视频
     if (isVideoFile(fullUrl)) {
-      const thumbnailUrl = `${fullUrl}?x-oss-process=video/snapshot,t_000,f_jpg,w_300,h_600`;
+      const thumbnailUrl = `${fullUrl}?x-oss-process=video/snapshot,t_000,f_jpg`;
       return (
         <VideoComponent
           videoUrl={fullUrl}

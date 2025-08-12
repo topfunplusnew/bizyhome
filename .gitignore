@@ -5,7 +5,7 @@ node_modules
 dist
 dist.zip
 .DS_Store
-
+next-env.d.ts
 
 # Log files
 npm-debug.log*
@@ -34,3 +34,6 @@ pnpm-debug.log*
 /nbbuild/
 /nbdist/
 /.nb-gradle/
+next-env.d.ts
+### Claude Cache ###
+CLAUDE.md

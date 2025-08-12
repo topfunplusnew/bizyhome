@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import Sidebar from '@/components/pc/models/Sidebar';
 import HomeHeader from '@/components/pc/models/homeHead';
@@ -21,8 +21,6 @@ import tdesignEnter from '@/assets/images/tdesign--enter.svg';
 import { useRouter } from 'next/navigation';
 import { useLocalFile } from '@/store/loadingWorkflow';
 import { vConfirm } from '@/components/vConfirm';
-
-// 移除全局标志，使用组件级别的防重复机制
 
 // 定义安全异步函数，用于处理请求错误
 const safeAwait = async <T,>(promise: Promise<T>): Promise<[Error | null, T | null]> => {
@@ -67,27 +65,76 @@ export default function WorkbenchPage() {
   const isInitialLoadingRef = useRef(false);
   const lastRequestTimeRef = useRef<number>(0);
   const lastRequestParamsRef = useRef<string>('');
+  const timeoutRefs = useRef<Set<NodeJS.Timeout>>(new Set());
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const [showInner, setShowInner] = useState(false);
+
+  // 安全的状态更新函数
+  const safeSetState = useCallback((updateFn: () => void) => {
+    if (isComponentMounted.current) {
+      updateFn();
+    }
+  }, []);
+
+  // 清理函数
+  const cleanup = useCallback(() => {
+    // 清理所有定时器
+    timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
+    timeoutRefs.current.clear();
+
+    // 取消进行中的请求
+    if (abortControllerRef.current && !abortControllerRef.current.signal.aborted) {
+      try {
+        abortControllerRef.current.abort();
+      } catch (error) {
+        // 忽略abort错误，这是正常的清理过程
+        console.log('清理时AbortController已被中止', error);
+      }
+    }
+    abortControllerRef.current = null;
+
+    // 重置所有refs
+    loadingRef.current = false;
+    isInitialLoadingRef.current = false;
+    lastLoadedPageRef.current = 0;
+    lastRequestTimeRef.current = 0;
+    lastRequestParamsRef.current = '';
+  }, []);
+
+  // 安全的setTimeout
+  const safeSetTimeout = useCallback((callback: () => void, delay: number) => {
+    const timeoutId = setTimeout(() => {
+      timeoutRefs.current.delete(timeoutId);
+      if (isComponentMounted.current) {
+        callback();
+      }
+    }, delay);
+    timeoutRefs.current.add(timeoutId);
+    return timeoutId;
+  }, []);
 
   // 组件挂载和卸载处理
   useEffect(() => {
     isComponentMounted.current = true;
     document.documentElement.style.overflow = 'hidden';
 
-    setTimeout(() => {
-      setShowInner(true);
+    safeSetTimeout(() => {
+      safeSetState(() => setShowInner(true));
     }, 1000);
+
     return () => {
       isComponentMounted.current = false;
       document.documentElement.style.overflowY = 'auto';
+      cleanup();
     };
-  }, []);
+  }, [cleanup, safeSetTimeout, safeSetState]);
 
   // 监听滚动事件，实现无限滚动加载
   useEffect(() => {
     const handleScroll = () => {
-      if (!containerRef.current || !hasMore || loadingRef.current) return;
+      if (!isComponentMounted.current || !containerRef.current || !hasMore || loadingRef.current)
+        return;
 
       const { scrollTop, scrollHeight, clientHeight } = containerRef.current;
 
@@ -102,7 +149,7 @@ export default function WorkbenchPage() {
           loadingRef.current = true;
 
           // 更新状态并加载下一页
-          setCurrentPage(nextPage);
+          safeSetState(() => setCurrentPage(nextPage));
         }
       }
     };
@@ -117,7 +164,7 @@ export default function WorkbenchPage() {
         currentContainer.removeEventListener('scroll', handleScroll);
       }
     };
-  }, [hasMore, currentPage]);
+  }, [hasMore, currentPage, safeSetState]);
 
   // 监听页码变化，加载对应页数据
   useEffect(() => {
@@ -126,7 +173,8 @@ export default function WorkbenchPage() {
       initialLoadRef.current &&
       !isInitialLoadingRef.current &&
       currentPage > lastLoadedPageRef.current &&
-      hasMore
+      hasMore &&
+      isComponentMounted.current
     ) {
       fetchWorkflows(currentPage);
     }
@@ -144,7 +192,9 @@ export default function WorkbenchPage() {
       isInitialLoadingRef.current = true;
 
       // 延迟一点确保状态稳定
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await new Promise(resolve => {
+        safeSetTimeout(() => resolve(undefined), 10);
+      });
 
       if (!isCancelled && isComponentMounted.current) {
         fetchWorkflows(1);
@@ -156,7 +206,7 @@ export default function WorkbenchPage() {
     return () => {
       isCancelled = true;
     };
-  }, []);
+  }, [safeSetTimeout]);
 
   // 搜索关键词变化的标志
   const [searchInitialized, setSearchInitialized] = useState(false);
@@ -166,18 +216,23 @@ export default function WorkbenchPage() {
     // 跳过初始化时的搜索，避免重复请求
     if (!initialLoadRef.current || !searchInitialized) {
       if (initialLoadRef.current && !searchInitialized) {
-        setSearchInitialized(true);
+        safeSetState(() => setSearchInitialized(true));
       }
       return;
     }
 
     // 使用防抖，避免频繁搜索
-    const handler = setTimeout(() => {
+    const timeoutId = safeSetTimeout(() => {
+      if (!isComponentMounted.current) return;
+
       // 重置分页并刷新数据
-      setCurrentPage(1);
+      safeSetState(() => {
+        setCurrentPage(1);
+        setWorkflows([]);
+        setHasMore(true);
+      });
+
       lastLoadedPageRef.current = 0;
-      setWorkflows([]);
-      setHasMore(true);
       // 重置初始加载标志，因为这是一次新的搜索
       isInitialLoadingRef.current = true;
 
@@ -189,8 +244,13 @@ export default function WorkbenchPage() {
       fetchWorkflows(1);
     }, 300);
 
-    return () => clearTimeout(handler);
-  }, [searchKeyword, searchInitialized]);
+    return () => {
+      if (timeoutRefs.current.has(timeoutId)) {
+        clearTimeout(timeoutId);
+        timeoutRefs.current.delete(timeoutId);
+      }
+    };
+  }, [searchKeyword, searchInitialized, safeSetTimeout, safeSetState]);
 
   const fetchWorkflows = async (page = 1) => {
     console.log('🚀 fetchWorkflows 被调用:', {
@@ -238,227 +298,330 @@ export default function WorkbenchPage() {
     lastLoadedPageRef.current = page;
     loadingRef.current = true;
 
+    // 创建新的AbortController
+    if (abortControllerRef.current && !abortControllerRef.current.signal.aborted) {
+      try {
+        abortControllerRef.current?.abort();
+      } catch (error) {
+        // 忽略abort错误，这是正常的清理过程
+        console.log('AbortController已被中止', error);
+      }
+    }
+    abortControllerRef.current = new AbortController();
+
     // 设置加载状态
     if (page === 1) {
-      setLoading(true);
+      safeSetState(() => setLoading(true));
     } else {
-      setPageLoading(true);
+      safeSetState(() => setPageLoading(true));
     }
 
-    // 使用safeAwait处理API请求
-    const [error, result] = await safeAwait(
-      clientFetch(`/x/v1/comfy/draft`, {
-        method: 'GET',
-        param,
-      })
-    );
+    try {
+      // 使用safeAwait处理API请求
+      const [error, result] = await safeAwait(
+        clientFetch(`/x/v1/comfy/draft`, {
+          method: 'GET',
+          param,
+          signal: abortControllerRef.current.signal,
+        })
+      );
 
-    // 重置加载状态
-    const resetLoadingState = () => {
-      if (isComponentMounted.current) {
+      // 检查组件是否已卸载或请求被取消
+      if (!isComponentMounted.current || abortControllerRef.current?.signal.aborted) {
+        return;
+      }
+
+      // 重置加载状态
+      const resetLoadingState = () => {
+        safeSetState(() => {
+          setLoading(false);
+          setPageLoading(false);
+        });
+        loadingRef.current = false;
+        // 如果是第一页，标记初始加载完成
+        if (page === 1) {
+          isInitialLoadingRef.current = false;
+        }
+      };
+
+      // 错误处理
+      if (error || !result) {
+        if (error) console.error('获取工作流失败:', error);
+        resetLoadingState();
+        return;
+      }
+
+      const newWorkflows = result.data.list || [];
+      const totalCount = result.data.total || 0;
+
+      if (newWorkflows.length === 0) {
+        safeSetState(() => setHasMore(false));
+      } else {
+        // 更新数据
+        if (page === 1) {
+          safeSetState(() => setWorkflows(newWorkflows));
+        } else {
+          safeSetState(() => setWorkflows(prevWorkflows => [...prevWorkflows, ...newWorkflows]));
+        }
+
+        // 更新是否有更多数据
+        const totalLoaded = (page === 1 ? 0 : workflows.length) + newWorkflows.length;
+        safeSetState(() => setHasMore(totalLoaded < totalCount));
+      }
+
+      resetLoadingState();
+    } catch (error) {
+      if (!isComponentMounted.current) return;
+      console.error('获取工作流失败:', error);
+      safeSetState(() => {
         setLoading(false);
         setPageLoading(false);
-      }
+      });
       loadingRef.current = false;
-      // 如果是第一页，标记初始加载完成
       if (page === 1) {
         isInitialLoadingRef.current = false;
       }
-    };
-
-    // 错误处理
-    if (error || !result || !isComponentMounted.current) {
-      if (error) console.error('获取工作流失败:', error);
-      resetLoadingState();
-      return;
-    }
-
-    const newWorkflows = result.data.list || [];
-    const totalCount = result.data.total || 0;
-
-    if (newWorkflows.length === 0) {
-      setHasMore(false);
-    } else {
-      // 更新数据
-      if (page === 1) {
-        setWorkflows(newWorkflows);
-      } else {
-        setWorkflows(prevWorkflows => [...prevWorkflows, ...newWorkflows]);
+    } finally {
+      // 清理AbortController
+      if (abortControllerRef.current) {
+        abortControllerRef.current = null;
       }
-
-      // 更新是否有更多数据
-      const totalLoaded = (page === 1 ? 0 : workflows.length) + newWorkflows.length;
-      setHasMore(totalLoaded < totalCount);
     }
-
-    resetLoadingState();
   };
 
-  const createWorkflow = async (e: any) => {
-    const file = e.target.files[0];
-    if (!file) return;
+  const createWorkflow = useCallback(
+    async (e: any) => {
+      const file = e.target.files[0];
+      if (!file || !isComponentMounted.current) return;
 
-    const reader = new FileReader();
+      const reader = new FileReader();
+      let isReaderCancelled = false;
 
-    // 使用safeAwait处理上传请求
-    const [uploadError, uploadResult] = await safeAwait(imageToOss(file, 'drafts'));
-    if (uploadError || !uploadResult) {
-      console.error('上传文件失败:', uploadError);
-      return;
-    }
+      // 设置读取完成回调
+      reader.onload = async event => {
+        if (isReaderCancelled || !isComponentMounted.current) return;
 
-    // 创建草稿
-    const [draftError, draftResult] = await safeAwait(
-      clientFetch('/x/v1/comfy/draft', {
-        method: 'POST',
-        body: {
-          name: file.name,
-          create_mode: 'LOCAL',
-          content_key: uploadResult.ossTokenFile.object_key,
-        },
-      })
-    );
+        try {
+          const jsonContent = JSON.parse(event.target?.result as string);
+          if (isComponentMounted.current) {
+            setWorkflowJson(jsonContent);
+            setWorkflowJsonName(file.name);
+            router.push(`/comfy-ui?load=local&id=${(window as any).draftId}`);
+          }
+        } catch (error) {
+          console.error('JSON解析错误:', error);
+        }
+      };
 
-    if (draftError || !draftResult) {
-      console.error('创建草稿失败:', draftError);
-      return;
-    }
+      reader.onerror = () => {
+        if (!isReaderCancelled && isComponentMounted.current) {
+          console.error('文件读取错误');
+        }
+      };
 
-    reader.onload = async event => {
       try {
-        const jsonContent = JSON.parse(event.target?.result as string);
-        setWorkflowJson(jsonContent);
-        setWorkflowJsonName(file.name);
-        router.push(`/comfy-ui?load=local&id=${draftResult.data.id}`);
+        // 使用safeAwait处理上传请求
+        const [uploadError, uploadResult] = await safeAwait(imageToOss(file, 'drafts'));
+        if (uploadError || !uploadResult || !isComponentMounted.current) {
+          console.error('上传文件失败:', uploadError);
+          isReaderCancelled = true;
+          return;
+        }
+
+        // 创建草稿
+        const [draftError, draftResult] = await safeAwait(
+          clientFetch('/x/v1/comfy/draft', {
+            method: 'POST',
+            body: {
+              name: file.name,
+              create_mode: 'LOCAL',
+              content_key: uploadResult.ossTokenFile.object_key,
+            },
+          })
+        );
+
+        if (draftError || !draftResult || !isComponentMounted.current) {
+          console.error('创建草稿失败:', draftError);
+          isReaderCancelled = true;
+          return;
+        }
+
+        // 保存草稿ID供后续使用
+        (window as any).draftId = draftResult.data.id;
+
+        // 开始读取文件
+        reader.readAsText(file);
       } catch (error) {
-        console.error('JSON解析错误:', error);
+        isReaderCancelled = true;
+        console.error('创建工作流失败:', error);
       }
-    };
+    },
+    [router, setWorkflowJson, setWorkflowJsonName]
+  );
 
-    reader.readAsText(file);
-  };
+  const createWorkflowLocal = useCallback(async () => {
+    if (!isComponentMounted.current) return;
 
-  const createWorkflowLocal = async () => {
     const input = document.createElement('input');
     input.type = 'file';
-    input.onchange = e => {
-      createWorkflow(e);
-    };
+    input.onchange = createWorkflow;
     input.click();
-  };
+  }, [createWorkflow]);
 
-  const createWorkflowBlank = async (create_mode: string) => {
-    const [error, result] = await safeAwait(
-      clientFetch('/x/v1/comfy/draft', {
-        method: 'POST',
-        body: {
-          name: '未命名工作流',
-          create_mode,
-        },
-      })
-    );
+  const createWorkflowBlank = useCallback(
+    async (create_mode: string) => {
+      if (!isComponentMounted.current) return;
 
-    if (error || !result) {
-      console.error('创建空白工作流失败:', error);
-      return;
-    }
+      const [error, result] = await safeAwait(
+        clientFetch('/x/v1/comfy/draft', {
+          method: 'POST',
+          body: {
+            name: '未命名工作流',
+            create_mode,
+          },
+        })
+      );
 
-    setWorkflowJsonName('未命名工作流');
-    router.push(`/comfy-ui?load=blank&id=${result.data.id}`);
-  };
+      if (error || !result || !isComponentMounted.current) {
+        console.error('创建空白工作流失败:', error);
+        return;
+      }
 
-  const toComfyUI = async ({ id }: { id: number; content_url: string; name: string }) => {
-    router.push(`/comfy-ui?load=local&id=${id}`);
-  };
+      setWorkflowJsonName('未命名工作流');
+      router.push(`/comfy-ui?load=blank&id=${result.data.id}`);
+    },
+    [router, setWorkflowJsonName]
+  );
 
-  const renameWorkflow = debounce(async (id: number, name: string) => {
-    const [error] = await safeAwait(
-      clientFetch(`/x/v1/comfy/draft/${id}/rename`, {
-        method: 'PUT',
-        body: {
-          name,
-        },
-      })
-    );
+  const toComfyUI = useCallback(
+    async ({ id }: { id: number; content_url: string; name: string }) => {
+      if (!isComponentMounted.current) return;
+      router.push(`/comfy-ui?load=local&id=${id}`);
+    },
+    [router]
+  );
 
-    if (error) {
-      console.error('重命名工作流失败:', error);
-      return;
-    }
-    setWorkflows(
-      workflows.map(workflow =>
-        workflow.id === id ? { ...workflow, isEditing: false, name } : workflow
-      )
-    );
-  }, 500);
+  // 创建带有清理机制的debounce函数
+  const debouncedRename = useCallback(
+    debounce(async (id: number, name: string) => {
+      if (!isComponentMounted.current) return;
 
-  const copyWorkflow = async (id: number) => {
-    const [error] = await safeAwait(
-      clientFetch(`/x/v1/comfy/draft/${id}/copy`, {
-        method: 'POST',
-      })
-    );
+      const [error] = await safeAwait(
+        clientFetch(`/x/v1/comfy/draft/${id}/rename`, {
+          method: 'PUT',
+          body: {
+            name,
+          },
+        })
+      );
 
-    if (error) {
-      console.error('复制工作流失败:', error);
-      return;
-    }
+      if (error || !isComponentMounted.current) {
+        console.error('重命名工作流失败:', error);
+        return;
+      }
 
-    // 复制成功后刷新数据
-    setCurrentPage(1);
-    lastLoadedPageRef.current = 0;
-    setWorkflows([]);
-    setHasMore(true);
-    isInitialLoadingRef.current = true;
-    fetchWorkflows(1);
-  };
+      safeSetState(() => {
+        setWorkflows(prevWorkflows =>
+          prevWorkflows.map(workflow =>
+            workflow.id === id ? { ...workflow, isEditing: false, name } : workflow
+          )
+        );
+      });
+    }, 500),
+    [safeSetState]
+  );
 
-  const downloadWorkflow = ({ content_url }: { content_url: string }) => {
-    if (content_url) {
+  const copyWorkflow = useCallback(
+    async (id: number) => {
+      if (!isComponentMounted.current) return;
+
+      const [error] = await safeAwait(
+        clientFetch(`/x/v1/comfy/draft/${id}/copy`, {
+          method: 'POST',
+        })
+      );
+
+      if (error || !isComponentMounted.current) {
+        console.error('复制工作流失败:', error);
+        return;
+      }
+
+      // 复制成功后刷新数据
+      safeSetState(() => {
+        setCurrentPage(1);
+        setWorkflows([]);
+        setHasMore(true);
+      });
+      lastLoadedPageRef.current = 0;
+      isInitialLoadingRef.current = true;
+      fetchWorkflows(1);
+    },
+    [safeSetState]
+  );
+
+  const downloadWorkflow = useCallback(({ content_url }: { content_url: string }) => {
+    if (content_url && isComponentMounted.current) {
       window.open(content_url, '_blank');
     }
-  };
+  }, []);
 
-  const deleteWorkflow = async (id: number) => {
-    const res = await vConfirm('删除之后无法恢复，确认删除吗？', {
-      confirmText: '确认',
-      cancelText: '再想想',
-    });
+  const deleteWorkflow = useCallback(
+    async (id: number) => {
+      if (!isComponentMounted.current) return;
 
-    if (!res) {
-      return;
-    }
+      const res = await vConfirm('删除之后无法恢复，确认删除吗？', {
+        confirmText: '确认',
+        cancelText: '再想想',
+      });
 
-    const [error] = await safeAwait(
-      clientFetch(`/x/v1/comfy/draft/${id}`, {
-        method: 'DELETE',
-      })
-    );
+      if (!res || !isComponentMounted.current) {
+        return;
+      }
 
-    if (error) {
-      console.error('删除工作流失败:', error);
-      return;
-    }
+      const [error] = await safeAwait(
+        clientFetch(`/x/v1/comfy/draft/${id}`, {
+          method: 'DELETE',
+        })
+      );
 
-    // 删除后刷新数据
-    setCurrentPage(1);
-    lastLoadedPageRef.current = 0;
-    setWorkflows([]);
-    setHasMore(true);
-    isInitialLoadingRef.current = true;
-    fetchWorkflows(1);
-  };
+      if (error || !isComponentMounted.current) {
+        console.error('删除工作流失败:', error);
+        return;
+      }
 
-  const setIsEditing = (id: number, isEditing: boolean) => {
-    setWorkflows(
-      workflows.map(workflow => (workflow.id === id ? { ...workflow, isEditing } : workflow))
-    );
-  };
+      // 删除后刷新数据
+      safeSetState(() => {
+        setCurrentPage(1);
+        setWorkflows([]);
+        setHasMore(true);
+      });
+      lastLoadedPageRef.current = 0;
+      isInitialLoadingRef.current = true;
+      fetchWorkflows(1);
+    },
+    [safeSetState]
+  );
+
+  const setIsEditing = useCallback(
+    (id: number, isEditing: boolean) => {
+      if (!isComponentMounted.current) return;
+
+      safeSetState(() => {
+        setWorkflows(prevWorkflows =>
+          prevWorkflows.map(workflow =>
+            workflow.id === id ? { ...workflow, isEditing } : workflow
+          )
+        );
+      });
+    },
+    [safeSetState]
+  );
 
   // 处理搜索输入
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isComponentMounted.current) return;
     setSearchKeyword(e.target.value);
-  };
+  }, []);
 
   return (
     <div className="flex flex-col h-screen">
@@ -480,7 +643,7 @@ export default function WorkbenchPage() {
                 <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
               </div>
               <Button
-                onClick={() => setShowCreateWorkflowDialog(true)}
+                onClick={() => safeSetState(() => setShowCreateWorkflowDialog(true))}
                 className="rounded-full text-white bg-purple-700 hover:bg-purple-600 px-6"
               >
                 <Plus className="w-4 h-4 mr-2" />
@@ -518,18 +681,20 @@ export default function WorkbenchPage() {
                         className="flex-1 h-8 mr-8"
                         type="text"
                         value={workflow.name}
-                        onBlur={e => renameWorkflow(workflow.id, e.target.value)}
+                        onBlur={e => debouncedRename(workflow.id, e.target.value)}
                         onKeyDown={e => {
                           if (e.key === 'Enter') {
-                            renameWorkflow(workflow.id, workflow.name);
+                            debouncedRename(workflow.id, workflow.name);
                           }
                         }}
                         onChange={e =>
-                          setWorkflows(
-                            workflows.map(w =>
-                              w.id === workflow.id ? { ...w, name: e.target.value } : w
-                            )
-                          )
+                          safeSetState(() => {
+                            setWorkflows(prevWorkflows =>
+                              prevWorkflows.map(w =>
+                                w.id === workflow.id ? { ...w, name: e.target.value } : w
+                              )
+                            );
+                          })
                         }
                       />
                     ) : (
@@ -563,7 +728,7 @@ export default function WorkbenchPage() {
                             <Button
                               onClick={e => {
                                 e.stopPropagation();
-                                renameWorkflow(workflow.id, workflow.name);
+                                debouncedRename(workflow.id, workflow.name);
                               }}
                               className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7"
                             >
@@ -629,7 +794,7 @@ export default function WorkbenchPage() {
       </div>
       {showCreateWorkflowDialog && (
         <div
-          onClick={() => setShowCreateWorkflowDialog(false)}
+          onClick={() => safeSetState(() => setShowCreateWorkflowDialog(false))}
           className="w-screen h-screen flex justify-center items-center fixed top-0 left-0 z-50 bg-black/90"
         >
           <div className="w-96">

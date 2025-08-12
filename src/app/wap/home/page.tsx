@@ -152,7 +152,7 @@ export default function HomePage() {
           <div className="px-3 border-l-2 border-slate-600 flex-col items-start">
             <p className="text-slate-200 text-sm">一键加载/共享配置文件</p>
             <p className="text-slate-200 text-lg">
-              好友间的插件也可以<span className="text-[#bd9cf6]">分享和克隆</span>
+              好友间的插件也可以<span className="text-[#bd9cf6]">分享和收藏</span>
             </p>
           </div>
         </div>
