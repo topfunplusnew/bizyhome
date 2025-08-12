@@ -300,7 +300,7 @@ export default function NotifyPage() {
       <div className="flex relative">
         {/* Sidebar - fixed position */}
         <div className="fixed top-16 left-0 z-10">
-          <Sidebar showLogo={false} currentPath={pathname} />
+          <Sidebar showLogo={false} currentPath={pathname as string} />
         </div>
 
         {/* Main content - with proper margin to avoid overlapping the sidebar */}
