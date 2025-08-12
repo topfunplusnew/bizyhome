@@ -138,8 +138,11 @@ export default function ExportDialog({
       setAppDescription(appInfo.intro || '');
       setCoverImage(appInfo.cover_urls?.[0] || undefined);
       setBaseModel(appInfo.base_model || '');
-      setIsPublic(appInfo.public !== false);
-
+      if (typeof appInfo.public === 'boolean') {
+        setIsPublic(appInfo.public);
+      } else {
+        setIsPublic(false);
+      }
       // 处理input_nodes，构建完整的节点数据
       if (appInfo.input_nodes && appInfo.input_nodes.length > 0) {
         // 1. 按节点ID分组
