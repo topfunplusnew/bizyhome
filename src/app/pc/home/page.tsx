@@ -24,7 +24,7 @@ export default function PCHomePage() {
       <div className="w-full overflow-hidden mask-bg bg-cover bg-center">
         <p className="h-[108px] text-center text-violet-600 text-[80px] mt-[106px] font-bold">
           {/* BizyAir */}
-          在线使用
+          BizyAir
         </p>
         <p className="text-center text-slate-300 text-lg leading-loose mt-6">
           {/* 打破硬件束缚，将云端 GPU 资源与本地 ComfyUI 无缝连接，解决本地算力不足问题 */}
@@ -39,17 +39,17 @@ export default function PCHomePage() {
         <div className="flex justify-center mt-8">
           <a
             className="text-white text-lg px-10 py-2 bg-gradient-to-r from-[#743aed] to-[#3961ff] rounded-[120px] justify-center items-center gap-3 inline-flex"
-            href="/community"
+            href="/workbench"
             target="_self"
             rel="noopener noreferrer"
           >
-            立即使用
+            开始创作
             {/* <Image src={svgGithub} alt="" width={24} height={24} /> */}
           </a>
         </div>
         <HomeBizyair />
       </div>
-      <p className="text-center text-violet-600 text-[56px] mt-24 font-bold">BizyAir</p>
+      <p className="text-center text-violet-600 text-[56px] mt-24 font-bold">ComfyUI插件</p>
       <p className="text-center text-slate-300 text-lg leading-loose mt-6">
         打破硬件束缚，将云端 GPU 资源与本地 ComfyUI 无缝连接，解决本地算力不足问题
         <br />
@@ -70,7 +70,7 @@ export default function PCHomePage() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          立即使用 BizyAir
+          立即使用
           <Image src={svgGithub} alt="" width={24} height={24} />
         </a>
       </div>

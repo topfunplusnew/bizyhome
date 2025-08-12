@@ -58,7 +58,7 @@ export default function HomeFoot({ className }: { className?: string }) {
                 BizyAir
               </a>
             </p>
-            <p className="text-slate-400 text-sm mt-4">
+            {/* <p className="text-slate-400 text-sm mt-4">
               <a
                 className="text-slate-400"
                 href="https://bizy-air.oss-cn-beijing.aliyuncs.com/bizylink/BizyLink-Setup-latest.exe"
@@ -67,7 +67,7 @@ export default function HomeFoot({ className }: { className?: string }) {
               >
                 BizyLink
               </a>
-            </p>
+            </p> */}
           </li>
           <li>
             <p className="text-xs">法律</p>
