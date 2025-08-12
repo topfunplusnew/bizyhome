@@ -2,6 +2,9 @@
 import { useState, useEffect } from 'react';
 import { NotificationItem, NotificationType } from './types';
 import { createPortal } from 'react-dom';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import remarkBreaks from 'remark-breaks';
 
 interface NotificationDetailModalProps {
   notification: NotificationItem | null;
@@ -91,7 +94,7 @@ export default function NotificationDetailModal({
       style={{ top: 0, left: 0, right: 0, bottom: 0 }}
     >
       <div
-        className="relative bg-slate-900 border border-slate-800 rounded-lg p-6 w-full max-w-2xl max-h-[80vh] overflow-y-auto m-4"
+        className="relative bg-slate-900 border border-slate-800 rounded-lg p-6 w-full max-w-2xl max-h-[80vh] overflow-y-auto m-4 scrollbar-custom"
         onClick={stopPropagation}
       >
         {/* 关闭按钮 */}
@@ -132,8 +135,10 @@ export default function NotificationDetailModal({
           <div className="text-sm text-slate-400 mb-4">发送者: {notification.sender_name}</div>
         )}
 
-        <div className="prose prose-invert max-w-none">
-          <div className="text-slate-300 whitespace-pre-wrap">{notification.content}</div>
+        <div className="markdown-content text-slate-300">
+          <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
+            {notification.content || ''}
+          </ReactMarkdown>
         </div>
       </div>
     </div>

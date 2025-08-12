@@ -11,6 +11,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
 import HomeHead from '@/components/pc/models/homeHead';
 import { useAuthStore } from '@/store/authStore';
+import { useNotificationStore } from '@/store/notificationStore';
 import { useRouter, usePathname } from 'next/navigation';
 import Sidebar from '@/components/pc/models/Sidebar';
 // 通知页面的Tab类型
@@ -23,6 +24,7 @@ export default function NotifyPage() {
   const router = useRouter();
   const pathname = usePathname();
   const { isAuthenticated } = useAuthStore();
+  const { fetchUnreadCount } = useNotificationStore();
   const [activeTab, setActiveTab] = useState<TabType>('all');
   const [readStatus, setReadStatus] = useState<ReadStatusType>('all');
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -36,7 +38,7 @@ export default function NotifyPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // 获取未读消息数量
-  const fetchUnreadCount = async () => {
+  const fetchUnreadCountDetail = async () => {
     try {
       const response = await clientFetch('/x/v1/notifications/unread_count');
 
@@ -100,6 +102,7 @@ export default function NotifyPage() {
       }
 
       const response = await clientFetch('/x/v1/notifications', { param: params });
+      console.log('第一个文件调用的');
 
       if (response && response.data) {
         const data = response.data;
@@ -135,7 +138,8 @@ export default function NotifyPage() {
       );
 
       // 更新未读计数
-      fetchUnreadCount();
+      fetchUnreadCountDetail();
+      fetchUnreadCount(); // 更新全局状态
     } catch (error) {
       console.error('标记已读失败', error);
     }
@@ -152,7 +156,8 @@ export default function NotifyPage() {
       setNotifications(notifications.map(item => ({ ...item, read: true })));
 
       // 更新未读计数
-      fetchUnreadCount();
+      fetchUnreadCountDetail();
+      fetchUnreadCount(); // 更新全局状态
 
       // 触发全局通知已读事件
       const event = new CustomEvent('notificationsReadAll');
@@ -261,7 +266,8 @@ export default function NotifyPage() {
       router.push('/login');
     } else {
       fetchNotifications();
-      fetchUnreadCount();
+      fetchUnreadCountDetail();
+      fetchUnreadCount(); // 更新全局状态
     }
   }, [isAuthenticated]);
 
@@ -300,7 +306,7 @@ export default function NotifyPage() {
       <div className="flex relative">
         {/* Sidebar - fixed position */}
         <div className="fixed top-16 left-0 z-10">
-          <Sidebar showLogo={false} currentPath={pathname as string} />
+          <Sidebar showLogo={false} currentPath={pathname || ''} />
         </div>
 
         {/* Main content - with proper margin to avoid overlapping the sidebar */}

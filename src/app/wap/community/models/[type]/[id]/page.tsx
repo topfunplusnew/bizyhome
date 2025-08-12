@@ -12,6 +12,7 @@ import rehypeRaw from 'rehype-raw';
 import { useToast } from '@/components/ui/use-toast';
 import VTooltip from '@/components/pc/models/vTooltip';
 import { vConfirm } from '@/components/vConfirm';
+import { useUserStore } from '@/store/userStore';
 
 // 导入SVG图标
 import playIcon from '@/assets/images/icon-model-play.svg';
@@ -145,7 +146,7 @@ export default function ModelDetailPage({ params }: PageProps) {
   const [showAllTags, setShowAllTags] = useState(false);
   const [showAllVersions, setShowAllVersions] = useState(false);
   const [visibleVersions, setVisibleVersions] = useState<ModelVersion[]>([]);
-  const [dictData, setDictData] = useState<any>({});
+  const { fetchDictData, dictData } = useUserStore();
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -206,14 +207,7 @@ export default function ModelDetailPage({ params }: PageProps) {
 
   // 获取字典数据
   const getDictData = async () => {
-    try {
-      const result = await clientFetch('/x/v1/dict');
-      if (result?.data) {
-        setDictData(result.data);
-      }
-    } catch (error) {
-      console.error('获取字典数据失败:', error);
-    }
+    await fetchDictData();
   };
 
   useEffect(() => {
@@ -268,7 +262,7 @@ export default function ModelDetailPage({ params }: PageProps) {
         }),
       error => {
         console.error('Fork操作失败:', error);
-        showErrorToast('Fork操作出现错误，请稍后再试');
+        showErrorToast(error.message || 'Fork操作出现错误，请稍后再试');
       }
     );
 
@@ -386,7 +380,7 @@ export default function ModelDetailPage({ params }: PageProps) {
   };
 
   const tagname = (tagId: string) => {
-    const tag = dictData.tags?.find((tag: any) => tag.id === tagId);
+    const tag = dictData?.tags?.find((tag: any) => tag.id === tagId);
     return tag?.label || tagId;
   };
 
@@ -713,7 +707,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                           height={20}
                           className="mr-1"
                         />
-                        {currentVersion.forked ? '取消克隆' : '克隆'}
+                        {currentVersion.forked ? '取消收藏' : '收藏'}
                       </Button>
                       {model.type === 'Workflow' && (
                         <Button

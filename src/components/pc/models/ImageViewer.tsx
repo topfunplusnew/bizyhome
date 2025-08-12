@@ -15,6 +15,7 @@ import { calculateHash } from '@/components/common/upload/computeHash';
 import { useSearchParams } from 'next/navigation';
 import Cookies from 'js-cookie';
 // import { useRouter } from 'next/navigation';
+// import { Image as ImageIcon } from 'lucide-react';
 
 interface ImageViewerProps {
   open: boolean;
@@ -24,6 +25,11 @@ interface ImageViewerProps {
   initialIndex?: number;
   ouput_id: number;
   onImageDeleted?: (deletedOutputId?: number) => void;
+  webAppId?: string;
+  isExportMode?: boolean;
+  isEditWorkflowMode?: boolean;
+  setCoverImageUrl?: (url: string) => void;
+  taskId?: number;
 }
 
 export default function ImageViewer({
@@ -34,6 +40,8 @@ export default function ImageViewer({
   initialIndex = 0,
   ouput_id,
   onImageDeleted,
+  webAppId,
+  taskId,
 }: ImageViewerProps) {
   // const router = useRouter();
   // 如果提供了图片数组，使用它，否则只使用单个图片URL
@@ -161,6 +169,11 @@ export default function ImageViewer({
       // 开始loading
       setLoading(true);
 
+      if (webAppId) {
+        const res = await clientFetch(`/x/v1/bizy_models/versions/${webAppId}`);
+        window.open(`/community/app/${res.data.bizy_model_id}?taskId=${taskId}`, '_blank');
+        return;
+      }
       const res = await clientFetch(`/w/v1/comfy/task/output/${ouput_id}/workflow`, {
         method: 'GET',
       }).catch(error => {

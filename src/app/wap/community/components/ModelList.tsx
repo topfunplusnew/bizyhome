@@ -12,6 +12,7 @@ import { formatCoinAmount } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { useUserStore } from '@/store/userStore';
 
 import iconUsedCount from '@/assets/images/icon-used-count.svg';
 import iconForkedCount from '@/assets/images/icon-forked-count.svg';
@@ -113,7 +114,7 @@ export default function ModelList({
   const baseModelsLoadedRef = useRef(false);
   const lastLoadedPageRef = useRef<number>(initialPage);
   const [isFocused, setIsFocused] = useState(false);
-  const [dictData, setDictData] = useState<any>({});
+  const { fetchDictData, dictData } = useUserStore();
 
   // 关闭所有弹窗的函数
   const closeAllPopovers = useCallback(() => {
@@ -601,18 +602,11 @@ export default function ModelList({
 
   // 获取字典数据
   const getDictData = async () => {
-    try {
-      const result = await clientFetch('/x/v1/dict');
-      if (result?.data) {
-        setDictData(result.data);
-      }
-    } catch (error) {
-      console.error('获取字典数据失败:', error);
-    }
+    await fetchDictData();
   };
 
   const tagname = (tagId: string) => {
-    const tag = dictData.tags?.find((tag: any) => tag.id === tagId);
+    const tag = dictData?.tags?.find((tag: any) => tag.id === tagId);
     return tag?.label || tagId;
   };
 
@@ -729,7 +723,7 @@ export default function ModelList({
                 className={`p-1 px-4 rounded ${sort === 'Most Forked' ? 'bg-[#6D28D9]' : ''}`}
                 onClick={() => handleSortChange('Most Forked')}
               >
-                最多克隆
+                最多收藏
               </div>
               {(pageName === 'official' || pageName === 'workflows') && (
                 <div

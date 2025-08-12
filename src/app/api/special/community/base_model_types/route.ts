@@ -1,45 +1,21 @@
 import { NextResponse } from 'next/server';
-const data = [
-  {
-    label: 'Flux.1 D',
-    value: 'Flux.1 D',
-  },
-  {
-    label: 'Flux.1 Kontext',
-    value: 'Flux.1 Kontext',
-  },
-  {
-    label: 'SDXL',
-    value: 'SDXL',
-  },
-  {
-    label: 'SD 1.5',
-    value: 'SD 1.5',
-  },
-  {
-    label: 'SD 3.5',
-    value: 'SD 3.5',
-  },
-  {
-    label: 'Pony',
-    value: 'Pony',
-  },
-  {
-    label: 'Kolors',
-    value: 'Kolors',
-  },
-  {
-    label: 'Hunyuan 1',
-    value: 'Hunyuan 1',
-  },
-  {
-    label: 'Other',
-    value: 'Other',
-  },
-];
+
 export async function GET() {
+  // 从环境变量读取后端基础地址
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+  const res = await fetch(`${apiBase}/x/v1/dict`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+  const result = await res.json();
+  const baseModels = (result.data?.base_models || []).map((item: any) => ({
+    label: item.value,
+    value: item.value,
+  }));
   return NextResponse.json({
     code: 20000,
-    data,
+    data: baseModels,
   });
 }

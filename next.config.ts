@@ -1,5 +1,5 @@
 // next.config.ts
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   images: {
@@ -16,6 +16,11 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'bizyair-dev.oss-cn-shanghai.aliyuncs.com',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'storage-dev.bizyair.cn',
         pathname: '/**',
       },
       {
@@ -40,51 +45,51 @@ const nextConfig: NextConfig = {
     ],
   },
   reactStrictMode: true,
-  transpilePackages: ["@acme/ui", "lodash-es"],
-  serverExternalPackages: ["sharp", "onnxruntime-node"], // 替换为新的配置项
+  transpilePackages: ['@acme/ui', 'lodash-es'],
+  serverExternalPackages: ['sharp', 'onnxruntime-node'], // 替换为新的配置项
   async headers() {
     return [
       {
-        source: "/api/:path*",
+        source: '/api/:path*',
         headers: [
-          { 
-            key: "Access-Control-Allow-Origin",
-            value: process.env.ALLOWED_ORIGINS || "*"
-          },
-          { 
-            key: "X-Content-Type-Options",
-            value: "nosniff"
+          {
+            key: 'Access-Control-Allow-Origin',
+            value: process.env.ALLOWED_ORIGINS || '*',
           },
           {
-            key: "Access-Control-Expose-Headers",
-            value: "authorization"
-          }
-        ]
-      }
-    ]
+            key: 'X-Content-Type-Options',
+            value: 'nosniff',
+          },
+          {
+            key: 'Access-Control-Expose-Headers',
+            value: 'authorization',
+          },
+        ],
+      },
+    ];
   },
   webpack: (config, { isServer }) => {
     // 排除 WebSocket 服务相关依赖
     if (!isServer) {
-      config.externals = config.externals || []
-      config.externals.push("ws")
+      config.externals = config.externals || [];
+      config.externals.push('ws');
     }
 
     // 添加自定义 loader
     config.module?.rules?.push({
       test: /\.node$/,
-      use: "node-loader"
-    })
+      use: 'node-loader',
+    });
 
-    return config
+    return config;
   },
   env: {
     APP_VERSION: process.env.npm_package_version,
-    BUILD_TIME: new Date().toISOString()
+    BUILD_TIME: new Date().toISOString(),
   },
   devServer: {
     host: '0.0.0.0',
-  }
-}
+  },
+};
 
 export default nextConfig;

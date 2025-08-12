@@ -6,14 +6,15 @@ import Image from 'next/image';
 // import HomeHead from "@/components/pc/models/homeHead";
 // import HomeFoot from "@/components/pc/models/homeFoot";
 import React from 'react';
-import ReactMarkdown from 'react-markdown';
-import rehypeRaw from 'rehype-raw';
-import remarkGfm from 'remark-gfm';
+// import ReactMarkdown from 'react-markdown';
+// import rehypeRaw from 'rehype-raw';
+// import remarkGfm from 'remark-gfm';
 import { useToast } from '@/components/ui/use-toast';
 import Sidebar from '@/components/pc/models/Sidebar';
 import VTooltip from '@/components/pc/models/vTooltip';
 import { vConfirm } from '@/components/vConfirm';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useUserStore } from '@/store/userStore';
 
 // 导入SVG图标
 import playIcon from '@/assets/images/icon-model-play.svg';
@@ -30,6 +31,7 @@ import { Button } from '@/components/ui/button';
 import { formatCoinAmount } from '@/lib/utils';
 import { Pencil } from 'lucide-react';
 import Cookies from 'js-cookie';
+import MarkdownEditor from '@/components/common/markdown/Index';
 // import { useLocalFile } from '@/store/loadingWorkflow';
 
 // 复用的统计项组件
@@ -151,11 +153,24 @@ export default function ModelDetailPage({ params }: PageProps) {
   const [showAllTags, setShowAllTags] = useState(false);
   const [showAllVersions, setShowAllVersions] = useState(false);
   const [visibleVersions, setVisibleVersions] = useState<ModelVersion[]>([]);
-  const [dictData, setDictData] = useState<any>({});
   const router = useRouter();
-
+  const { fetchDictData, dictData } = useUserStore();
   const searchParams = useSearchParams();
+  const isFromMyFork = (currentVersion?.parent_id ?? 0) > 0;
+  const [isForked, setIsForked] = useState(false);
+
   const mode = searchParams?.get('type');
+
+  useEffect(() => {
+    // 在"我的收藏"界面下，如果 currentVersion.forked 明确为 false，则设置为 false
+    // 否则保持为 true（因为URL参数表明这是forked状态）
+    if (isFromMyFork) {
+      setIsForked(currentVersion?.forked !== false);
+    } else {
+      // 在普通界面下，依赖 currentVersion.forked
+      setIsForked(currentVersion?.forked === true);
+    }
+  }, [currentVersion]);
 
   // 通用错误提示
   const showErrorToast = useCallback(
@@ -185,8 +200,10 @@ export default function ModelDetailPage({ params }: PageProps) {
 
   const fetchModelDetail = useCallback(async () => {
     setLoading(true);
-    const source = type === 'my' ? 'my' : 'publicity';
-
+    let source = type === 'my' ? 'my' : 'publicity';
+    if (mode === 'my_fork') {
+      source = 'my_fork';
+    }
     const result = await safeApiCall(
       () => clientFetch(`/x/v1/bizy_models/${id}/detail?source=${source}`),
       error => {
@@ -210,19 +227,9 @@ export default function ModelDetailPage({ params }: PageProps) {
     setLoading(false);
   }, [id, type, showErrorToast]);
 
-  // 获取字典数据，不使用try catch
+  // 获取字典数据
   const getDictData = async () => {
-    // 使用已有的safeApiCall函数处理异常
-    const result = await safeApiCall(
-      () => clientFetch('/x/v1/dict'),
-      error => {
-        console.error('获取字典数据失败:', error);
-      }
-    );
-
-    if (result?.data) {
-      setDictData(result.data);
-    }
+    await fetchDictData();
   };
 
   useEffect(() => {
@@ -245,10 +252,7 @@ export default function ModelDetailPage({ params }: PageProps) {
     const newTotal = model.versions.reduce((sum, version) => {
       if (version.id === currentVersion.id) {
         return (
-          sum +
-          (currentVersion.forked
-            ? version.counter.forked_count - 1
-            : version.counter.forked_count + 1)
+          sum + (isForked ? version.counter.forked_count - 1 : version.counter.forked_count + 1)
         );
       }
       return sum + version.counter.forked_count;
@@ -271,7 +275,7 @@ export default function ModelDetailPage({ params }: PageProps) {
     if (!currentVersion) return;
 
     const endpoint = `/bizy_models/versions/${currentVersion.id}/fork`;
-    const method = currentVersion.forked ? 'DELETE' : 'POST';
+    const method = isForked ? 'DELETE' : 'POST';
 
     const result = await safeApiCall(
       () =>
@@ -281,7 +285,7 @@ export default function ModelDetailPage({ params }: PageProps) {
         }),
       error => {
         console.error('Fork操作失败:', error);
-        showErrorToast('Fork操作出现错误，请稍后再试');
+        showErrorToast(error.message || 'Fork操作出现错误，请稍后再试');
       }
     );
 
@@ -291,10 +295,10 @@ export default function ModelDetailPage({ params }: PageProps) {
         prev
           ? {
               ...prev,
-              forked: !prev.forked,
+              forked: !isForked,
               counter: {
                 ...prev.counter,
-                forked_count: prev.forked
+                forked_count: isForked
                   ? prev.counter.forked_count - 1
                   : prev.counter.forked_count + 1,
               },
@@ -304,14 +308,26 @@ export default function ModelDetailPage({ params }: PageProps) {
 
       // 更新整体模型的计数
       updateModelForkCount();
+
+      // 在"我的收藏"界面下取消收藏成功后，显示提示并跳转
+      if (isFromMyFork && isForked) {
+        toast({
+          variant: 'default',
+          title: '取消收藏成功',
+          className: 'bg-green-500/60 text-white border-green-600',
+          duration: 3000,
+        });
+        // 延迟跳转，让用户看到成功提示
+        setTimeout(() => {
+          router.push('/community?path=my');
+        }, 1500);
+      }
     }
   };
 
   const handleDownload = async () => {
     if (!currentVersion || downloading) return;
     setDownloading(true);
-
-    // const sign = currentVersion.sign;
     const model_version_id = currentVersion.id;
     console.log(
       `${process.env.NEXT_PUBLIC_API_URL}/x/v1/resolve/BizyModelVersion/${model_version_id}?token=${Cookies.get('auth_token')}`
@@ -320,49 +336,7 @@ export default function ModelDetailPage({ params }: PageProps) {
       `${process.env.NEXT_PUBLIC_API_URL}/x/v1/resolve/BizyModelVersion/${model_version_id}?token=${Cookies.get('auth_token')}`,
       '_blank'
     );
-
-    // const result = await safeApiCall(
-    //     () => clientFetch(`/x/v1/resolve/BizyModelVersion/${model_version_id}`, {
-    //         method: 'GET',
-    //     }),
-    //     (error) => {
-    //         console.error('下载失败:', error);
-    //         showErrorToast("获取下载链接失败，请稍后重试");
-    //         setDownloading(false);
-    //     }
-    // );
     setDownloading(false);
-    // if (result?.data?.url) {
-    //     console.log('result.data.url', result.data.url)
-    //     const downloadUrl = result.data.url.replace('http://bizyair-prod.oss-cn-shanghai.aliyuncs.com', 'https://storage.bizyair.cn');
-    //     window.open(downloadUrl, '_blank');
-    //     setDownloading(false);
-    //     // await fetch(downloadUrl)
-    //     //     .then((response: any) => {
-    //     //         if (!response.ok) {
-    //     //             throw new Error('下载失败');
-    //     //         }
-    //     //         return response.blob();
-    //     //     })
-    //     //     .then(blob => {
-    //     //         const url = window.URL.createObjectURL(blob);
-    //     //         const link = document.createElement('a');
-    //     //         link.href = url;
-    //     //         link.download = currentVersion?.file_name || 'download';
-    //     //         document.body.appendChild(link);
-    //     //         link.click();
-    //     //         window.URL.revokeObjectURL(url);
-    //     //         document.body.removeChild(link);
-    //     //         setDownloading(false);
-    //     //     })
-    //     //     .catch(error => {
-    //     //         console.error('下载失败:', error);
-    //     //         showErrorToast("下载失败，请稍后重试");
-    //     //         setDownloading(false);
-    //     //     });
-    // } else {
-    //     setDownloading(false);
-    // }
   };
 
   const handleCopy = (text: string) => {
@@ -402,7 +376,7 @@ export default function ModelDetailPage({ params }: PageProps) {
   };
 
   const tagname = (tagId: string) => {
-    const tag = dictData.tags?.find((tag: any) => tag.id === tagId);
+    const tag = dictData?.tags?.find((tag: any) => tag.id === tagId);
     return tag?.label || tagId;
   };
 
@@ -530,6 +504,26 @@ export default function ModelDetailPage({ params }: PageProps) {
     router.push(`/comfy-ui?id=${resDraft.data.id}&load=local`);
   };
 
+  const handleEditWorkflow = async () => {
+    if (!currentVersion) return;
+    if (model?.type === 'Workflow') {
+      const resDraft = await clientFetch('/x/v1/comfy/draft', {
+        method: 'POST',
+        body: {
+          name: model?.name,
+          create_mode: 'COMMUNITY',
+          bizy_model_version_id: currentVersion.id,
+          is_update: true,
+        },
+      });
+      if (resDraft.data && resDraft.data.id) {
+        router.push(`/comfy-ui?id=${resDraft.data.id}&editType=workflow&modelId=${id}&load=local`);
+      }
+    } else {
+      router.push(`/publish?id=${id}&isModel=true&isEdit=true`);
+    }
+  };
+
   if (loading)
     return (
       <div className="w-full h-screen flex items-center justify-center flex-col">
@@ -549,7 +543,7 @@ export default function ModelDetailPage({ params }: PageProps) {
   return (
     <>
       {/* <HomeHead /> */}
-      <div className="flex  w-full">
+      <div className="flex w-full h-screen">
         <div>
           <Sidebar currentPath={''} showLogo={true} />
         </div>
@@ -576,10 +570,18 @@ export default function ModelDetailPage({ params }: PageProps) {
               </div>
             </div>
             <div className="gap-2">
-              <div className="text-xs text-slate-500 mt-1 w-56 mb-3">
+              <div className="text-xs text-slate-500 mt-1 w-60 mb-3">
                 <span>创建: {currentVersion?.created_at}</span>
                 <span className="ml-5">更新: {currentVersion?.updated_at}</span>
               </div>
+              {model.type === 'Workflow' &&
+                model.versions.filter((version: any) => version.draft_id).length > 0 && (
+                  <VTooltip content="可在线运行">
+                    <span className="text-xs text-white bg-[#7C3AED] px-1 inline-block h-[18px] rounded mr-2 cursor-pointer">
+                      ☁️
+                    </span>
+                  </VTooltip>
+                )}
               {/* 标签展示 */}
               {model.tags && model.tags.length > 0 && (
                 <div className="flex-1 flex flex-wrap gap-2 mb-2">
@@ -656,18 +658,16 @@ export default function ModelDetailPage({ params }: PageProps) {
                           </div>
                         </VTooltip>
                       </>
-                    ) : mode === 'my' ? (
+                    ) : !isFromMyFork ? (
                       <>
-                        {model.type == 'Workflow' && (
-                          <VTooltip content="修改">
-                            <div
-                              onClick={() => router.push(`/publish?id=${id}`)}
-                              className="cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700"
-                            >
-                              <Pencil className="w-3.5 h-3.5 mt-1" />
-                            </div>
-                          </VTooltip>
-                        )}
+                        <VTooltip content="修改">
+                          <div
+                            onClick={handleEditWorkflow}
+                            className="cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700"
+                          >
+                            <Pencil className="w-3.5 h-3.5 mt-1" />
+                          </div>
+                        </VTooltip>
                         <VTooltip content="删除">
                           <div
                             onClick={() => delModel()}
@@ -709,17 +709,22 @@ export default function ModelDetailPage({ params }: PageProps) {
                       alt={model.name}
                       width={620}
                       height={512}
-                      className="object-cover rounded-lg mb-4"
+                      className="object-contain rounded-lg mb-4"
                       unoptimized
                     />
                   );
                 })()}
 
               {currentVersion?.intro && (
-                <div className="prose prose-invert max-w-none">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+                <div className="prose prose-invert max-w-none [&_a]:text-blue-500 [&_a:hover]:text-blue-400">
+                  {/* <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
                     {currentVersion.intro}
-                  </ReactMarkdown>
+                  </ReactMarkdown> */}
+                  <MarkdownEditor
+                    previewMode={true}
+                    value={currentVersion.intro}
+                    onChange={() => {}}
+                  />
                 </div>
               )}
             </section>
@@ -731,10 +736,17 @@ export default function ModelDetailPage({ params }: PageProps) {
                   {/* 用户信息 */}
                   <div className="p-4 rounded-sm flex items-center gap-3 bg-slate-800">
                     <div className="w-12 h-12 rounded-full bg-gray-600 overflow-hidden flex items-center justify-center">
-                      {currentVersion.user_avatar ? (
+                      {currentVersion.original_user_avatar || currentVersion.user_avatar ? (
                         <Image
-                          src={currentVersion.user_avatar}
-                          alt={currentVersion.user_name || '用户头像'}
+                          src={
+                            (currentVersion.original_user_avatar ||
+                              currentVersion.user_avatar) as string
+                          }
+                          alt={
+                            currentVersion.original_user_name ||
+                            currentVersion.user_name ||
+                            '用户头像'
+                          }
                           width={48}
                           height={48}
                           className="object-cover"
@@ -742,53 +754,56 @@ export default function ModelDetailPage({ params }: PageProps) {
                         />
                       ) : (
                         <span className="text-white text-lg">
-                          {currentVersion.user_name?.slice(0, 2) || '用户'}
+                          {(currentVersion.original_user_name || currentVersion.user_name)?.slice(
+                            0,
+                            2
+                          ) || '用户'}
                         </span>
                       )}
                     </div>
-                    <div>{currentVersion.user_name}</div>
+                    <div>{currentVersion.original_user_name || currentVersion.user_name}</div>
                   </div>
 
                   {/* 操作按钮 */}
-                  {type !== 'my' && (
-                    <div className="flex gap-2">
+
+                  <div className="flex gap-2">
+                    <Button
+                      className={`flex-1 text-white rounded-full ${
+                        isForked
+                          ? 'bg-[#6D28D9] hover:bg-[#6D28D9]/80'
+                          : 'bg-slate-800 hover:bg-slate-800/60'
+                      }`}
+                      onClick={handleFork}
+                    >
+                      <Image
+                        src={starIcon}
+                        alt="Fork Icon"
+                        width={20}
+                        height={20}
+                        className="mr-1"
+                      />
+                      {isForked ? '取消收藏' : '收藏'}
+                    </Button>
+                    {model.type === 'Workflow' && (
                       <Button
-                        className={`flex-1 text-white rounded-full ${
-                          currentVersion.forked
-                            ? 'bg-[#6D28D9] hover:bg-[#6D28D9]/80'
-                            : 'bg-slate-800 hover:bg-slate-800/60'
-                        }`}
-                        onClick={handleFork}
+                        className="flex-1 text-white rounded-full bg-slate-800 hover:bg-slate-800/60"
+                        onClick={handleDownload}
+                        disabled={downloading}
                       >
                         <Image
-                          src={starIcon}
-                          alt="Fork Icon"
+                          src={downloadIcon}
+                          alt="Download Icon"
                           width={20}
                           height={20}
                           className="mr-1"
                         />
-                        {currentVersion.forked ? '取消克隆' : '克隆'}
+                        {downloading
+                          ? '下载中...'
+                          : `下载(${formatSize(currentVersion.file_size)})`}
                       </Button>
-                      {model.type === 'Workflow' && (
-                        <Button
-                          className="flex-1 text-white rounded-full bg-slate-800 hover:bg-slate-800/60"
-                          onClick={handleDownload}
-                          disabled={downloading}
-                        >
-                          <Image
-                            src={downloadIcon}
-                            alt="Download Icon"
-                            width={20}
-                            height={20}
-                            className="mr-1"
-                          />
-                          {downloading
-                            ? '下载中...'
-                            : `下载(${formatSize(currentVersion.file_size)})`}
-                        </Button>
-                      )}
-                    </div>
-                  )}
+                    )}
+                  </div>
+
                   {model.type === 'Workflow' && (
                     <Button
                       onClick={() => loadModel()}

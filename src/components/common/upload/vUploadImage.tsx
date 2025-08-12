@@ -13,6 +13,8 @@ interface VUploadImageProps {
   onChange?: (value: string) => void;
   onDone?: () => void;
   onChangeFiles?: (files: FileList | null) => void;
+  fileTypeSite?: string;
+  disabled?: boolean;
 }
 
 const VUploadImage = ({
@@ -23,6 +25,8 @@ const VUploadImage = ({
   onChange,
   onDone,
   onChangeFiles,
+  fileTypeSite,
+  disabled,
 }: VUploadImageProps) => {
   const [fileSrc, setFileSrc] = useState('');
   const [fileType, setFileType] = useState<'image' | 'video'>('image');
@@ -55,6 +59,8 @@ const VUploadImage = ({
     if (files && files[0]) {
       const file = files[0];
       const currentFileType = getFileType(file);
+      console.log('currentFileType', currentFileType);
+
       setFileType(currentFileType);
 
       const objectUrl = URL.createObjectURL(file);
@@ -64,17 +70,17 @@ const VUploadImage = ({
       try {
         if (currentFileType === 'image') {
           if (file.type === 'image/gif') {
-            const { url } = await imageToOss(file, 'Image');
+            const { url } = await imageToOss(file, fileTypeSite || 'img');
             setFileSrc(url);
             onChange?.(url);
           } else {
             const { file: webpFile } = await formatToWebp(file);
-            const { url } = await imageToOss(webpFile, 'Image');
+            const { url } = await imageToOss(webpFile, fileTypeSite || 'img');
             setFileSrc(url);
             onChange?.(url);
           }
         } else if (currentFileType === 'video') {
-          const { url } = await imageToOss(file, 'Video');
+          const { url } = await imageToOss(file, fileTypeSite || 'Video');
           setFileSrc(url);
           onChange?.(url);
         }
@@ -106,34 +112,12 @@ const VUploadImage = ({
         src.includes('.mp4') ||
         src.includes('.mov') ||
         src.includes('.avi') ||
-        src.includes('.webm');
+        src.includes('.webm') ||
+        src.includes('.mkv') ||
+        src.includes('.flv');
       setFileType(isVideo ? 'video' : 'image');
     }
   }, [previewPrc, modelValue]);
-
-  const renderPreview = () => {
-    if (!fileSrc) return null;
-
-    if (fileType === 'video') {
-      return (
-        <video
-          src={fileSrc}
-          className="block object-cover w-full h-full rounded-lg absolute left-0 top-0 z-10"
-          controls={false}
-          muted
-          playsInline
-        />
-      );
-    } else {
-      return (
-        <img
-          src={fileSrc}
-          alt="上传预览"
-          className="block object-cover w-full h-full rounded-lg absolute left-0 top-0 z-10"
-        />
-      );
-    }
-  };
 
   const getTitle = () => {
     switch (uploadType) {
@@ -163,11 +147,27 @@ const VUploadImage = ({
           type="file"
           onChange={handleFileChange}
           accept={getAcceptType()}
+          disabled={disabled}
         />
-        {renderPreview()}
+        {fileSrc &&
+          (fileType === 'video' ? (
+            <video
+              src={fileSrc}
+              className="block object-cover w-full h-full rounded-lg absolute left-0 top-0 z-10"
+              controls={false}
+              muted
+              playsInline
+            />
+          ) : (
+            <img
+              src={fileSrc}
+              alt="上传预览"
+              className="block object-cover w-full h-full rounded-lg absolute left-0 top-0 z-10"
+            />
+          ))}
         <div className="w-[64%] h-1 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-slate-400 rounded-md"></div>
         <div className="w-1 h-[64%] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-slate-400 rounded-md"></div>
-        {fileSrc && (
+        {fileSrc && !disabled && (
           <Trash2
             className="absolute right-2 top-2 z-30 cursor-pointer text-white bg-black/50 rounded p-1"
             size={20}
@@ -176,7 +176,7 @@ const VUploadImage = ({
         )}
       </div>
       {showLoading && (
-        <div className="fixed w-[100vw] h-[100vh] left-0 top-0 bg-black/40 z-13000">
+        <div className="fixed w-[100vw] h-[100vh] left-0 top-0 bg-black/40 z-[13000]">
           <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
             <Loader
               className="text-white animate-spin "

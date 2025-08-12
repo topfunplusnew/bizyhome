@@ -82,6 +82,10 @@ export async function GET(request: NextRequest, context: any) {
         bodyData.clientId = 'SFa3AZe1W4bGz1HjM4xMt5';
         bodyData.secret = 'ElJGfepvvN58zpJseJvt5XnVal7SHyowtvnAQviE';
       }
+      if (redirect_uri && redirect_uri == 'http://192.168.20.73:3000') {
+        bodyData.clientId = 'SFxCEfF3igUkbZcL4ZV1qp';
+        bodyData.secret = 'qJLLuhWXszy5GsWoMAklovKi1rJCtLA3OXJrcDAx';
+      }
       const tokenFetch = await fetch('https://account.siliconflow.cn/api/open/oauth', {
         method: 'POST',
         body: JSON.stringify(bodyData),

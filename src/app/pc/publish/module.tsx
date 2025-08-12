@@ -1,0 +1,586 @@
+'use client';
+
+import React, { useEffect, useRef, useState } from 'react';
+import Sidebar from '@/components/pc/models/Sidebar';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+// import { Progress } from "@/components/ui/progress";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Trash2, Plus } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { clientFetch } from '@/utils/clientFetch';
+import { useToast } from '@/components/ui/use-toast';
+import { vConfirm } from '@/components/vConfirm';
+import HomeHeader from '@/components/pc/models/homeHead';
+import UploadModule from '@/components/common/upload';
+import VUploadImage from '@/components/common/upload/vUploadImage';
+import MarkdownEditor from '@/components/common/markdown/Index';
+import { useRouter } from 'next/navigation';
+import { vAlert } from '@/components/vAlert';
+import ThrottleButton from '@/components/common/throttleButton';
+
+interface Version {
+  version: string;
+  base_model: string;
+  intro: string;
+  public: boolean;
+  cover_urls: string[];
+  filePath: string;
+  sign: string;
+  path: string;
+  progress?: number;
+  speed?: string;
+  fileName?: string;
+  versionError?: boolean;
+  baseModelError?: boolean;
+  imageError?: boolean;
+  coverError?: boolean;
+  filePathError?: boolean;
+  isExternallyCompleted?: boolean;
+}
+
+interface FormData {
+  name: string;
+  type?: string;
+  nameError?: boolean;
+  versions: Version[];
+}
+
+export default function PublishModule({
+  isModel = false,
+  isEdit = false,
+}: {
+  isModel?: boolean;
+  isEdit?: boolean;
+}) {
+  const searchParams = useSearchParams();
+  const workflowId = searchParams?.get('workflowid');
+  const modelId = searchParams?.get('id');
+  const { toast } = useToast();
+  const router = useRouter();
+  const [activeTabValue, setActiveTabValue] = useState('0');
+  const [showLoading, setShowLoading] = useState(false);
+  const [hasDraftId, setHasDraftId] = useState<boolean>(false);
+  const lastSubmitTimeRef = useRef<number>(0);
+
+  const [formData, setFormData] = useState<FormData>({
+    name: '',
+    versions: [
+      {
+        version: 'v1.0',
+        base_model: '',
+        intro: '',
+        public: false,
+        cover_urls: [],
+        filePath: '',
+        sign: '',
+        path: '',
+      },
+    ],
+  });
+
+  // 基础模型选项
+  const [baseModelOptions, setBaseModelOptions] = useState<any[]>([]);
+  const [modelOptions, setModelOptions] = useState<any[]>([]);
+
+  const getModel = async () => {
+    const res = await clientFetch('/special/community/model_types');
+    setModelOptions(res.data);
+  };
+
+  const getBaseModel = async () => {
+    const res = await clientFetch('/special/community/base_model_types');
+    setBaseModelOptions(res.data);
+  };
+  const getWorkflowDetail = async () => {
+    if (workflowId) {
+      try {
+        const res = await clientFetch(`/x/v1/comfy/draft/${workflowId}/detail`);
+        setFormData(prev => ({
+          ...prev,
+          name: res.data.name,
+        }));
+        setHasDraftId(true);
+        updateVersion(0, 'sign', res.data.checksum);
+        updateVersion(0, 'path', res.data.name);
+        updateVersion(0, 'isExternallyCompleted', true);
+      } catch (error) {
+        console.error('获取工作流详情失败:', error);
+      }
+    } else {
+      setHasDraftId(false);
+    }
+    if (modelId) {
+      const res = await clientFetch(`/x/v1/bizy_models/${modelId}/detail?source=my`);
+      console.log(res);
+      setFormData(prev => ({
+        ...prev,
+        ...res.data,
+        // name: res.data.name
+      }));
+
+      if (res.data.versions && res.data.versions.length > 0) {
+        res.data.versions.forEach((version: any, index: number) => {
+          updateVersion(index, 'isExternallyCompleted', true);
+          if (version.sign) {
+            updateVersion(index, 'sign', version.sign);
+          }
+          if (version.path) {
+            updateVersion(index, 'path', version.path);
+          }
+        });
+      }
+    }
+  };
+
+  useEffect(() => {
+    getWorkflowDetail();
+    getBaseModel();
+    getModel();
+  }, [workflowId, modelId]);
+
+  // 添加版本
+  const addVersion = () => {
+    const newVersion: Version = {
+      version: '',
+      base_model: '',
+      intro: '',
+      public: false,
+      cover_urls: [],
+      filePath: '',
+      sign: '',
+      path: '',
+    };
+
+    setFormData(prev => ({
+      ...prev,
+      versions: [...prev.versions, newVersion],
+    }));
+    setActiveTabValue(formData.versions.length.toString());
+  };
+
+  // 删除版本
+  const deleteVersion = async (index: number) => {
+    if (formData.versions.length === 1) {
+      toast({
+        variant: 'destructive',
+        title: '错误',
+        description: '至少需要保留一个版本',
+      });
+      return;
+    }
+    const res = await vConfirm('确定要删除这个版本吗？');
+    if (res) {
+      setFormData(prev => ({
+        ...prev,
+        versions: prev.versions.filter((_, i) => i !== index),
+      }));
+      setActiveTabValue('0');
+    }
+  };
+
+  // 更新版本数据
+  const updateVersion = (index: number, field: keyof Version, value: any) => {
+    setFormData(prev => ({
+      ...prev,
+      versions: prev.versions.map((version, i) =>
+        i === index ? { ...version, [field]: value, [`${field}Error`]: false } : version
+      ),
+    }));
+  };
+
+  // 验证表单
+  const validateForm = () => {
+    let isValid = true;
+
+    if (!formData.name) {
+      setFormData(prev => ({ ...prev, nameError: true }));
+      toast({
+        variant: 'destructive',
+        title: '错误',
+        description: '请输入模型名称',
+      });
+      isValid = false;
+    }
+
+    formData.versions.forEach((version, index) => {
+      if (!version.version) {
+        updateVersion(index, 'versionError', true);
+        toast({
+          variant: 'destructive',
+          title: '错误',
+          description: `请输入版本 ${index + 1} 的版本名称`,
+        });
+        setActiveTabValue(index.toString());
+        isValid = false;
+      }
+
+      if (!version.base_model) {
+        updateVersion(index, 'baseModelError', true);
+        toast({
+          variant: 'destructive',
+          title: '错误',
+          description: `请选择版本 ${index + 1} 的基础模型`,
+        });
+        setActiveTabValue(index.toString());
+        isValid = false;
+      }
+
+      if (!version.cover_urls || !version.cover_urls[0]) {
+        updateVersion(index, 'coverError', true);
+        toast({
+          variant: 'destructive',
+          title: '错误',
+          description: `请上传版本 ${index + 1} 的封面图片`,
+        });
+        setActiveTabValue(index.toString());
+        isValid = false;
+      }
+
+      if (!version.sign) {
+        updateVersion(index, 'filePathError', true);
+        toast({
+          variant: 'destructive',
+          title: '错误',
+          description: `请上传版本 ${index + 1} 的工作流文件`,
+        });
+        setActiveTabValue(index.toString());
+        isValid = false;
+      }
+    });
+
+    return isValid;
+  };
+
+  // 提交表单
+  const handleSubmit = async () => {
+    const now = Date.now();
+    if (now - lastSubmitTimeRef.current < 1500) {
+      return;
+    }
+    lastSubmitTimeRef.current = now;
+    if (!validateForm()) {
+      return;
+    }
+
+    setShowLoading(true);
+
+    try {
+      const submitData = {
+        ...formData,
+        type: formData.type || 'Workflow',
+        versions: formData.versions.map(version => ({
+          ...version,
+          draft_id: hasDraftId ? Number(workflowId) : null,
+          cover_urls: version.cover_urls.length ? version.cover_urls : undefined,
+        })),
+      };
+
+      // 这里应该调用实际的API
+      let res: any;
+      if (modelId) {
+        await clientFetch(`/x/v1/bizy_models/${modelId}`, {
+          method: 'PUT',
+          body: submitData,
+        });
+      } else {
+        res = await clientFetch(`/x/v1/bizy_models`, {
+          method: 'POST',
+          body: submitData,
+        });
+      }
+
+      // 发布成功后等待2秒再隐藏loading，然后显示确认对话框
+      setTimeout(async () => {
+        setShowLoading(false);
+
+        if (modelId) {
+          const res = await vConfirm(`${isModel ? '模型' : '工作流'}已发布成功!`, {
+            confirmText: '前往查看',
+            cancelText: '回到上一页',
+            isClickMode: false,
+          });
+          if (res) {
+            router.push(`/community/models/my/${modelId}?type=my`);
+          } else {
+            router.back();
+          }
+        } else {
+          await vAlert(`${isModel ? '模型' : '工作流'}已发布成功!`, {
+            isClickMode: false,
+            confirmText: '前往查看',
+          });
+          router.push(`/community/models/my/${res.data.id}?type=my`);
+        }
+      }, 2000);
+    } catch (error) {
+      setShowLoading(false);
+      console.error('提交失败:', error);
+    }
+  };
+
+  // const isPublishDisabled = formData.versions.some(
+  //   version => version.progress !== undefined && version.progress < 100
+  // );
+
+  return (
+    <div className="flex h-screen box-border pt-16">
+      <HomeHeader />
+      <Sidebar currentPath="models" />
+      <div className="flex-1 p-8 overflow-y-auto scrollbar-custom">
+        <div className="w-full max-w-4xl mx-auto">
+          <Card>
+            <CardHeader>
+              <CardTitle>{isModel ? (isEdit ? '编辑模型' : '发布模型') : '发布工作流'}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="modelName">{isModel ? '模型名称' : '工作流名称'}</Label>
+                  <Input
+                    id="modelName"
+                    value={formData.name}
+                    onChange={e =>
+                      setFormData(prev => ({
+                        ...prev,
+                        name: e.target.value,
+                        nameError: false,
+                      }))
+                    }
+                    placeholder={isModel ? '请输入模型名称' : '请输入工作流名称'}
+                    className={formData.nameError ? 'border-red-500 mt-2' : 'mt-2'}
+                  />
+                </div>
+              </div>
+              {isModel && (
+                <div className="mt-4">
+                  <Label>模型类型</Label>
+                  <div className="mt-2">
+                    <Select
+                      value={formData.type}
+                      onValueChange={value => {
+                        setFormData(prev => ({ ...prev, type: value }));
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="请选择模型类型" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {modelOptions.map(option => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              )}
+              {/* 版本管理 - 使用Tabs */}
+              {formData.versions.length > 0 && (
+                <div className="space-y-4 mt-8">
+                  <Tabs value={activeTabValue} onValueChange={setActiveTabValue}>
+                    <div className="flex items-center gap-2 mb-4">
+                      <TabsList className="mr-2 max-w-full overflow-x-auto overflow-y-hidden scrollbar-custom">
+                        {formData.versions.map((version, index) => (
+                          <TabsTrigger
+                            key={index}
+                            value={index.toString()}
+                            className="relative mr-1 flex items-center gap-2"
+                          >
+                            <span>{version.version || `版本 ${index + 1}`}</span>
+                            {formData.versions.length > 1 && (
+                              <Trash2
+                                onClick={() => deleteVersion(index)}
+                                className="h-4 w-4  ml-1"
+                              />
+                            )}
+                            {/* 上传进度指示器 */}
+                            {/* {version.progress !== undefined && version.progress < 100 && (
+                                                            <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gray-200 rounded-full overflow-hidden">
+                                                                <div 
+                                                                    className="h-full bg-blue-500 transition-all duration-300"
+                                                                    style={{ width: `${version.progress}%` }}
+                                                                />
+                                                            </div>
+                                                        )} */}
+                          </TabsTrigger>
+                        ))}
+                      </TabsList>
+                      <Button
+                        variant="outline"
+                        onClick={addVersion}
+                        className="flex items-center gap-2"
+                      >
+                        <Plus className="w-4 h-4" />
+                        添加版本
+                      </Button>
+                    </div>
+
+                    {formData.versions.map((version, index) => (
+                      <TabsContent key={index} value={index.toString()}>
+                        <Card>
+                          <CardContent className="p-6 space-y-6">
+                            {/* 版本名称 */}
+                            <div>
+                              <Label>版本名称</Label>
+                              <Input
+                                value={version.version}
+                                onChange={e => updateVersion(index, 'version', e.target.value)}
+                                placeholder="请输入版本名称，如 v1.0"
+                                className={version.versionError ? 'border-red-500 mt-2' : 'mt-2'}
+                              />
+                            </div>
+
+                            {/* 基础模型 */}
+                            <div>
+                              <Label>基础模型</Label>
+                              <div className="mt-2">
+                                <Select
+                                  value={version.base_model}
+                                  onValueChange={value => {
+                                    updateVersion(index, 'base_model', value);
+                                    // version.baseModelError
+                                    setFormData(prev => ({
+                                      ...prev,
+                                      versions: prev.versions.map((v, i) =>
+                                        i === index ? { ...v, baseModelError: false } : v
+                                      ),
+                                    }));
+                                  }}
+                                >
+                                  <SelectTrigger
+                                    className={version.baseModelError ? 'border-red-500' : ''}
+                                  >
+                                    <SelectValue placeholder="请选择基础模型" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {baseModelOptions.map(option => (
+                                      <SelectItem key={option.value} value={option.value}>
+                                        {option.label}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                            </div>
+
+                            {/* 封面图片 */}
+                            <div>
+                              <Label>封面图片</Label>
+                              <VUploadImage
+                                modelValue={version.cover_urls && version.cover_urls[0]}
+                                onChange={value => {
+                                  updateVersion(index, 'cover_urls', [value]);
+                                  updateVersion(index, 'coverError', false);
+                                }}
+                                onDone={() => {
+                                  console.log(version.cover_urls);
+                                }}
+                                uploadType="both"
+                                className={`mt-2 ${version.coverError ? 'border-red-500 border-2 rounded' : ''}`}
+                              />
+                            </div>
+
+                            {/* 介绍 */}
+                            <div>
+                              <Label>{isModel ? '模型介绍' : '工作流介绍'}</Label>
+                              <div className="mt-2">
+                                <MarkdownEditor
+                                  value={version.intro}
+                                  onChange={value => updateVersion(index, 'intro', value)}
+                                />
+                              </div>
+                            </div>
+
+                            {/* 公开可见 */}
+                            <Label className="flex items-center">
+                              <Switch
+                                checked={version.public}
+                                onCheckedChange={checked => updateVersion(index, 'public', checked)}
+                              />
+                              <span className="ml-2">公开可见</span>
+                            </Label>
+
+                            {/* 工作流文件上传 */}
+                            <div>
+                              <Label>{isModel ? '模型文件' : '工作流文件'}</Label>
+                              <div className="mt-2">
+                                <UploadModule
+                                  accept={
+                                    isModel
+                                      ? '.safetensors, .pth, .bin, .pt, .ckpt, .gguf, .sft'
+                                      : '.json'
+                                  }
+                                  modelType={isModel ? formData.type : 'Workflow'}
+                                  isExternallyCompleted={version.isExternallyCompleted}
+                                  externalFileName={version.path}
+                                  onExternalCancel={() => {
+                                    // 重置外部完成状态
+                                    updateVersion(index, 'isExternallyCompleted', false);
+                                    updateVersion(index, 'sign', '');
+                                    updateVersion(index, 'path', '');
+                                  }}
+                                  onSuccess={payload => {
+                                    updateVersion(index, 'sign', payload.sha256sum);
+                                    updateVersion(index, 'path', payload.object_key);
+                                    updateVersion(index, 'isExternallyCompleted', true);
+                                    setHasDraftId(false);
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </TabsContent>
+                    ))}
+                  </Tabs>
+
+                  {/* 底部操作按钮 */}
+                  <div className="flex justify-between items-center pt-6 border-t">
+                    {/* <Button
+                      onClick={handleSubmit}
+                      disabled={showLoading}
+                      className="flex items-center gap-2 min-w-[120px] rounded-full bg-purple-700 hover:bg-purple-600 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {showLoading ? '发布中...' : '确定'}
+                    </Button> */}
+
+                    <ThrottleButton
+                      onClick={handleSubmit}
+                      className="flex items-center gap-2 min-w-[120px] rounded-full bg-purple-700 hover:bg-purple-600 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      确定
+                    </ThrottleButton>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* 全屏 Loading 覆盖层 */}
+      {showLoading && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-black/30 rounded-lg p-8 flex flex-col items-center space-y-4">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+            <p className="text-lg font-medium text-white">
+              {isModel ? '正在发布模型...' : '正在发布工作流...'}
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -175,6 +175,97 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  if (pathname.startsWith('/comfy-api')) {
+    try {
+      // 构建目标 URL
+      const targetUrl = `${process.env.NEXT_PUBLIC_COMFY_URL}${pathname.replace('/comfy-api', '')}${url.search}`;
+
+      // 基础 headers
+      const headers: HeadersInit = {
+        'content-type': 'application/json',
+        'x-bizyair-client-version': CLIENT_VERSION,
+        'x-Header-From': 'website',
+        lang: 'zh',
+      };
+
+      // 复制一些重要的原始请求头
+      const importantHeaders = [
+        'accept',
+        'accept-language',
+        'cache-control',
+        'pragma',
+        'sec-fetch-dest',
+        'sec-fetch-mode',
+        'sec-fetch-site',
+        'user-agent',
+      ];
+      importantHeaders.forEach(headerName => {
+        const value = request.headers.get(headerName);
+        if (value) {
+          headers[headerName] = value;
+        }
+      });
+
+      // 复制 Cookie（如果存在）
+      const cookieValue = request.headers.get('cookie');
+      if (cookieValue) {
+        headers['cookie'] = cookieValue;
+      }
+
+      // 处理认证 token
+      const authorization = request.headers.get('Authorization');
+      if (authorization) {
+        headers['authorization'] = authorization.replace('Bearer ', '');
+      }
+
+      // 准备请求体
+      let body: string | undefined = undefined;
+      if (['POST', 'PUT', 'PATCH'].includes(request.method.toUpperCase())) {
+        body = await request.text();
+      }
+      // 发送请求
+      const response = await fetch(targetUrl, {
+        method: request.method,
+        headers,
+        body,
+      });
+
+      // 读取响应数据
+      const responseData = await response.text();
+      // 准备响应头
+      const responseHeaders: Record<string, string> = {
+        'content-type': response.headers.get('content-type') || 'application/json',
+      };
+
+      // 复制一些重要的响应头
+      const importantResponseHeaders = ['cache-control', 'expires', 'last-modified', 'etag'];
+      importantResponseHeaders.forEach(header => {
+        const value = response.headers.get(header);
+        if (value) {
+          responseHeaders[header] = value;
+        }
+      });
+
+      return new NextResponse(responseData, {
+        status: response.status,
+        statusText: response.statusText,
+        headers: responseHeaders,
+      });
+    } catch (error: any) {
+      console.error('API proxy error:', error);
+      return new NextResponse(
+        JSON.stringify({
+          error: 'Proxy request failed',
+          message: error.message,
+        }),
+        {
+          status: 500,
+          headers: { 'content-type': 'application/json' },
+        }
+      );
+    }
+  }
+
   // 检测移动设备
   const userAgent = request.headers.get('user-agent') || '';
   const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);

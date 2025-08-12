@@ -6,6 +6,7 @@ import officialIcon from '@/assets/images/official.svg';
 import myIcon from '@/assets/images/publicity.svg';
 import publicityIcon from '@/assets/images/workflow.svg';
 import modelsIcon from '@/assets/images/models.svg';
+import aiAplication from '@/assets/images/aiAplication.svg';
 import workbench from '@/assets/images/workbench.svg';
 import sidebarCutOff from '@/assets/images/sidebar-cut-off.svg';
 import sidebarBorder from '@/assets/images/sidebar-border.svg';
@@ -25,13 +26,13 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
   const pathname = usePathname();
   // console.log(searchParams);
   // 获取当前URL中的path参数，如果没有则使用传入的currentPath
-  const urlPath = searchParams?.get('path');
-  const effectivePath = urlPath || '';
+  const effectivePath = searchParams?.get('path') || (pathname === '/community' ? 'official' : '');
 
   const menuItems = [
     { path: 'official', label: '快速开始', icon: officialIcon },
     { path: 'publicity', label: '工作流', icon: publicityIcon },
     { path: 'models', label: '模型', icon: modelsIcon },
+    { path: 'app', label: 'AI应用', icon: aiAplication },
   ];
 
   const createQueryString = (path: string) => {

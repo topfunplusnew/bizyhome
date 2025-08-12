@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useCallback } from 'react';
-import { Check, Trash2, X, Pause } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { useEffect, useRef, useCallback, forwardRef, useImperativeHandle, useState } from 'react';
+import { Trash2, X, Pause, LoaderCircle } from 'lucide-react';
 import TaskListImage from './TaskListImage';
 import { vConfirm } from '@/components/vConfirm';
 import { useTaskStore } from '@/store/taskStore';
@@ -10,7 +9,14 @@ import VTooltip from './vTooltip';
 
 import { Progress } from '@/components/pc/models/progress';
 
-export default function TaskList() {
+export interface TaskListRef {
+  resetScroll: () => void;
+}
+
+const TaskList = forwardRef<
+  TaskListRef,
+  { type?: 'WEBAPP' | 'ONLINE_COMFYUI'; isExportMode?: boolean; isEditWorkflowMode?: boolean }
+>(({ type, isExportMode, isEditWorkflowMode }, ref) => {
   const {
     tasksList,
     selectedStatuses,
@@ -18,38 +24,66 @@ export default function TaskList() {
     loading,
     getData,
     loadMoreTasks,
-    toggleStatus,
     cancelTask,
     interruptTask,
     removeTask,
+    setType,
+    setCoverImageUrl,
   } = useTaskStore();
 
   const observer = useRef<IntersectionObserver | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [runningTimes, setRunningTimes] = useState<{ [key: string]: number }>({});
+
+  const preparingStatusMap = {
+    load_start: ({ node_name }: { node_name: string }) => {
+      return (
+        <span>
+          正在同步<strong>{node_name}</strong>的模型文件...
+        </span>
+      );
+    },
+    load_end: ({ node_name }: { node_name: string }) => {
+      return (
+        <span>
+          <strong>{node_name}</strong>的模型文件同步完成
+        </span>
+      );
+    },
+    prompt_id: () => {
+      return `完成工作流的基本校验`;
+    },
+  };
+
+  // 暴露重置滚动位置的方法给父组件
+  useImperativeHandle(ref, () => ({
+    resetScroll: () => {
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTop = 0;
+      }
+    },
+  }));
+
   const lastTaskElementRef = useCallback(
     (node: HTMLDivElement | null) => {
       if (loading) return;
       if (observer.current) observer.current.disconnect();
       observer.current = new IntersectionObserver(entries => {
         if (entries[0].isIntersecting && hasMore) {
-          loadMoreTasks();
+          loadMoreTasks(type ? [type] : undefined);
         }
       });
       if (node) observer.current.observe(node);
     },
-    [loading, hasMore, loadMoreTasks]
+    [loading, hasMore, loadMoreTasks, type]
   );
 
-  const statusOptions = [
-    { value: 'Running', label: '生成中' },
-    { value: 'Queuing', label: '排队中' },
-    { value: 'Failed', label: '失败' },
-    { value: 'Success', label: '成功' },
-  ];
   const formatSeconds = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = Math.floor(seconds % 60);
     return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
   };
+
   const formatDays = (expired_at: string) => {
     const expiredDate = new Date(expired_at);
     const now = new Date();
@@ -65,8 +99,12 @@ export default function TaskList() {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    getData(1, false);
-  }, [selectedStatuses, getData]);
+    // 如果传入了 type 参数，先设置到 store 中
+    if (type) {
+      setType([type]);
+    }
+    getData(1, false, type ? [type] : undefined);
+  }, [selectedStatuses, getData, type, setType]);
 
   // 添加调试代码检查重复的任务ID
   useEffect(() => {
@@ -103,12 +141,30 @@ export default function TaskList() {
     };
   }, []);
 
-  const toggleDropdown = () => {
-    const dropdown = document.getElementById('status-dropdown');
-    if (dropdown) {
-      dropdown.classList.toggle('hidden');
+  // 添加读秒效果
+  useEffect(() => {
+    const runningTasks = tasksList.filter(task => task.status === 'Running');
+
+    if (runningTasks.length === 0) {
+      setRunningTimes({});
+      return;
     }
-  };
+
+    const interval = setInterval(() => {
+      setRunningTimes(prev => {
+        const newTimes = { ...prev };
+        runningTasks.forEach(task => {
+          if (!newTimes[task.id]) {
+            newTimes[task.id] = 0;
+          }
+          newTimes[task.id] += 1;
+        });
+        return newTimes;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [tasksList]);
 
   const statusMap = (task: any) => {
     const maps = {
@@ -117,6 +173,12 @@ export default function TaskList() {
       ),
       Queuing: (
         <span className="bg-gray-400 text-xs px-1 py-0.5 rounded text-white mr-1">排队中</span>
+      ),
+      Pending: (
+        <span className="bg-teal-700 text-xs px-1 py-0.5 rounded text-white mr-1">准备中</span>
+      ),
+      Preparing: (
+        <span className="bg-teal-700 text-xs px-1 py-0.5 rounded text-white mr-1">准备中</span>
       ),
       Success: (
         <span className="bg-emerald-400 text-xs px-2 py-0.5 rounded text-white mr-1">完成</span>
@@ -164,7 +226,7 @@ export default function TaskList() {
 
   // 渲染任务操作按钮
   const renderActionButton = (status: string, taskId: string, index: number) => {
-    if (status === 'Running') {
+    if (status === 'Running' || status === 'Preparing') {
       return (
         <Pause
           className="w-4 h-4 cursor-pointer text-slate-400 hover:text-white"
@@ -190,61 +252,10 @@ export default function TaskList() {
 
   return (
     <div className="h-full flex flex-col">
-      <div className="relative w-full h-12 pr-3" ref={dropdownRef}>
-        <div
-          className="w-full bg-[#232734] border mt-3 border-[#35394a] rounded px-2 py-1 text-sm text-gray-300 focus:outline-none flex items-center justify-between cursor-pointer"
-          onClick={toggleDropdown}
-        >
-          <div className="flex flex-wrap gap-1">
-            {selectedStatuses.length === 0 && <span className="text-gray-400">按状态</span>}
-            {selectedStatuses.map(status => (
-              <span key={status} className="bg-[#2b3e4b] text-xs px-1 py-0.5 rounded">
-                {statusOptions.find(opt => opt.value === status)?.label}
-              </span>
-            ))}
-          </div>
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 15 15"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-4 w-4 opacity-50"
-          >
-            <path
-              d="M4.93179 5.43179C4.75605 5.60753 4.75605 5.89245 4.93179 6.06819C5.10753 6.24392 5.39245 6.24392 5.56819 6.06819L7.49999 4.13638L9.43179 6.06819C9.60753 6.24392 9.89245 6.24392 10.0682 6.06819C10.2439 5.89245 10.2439 5.60753 10.0682 5.43179L7.81819 3.18179C7.73379 3.0974 7.61933 3.04999 7.49999 3.04999C7.38064 3.04999 7.26618 3.0974 7.18179 3.18179L4.93179 5.43179ZM10.0682 9.56819C10.2439 9.39245 10.2439 9.10753 10.0682 8.93179C9.89245 8.75606 9.60753 8.75606 9.43179 8.93179L7.49999 10.8636L5.56819 8.93179C5.39245 8.75606 5.10753 8.75606 4.93179 8.93179C4.75605 9.10753 4.75605 9.39245 4.93179 9.56819L7.18179 11.8182C7.26618 11.9026 7.38064 11.95 7.49999 11.95C7.61933 11.95 7.73379 11.9026 7.81819 11.8182L10.0682 9.56819Z"
-              fill="currentColor"
-            ></path>
-          </svg>
-        </div>
-
-        <div
-          id="status-dropdown"
-          className="hidden absolute z-50 w-full mt-1 bg-[#232734] border border-[#35394a] rounded shadow-lg"
-        >
-          {statusOptions.map(option => (
-            <div
-              key={option.value}
-              className="px-2 py-1.5 hover:bg-[#2b3448] cursor-pointer flex items-center"
-              onClick={() => toggleStatus(option.value)}
-            >
-              <div
-                className={cn(
-                  'mr-2 flex h-4 w-4 items-center justify-center rounded border border-[#35394a]',
-                  selectedStatuses.includes(option.value) ? 'bg-[#8256e0] border-[#8256e0]' : ''
-                )}
-              >
-                {selectedStatuses.includes(option.value) && (
-                  <Check className="h-3 w-3 text-white" />
-                )}
-              </div>
-              {option.label}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-3 overflow-y-auto mt-3 flex-1 pr-3 scrollbar-custom">
+      <div
+        className="flex flex-col gap-3 overflow-y-auto mt-3 flex-1 pr-3 scrollbar-custom"
+        ref={scrollContainerRef}
+      >
         {tasksList.map((task, index) => (
           <div
             key={`${task.id}-${index}-${task.created_at}`}
@@ -261,17 +272,71 @@ export default function TaskList() {
               {statusMap(task)}
               ID:{task.id}
             </div>
+            {task.status === 'Preparing' && (
+              <div className="text-xs text-gray-800 flex items-center gap-1">
+                <LoaderCircle className="w-4 h-4 text-white animate-spin" />
+                <span className="text-white animate-pulse">
+                  {task.preparingData && task.preparingData.type
+                    ? preparingStatusMap[
+                        task.preparingData.type as keyof typeof preparingStatusMap
+                      ](task.preparingData.data)
+                    : '环境正在准备中...'}
+                </span>
+              </div>
+            )}
             {task.status === 'Running' && (
               <Progress
                 value={(task.progress_info.progress / task.progress_info.total) * 100}
                 className="w-full"
               />
             )}
-            <div className="text-xs text-gray-400">{task.created_at}</div>
+            {task.status !== 'Running' ? (
+              <div className="text-xs text-gray-400">{task.created_at}</div>
+            ) : (
+              <div className="text-xs text-green-500">
+                运行中: {formatSeconds(runningTimes[task.id] || 0)}
+              </div>
+            )}
+
             <div className="flex items-center gap-1 justify-between">
-              {task.inference_cost_time && (
-                <div className="text-xs text-gray-400">
-                  运行时长: {formatSeconds(task.inference_cost_time / 1000)}
+              {task.cost_times.inference_cost_time && (
+                <div>
+                  {task.cost_times.real_cpu_cost_time ||
+                  task.cost_times.real_gpu_cost_time ||
+                  task.cost_times.real_bizyair_cost_time ? (
+                    <VTooltip
+                      content={
+                        <div>
+                          {task.cost_times.real_cpu_cost_time && (
+                            <div className="flex items-center gap-1">
+                              <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                              CPU: {(task.cost_times.real_cpu_cost_time / 1000).toFixed(2)}s
+                            </div>
+                          )}
+                          {task.cost_times.real_gpu_cost_time && (
+                            <div className="flex items-center gap-1">
+                              <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                              GPU: {(task.cost_times.real_gpu_cost_time / 1000).toFixed(2)}s
+                            </div>
+                          )}
+                          {task.cost_times.real_bizyair_cost_time && (
+                            <div className="flex items-center gap-1">
+                              <span className="w-2 h-2 bg-green-500 rounded-full"></span>
+                              BizyAir: {(task.cost_times.real_bizyair_cost_time / 1000).toFixed(2)}s
+                            </div>
+                          )}
+                        </div>
+                      }
+                    >
+                      <div className="text-xs text-gray-400">
+                        运行时长: {formatSeconds(task.cost_times.inference_cost_time / 1000)}
+                      </div>
+                    </VTooltip>
+                  ) : (
+                    <div className="text-xs text-gray-400">
+                      运行时长: {formatSeconds(task.cost_times.inference_cost_time / 1000)}
+                    </div>
+                  )}
                 </div>
               )}
               {task.expired_at && (
@@ -281,6 +346,11 @@ export default function TaskList() {
             {task.outputs && task.outputs.length > 0 && (
               <TaskListImage
                 urlArray={task.outputs}
+                webAppId={task.web_app_id}
+                isExportMode={isExportMode}
+                isEditWorkflowMode={isEditWorkflowMode}
+                setCoverImageUrl={setCoverImageUrl}
+                taskId={task.id}
                 onCancel={() => {
                   console.log('TaskList 收到图片删除通知');
                   getData(1, true);
@@ -299,4 +369,8 @@ export default function TaskList() {
       </div>
     </div>
   );
-}
+});
+
+TaskList.displayName = 'TaskList';
+
+export default TaskList;

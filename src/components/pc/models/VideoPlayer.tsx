@@ -20,7 +20,9 @@ interface VideoPlayerProps {
   onOpenChange: (open: boolean) => void;
   videoUrl: string;
   output_id: number;
+  webAppId?: string;
   onVideoDeleted?: (deletedOutputId?: number) => void;
+  taskId?: number;
 }
 
 export default function VideoPlayer({
@@ -28,7 +30,9 @@ export default function VideoPlayer({
   onOpenChange,
   videoUrl,
   output_id,
+  webAppId,
   onVideoDeleted,
+  taskId,
 }: VideoPlayerProps) {
   const [loading, setLoading] = useState(false);
   const searchParams = useSearchParams();
@@ -90,7 +94,11 @@ export default function VideoPlayer({
     try {
       // 开始loading
       setLoading(true);
-
+      if (webAppId) {
+        const res = await clientFetch(`/x/v1/bizy_models/versions/${webAppId}`);
+        window.open(`/community/app/${res.data.bizy_model_id}?taskId=${taskId}`, '_blank');
+        return;
+      }
       const res = await clientFetch(`/w/v1/comfy/task/output/${output_id}/workflow`, {
         method: 'GET',
       }).catch(error => {

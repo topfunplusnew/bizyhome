@@ -37,7 +37,7 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
     async (data: UploadData) => {
       retry.resetRetryState();
 
-      await clientFetch('/x/v1/file', {
+      await clientFetch('/x/v1/files', {
         method: 'POST',
         body: {
           md5_hash: data.md5Hash,
@@ -46,10 +46,9 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
           type: modelType,
         },
       });
-
       emitFn('success', {
         sha256sum: data.sha256sum,
-        object_key: data.objectKey,
+        object_key: data.file.name,
       });
       setUploadSuccessful(true);
       emitFn('uploadInfo', {

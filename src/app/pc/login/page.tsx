@@ -88,6 +88,9 @@ export default function LoginPage() {
     if (location.origin == 'http://localhost:3000') {
       clientId = 'SF1RAE3KAmVBGTTHRkAL87';
     }
+    if (location.origin == 'http://192.168.20.73:3000') {
+      clientId = 'SFxCEfF3igUkbZcL4ZV1qp';
+    }
 
     const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
     const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}&redirect_uri=${encodeURIComponent(window.location.origin + '/auth/callback')}`;

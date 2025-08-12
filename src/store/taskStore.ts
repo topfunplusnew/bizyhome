@@ -12,6 +12,9 @@ interface TaskState {
   pageSize: number;
   iframeRef: React.RefObject<HTMLIFrameElement | null> | null;
   workflowJsonName: string | null;
+  type: string[]; // 新增 type 字段
+  coverImageUrl: string | null; // 封面图片URL
+  exportCurrentStep: number | null; // 发布应用对话框的步骤，用于控制缩略图图标显示
   setTasksList: (tasksList: any[]) => void;
   setSelectedStatuses: (statuses: string[]) => void;
   setCurrentPage: (page: number) => void;
@@ -19,14 +22,18 @@ interface TaskState {
   setLoading: (loading: boolean) => void;
   setIframeRef: (ref: React.RefObject<HTMLIFrameElement | null>) => void;
   setWorkflowJsonName: (name: string | null) => void;
-  getData: (page?: number, append?: boolean) => Promise<void>;
-  loadMoreTasks: () => void;
+  setType: (type: string[]) => void; // 新增 setType 方法
+  setCoverImageUrl: (url: string | null) => void; //设置图片封面
+  setExportCurrentStep: (step: number | null) => void;
+  getData: (page?: number, append?: boolean, type?: string[]) => Promise<void>;
+  loadMoreTasks: (type?: string[]) => void;
   toggleStatus: (value: string) => void;
   cancelTask: (taskId: string, index: number) => Promise<void>;
   interruptTask: (taskId: string, index: number) => Promise<void>;
   removeTask: (taskId: string, index: number) => Promise<void>;
-  updateTaskById: (taskId: string | number) => Promise<void>;
+  updateTaskById: (taskId: string | number, type?: string[]) => Promise<void>;
   postMessage: (method: string, params: any) => void;
+  postMessageSafely: (method: string, params: any, waitForReady?: boolean) => Promise<void>;
   loadWorkflow: (json: any) => void;
   saveWorkflow: () => void;
   clearCanvas: (noPrompt?: string) => void;
@@ -41,13 +48,16 @@ interface TaskState {
 
 export const useTaskStore = create<TaskState>((set, get) => ({
   tasksList: [],
-  selectedStatuses: ['Running', 'Queuing', 'Failed', 'Success'],
+  selectedStatuses: [],
   currentPage: 1,
   hasMore: true,
   loading: false,
   pageSize: 20,
   iframeRef: null,
   workflowJsonName: null,
+  type: ['ONLINE_COMFYUI'],
+  coverImageUrl: null,
+  exportCurrentStep: null,
   setTasksList: tasksList => set({ tasksList }),
   setSelectedStatuses: selectedStatuses => set({ selectedStatuses }),
   setCurrentPage: currentPage => set({ currentPage }),
@@ -55,7 +65,10 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   setLoading: loading => set({ loading }),
   setIframeRef: ref => set({ iframeRef: ref }),
   setWorkflowJsonName: name => set({ workflowJsonName: name }),
-  getData: async (page = 1, append = false) => {
+  setType: type => set({ type }),
+  setCoverImageUrl: url => set({ coverImageUrl: url }),
+  setExportCurrentStep: step => set({ exportCurrentStep: step }),
+  getData: async (page = 1, append = false, type = get().type) => {
     set({ loading: true });
 
     const res = await clientFetch('/w/v1/comfy/task/list', {
@@ -64,7 +77,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         status: get().selectedStatuses,
         page_size: get().pageSize,
         current: page,
-        type: ['ONLINE_COMFYUI'],
+        type: type,
       },
     });
 
@@ -106,12 +119,12 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     set({ loading: false });
   },
 
-  loadMoreTasks: () => {
+  loadMoreTasks: (type = get().type) => {
     const { loading, hasMore, currentPage, getData } = get();
     if (!loading && hasMore) {
       const nextPage = currentPage + 1;
       set({ currentPage: nextPage });
-      getData(nextPage, true);
+      getData(nextPage, true, type);
     }
   },
 
@@ -120,8 +133,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
       const prevStatuses = state.selectedStatuses;
       if (prevStatuses.includes(value)) {
         return {
-          selectedStatuses:
-            prevStatuses.length > 1 ? prevStatuses.filter(s => s !== value) : prevStatuses,
+          selectedStatuses: prevStatuses.filter(s => s !== value),
         };
       } else {
         return {
@@ -167,7 +179,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     });
   },
 
-  updateTaskById: async taskId => {
+  updateTaskById: async (taskId, type = get().type) => {
     const { tasksList, pageSize, selectedStatuses } = get();
 
     // 查找任务在当前列表中的索引
@@ -183,7 +195,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         status: selectedStatuses,
         page_size: pageSize,
         current: pageNumber,
-        type: ['ONLINE_COMFYUI'],
+        type: type,
       },
     });
 
@@ -214,16 +226,87 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   // iframe PostMessage 相关方法
   postMessage: (method: string, params: any) => {
     const { iframeRef } = get();
-    if (iframeRef?.current?.contentWindow) {
-      iframeRef.current.contentWindow.postMessage(
-        {
-          type: 'callMethod',
-          method,
-          params,
-        },
-        '*'
-      );
-    }
+
+    const tryPostMessage = (attempt = 0, maxRetries = 3) => {
+      if (!iframeRef?.current) {
+        console.warn(`[postMessage] iframe ref is null (attempt ${attempt + 1})`);
+        if (attempt < maxRetries) {
+          setTimeout(() => tryPostMessage(attempt + 1, maxRetries), 100 * (attempt + 1));
+        }
+        return;
+      }
+
+      if (!iframeRef.current.contentWindow) {
+        console.warn(`[postMessage] iframe contentWindow is null (attempt ${attempt + 1})`);
+        if (attempt < maxRetries) {
+          setTimeout(() => tryPostMessage(attempt + 1, maxRetries), 100 * (attempt + 1));
+        }
+        return;
+      }
+
+      try {
+        iframeRef.current.contentWindow.postMessage(
+          {
+            type: 'callMethod',
+            method,
+            params,
+          },
+          '*'
+        );
+        // console.log(`[postMessage] 成功发送: ${method}`, params);
+      } catch (error) {
+        console.error(`[postMessage] 发送失败 (attempt ${attempt + 1}):`, error);
+        if (attempt < maxRetries) {
+          setTimeout(() => tryPostMessage(attempt + 1, maxRetries), 200 * (attempt + 1));
+        }
+      }
+    };
+
+    tryPostMessage();
+  },
+
+  postMessageSafely: (method: string, params: any, waitForReady = true) => {
+    return new Promise<void>(resolve => {
+      const { iframeRef } = get();
+
+      const sendMessage = () => {
+        if (!iframeRef?.current?.contentWindow) {
+          console.warn(`[postMessageSafely] iframe 未准备好，无法发送消息: ${method}`);
+          resolve();
+          return;
+        }
+
+        try {
+          iframeRef.current.contentWindow.postMessage(
+            {
+              type: 'callMethod',
+              method,
+              params,
+            },
+            '*'
+          );
+          console.log(`[postMessageSafely] 安全发送成功: ${method}`, params);
+          resolve();
+        } catch (error) {
+          console.error(`[postMessageSafely] 发送失败: ${method}`, error);
+          resolve();
+        }
+      };
+
+      if (waitForReady) {
+        // 等待 iframe 准备好
+        const checkReady = () => {
+          if (iframeRef?.current?.contentWindow) {
+            sendMessage();
+          } else {
+            setTimeout(checkReady, 100);
+          }
+        };
+        checkReady();
+      } else {
+        sendMessage();
+      }
+    });
   },
 
   loadWorkflow: (json: any) => {

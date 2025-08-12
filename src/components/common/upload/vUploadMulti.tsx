@@ -77,7 +77,7 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
         },
       });
       if (result && result.res && result.res.status === 200) {
-        await clientFetch('/x/v1/file', {
+        await clientFetch('/x/v1/files', {
           method: 'POST',
           body: {
             md5Hash,

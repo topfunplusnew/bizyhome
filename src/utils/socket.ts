@@ -42,6 +42,11 @@ export class WebSocketClient {
       if (message.data !== 'pong') {
         this.onMessage(message);
       }
+      if (message.data === '[DONE]') {
+        console.log('Received [DONE] message, closing WebSocket connection');
+        this.close();
+        return;
+      }
     };
 
     this.ws.onerror = (error: Event) => {
@@ -88,11 +93,23 @@ export class WebSocketClient {
 
   onOpen() {
     this.reconnectDelay = 2000;
+    // 连接成功后立即发送一次ping
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.ws.send('ping');
+    }
     this.startKeepAlive();
   }
 
   onMessage(message: MessageEvent) {
     console.log('message:', message);
+
+    // 检查消息是否为 '[DONE]'，如果是则断开连接
+    if (message.data === '[DONE]') {
+      console.log('Received [DONE] message, closing WebSocket connection');
+      this.close();
+      return;
+    }
+
     // const data = JSON.parse(message.data);
     // if (data === 'pong') {
     //   // Do nothing

@@ -39,6 +39,8 @@ interface MarkdownEditorProps {
   toolbarButtons?: ToolbarButton[];
   // 新增：是否显示默认的图片按钮
   showDefaultImage?: boolean;
+  // 新增：预览模式控制
+  previewMode?: boolean;
 }
 
 // 常量配置
@@ -75,6 +77,7 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   preview = 'edit',
   hideToolbar = false,
   toolbarButtons = DEFAULT_TOOLBAR,
+  previewMode = false,
 }) => {
   const [text, setText] = useState(value);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -103,7 +106,7 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   const uploadWithRetry = async (fileBlob: File, retryCount = 0): Promise<string> => {
     try {
       const { file } = await formatToWebp(fileBlob);
-      const { url } = await imageToOss(file, 'Image');
+      const { url } = await imageToOss(file, 'img');
       return url;
     } catch (error) {
       if (retryCount < 3) {
@@ -349,14 +352,16 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
 
   // 编辑器样式
   const editorStyle = {
-    backgroundColor: theme === 'dark' ? '#1f2937' : '#ffffff',
+    backgroundColor: previewMode ? 'transparent' : theme === 'dark' ? '#1f2937' : '#ffffff',
   };
 
   // 全屏编辑器
   const renderFullscreenEditor = () => (
     <div
       className="fixed top-0 left-0 w-screen h-screen z-[12000] bg-white dark:bg-gray-900"
-      style={{ backgroundColor: theme === 'dark' ? '#1f2937' : '#ffffff' }}
+      style={{
+        backgroundColor: previewMode ? 'transparent' : theme === 'dark' ? '#1f2937' : '#ffffff',
+      }}
     >
       <div className="flex justify-between items-center p-4 border-b border-gray-300 dark:border-gray-600">
         <h3 className="text-lg font-medium text-gray-900 dark:text-white">
@@ -373,11 +378,12 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
         <MDEditor
           value={text}
           onChange={handleChange}
-          height={window.innerHeight - 80}
+          height={previewMode ? 'auto' : window.innerHeight - 80}
           data-color-mode={theme}
-          preview={preview}
-          hideToolbar={hideToolbar}
-          commands={buildCommands()}
+          data-preview-mode={previewMode}
+          preview={previewMode ? 'preview' : preview}
+          hideToolbar={previewMode ? true : hideToolbar}
+          commands={previewMode ? [] : buildCommands()}
           style={editorStyle}
         />
       </div>
@@ -386,7 +392,11 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
 
   return (
     <>
-      <div className={`relative ${className} markdown-line-breaks`} data-color-mode={theme}>
+      <div
+        className={`relative ${className} markdown-line-breaks`}
+        data-color-mode={theme}
+        data-preview-mode={previewMode}
+      >
         {isUploading && (
           <div className="absolute top-2 right-2 z-10 bg-blue-500 text-white px-3 py-1 rounded-md text-sm">
             正在上传...
@@ -395,11 +405,12 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
         <MDEditor
           value={text}
           onChange={handleChange}
-          height={height}
+          height={previewMode ? 'auto' : height}
           data-color-mode={theme}
-          preview={preview}
-          hideToolbar={hideToolbar}
-          commands={buildCommands()}
+          data-preview-mode={previewMode}
+          preview={previewMode ? 'preview' : preview}
+          hideToolbar={previewMode ? true : hideToolbar}
+          commands={previewMode ? [] : buildCommands()}
           style={editorStyle}
           textareaProps={{
             placeholder: '请输入 Markdown 内容...',
@@ -415,6 +426,45 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
       </div>
       {isFullscreen && renderFullscreenEditor()}
       <style jsx global>{`
+        /* 预览模式样式 */
+        .markdown-line-breaks[data-preview-mode='true'] {
+          background: transparent !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+        .markdown-line-breaks .w-md-editor[data-preview-mode='true'] {
+          height: auto !important;
+          overflow: visible !important;
+          background: transparent !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+        .markdown-line-breaks .w-md-editor[data-preview-mode='true'] .w-md-editor-content {
+          height: auto !important;
+          overflow: visible !important;
+          background: transparent !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+        .markdown-line-breaks .w-md-editor[data-preview-mode='true'] .w-md-editor-preview {
+          height: auto !important;
+          overflow: visible !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          background: transparent !important;
+        }
+        .markdown-line-breaks
+          .w-md-editor[data-preview-mode='true']
+          .w-md-editor-preview
+          .wmde-markdown {
+          padding: 0 !important;
+          margin: 0 !important;
+          background: transparent !important;
+        }
+        .markdown-line-breaks .w-md-editor[data-preview-mode='true'] .w-md-editor-bar {
+          display: none !important;
+        }
+
         /* 基础换行样式 */
         .markdown-line-breaks .w-md-editor-preview p {
           white-space: pre-wrap !important;

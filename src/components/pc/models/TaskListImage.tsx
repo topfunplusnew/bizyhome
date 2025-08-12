@@ -5,14 +5,31 @@ import { ZoomIn, FolderCode } from 'lucide-react';
 import ImageViewer from './ImageViewer';
 import VideoPlayer from './VideoPlayer';
 import UnknownFile from './UnknownFile';
+import VTooltip from '@/components/pc/models/vTooltip';
+import { Image as ImageIcon } from 'lucide-react';
+import { useTaskStore } from '@/store/taskStore';
 
 interface TaskListImageProps {
   urlArray: any[];
   status?: string;
   onCancel?: () => void;
+  webAppId?: string;
+  isExportMode?: boolean;
+  isEditWorkflowMode?: boolean;
+  setCoverImageUrl?: (url: string) => void;
+  taskId?: number;
 }
 
-export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps) {
+export default function TaskListImage({
+  urlArray,
+  webAppId,
+  taskId,
+  isExportMode = false,
+  isEditWorkflowMode = false,
+  setCoverImageUrl = undefined,
+  onCancel,
+}: TaskListImageProps) {
+  const { exportCurrentStep } = useTaskStore();
   const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
   const [isViewerOpen, setIsViewerOpen] = useState(false);
   const [isVideoPlayerOpen, setIsVideoPlayerOpen] = useState(false);
@@ -97,6 +114,9 @@ export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps
     return <ZoomIn className="text-white h-8 w-8" />;
   };
 
+  const isImageFile = (ext: string) =>
+    ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.heic', '.heif'].includes(ext);
+
   function handleUnknownFileChange(open: boolean): void {
     setIsUnknownFileOpen(open);
   }
@@ -118,7 +138,29 @@ export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps
                     alt=""
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
-                ) : output.output_ext == '.glb' ? (
+                ) : [
+                    '.glb',
+                    '.txt',
+                    '.md',
+                    '.json',
+                    '.csv',
+                    '.pdf',
+                    '.docx',
+                    '.zip',
+                    '.rar',
+                    '.7z',
+                  ].includes(output.output_ext) ||
+                  ![
+                    '.png',
+                    '.jpg',
+                    '.jpeg',
+                    '.gif',
+                    '.webp',
+                    '.heic',
+                    '.heif',
+                    '.mp4',
+                    '.webm',
+                  ].includes(output.output_ext) ? (
                   <div className="w-full h-full bg-gray-700/50 flex items-center justify-center">
                     <FolderCode className="w-16 h-16 text-gray-400" />
                   </div>
@@ -133,6 +175,23 @@ export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps
                   <div className="opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
                     {renderFileIcon(output)}
                   </div>
+
+                  {(isExportMode || isEditWorkflowMode) &&
+                    setCoverImageUrl &&
+                    isImageFile(output.output_ext) &&
+                    (exportCurrentStep === null || exportCurrentStep === 2) && (
+                      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <VTooltip content="设为封面">
+                          <ImageIcon
+                            className="w-5 h-5 text-white cursor-pointer"
+                            onClick={e => {
+                              e.stopPropagation();
+                              setCoverImageUrl(output.object_url);
+                            }}
+                          />
+                        </VTooltip>
+                      </div>
+                    )}
                 </div>
               </div>
             )
@@ -146,9 +205,14 @@ export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps
           onOpenChange={handleDialogChange}
           imageUrl={imageUrls[0]}
           imageUrls={imageUrls}
+          webAppId={webAppId}
           initialIndex={selectedImageIndex}
           ouput_id={localUrlArray[selectedImageIndex]?.id}
+          taskId={taskId}
           onImageDeleted={handleImageDeleted}
+          isExportMode={isExportMode}
+          isEditWorkflowMode={isEditWorkflowMode}
+          setCoverImageUrl={setCoverImageUrl}
         />
       )}
 
@@ -158,19 +222,23 @@ export default function TaskListImage({ urlArray, onCancel }: TaskListImageProps
           open={isVideoPlayerOpen}
           onOpenChange={handleVideoPlayerChange}
           videoUrl={localUrlArray[selectedImageIndex].object_url}
+          webAppId={webAppId}
           output_id={localUrlArray[selectedImageIndex].id}
+          taskId={taskId}
           onVideoDeleted={handleImageDeleted}
         />
       )}
 
       {localUrlArray[selectedImageIndex]?.object_url && (
-        <UnknownFile
-          open={isUnknownFileOpen}
-          onOpenChange={handleUnknownFileChange}
-          fileUrl={localUrlArray[selectedImageIndex]?.object_url}
-          output_id={localUrlArray[selectedImageIndex]?.id}
-          onFileDeleted={handleImageDeleted}
-        />
+        <div>
+          <UnknownFile
+            open={isUnknownFileOpen}
+            onOpenChange={handleUnknownFileChange}
+            fileUrl={localUrlArray[selectedImageIndex]?.object_url}
+            output_id={localUrlArray[selectedImageIndex]?.id}
+            onFileDeleted={handleImageDeleted}
+          />
+        </div>
       )}
     </>
   );

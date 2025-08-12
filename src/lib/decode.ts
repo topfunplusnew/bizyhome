@@ -38,7 +38,6 @@ interface EncryptedData {
   expiresIn: number;
 }
 
-// 添加一个自定义错误类
 export class TokenExpiredError extends Error {
   constructor(message: string) {
     super(message);
@@ -46,11 +45,6 @@ export class TokenExpiredError extends Error {
   }
 }
 
-/**
- * 后端RSA解密函数，验证24小时有效期
- * @param encryptedMessage - 加密后的消息
- * @returns 解密后的消息或null
- */
 const decrypt = (encryptedMessage: string): string | null | Error | unknown => {
   try {
     if (!encryptedMessage || typeof encryptedMessage !== 'string') {

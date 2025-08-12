@@ -31,7 +31,6 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
   const { isAuthenticated, setAuthenticated } = useAuthStore();
   const { fetchUserMetadata, metadata, fetchUserWallet } = useUserStore();
   const [isShowCurser, setIsShowCurser] = useState(false);
-  const [avatarPic, setAvatarPic] = useState<string | null>(null);
 
   const toCommunity = () => {
     if (isAuthenticated) {
@@ -46,11 +45,8 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
     router.push('/login');
   };
 
-  const getAvatarPic = async () => {
-    const userData = await fetchUserMetadata(false);
-    if (userData && userData.avatar) {
-      setAvatarPic(userData.avatar);
-    }
+  const getUserData = async () => {
+    await fetchUserMetadata(false);
     await fetchUserWallet(false);
   };
 
@@ -63,15 +59,9 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
     }
 
     if (authToken) {
-      getAvatarPic();
+      getUserData();
     }
   }, [pathname, setAuthenticated]);
-
-  useEffect(() => {
-    if (metadata && metadata.avatar) {
-      setAvatarPic(metadata.avatar);
-    }
-  }, [metadata]);
 
   return (
     <>
@@ -129,10 +119,10 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
           {isAuthenticated && <NotificationIcon className="text-slate-300 hover:text-white mr-1" />}
           {isAuthenticated ? (
             <div className="relative group">
-              {avatarPic ? (
+              {metadata?.avatar ? (
                 <img
                   className="cursor-pointer rounded-full"
-                  src={avatarPic}
+                  src={metadata.avatar}
                   alt=""
                   width={32}
                   height={32}

@@ -34,6 +34,7 @@ export default function NotificationList({ onNotificationRead }: NotificationLis
       }
 
       const response = await clientFetch('/x/v1/notifications', { param: params });
+      console.log('第二个文件调用的');
 
       if (response && response.data) {
         const data = response.data as NotificationsResponse;
@@ -176,7 +177,7 @@ export default function NotificationList({ onNotificationRead }: NotificationLis
     return () => {
       document.removeEventListener('notificationsReadAll', handleNotificationsReadAll);
     };
-  }, [onNotificationRead]);
+  }, []); // 移除 onNotificationRead 依赖项
 
   return (
     <>
@@ -195,7 +196,7 @@ export default function NotificationList({ onNotificationRead }: NotificationLis
           className="overflow-y-auto max-h-[340px] scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent flex-1"
           onScroll={handleScroll}
         >
-          {notifications.length > 0 ? (
+          {notifications?.length > 0 ? (
             <ul>
               {notifications.map(notification => (
                 <li
