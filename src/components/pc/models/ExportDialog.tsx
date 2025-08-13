@@ -965,7 +965,7 @@ export default function ExportDialog({
       publishParams.workflow_id = Number(workflowData.workflow_id);
     }
 
-    const validationResult = await validateWorkflowWithChecksum(draftId, enhancedNodes);
+    const validationResult = await validateWorkflowWithChecksum(draftId as string, enhancedNodes);
     if (!validationResult.isValid) {
       toast({
         title: '检测到您在上次成功运行后修改了工作流，为保证发布质量，请重新运行一次。',

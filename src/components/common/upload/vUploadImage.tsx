@@ -2,6 +2,7 @@ import { useRef, useState, useEffect } from 'react';
 import { Trash2, Loader } from 'lucide-react';
 import { formatToWebp, imageToOss } from './imageToOss';
 import { cn } from '@/lib/utils';
+import { showErrorToast } from '@/utils/toast';
 
 type UploadType = 'image' | 'video' | 'both';
 
@@ -64,6 +65,7 @@ const VUploadImage = ({
         fileInputRef.current.value = '';
       }
       setFileSrc('');
+      showErrorToast('文件格式不对，只支持图片或者视频。');
       return;
     }
     setShowLoading(true);
