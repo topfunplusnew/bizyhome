@@ -18,6 +18,8 @@ import { useSearchParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 // 1. 顶部引入VUploadImage组件
 import VUploadImage from '@/components/common/upload/vUploadImage';
+// 导入工作流验证工具函数
+import { validateWorkflowWithChecksum } from '@/utils/workflowValidation';
 import ParamSelectorDialog from './ParamSelectorDialog';
 // 导入 WidgetRenderer 组件，删除不再直接使用的组件导入
 import WidgetRenderer from '@/components/common/widgets/WidgetRenderer';
@@ -969,10 +971,18 @@ export default function ExportDialog({
     ) {
       publishParams.workflow_id = Number(workflowData.workflow_id);
     }
+
+    const validationResult = await validateWorkflowWithChecksum(draftId, enhancedNodes);
+    if (!validationResult.isValid) {
+      toast({
+        title: '检测到您在上次成功运行后修改了工作流，为保证发布质量，请重新运行一次。',
+        variant: 'destructive',
+        duration: 1000,
+      });
+      return;
+    }
     if (!checksum) {
-      const res = await clientFetch(`/x/v1/comfy/draft/${draftId}/detail`);
-      const { run_checksum, checksum: apiChecksum } = res.data || {};
-      if (run_checksum !== apiChecksum && !isEditMode) {
+      if (validationResult.runChecksum !== validationResult.checksum) {
         toast({
           title: '检测到您在上次成功运行后修改了工作流，为保证发布质量，请重新运行一次。',
           variant: 'destructive',
@@ -980,7 +990,7 @@ export default function ExportDialog({
         });
         return;
       } else {
-        publishParams.checksum = run_checksum;
+        publishParams.checksum = validationResult.runChecksum;
       }
     }
     // 如果是编辑模式，添加应用ID和version_id
