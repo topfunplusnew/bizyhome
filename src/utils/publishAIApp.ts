@@ -80,14 +80,10 @@ function formatNodeParams(nodes: Node[], paramOrder: ParamOrder[]) {
       if (widget.value === undefined || widget.value === null) {
         field_value = '';
       }
-
       // 处理options为字符串格式
-      let field_options = '';
-      if (widget.options) {
+      let field_options: string | null = null;
+      if (widget.options && Object.keys(widget.options).length > 0) {
         try {
-          // 先检查是否已经是字符串
-          console.log('widget.options------------------', widget.options);
-
           if (typeof widget.options === 'string') {
             field_options = widget.options;
           } else {
