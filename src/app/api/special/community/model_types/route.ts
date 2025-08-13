@@ -6,9 +6,10 @@ const data = [
   { id: 3, name: 'Checkpoint', value: 'Checkpoint' },
   { id: 4, name: 'VAE', value: 'VAE' },
   { id: 5, name: 'UNet', value: 'UNet' },
-  { id: 6, name: 'Upscaler', value: 'Upscaler' },
-  { id: 7, name: 'Detection', value: 'Detection' },
-  { id: 8, name: 'Other', value: 'Other' },
+  { id: 6, name: 'CLIP', value: 'CLIP' },
+  { id: 7, name: 'Upscaler', value: 'Upscaler' },
+  { id: 8, name: 'Detection', value: 'Detection' },
+  { id: 9, name: 'Other', value: 'Other' },
 ];
 
 export async function GET() {

@@ -804,15 +804,18 @@ export default function ModelList({
   );
   const handleHasDraftChange = useCallback(
     (value: string | boolean) => {
-      if (value === '') {
+      console.log(value, hasDraft, hasDraft === value);
+      if (hasDraft === value) {
+        // 如果当前按钮已经被选中，则取消选中（置为空字符串）
         setHasDraft('');
         fetchModels(1, selectedModelTypes, selectedBaseModels, sort, keyword);
       } else {
+        // 否则选中该按钮
         setHasDraft(value);
         fetchModels(1, selectedModelTypes, selectedBaseModels, sort, keyword, value);
       }
     },
-    [selectedBaseModels]
+    [selectedBaseModels, hasDraft, selectedModelTypes, sort, keyword]
   );
 
   // 修改搜索框的onChange
@@ -971,12 +974,6 @@ export default function ModelList({
                     <>
                       <div className="text-sm font-bold my-4">可在线运行</div>
                       <div className="flex gap-1 flex-wrap">
-                        <div
-                          className={`px-2 py-1 cursor-pointer ${hasDraft === '' ? 'bg-[#6D28D9]' : 'hover:bg-[#3A3A3A]'}`}
-                          onClick={() => handleHasDraftChange('')}
-                        >
-                          ALL
-                        </div>
                         <div
                           className={`px-2 py-1 cursor-pointer ${hasDraft === true ? 'bg-[#6D28D9]' : 'hover:bg-[#3A3A3A]'}`}
                           onClick={() => handleHasDraftChange(true)}

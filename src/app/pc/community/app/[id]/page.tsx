@@ -140,11 +140,12 @@ export default function AppPage() {
 
   const handleRun = async () => {
     setPreviewResult('loading');
-
+    console.log(inputValues);
     const input_values: { [key: string]: string } = {};
     inputValues.forEach((item: any) => {
       input_values[item.variable_name] = item.field_value;
     });
+    console.log(input_values);
     await clientFetch('/w/v1/webapp/task/create', {
       method: 'POST',
       body: {
@@ -164,9 +165,6 @@ export default function AppPage() {
     }, 100);
   };
 
-  // const downloadWorkflow = () => {
-  //   console.log('downloadWorkflow');
-  // };
   const handleFork = async () => {
     if (!detailData) return;
 
@@ -573,15 +571,12 @@ export default function AppPage() {
             </div>
             <div className="flex items-center justify-between mt-4">
               <div className="flex items-center gap-2">
-                {/* <StatItem
-                  icon={<ArrowDownToLine className="w-3 h-3" />}
+                <StatItem
+                  icon={<Play className="w-3 h-3" />}
                   className="hover:text-[#02F5F6]"
-                  count={
-                    (detailData && detailData.counter && detailData.counter.downloaded_count) || 0
-                  }
-                  onClick={() => downloadWorkflow()}
+                  count={(detailData && detailData.counter && detailData.counter.used_count) || 0}
                   alt="Play Count"
-                /> */}
+                />
                 <StatItem
                   icon={<Star className="w-3 h-3" />}
                   className={`hover:text-[#FF9175] ${isForked ? 'text-[#FF9175]' : ''}`}
@@ -762,7 +757,7 @@ export default function AppPage() {
           )}
           {previewResult && previewResult.type == 'error' && (
             <div className="md:w-[95%] mx-auto mt-40 pt-6 ">
-              <div className="text-red-500 w-full absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+              <div className="text-red-500 w-full absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
                 {previewResult.message}
               </div>
             </div>

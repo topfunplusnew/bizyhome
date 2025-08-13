@@ -53,6 +53,19 @@ const VUploadImage = ({
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const target = e.target;
     const files = target.files;
+
+    if (
+      files &&
+      files[0] &&
+      !files[0].type.includes('image/') &&
+      !files[0].type.includes('video/')
+    ) {
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+      setFileSrc('');
+      return;
+    }
     setShowLoading(true);
     onChangeFiles?.(files);
 

@@ -21,6 +21,8 @@ export function NumberWidget({
   // 安全地解析传入的值为数字
   const parseInitialValue = () => {
     if (initialValue === undefined || initialValue === null) return 0;
+    // 处理空字符串的情况
+    if (initialValue === '') return 0;
     const parsed =
       typeof initialValue === 'string' ? parseFloat(initialValue) : Number(initialValue);
     return isNaN(parsed) ? 0 : parsed;
@@ -52,7 +54,12 @@ export function NumberWidget({
     const parsedValue = parseInitialValue();
     setValue(parsedValue);
     setInputValue(formatValue(parsedValue));
-  }, [initialValue]);
+
+    // 如果传入的是空字符串，通过onChange回调返回0
+    if (initialValue === '' && onChange) {
+      onChange(0);
+    }
+  }, [initialValue, onChange]);
 
   // 根据precision格式化显示值
   const formatValue = (val: number): string => {

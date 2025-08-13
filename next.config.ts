@@ -25,7 +25,16 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
+        hostname: 'storage.bizyair.cn',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
         hostname: '**.aliyuncs.com', // 匹配所有子域名
+      },
+      {
+        protocol: 'https',
+        hostname: '**.bizyair.cn', // 匹配所有子域名
       },
       {
         protocol: 'https',
