@@ -4,7 +4,7 @@ import HomeHead from '@/components/pc/models/homeHead';
 import Image from 'next/image';
 import { canParseJson, formatCoinAmount } from '@/lib/utils';
 import TaskSidebar, { TaskSidebarRef } from '@/components/pc/models/TaskSidebar';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Play, Star, ThumbsUp, Workflow, Edit, ChevronsRight, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -126,26 +126,13 @@ export default function AppPage() {
       return null;
     }
   };
-  const showErrorToast = useCallback(
-    (message: string) => {
-      toast({
-        title: '操作失败',
-        description: message,
-        className: 'bg-red-500/60 text-white border-red-600',
-        duration: 3000,
-      });
-    },
-    [toast]
-  );
 
   const handleRun = async () => {
     setPreviewResult('loading');
-    console.log(inputValues);
     const input_values: { [key: string]: string } = {};
     inputValues.forEach((item: any) => {
       input_values[item.variable_name] = item.field_value;
     });
-    console.log(input_values);
     await clientFetch('/w/v1/webapp/task/create', {
       method: 'POST',
       body: {
@@ -154,9 +141,7 @@ export default function AppPage() {
         suppress_preview_output: localStorage.getItem('suppress_preview_output') === 'true',
         input_values,
       },
-    }).catch(e => {
-      console.log('e', e);
-      showErrorToast(e.message || '运行失败，请稍后重试');
+    }).catch(() => {
       setPreviewResult('');
     });
     setShowRightSidebar(true);
@@ -182,17 +167,10 @@ export default function AppPage() {
         }),
       error => {
         console.error('Fork操作失败:', error);
-        showErrorToast(error.message || 'Fork操作出现错误，请稍后再试');
       }
     );
 
     if (result) {
-      console.log('Fork操作成功，当前状态:', {
-        forked: detailData.forked,
-        isForked: isForked,
-        currentCount: detailData.counter?.forked_count || 0,
-      });
-
       // 更新当前版本状态
       setDetailData((prev: any) => {
         if (!prev) return null;
@@ -201,13 +179,6 @@ export default function AppPage() {
         const newForkedCount = isForked
           ? Math.max(0, currentForkedCount - 1) // 取消收藏，计数减1
           : currentForkedCount + 1; // 添加收藏，计数加1
-
-        console.log('更新Fork计数:', {
-          from: currentForkedCount,
-          to: newForkedCount,
-          action: isForked ? 'unfork' : 'fork',
-        });
-
         return {
           ...prev,
           forked: !isForked, // 切换状态
@@ -264,7 +235,6 @@ export default function AppPage() {
       });
     } catch (error) {
       console.error('Like操作失败:', error);
-      showErrorToast('点赞操作出现错误，请稍后再试');
     }
   };
 
@@ -318,9 +288,8 @@ export default function AppPage() {
     }
     const res = await safeApiCall(
       () => clientFetch(url),
-      error => {
+      () => {
         setLoading(false);
-        console.log('error', error);
         return null;
       }
     );
@@ -405,7 +374,6 @@ export default function AppPage() {
           console.log('Running');
         }
         if (data.status == 'Failed') {
-          console.log('Failed');
           setPreviewResult({
             type: 'error',
             message: data.message || '运行失败',
@@ -794,7 +762,6 @@ export default function AppPage() {
           showRightSidebar={showRightSidebar}
           setShowRightSidebar={setShowRightSidebar}
           type="WEBAPP"
-          onToggleClick={() => console.log('toggle')}
           ref={taskSidebarRef}
         />
       </div>

@@ -122,7 +122,6 @@ export default function PublishModule({
     }
     if (modelId) {
       const res = await clientFetch(`/x/v1/bizy_models/${modelId}/detail?source=my`);
-      console.log(res);
       setFormData(prev => ({
         ...prev,
         ...res.data,
@@ -483,9 +482,6 @@ export default function PublishModule({
                                 onChange={value => {
                                   updateVersion(index, 'cover_urls', [value]);
                                   updateVersion(index, 'coverError', false);
-                                }}
-                                onDone={() => {
-                                  console.log(version.cover_urls);
                                 }}
                                 uploadType="both"
                                 className={`mt-2 ${version.coverError ? 'border-red-500 border-2 rounded' : ''}`}

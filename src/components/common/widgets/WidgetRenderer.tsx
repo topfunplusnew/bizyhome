@@ -98,7 +98,6 @@ const ComboWidget = ({ widget, disabled, className, onChange }: any) => {
   );
 };
 const loadNodeList = ['LoadImage', 'LoadImageMask', 'LoadAudio', 'LoadVideo', 'Load3D', '图像'];
-// console.log();
 
 const ImageWidget = ({ widget, disabled, onChange }: any) => {
   const nodeType = widget.node_type || widget.displayName;
@@ -177,8 +176,6 @@ export function WidgetRenderer({ widget, disabled = true, className = '', onChan
         />
       );
     case 'hidden':
-      console.log('hidden的值', widget.value, 'node_type:', widget);
-
       return <ImageWidget widget={widget} disabled={disabled} onChange={onChange} />;
 
     default:

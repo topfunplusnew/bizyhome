@@ -24,7 +24,6 @@ export default function MainContent() {
       const res = await clientFetch('/special/community/model_types');
       const types = res.data.map((e: any) => e.value);
       setModelTypes(types);
-      console.log('模型类型已加载:', types);
     } catch (error) {
       console.error('获取模型类型失败:', error);
       // 设置默认的模型类型，确保组件能正常工作

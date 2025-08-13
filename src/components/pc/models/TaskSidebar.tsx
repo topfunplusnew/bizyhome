@@ -58,7 +58,6 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
 
     const ChangeSwitch = (checked: boolean) => {
       setSuppressPreviewOutput(checked);
-      console.log(checked);
       localStorage.setItem('suppress_preview_output', checked ? 'true' : 'false');
     };
 

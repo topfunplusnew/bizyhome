@@ -20,13 +20,12 @@ export default function HandlePage() {
   ];
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isAgreedToTerms, setIsAgreedToTerms] = useState(false);
+  // const [isAgreedToTerms, setIsAgreedToTerms] = useState(false);
   const [amount, setAmount] = useState(0);
 
   const handleAmount = (index: number) => {
     setActiveIndex(index);
     setAmount(mockList[index].money);
-    console.log(isAgreedToTerms);
   };
   return (
     <div className="mask-bg -mb-24 pb-20 bg-cover bg-bottom">
@@ -62,7 +61,7 @@ export default function HandlePage() {
         </ul>
         <div className="mt-6 flex justify-between text-sm">
           <div className="flex items-center gap-2">
-            <Checkbox id="terms" onCheckedChange={(bool: boolean) => setIsAgreedToTerms(bool)} />
+            <Checkbox id="terms" />
             <Label htmlFor="terms">确认支付即代表同意本平台</Label>
             <span className="text-slate-400">「充值协议」</span>
           </div>

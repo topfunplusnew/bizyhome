@@ -29,7 +29,6 @@ export default function Mine() {
       const res = await clientFetch('/special/community/model_types');
       const types = res.data.map((e: any) => e.value);
       setModelTypes([...types, 'Application', 'Workflow']);
-      console.log('Mine页面模型类型已加载:', types);
     } catch (error) {
       console.error('Mine页面获取模型类型失败:', error);
       // 设置默认的模型类型，确保组件能正常工作
@@ -71,13 +70,8 @@ export default function Mine() {
         onModelClick={(modelId, modelData: any) => {
           // 获取模型数据
           const model = modelData || {};
-          console.log(model, 'model----');
-
-          console.log('点击模型数据:', model);
-
           // 如果是Application类型，跳转到comfy-ui页面
           if (model.type === 'Application') {
-            console.log('检测到Application类型');
             // 使用应用ID跳转到应用详情页
             window.open(`/community/app/${modelId}?source=${mode}`, '_blank');
             return;

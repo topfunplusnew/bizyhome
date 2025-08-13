@@ -82,10 +82,8 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
         method: 'GET',
         param: params,
       });
-      console.log(data.data?.prompt_results, '最近消费账单的数组');
 
       const fullDataList = data.data?.prompt_results || [];
-      console.log(fullDataList, 'fullDataList');
 
       // 设置总数量并添加空值检查
       setTotalCount(fullDataList?.length || 0);
@@ -123,7 +121,6 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
         method: 'GET',
         param: params,
       });
-      console.log(response.data?.by_time_results, '年度账单数据');
 
       const yearData = response.data?.by_time_results || [];
       setYearlyBillList(yearData);
@@ -144,8 +141,6 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
       setLoading(true);
       setError(null);
       const month = monthParam || selectedMonth;
-      console.log('获取月度账单数据, 月份:', month);
-
       if (!month) {
         throw new Error('月份参数不能为空');
       }
@@ -160,8 +155,6 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
         method: 'GET',
         param: params,
       });
-      console.log('月度账单数据-----------', response.data?.by_time_results);
-
       const monthData = response.data?.by_time_results || [];
       setMonthlyBillList(monthData);
       setTotalCount(monthData?.length || 0);
@@ -181,7 +174,6 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
       setLoading(true);
       setError(null);
       const date = dayParam || selectedDay;
-      console.log('获取日度账单数据, 日期:', date);
 
       if (!date) {
         throw new Error('日期参数不能为空');
@@ -194,7 +186,6 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
         method: 'GET',
         param: params,
       });
-      console.log('日度账单数据:', response.data?.by_time_results);
       const dayData = response.data?.by_time_results || [];
 
       setDailyBillList(dayData);
@@ -265,7 +256,6 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
 
   // 处理分页变更
   const handlePageChange = (page: number) => {
-    console.log(`分页变化: ${currentPage} -> ${page}`);
     setCurrentPage(page);
     if (activeTab === 'yearly') {
       fetchData();
@@ -278,7 +268,6 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
 
       const startIndex = (page - 1) * pageSize;
       const endIndex = startIndex + pageSize;
-      console.log(`前端分页: ${startIndex}-${endIndex}, 共 ${fullRecentBillList.length} 条数据`);
       const paginatedData = fullRecentBillList.slice(startIndex, endIndex);
       setRecentBillList(paginatedData);
     }
@@ -303,7 +292,6 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
 
   // 下钻到月度视图
   const drillDownToMonthly = (monthData: string) => {
-    console.log('点击的月份数据:', monthData);
     setSelectedMonth(monthData);
     setCurrentBillLevel('monthly');
     fetchMonthlyData(monthData);
@@ -311,7 +299,6 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
 
   // 下钻到日度视图
   const drillDownToDaily = (dayData: string) => {
-    console.log('点击的日期数据:', dayData);
     setSelectedDay(dayData);
     setCurrentBillLevel('daily');
     fetchDailyData(dayData);
@@ -372,7 +359,6 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
 
   // 渲染表格行点击事件
   const handleRowClick = (item: any) => {
-    console.log('点击行:', item, '当前层级:', currentBillLevel);
     if (currentBillLevel === 'yearly') {
       drillDownToMonthly(item.time);
     } else if (currentBillLevel === 'monthly') {
@@ -537,7 +523,6 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
                       key={item.time}
                       className="border-b border-[#1c2537] hover:bg-[#131d31] cursor-pointer"
                       onClick={() => {
-                        console.log('点击年度行:', item);
                         setSelectedMonth(item.time);
                         handleRowClick(item);
                       }}
@@ -591,7 +576,6 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
                       key={item.time}
                       className="border-b border-[#1c2537] hover:bg-[#131d31] cursor-pointer"
                       onClick={() => {
-                        console.log('点击月度行:', item);
                         handleRowClick(item);
                       }}
                     >

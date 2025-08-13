@@ -41,7 +41,6 @@ export const Compare = ({
 
   const startAutoplay = useCallback(() => {
     if (!autoplay) return;
-    console.log(_isMouseOver);
     const startTime = Date.now();
     const animate = () => {
       const elapsedTime = Date.now() - startTime;
@@ -85,7 +84,7 @@ export const Compare = ({
 
   const handleStart = useCallback(
     (clientPosition: number) => {
-      console.log('handleStart', clientPosition);
+      console.log(clientPosition);
       if (slideMode === 'drag') {
         setIsDragging(true);
       }

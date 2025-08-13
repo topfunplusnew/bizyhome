@@ -89,12 +89,9 @@ const TopupHistoryModal: React.FC = () => {
         url += `&status=${statusFilter}`;
       }
 
-      console.log('获取充值记录:', url);
-
       const response = await clientFetch(url, {
         method: 'GET',
       });
-      console.log('充值记录响应:', response);
 
       if (response?.data) {
         const { total, list } = response.data;
@@ -105,11 +102,6 @@ const TopupHistoryModal: React.FC = () => {
     } catch (err) {
       console.error('获取充值记录出错:', err);
       setError(err instanceof Error ? err : new Error('获取充值记录失败'));
-      toast({
-        title: '获取充值记录出错',
-        description: err instanceof Error ? err.message : '请稍后再试',
-        variant: 'destructive',
-      });
     } finally {
       setLoading(false);
     }
@@ -153,7 +145,6 @@ const TopupHistoryModal: React.FC = () => {
       const response = await clientFetch(`/y/v1/pay/orders/${orderNo}`, {
         method: 'GET',
       });
-      console.log('支付订单状态:', response);
 
       if (response?.data?.url) {
         // 设置支付数据并显示二维码
@@ -186,7 +177,6 @@ const TopupHistoryModal: React.FC = () => {
   const handlePayButtonClick = (order: OrderData) => {
     try {
       setCurrentOrder(order);
-      console.log('支付订单:', order.order_no);
 
       if (order.status === 'not_pay') {
         handleGetPaymentCode(order.order_no);
@@ -206,7 +196,6 @@ const TopupHistoryModal: React.FC = () => {
   const handleCancelOrder = async (orderNo: string) => {
     try {
       setCancelLoading(true);
-      console.log('退单订单:', orderNo);
       const result = await clientFetch(`/y/v1/pay/orders/${orderNo}`, {
         method: 'DELETE',
       });

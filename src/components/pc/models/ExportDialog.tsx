@@ -131,8 +131,6 @@ export default function ExportDialog({
   // 当appInfo变化时，使用其数据初始化状态
   useEffect(() => {
     if (appInfo) {
-      console.log('ExportDialog收到应用信息:', appInfo);
-
       // 判断是否为编辑模式
       setIsEditMode(!!appInfo.id);
       // 初始化应用基本信息
@@ -179,7 +177,6 @@ export default function ExportDialog({
 
         // 2. 转换为数组
         const nodes = Array.from(nodeGroups.values());
-        console.log('构建完整节点数据:', nodes);
 
         // 3. 更新selectedNodes状态
         setSelectedNodes(nodes);
@@ -190,7 +187,6 @@ export default function ExportDialog({
           const key = `${node.node_id}-${node.field_name}`;
           newChecked[key] = true;
         });
-        console.log('newChecked------:', newChecked);
 
         setParamSelectorChecked(newChecked);
       }
@@ -268,7 +264,6 @@ export default function ExportDialog({
 
       // 处理画布节点点击消息
       if (event.data && event.data.type === 'CANVAS_NODE_CLICKED') {
-        console.log('ExportDialog 收到画布节点点击消息:', event.data);
         const { nodeId } = event.data;
         setHighlightedNodeId(nodeId);
         // // 3秒后清除高亮
@@ -290,7 +285,6 @@ export default function ExportDialog({
       // 常规模式，使用draftId获取工作流数据
       clientFetch(`/x/v1/comfy/draft/${draftId}/detail`).then(res => {
         if (res.data) {
-          console.log('res.data------:', res.data);
           setWorkflowData(res.data);
         }
       });
@@ -556,7 +550,6 @@ export default function ExportDialog({
                 ...widgetInfo,
                 displayName: widgetInfo.displayName || widgetInfo.label || widgetInfo.name,
               };
-              console.log('fullWidget------:', fullWidget);
 
               const nodeTitle = widgetInfo.node_title || param.nodeName || `Node ${nodeId}`;
               const nodeType = widgetInfo.node_type || 'default';
@@ -1002,8 +995,6 @@ export default function ExportDialog({
       }
     }
 
-    console.log(isEditMode ? '更新参数:' : '发布参数:', publishParams);
-
     // 发布AI应用
     const result = await publishAIApp(publishParams);
 
@@ -1043,7 +1034,6 @@ export default function ExportDialog({
   // 聚焦到节点（只聚焦，不高亮）
   const handleFocusNode = (nodeId: string) => {
     console.log('ExportDialog handleFocusNode', nodeId);
-
     // 通过iframeRef发送消息到iframe
     if (iframeRef.current?.contentWindow) {
       iframeRef.current.contentWindow.postMessage(

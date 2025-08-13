@@ -50,22 +50,10 @@ export default function ClientPage({ currentPath }: { currentPath: string }) {
     setIsClient(true);
   }, []);
 
-  // 添加beforeunload事件监听，确保页面刷新或关闭时保存状态
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      // 页面刷新或关闭前会触发此函数
-      console.log('页面即将刷新或关闭，确保状态已保存');
-    };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, []);
-
   // 当路由参数变化时更新本地状态
   useEffect(() => {
     // 只有在路径真正变化时才进行重新渲染
     if (currentPath !== previousPathRef.current) {
-      console.log(`路径从 ${previousPathRef.current} 变更为 ${currentPath}`);
       previousPathRef.current = currentPath;
 
       // 通过更新key强制重新创建组件

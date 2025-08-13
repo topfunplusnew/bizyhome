@@ -34,7 +34,6 @@ export default function NotificationList({ onNotificationRead }: NotificationLis
       }
 
       const response = await clientFetch('/x/v1/notifications', { param: params });
-      console.log('第二个文件调用的');
 
       if (response && response.data) {
         const data = response.data as NotificationsResponse;

@@ -103,7 +103,6 @@ export default function WalletPage() {
       if (response.data) {
         // 确保我们正确处理各种可能的数据结构
         let coins;
-        console.log(response.data.list, 'response.data---');
 
         if (response.data) {
           coins = response.data;
@@ -111,9 +110,6 @@ export default function WalletPage() {
           coins = response.data;
         }
         const list = response.data.list || [];
-        // const total=response.data.data.total
-        console.log(list, 'list-----');
-
         if (currentPage === 1 || coins.total !== undefined) {
           const total = typeof coins.total === 'number' ? coins.total : list.length;
           setTotalRecords(total);

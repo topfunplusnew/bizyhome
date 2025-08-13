@@ -15,15 +15,12 @@ export default function OAuthCallbackPage() {
     const handleCallback = async () => {
       const provider = params?.provider as string;
       const queryString = searchParams?.toString();
-      console.log(queryString, 'queryString---------------');
       if (!provider) {
         showErrorAndRedirect('未找到认证提供商信息');
         return;
       }
       const isBind = localStorage.getItem('oauth_is_bind');
       const userId = localStorage.getItem('oauth_user_id');
-      console.log(isBind, 'isBind---------------');
-      console.log(userId, 'userId---------------');
       //如果是绑定流程，添加bind和userId参数
       let url = `/api/special/x/v1/auth/${provider}/callback?${queryString}&redirect_uri=${window.location.origin}`;
       if (isBind && userId) {
@@ -46,7 +43,7 @@ export default function OAuthCallbackPage() {
         showErrorAndRedirect('解析响应数据失败');
         return null;
       });
-      console.log('响应数据:', data);
+
       if (data.code !== 20000) {
         router.push(`/auth/failed?message=${encodeURIComponent(data.message)}`);
         localStorage.removeItem('oauth_is_bind');
@@ -56,7 +53,6 @@ export default function OAuthCallbackPage() {
       }
 
       if (data.is_bind || data.bind_success) {
-        console.log('绑定成功:', data);
         // 绑定成功，清除localStorage
         const isSwitch = localStorage.getItem('oauth_is_switch') === 'true';
 
@@ -78,8 +74,6 @@ export default function OAuthCallbackPage() {
         }
         return;
       }
-
-      console.log('认证成功22222:', data);
       if (window.opener) {
         window.opener.postMessage(data, '*');
       }
@@ -106,7 +100,6 @@ export default function OAuthCallbackPage() {
     };
 
     const showErrorAndRedirect = (message: string) => {
-      console.log(1111);
       router.push(`/auth/failed?message=${encodeURIComponent(message || '未知错误')}`);
     };
 

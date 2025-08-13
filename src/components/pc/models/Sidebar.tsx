@@ -24,7 +24,6 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
   const [isShowAll, setIsShowAll] = useState(false);
   const searchParams = useSearchParams();
   const pathname = usePathname();
-  // console.log(searchParams);
   // 获取当前URL中的path参数，如果没有则使用传入的currentPath
   const effectivePath = searchParams?.get('path') || (pathname === '/community' ? 'official' : '');
 

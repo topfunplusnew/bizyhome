@@ -164,8 +164,7 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
         });
         return urls;
       }
-    } catch (error) {
-      console.log(error);
+    } catch {
       toast({
         title: '上传失败',
         description: '上传失败，请重试',
@@ -236,20 +235,9 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
         });
         return urls;
       } else {
-        toast({
-          title: '部分上传失败',
-          description: '部分视频上传失败',
-          variant: 'destructive',
-        });
         return urls;
       }
-    } catch (error) {
-      console.log(error);
-      toast({
-        title: '上传失败',
-        description: '视频上传失败，请重试',
-        variant: 'destructive',
-      });
+    } catch {
       return [];
     } finally {
       setIsUploading(false);

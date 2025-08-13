@@ -59,21 +59,12 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
 
   // 加载用户数据
   const loadUserData = async () => {
-    console.log('userMetadata', userMetadata);
-    // if (dataLoaded) return; // 如果已加载过数据，则不重复加载
-
     try {
       // 使用userStore获取数据，第一次获取时强制刷新
       await fetchUserMetadata(true);
       await fetchUserWallet(true);
-      // setDataLoaded(true);
     } catch (error) {
       console.error('获取用户数据失败:', error);
-      // toast({
-      //   title: "获取用户数据失败",
-      //   variant: "destructive",
-      //   duration: 3000,
-      // });
       setAuthenticated(false);
     }
   };

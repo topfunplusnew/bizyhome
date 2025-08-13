@@ -124,8 +124,6 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
 
   // 获取API密钥列表
   const fetchApiKeys = useCallback(async () => {
-    console.log('重新获取了');
-
     setIsLoading(true);
     const response = await clientFetch('/x/v1/api_key', {
       method: 'GET',
@@ -134,8 +132,6 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
         page_size: pageSize,
       },
     });
-    console.log(response.data.list, '获取API密钥列表');
-    console.log('API密钥示例:', response.data.list?.[0]);
 
     setIsLoading(false);
     if (!response.data) {

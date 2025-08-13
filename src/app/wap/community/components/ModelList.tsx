@@ -180,8 +180,6 @@ export default function ModelList({
     const handleBeforeUnload = () => {
       if (containerRef.current) {
         const currentScrollPosition = containerRef.current.scrollTop;
-        console.log('页面刷新/关闭前保存滚动位置:', pageName, currentScrollPosition);
-
         // 同步更新状态信息
         updatePageState(pageName, {
           currentPage,
@@ -219,8 +217,6 @@ export default function ModelList({
       // 只在有容器引用时执行
       if (containerRef.current) {
         const currentScrollPosition = containerRef.current.scrollTop;
-        console.log('组件卸载时保存滚动位置:', pageName, currentScrollPosition);
-
         // 同步更新状态信息
         updatePageState(pageName, {
           currentPage,
@@ -422,13 +418,10 @@ export default function ModelList({
         // 异步恢复滚动位置
         if (cachedData.scrollPosition && containerRef.current) {
           const scrollPosition = cachedData.scrollPosition;
-          console.log('尝试恢复缓存的滚动位置:', pageName, scrollPosition);
-
           const restoreScroll = () => {
             if (containerRef.current && isComponentMounted.current) {
               containerRef.current.scrollTop = scrollPosition;
               prevScrollPositionRef.current = scrollPosition;
-              console.log('滚动位置已设置为:', containerRef.current.scrollTop);
             }
           };
 
@@ -453,13 +446,11 @@ export default function ModelList({
         // 异步恢复滚动位置
         if (savedState.scrollPosition && containerRef.current) {
           const scrollPosition = savedState.scrollPosition;
-          console.log('尝试恢复状态中的滚动位置:', pageName, scrollPosition);
 
           const restoreScroll = () => {
             if (containerRef.current && isComponentMounted.current) {
               containerRef.current.scrollTop = scrollPosition;
               prevScrollPositionRef.current = scrollPosition;
-              console.log('滚动位置已设置为:', containerRef.current.scrollTop);
             }
           };
 

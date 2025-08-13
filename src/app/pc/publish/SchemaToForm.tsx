@@ -329,14 +329,6 @@ function SchemaToForm(props: SchemaToFormProps, ref: React.Ref<SchemaFormRef>) {
         const { fields, append, remove, move } = fieldArray;
         const arrayItems = ui.items || {};
 
-        console.log('渲染数组组件 (useFieldArray):', {
-          key,
-          fields,
-          arrayItems,
-          uiComponent,
-          ui,
-        });
-
         return (
           <div key={`${key}-${i}-array`} className="space-y-4">
             <TitleComponent />
@@ -479,7 +471,6 @@ function SchemaToForm(props: SchemaToFormProps, ref: React.Ref<SchemaFormRef>) {
                       variant="ghost"
                       size="icon"
                       onClick={() => {
-                        console.log('删除版本:', index);
                         remove(index);
                       }}
                     >
@@ -491,7 +482,6 @@ function SchemaToForm(props: SchemaToFormProps, ref: React.Ref<SchemaFormRef>) {
                         variant="ghost"
                         size="icon"
                         onClick={() => {
-                          console.log('移动版本:', index, '->', index - 1);
                           move(index, index - 1);
                         }}
                       >
@@ -506,14 +496,10 @@ function SchemaToForm(props: SchemaToFormProps, ref: React.Ref<SchemaFormRef>) {
                 variant="outline"
                 className="w-full"
                 onClick={() => {
-                  console.log('添加版本按钮被点击 (useFieldArray)');
-
                   const newItem: Record<string, any> = {};
-
                   // 根据 UI Schema 初始化新项的字段
                   Object.keys(arrayItems).forEach(itemKey => {
                     const itemUi = arrayItems[itemKey];
-                    console.log(`处理字段 ${itemKey}:`, itemUi);
                     if (itemUi['ui:widget'] === 'text' || itemUi['ui:widget'] === 'textarea') {
                       newItem[itemKey] = '';
                     } else if (itemUi['ui:widget'] === 'date') {
@@ -522,10 +508,7 @@ function SchemaToForm(props: SchemaToFormProps, ref: React.Ref<SchemaFormRef>) {
                       newItem[itemKey] = false;
                     }
                   });
-
-                  console.log('新项目 (useFieldArray):', newItem);
                   append(newItem);
-                  console.log('添加后的字段数量:', fields.length + 1);
                 }}
               >
                 <Plus className="h-4 w-4 mr-2" />

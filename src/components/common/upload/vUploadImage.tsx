@@ -72,7 +72,6 @@ const VUploadImage = ({
     if (files && files[0]) {
       const file = files[0];
       const currentFileType = getFileType(file);
-      console.log('currentFileType', currentFileType);
 
       setFileType(currentFileType);
 

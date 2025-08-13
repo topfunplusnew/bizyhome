@@ -307,7 +307,6 @@ export default function PublishWorkflowDialog({
       });
       isValid = false;
     }
-    console.log(formData, 'formData');
 
     formData.versions.forEach((version, index) => {
       if (!version.version) {
@@ -416,7 +415,6 @@ export default function PublishWorkflowDialog({
           body: submitData,
         });
       }
-      console.log(res, '是这个res');
       setFormData({
         name: '',
         versions: [

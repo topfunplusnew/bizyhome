@@ -26,7 +26,6 @@ export default function WorkflowsContent() {
       // 工作流页面只显示Workflow类型，所以过滤一下
       const workflowTypes = types.filter((type: string) => type === 'Workflow');
       setModelTypes(workflowTypes.length > 0 ? workflowTypes : ['Workflow']);
-      console.log('Workflows页面模型类型已加载:', workflowTypes);
     } catch (error) {
       console.error('Workflows页面获取模型类型失败:', error);
       // 设置默认的工作流类型，确保组件能正常工作

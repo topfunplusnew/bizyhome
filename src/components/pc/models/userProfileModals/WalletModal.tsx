@@ -61,18 +61,12 @@ const WalletModal: React.FC<WalletModalProps> = ({
         params.coin_type = activeTab;
       }
 
-      console.log('请求BZ币数据，参数:', params);
       const response = await clientFetch('/y/v1/coins', {
         method: 'GET',
         param: params,
       });
-      console.log('BZ币数据API响应:', response);
 
       if (response.data) {
-        // 检查响应数据结构
-        console.log('解析的数据:', response.data);
-
-        // 确保我们正确处理各种可能的数据结构
         let coins;
         if (response.data) {
           // 如果数据在data.data中
@@ -97,7 +91,6 @@ const WalletModal: React.FC<WalletModalProps> = ({
             total: total,
             list: list,
           });
-          console.log('设置BZ币数据成功:', { total, listLength: list.length });
         } else {
           console.error('BZ币数据格式不正确:', coins);
           setError('BZ币数据格式不正确');

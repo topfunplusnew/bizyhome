@@ -329,9 +329,6 @@ export default function ModelDetailPage({ params }: PageProps) {
     if (!currentVersion || downloading) return;
     setDownloading(true);
     const model_version_id = currentVersion.id;
-    console.log(
-      `${process.env.NEXT_PUBLIC_API_URL}/x/v1/resolve/BizyModelVersion/${model_version_id}?token=${Cookies.get('auth_token')}`
-    );
     window.open(
       `${process.env.NEXT_PUBLIC_API_URL}/x/v1/resolve/BizyModelVersion/${model_version_id}?token=${Cookies.get('auth_token')}`,
       '_blank'
@@ -357,8 +354,8 @@ export default function ModelDetailPage({ params }: PageProps) {
   const handleShowAllTags = () => setShowAllTags(true);
 
   const handleTagClick = (tagId: string) => {
-    console.log('Tag clicked:', tagId);
     // 可以实现标签点击后的导航或筛选逻辑
+    console.log(tagId);
   };
 
   const formatSize = (size?: number) => {
@@ -407,7 +404,6 @@ export default function ModelDetailPage({ params }: PageProps) {
       },
     });
     if (res.data.code) {
-      console.log(model?.type);
       const text = `快来看看 【${currentVersion?.user_name}】 的 BizyAir 精彩${model?.type === 'Workflow' ? '工作流' : '模型'}吧 【${location.origin}/community/models/${type}/${id}?share_code=${res.data.code}】`;
       navigator.clipboard
         .writeText(text)

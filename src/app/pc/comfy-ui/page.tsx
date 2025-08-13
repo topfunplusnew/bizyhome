@@ -193,12 +193,11 @@ export default function ComfyUiPage() {
                     key &&
                     !item.class_type?.toLowerCase().includes('bizyair')
                 )
-                .map(([key, item]: [string, any]) => {
+                .map(([, item]: [string, any]) => {
                   const otherFieldKeys = Object.keys(item.inputs).filter(
                     inputKey => inputKey !== 'model_version_id'
                   );
                   const field_name = otherFieldKeys.length > 0 ? otherFieldKeys[0] : 'unknown';
-                  console.log(key);
                   return {
                     node_id: item._meta.id,
                     field_name,
@@ -207,7 +206,6 @@ export default function ComfyUiPage() {
                   };
                 });
               const nodeId: any[] = [];
-              console.log(process_transform, 'process_transformprocess_transform---');
 
               let errorMessage = '';
               process_transform.forEach((item: any) => {
@@ -218,9 +216,7 @@ export default function ComfyUiPage() {
                 `;
                 }
               });
-              console.log(process_transform, 'process_transform---------');
 
-              console.log(nodeId);
               if (nodeId.length > 0) {
                 postMessage('clearAllCustomStyles', {});
                 //
@@ -279,7 +275,6 @@ export default function ComfyUiPage() {
         }
         if (event.data.method === 'toPublish') {
           clientFetch(`/x/v1/comfy/draft/${workflowId}/detail`).then(async res => {
-            console.log(res);
             if (!res.data.run_succeed_at) {
               toast({
                 title: '工作流没有运行过，请先运行工作流。',
@@ -339,7 +334,7 @@ export default function ComfyUiPage() {
           }
           // 从params中提取来源信息
           const fromSource = event.data.params?.from || 'unknown';
-          const purpose = event.data.params?.purpose || 'unknown';
+          // const purpose = event.data.params?.purpose || 'unknown';
           const isBizyAirParam = event.data.params?.isBizyAir;
 
           // 判断是否需要执行BizyAir节点转换
@@ -373,8 +368,6 @@ export default function ComfyUiPage() {
                 });
               }
             });
-          } else {
-            console.log('跳过BizyAir节点转换，来源:', fromSource, '目的:', purpose);
           }
         }
         if (event.data.method === 'loadWorkflow') {
@@ -561,7 +554,6 @@ export default function ComfyUiPage() {
   };
   // iframe加载完成时的处理函数
   const handleIframeLoad = async () => {
-    console.log('[handleIframeLoad] iframe 加载完成');
     setIframeLoaded(true);
 
     // 等待iframe内部环境准备好
@@ -574,8 +566,6 @@ export default function ComfyUiPage() {
       postMessage('clearCanvas', {});
       // 检查是否需要加载本地工作流
       if (loadParam && idParam) {
-        console.log('[handleIframeLoad] 准备加载工作流:', idParam);
-
         try {
           const res = await clientFetch(`/x/v1/comfy/draft/${idParam}/detail`);
           sessionStorage.setItem('workflowHash', res.data.checksum);
@@ -592,10 +582,8 @@ export default function ComfyUiPage() {
             // 等待iframe准备好再发送消息
             const waitForIframeReady = async () => {
               if (iframeReady) {
-                console.log('[handleIframeLoad] iframe 已准备好，直接加载工作流');
                 loadWorkflow(workflowJsonData.data);
               } else {
-                console.log('[handleIframeLoad] iframe 未准备好，设置为待加载工作流');
                 await postMessageSafely('clearCanvas', {}, true);
                 setPendingWorkflow(workflowJsonData.data);
               }
@@ -610,10 +598,6 @@ export default function ComfyUiPage() {
               className: 'bg-red-500/60 text-white border-red-600',
               duration: 3000,
             });
-            console.log(
-              `%c${res.data.content_url} 加载失败`,
-              'color: #FFFFFF; font-size: 18px; font-weight: bold; background-color: #2a2a2a; padding: 4px 8px; border-radius: 4px; border-left: 4px solid #ff4444;'
-            );
             setTimeout(() => {
               postMessage('clearCanvas', {});
             }, 300);

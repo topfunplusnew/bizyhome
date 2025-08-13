@@ -24,7 +24,6 @@ export default function QuickStartContent() {
       const res = await clientFetch('/special/community/model_types');
       const types = res.data.map((e: any) => e.value);
       setModelTypes(types);
-      console.log('QuickStart页面模型类型已加载:', types);
     } catch (error) {
       console.error('QuickStart页面获取模型类型失败:', error);
       // 设置默认的模型类型，确保组件能正常工作

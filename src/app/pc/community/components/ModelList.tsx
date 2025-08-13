@@ -198,8 +198,6 @@ export default function ModelList({
     const handleBeforeUnload = () => {
       if (containerRef.current) {
         const currentScrollPosition = containerRef.current.scrollTop;
-        console.log('页面刷新/关闭前保存滚动位置:', pageName, currentScrollPosition);
-
         // 同步更新状态信息
         updatePageState(pageName, {
           currentPage,
@@ -239,8 +237,6 @@ export default function ModelList({
       // 只在有容器引用时执行
       if (containerRef.current) {
         const currentScrollPosition = containerRef.current.scrollTop;
-        console.log('组件卸载时保存滚动位置:', pageName, currentScrollPosition);
-
         // 同步更新状态信息
         updatePageState(pageName, {
           currentPage,
@@ -443,9 +439,6 @@ export default function ModelList({
             JSON.stringify(defaultSelectedBaseModels);
 
         if (cacheFilterMatch) {
-          // 缓存数据的筛选条件匹配，可以直接使用缓存
-          console.log('使用缓存数据，筛选条件匹配:', pageName);
-
           // 恢复hasMore状态
           if (cachedData.hasMore !== undefined) {
             setHasMore(cachedData.hasMore);
@@ -457,13 +450,10 @@ export default function ModelList({
           // 异步恢复滚动位置
           if (cachedData.scrollPosition && containerRef.current) {
             const scrollPosition = cachedData.scrollPosition;
-            console.log('尝试恢复缓存的滚动位置:', pageName, scrollPosition);
-
             const restoreScroll = () => {
               if (containerRef.current && isComponentMounted.current) {
                 containerRef.current.scrollTop = scrollPosition;
                 prevScrollPositionRef.current = scrollPosition;
-                console.log('滚动位置已设置为:', containerRef.current.scrollTop);
               }
             };
 
@@ -476,11 +466,6 @@ export default function ModelList({
           }
           return; // 有缓存且筛选条件匹配，不重新加载
         } else {
-          // 缓存数据的筛选条件不匹配，清除缓存并重新加载
-          console.log('缓存数据筛选条件不匹配，清除缓存:', pageName, {
-            cached: cachedData.selectedModelTypes,
-            default: defaultSelectedModelTypes,
-          });
           setModels([]);
           setHasMore(true);
           setCurrentPage(1);
@@ -498,13 +483,10 @@ export default function ModelList({
         // 异步恢复滚动位置
         if (savedState.scrollPosition && containerRef.current) {
           const scrollPosition = savedState.scrollPosition;
-          console.log('尝试恢复状态中的滚动位置:', pageName, scrollPosition);
-
           const restoreScroll = () => {
             if (containerRef.current && isComponentMounted.current) {
               containerRef.current.scrollTop = scrollPosition;
               prevScrollPositionRef.current = scrollPosition;
-              console.log('滚动位置已设置为:', containerRef.current.scrollTop);
             }
           };
 
@@ -529,14 +511,6 @@ export default function ModelList({
             selectedModelTypes.length > 0 ? selectedModelTypes : defaultSelectedModelTypes;
           const currentSelectedBaseModels =
             selectedBaseModels.length > 0 ? selectedBaseModels : defaultSelectedBaseModels;
-
-          console.log('初始加载数据:', {
-            pageToLoad,
-            currentSelectedTypes,
-            currentSelectedBaseModels,
-            pageName,
-          });
-
           fetchModels(pageToLoad, currentSelectedTypes, currentSelectedBaseModels, sort, keyword);
         }
       }, 100);
@@ -554,7 +528,6 @@ export default function ModelList({
   // 监听页面名称变化，重置用户手动筛选标记
   useEffect(() => {
     userManualFilterRef.current = false;
-    console.log('页面切换，重置用户手动筛选标记:', pageName);
   }, [pageName]);
 
   // 监听defaultSelectedModelTypes和defaultSelectedBaseModels的变化
@@ -565,7 +538,6 @@ export default function ModelList({
 
     // 如果用户已经手动修改了筛选条件，不自动应用默认值
     if (userManualFilterRef.current) {
-      console.log('用户已手动修改筛选条件，跳过默认值应用:', pageName);
       return;
     }
 
@@ -607,12 +579,6 @@ export default function ModelList({
 
     // 如果筛选条件更新了，重新加载数据
     if (shouldUpdate && needsDataRefresh) {
-      console.log('默认筛选条件已更新，重新加载数据:', {
-        defaultSelectedModelTypes,
-        defaultSelectedBaseModels,
-        pageName,
-      });
-
       setCurrentPage(1);
       setModels([]);
       setHasMore(true);
@@ -804,7 +770,6 @@ export default function ModelList({
   );
   const handleHasDraftChange = useCallback(
     (value: string | boolean) => {
-      console.log(value, hasDraft, hasDraft === value);
       if (hasDraft === value) {
         // 如果当前按钮已经被选中，则取消选中（置为空字符串）
         setHasDraft('');

@@ -82,15 +82,9 @@ export default function WorkbenchPage() {
     // 清理所有定时器
     timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
     timeoutRefs.current.clear();
-
     // 取消进行中的请求
     if (abortControllerRef.current && !abortControllerRef.current.signal.aborted) {
-      try {
-        abortControllerRef.current.abort();
-      } catch (error) {
-        // 忽略abort错误，这是正常的清理过程
-        console.log('清理时AbortController已被中止', error);
-      }
+      abortControllerRef.current.abort();
     }
     abortControllerRef.current = null;
 
@@ -253,16 +247,6 @@ export default function WorkbenchPage() {
   }, [searchKeyword, searchInitialized, safeSetTimeout, safeSetState]);
 
   const fetchWorkflows = async (page = 1) => {
-    console.log('🚀 fetchWorkflows 被调用:', {
-      page,
-      searchKeyword,
-      currentPage,
-      lastLoadedPageRef: lastLoadedPageRef.current,
-      isInitialLoadingRef: isInitialLoadingRef.current,
-      initialLoadRef: initialLoadRef.current,
-      callStack: new Error().stack?.split('\n').slice(1, 4),
-    });
-
     // 如果组件已卸载，不执行任何操作
     if (!isComponentMounted.current) return;
 
@@ -284,7 +268,6 @@ export default function WorkbenchPage() {
       currentTime - lastRequestTimeRef.current < 200 &&
       lastRequestParamsRef.current === requestKey
     ) {
-      console.log('❌ 防重复请求：跳过200ms内的重复请求', param);
       return;
     }
 
@@ -292,20 +275,13 @@ export default function WorkbenchPage() {
     lastRequestTimeRef.current = currentTime;
     lastRequestParamsRef.current = requestKey;
 
-    console.log('✅ 发送API请求:', param);
-
     // 更新记录和状态
     lastLoadedPageRef.current = page;
     loadingRef.current = true;
 
     // 创建新的AbortController
     if (abortControllerRef.current && !abortControllerRef.current.signal.aborted) {
-      try {
-        abortControllerRef.current?.abort();
-      } catch (error) {
-        // 忽略abort错误，这是正常的清理过程
-        console.log('AbortController已被中止', error);
-      }
+      abortControllerRef.current?.abort();
     }
     abortControllerRef.current = new AbortController();
 

@@ -229,7 +229,6 @@ export default function ModelDetailPage({ params }: PageProps) {
 
     const newTotal = model.versions.reduce((sum, version) => {
       const forked_count = version.counter.forked_count || 0;
-      console.log('forked_count', forked_count);
       if (version.id === currentVersion.id) {
         return sum + (currentVersion.forked ? forked_count - 1 : forked_count + 1);
       }
@@ -308,7 +307,6 @@ export default function ModelDetailPage({ params }: PageProps) {
     );
 
     if (result?.data?.url) {
-      console.log('result.data.url', result.data.url);
       const downloadUrl = result.data.url.replace(
         'http://bizyair-prod.oss-cn-shanghai.aliyuncs.com',
         'https://storage.bizyair.cn'
@@ -411,7 +409,6 @@ export default function ModelDetailPage({ params }: PageProps) {
       },
     });
     if (res.data.code) {
-      console.log(model?.type);
       const text = `快来看看 【${currentVersion?.user_name}】 的 BizyAir 精彩${model?.type === 'Workflow' ? '工作流' : '模型'}吧 【${location.origin}/community/models/${type}/${id}?share_code=${res.data.code}】`;
       navigator.clipboard
         .writeText(text)

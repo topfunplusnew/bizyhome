@@ -352,7 +352,6 @@ const TaskList = forwardRef<
                 setCoverImageUrl={setCoverImageUrl}
                 taskId={task.id}
                 onCancel={() => {
-                  console.log('TaskList 收到图片删除通知');
                   getData(1, true);
                 }}
               />

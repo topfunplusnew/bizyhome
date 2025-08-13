@@ -120,7 +120,6 @@ export default function ImageViewer({
       confirmColor: 'bg-red-600',
     });
     if (!isConfirm) return;
-    console.log('开始删除图片:', ouput_id);
 
     const res = await clientFetch(`/w/v1/comfy/task/output/${ouput_id}`, {
       method: 'DELETE',
@@ -128,10 +127,6 @@ export default function ImageViewer({
       console.error('删除图片失败:', error);
       return { code: -1, error: true };
     });
-
-    console.log('删除图片响应:', res);
-    console.log('响应类型:', typeof res);
-    console.log('响应属性:', Object.keys(res || {}));
 
     // 无论响应如何，强制关闭对话框
     handleClose();
@@ -147,16 +142,12 @@ export default function ImageViewer({
         // 如果没有明确的错误标识，也认为是成功
         (!res.code && !res.status && !res.hasOwnProperty('success') && !res.error));
 
-    console.log('判断删除是否成功:', isSuccess);
-
     // 使用回调通知而不是修改全局状态
     if (isSuccess) {
-      console.log('删除成功，调用回调');
       if (onImageDeleted) {
         onImageDeleted(ouput_id);
       }
     } else {
-      console.log('删除可能失败，但仍然调用回调以保持UI一致性');
       // 即使删除失败，也调用回调来刷新任务列表，让用户看到最新状态
       if (onImageDeleted) {
         onImageDeleted(ouput_id);

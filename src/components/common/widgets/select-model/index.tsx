@@ -95,7 +95,6 @@ const SelectModelWidget = ({
           modelType,
           selectedBaseModels: [],
           onApply: (version: any, model: any) => {
-            console.log(version, model);
             setInputValue(model);
           },
         });
