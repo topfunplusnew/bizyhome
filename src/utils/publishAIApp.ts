@@ -81,7 +81,7 @@ function formatNodeParams(nodes: Node[], paramOrder: ParamOrder[]) {
         field_value = '';
       }
       // 处理options为字符串格式
-      let field_options: any = {};
+      let field_options: any = '{}';
       if (widget.options && Object.keys(widget.options).length > 0) {
         try {
           if (typeof widget.options === 'string') {
