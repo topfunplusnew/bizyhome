@@ -1,0 +1,16 @@
+export const possibleWidgetNames = [
+  'clip_name',
+  'clip_name1',
+  'clip_name2',
+  'clip_name3',
+  'ckpt_name',
+  'lora_name',
+  'control_net_name',
+  'ipadapter_file',
+  'unet_name',
+  'vae_name',
+  'model_name',
+  'instantid_file',
+  'pulid_file',
+  'style_model_name',
+];

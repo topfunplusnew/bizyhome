@@ -44,6 +44,7 @@ import PublishChoiceDialog from '@/components/pc/models/PublishChoiceDialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { saveWorkflowAndGetOssInfo } from '@/utils/workflow';
 import ThrottleButton from '@/components/common/throttleButton';
+import { possibleWidgetNames } from '@/utils/maps';
 
 export default function ComfyUiPage() {
   const ref = useRef<HTMLIFrameElement>(null);
@@ -185,26 +186,32 @@ export default function ComfyUiPage() {
                 localStorage.getItem('suppress_preview_output') === 'true' ||
                 !localStorage.getItem('suppress_preview_output');
 
-              const process_transform = Object.entries(jsonWorkflow)
-                .filter(
-                  ([key, item]: [string, any]) =>
-                    item.inputs &&
-                    item.inputs.model_version_id !== undefined &&
-                    key &&
-                    !item.class_type?.toLowerCase().includes('bizyair')
-                )
-                .map(([, item]: [string, any]) => {
-                  const otherFieldKeys = Object.keys(item.inputs).filter(
-                    inputKey => inputKey !== 'model_version_id'
-                  );
-                  const field_name = otherFieldKeys.length > 0 ? otherFieldKeys[0] : 'unknown';
-                  return {
+              const filter_process_transform = Object.entries(jsonWorkflow).filter(
+                ([key, item]: [string, any]) =>
+                  item.inputs &&
+                  item.inputs.model_version_id !== undefined &&
+                  key &&
+                  !item.class_type?.toLowerCase().includes('bizyair')
+              );
+              const process_transform: any[] = [];
+              filter_process_transform.forEach(([, item]: [string, any]) => {
+                const otherFieldKeys = Object.keys(item.inputs).filter(inputKey =>
+                  possibleWidgetNames.includes(inputKey)
+                );
+                const otherFieldVals = Object.keys(item.inputs).filter(
+                  inputVal => inputVal.search('model_version_id') !== -1
+                );
+                otherFieldKeys.forEach((ele, index) => {
+                  const key = otherFieldVals[index];
+                  const field_value = item.inputs[key];
+                  process_transform.push({
                     node_id: item._meta.id,
-                    field_name,
+                    field_name: ele,
                     class_type: item.class_type,
-                    field_value: Number(item.inputs.model_version_id),
-                  };
+                    field_value,
+                  });
                 });
+              });
               const nodeId: any[] = [];
 
               let errorMessage = '';
@@ -230,6 +237,8 @@ export default function ComfyUiPage() {
                 });
                 return;
               }
+              console.log(process_transform);
+              if (process_transform) return;
               await clientFetch('/w/v1/comfy/task/create', {
                 method: 'POST',
                 body: {
