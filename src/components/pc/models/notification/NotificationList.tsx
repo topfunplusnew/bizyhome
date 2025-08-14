@@ -67,9 +67,10 @@ export default function NotificationList({ onNotificationRead }: NotificationLis
       setNotifications(
         notifications.map(item => (ids.includes(item.id) ? { ...item, read: true } : item))
       );
-
       // 通知父组件更新未读数
       onNotificationRead();
+      const event = new CustomEvent('notificationsReadAll');
+      document.dispatchEvent(event);
     } catch (error) {
       console.error('标记已读失败', error);
     }
@@ -81,11 +82,12 @@ export default function NotificationList({ onNotificationRead }: NotificationLis
       await clientFetch('/x/v1/notifications/read_all', {
         method: 'POST',
       });
-
       setNotifications(notifications.map(item => ({ ...item, read: true })));
-
       // 通知父组件更新未读数
       onNotificationRead();
+      // 触发全局通知已读事件，立即更新小红点状态
+      const event = new CustomEvent('notificationsReadAll');
+      document.dispatchEvent(event);
     } catch (error) {
       console.error('标记全部已读失败', error);
     }

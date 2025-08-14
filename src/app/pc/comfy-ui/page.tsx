@@ -18,6 +18,8 @@ import reloadIcon from '@/assets/images/full-screen.svg';
 import convertToBizyAirIcon from '@/assets/images/bizyair-node.svg';
 import aiChatIcon from '@/assets/images/ai-chat.svg';
 import feedbackIcon from '@/assets/images/feedbackIcon.svg';
+import qqIcon from '@/assets/images/QQ.svg';
+import qqCode from '@/assets/images/qq-code.jpg';
 import deleteIcon from '@/assets/images/material-symbols--delete-outline-rounded.svg';
 // import componentIcon from '@/assets/images/component.svg'
 // import iconPlay from '@/assets/images/solar--play-outline.svg';
@@ -79,6 +81,7 @@ export default function ComfyUiPage() {
   // 添加 popoverOpen 状态变量
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [convertPopoverOpen, setConvertPopoverOpen] = useState(false);
+  const [qqPopoverOpen, setQqPopoverOpen] = useState(false);
   // 发布相关弹窗状态
   const [showPublishWorkflowDialog, setShowPublishWorkflowDialog] = useState(false);
   const [publishWorkflowDetail, setPublishWorkflowDetail] = useState<any>(null);
@@ -933,12 +936,26 @@ export default function ComfyUiPage() {
               <Image src={feedbackIcon} alt="user" className="w-4 h-4 cursor-pointer" />
             </Button>
           </VTooltip>
+          <VTooltip content={isExportMode ? '发布模式下不可用' : '加入qq群'}>
+            <Popover open={qqPopoverOpen} onOpenChange={setQqPopoverOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  className={`rounded-full h-8 ${isExportMode ? 'bg-slate-950/50 cursor-not-allowed' : 'bg-slate-950 hover:bg-slate-800'}`}
+                  disabled={isExportMode}
+                >
+                  <Image src={qqIcon} alt="user" className="w-4 h-4 cursor-pointer" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="end">
+                <div className="p-2">
+                  <Image src={qqCode} alt="QQ群二维码" width={200} height={200} />
+                  <p className="text-center mt-2 text-sm">加入官方QQ群</p>
+                </div>
+              </PopoverContent>
+            </Popover>
+          </VTooltip>
         </div>
         <div className="flex gap-2 items-center justify-between">
-          {/* <Button disabled={runBtnClick} onClick={() => clickCommunity()} className='rounded-full h-8 bg-purple-700 hover:bg-purple-600 text-white flex gap-2 items-center'>
-            社区
-          </Button> */}
-
           <ThrottleButton
             onClick={callCustomSocket}
             icon={<Play className="w-4 h-4" />}

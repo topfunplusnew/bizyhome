@@ -112,7 +112,7 @@ export default function ParamSelectorDialog({
                 title="展开"
               >
                 <svg
-                  className="w-6 h-6 text-gray-300 rotate-180"
+                  className="w-6 h-6 text-gray-300 "
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
