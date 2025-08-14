@@ -222,7 +222,7 @@ export default function ComfyUiPage() {
 
               let errorMessage = '';
               process_transform.forEach((item: any) => {
-                if (item.field_value === 0) {
+                if (!item.field_value) {
                   nodeId.push(item.node_id);
                   errorMessage += `${item.class_type}
                 - Custom validation failed for node: - Invaalid file: ${item.field_name}
