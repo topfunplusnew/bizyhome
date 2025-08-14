@@ -38,8 +38,7 @@ import { calculateHash } from '@/components/common/upload/computeHash';
 import { vConfirm } from '@/components/vConfirm';
 import { useUserStore } from '@/store/userStore';
 import { uuid25 } from '@/utils/utils';
-import ExportDialog from '@/components/pc/models/ExportDialog';
-// import ParamSelectorDialog from '@/components/pc/models/ParamSelectorDialog';
+import ExportDialog, { ExportDialogRef } from '@/components/pc/models/ExportDialog';
 import PublishWorkflowDialog from '@/components/pc/models/PublishWorkflowDialog';
 import PublishChoiceDialog from '@/components/pc/models/PublishChoiceDialog';
 
@@ -51,6 +50,7 @@ import { possibleWidgetNames } from '@/utils/maps';
 export default function ComfyUiPage() {
   const ref = useRef<HTMLIFrameElement>(null);
   const taskSidebarRef = useRef<TaskSidebarRef>(null);
+  const exportDialogRef = useRef<ExportDialogRef>(null);
   const [iframeSrc, setIframeSrc] = useState('');
   const searchParams = useSearchParams();
   const modelId = searchParams?.get('modelId');
@@ -120,6 +120,9 @@ export default function ComfyUiPage() {
       // 检查消息是否来自正确的 iframe
       if (event.source !== ref.current?.contentWindow) {
         return;
+      }
+      if (event.data && event.data.type === 'collapseParamSelector') {
+        exportDialogRef.current?.collapseParamSelector();
       }
 
       // 收到消息时，标记iframe已准备好接收消息
@@ -238,6 +241,7 @@ export default function ComfyUiPage() {
                   nodeType: 'Prompt outputs failed validation',
                   errorMessage,
                 });
+                exportDialogRef.current?.collapseParamSelector();
                 return;
               }
               await clientFetch('/w/v1/comfy/task/create', {
@@ -467,6 +471,7 @@ export default function ComfyUiPage() {
           //     duration: 3000
           //   })
           // }
+          exportDialogRef.current?.collapseParamSelector();
         }
         if (data.status == 'Success') {
           // const res = await clientFetch(`/x/v1/comfy/draft/${workflowId}/detail`);
@@ -991,6 +996,7 @@ export default function ComfyUiPage() {
             style={{ width: '303px' }}
           >
             <ExportDialog
+              ref={exportDialogRef}
               isOpen={showExportDialog}
               onClose={handleCloseExportDialog}
               iframeRef={ref as React.RefObject<HTMLIFrameElement>}
