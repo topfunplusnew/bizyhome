@@ -240,8 +240,6 @@ export default function ComfyUiPage() {
                 });
                 return;
               }
-              console.log(process_transform);
-              if (process_transform) return;
               await clientFetch('/w/v1/comfy/task/create', {
                 method: 'POST',
                 body: {
