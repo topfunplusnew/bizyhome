@@ -116,6 +116,16 @@ export default function PublishWorkflowDialog({
       updateVersion(0, 'coverError', false);
     }
   }, [coverImageUrl]);
+  // 监听checksum变化，更新版本中的sign
+  useEffect(() => {
+    if (checksum && formData.versions.length > 0) {
+      formData.versions.forEach((_, index) => {
+        console.log(checksum, 'checksum111');
+
+        updateVersion(index, 'sign', checksum);
+      });
+    }
+  }, [checksum]);
 
   //关闭时清除全局封面状态
   useEffect(() => {
@@ -146,7 +156,8 @@ export default function PublishWorkflowDialog({
                   intro: v.intro || '',
                   public: v.public ?? false,
                   cover_urls: v.cover_urls || [],
-                  sign: v.run_checksum || '',
+                  // sign: v.sign || '',
+                  sign: checksum || v.sign || '',
                   path: v.path || '',
                   isExternallyCompleted: true,
                 }))
@@ -657,6 +668,7 @@ export default function PublishWorkflowDialog({
                             <UploadModule
                               accept={'.json'}
                               modelType={'Workflow'}
+                              isNoEdit={true}
                               isExternallyCompleted={version.isExternallyCompleted}
                               externalFileName={'workflow.json'}
                               onExternalCancel={() => {

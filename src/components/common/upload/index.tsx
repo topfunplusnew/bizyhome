@@ -19,6 +19,7 @@ interface EnhancedUploadProps extends UploadProps {
   isExternallyCompleted?: boolean;
   externalFileName?: string;
   onExternalCancel?: () => void;
+  isNoEdit?: boolean;
 }
 
 const UploadModule = (props: EnhancedUploadProps) => {
@@ -195,9 +196,11 @@ const UploadModule = (props: EnhancedUploadProps) => {
                 中断上传
               </Button>
             ) : (
-              <Button variant="outline" onClick={handleCancel}>
-                取消
-              </Button>
+              !props.isNoEdit && (
+                <Button variant="outline" onClick={handleCancel}>
+                  取消
+                </Button>
+              )
             )}
           </div>
         </div>
