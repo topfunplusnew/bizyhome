@@ -186,7 +186,7 @@ export default function ModelDetailPage({ params }: PageProps) {
       () => clientFetch(`/x/v1/bizy_models/${id}/detail?source=${source}`),
       error => {
         console.error('获取模型详情失败:', error);
-        showErrorToast('获取模型详情失败，请稍后重试');
+        // showErrorToast('获取模型详情失败，请稍后重试');
       }
     );
 
@@ -261,7 +261,7 @@ export default function ModelDetailPage({ params }: PageProps) {
         }),
       error => {
         console.error('Fork操作失败:', error);
-        showErrorToast(error.message || 'Fork操作出现错误，请稍后再试');
+        // showErrorToast(error.message || 'Fork操作出现错误，请稍后再试');
       }
     );
 
@@ -301,7 +301,7 @@ export default function ModelDetailPage({ params }: PageProps) {
         }),
       error => {
         console.error('下载失败:', error);
-        showErrorToast('获取下载链接失败，请稍后重试');
+        // showErrorToast('获取下载链接失败，请稍后重试');
         setDownloading(false);
       }
     );
