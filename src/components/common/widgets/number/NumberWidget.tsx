@@ -41,6 +41,9 @@ export function NumberWidget({
   const step2 = getOption('step2', 0.1);
   const precision = getOption('precision', 0);
   const round = getOption('round', undefined);
+  const MIN_ROUND = 0.00001;
+  const effectiveRound =
+    round !== undefined && isFinite(round) && round > 0 ? Math.max(round, MIN_ROUND) : undefined;
 
   const [value, setValue] = useState<number>(parseInitialValue());
   const [isDragging, setIsDragging] = useState(false);
@@ -83,9 +86,9 @@ export function NumberWidget({
     // 应用限制
     parsedValue = Math.max(min, Math.min(max, parsedValue));
 
-    // 如果有round选项，应用取整
-    if (round !== undefined) {
-      parsedValue = Math.round(parsedValue / round) * round;
+    // 如果有round选项，应用取整（对过高精度进行阈值限制）
+    if (effectiveRound !== undefined) {
+      parsedValue = Math.round(parsedValue / effectiveRound) * effectiveRound;
     }
 
     return parsedValue;
@@ -152,9 +155,9 @@ export function NumberWidget({
     // 应用限制
     newValue = Math.max(min, Math.min(max, newValue));
 
-    // 如果有round选项，应用取整
-    if (round !== undefined) {
-      newValue = Math.round(newValue / round) * round;
+    // 如果有round选项，应用取整（对过高精度进行阈值限制）
+    if (effectiveRound !== undefined) {
+      newValue = Math.round(newValue / effectiveRound) * effectiveRound;
     }
 
     setValue(newValue);
@@ -183,9 +186,9 @@ export function NumberWidget({
     // 应用限制
     newValue = Math.max(min, Math.min(max, newValue));
 
-    // 如果有round选项，应用取整
-    if (round !== undefined) {
-      newValue = Math.round(newValue / round) * round;
+    // 如果有round选项，应用取整（对过高精度进行阈值限制）
+    if (effectiveRound !== undefined) {
+      newValue = Math.round(newValue / effectiveRound) * effectiveRound;
     }
 
     setValue(newValue);
