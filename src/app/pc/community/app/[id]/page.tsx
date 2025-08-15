@@ -317,9 +317,10 @@ export default function AppPage() {
       // }
       const state = useTaskStore.getState();
       const stateTaskList = state.tasksList;
-      const index = stateTaskList.findIndex((task: any) => task.id === data.task_id);
+      const index = stateTaskList.findIndex((task: any) => task.id === data.progress_info?.task_id);
       if (index !== -1) {
-        stateTaskList[index].progress_info = data;
+        // 正确处理 progress_info 字段
+        stateTaskList[index].progress_info = data.progress_info;
         state.setTasksList(stateTaskList);
       }
       if (data.type == 'error') {
@@ -358,6 +359,18 @@ export default function AppPage() {
       socket.onMessage = async (message: any) => {
         if (!canParseJson(message.data)) return;
         const data = JSON.parse(message.data);
+        // 处理 progress_state 类型的消息
+        if (data.type === 'progress_state' && data.progress_info) {
+          const state = useTaskStore.getState();
+          const stateTaskList = state.tasksList;
+          const index = stateTaskList.findIndex(
+            (task: any) => task.id === data.progress_info.task_id
+          );
+          if (index !== -1) {
+            stateTaskList[index].progress_info = data.progress_info;
+            state.setTasksList(stateTaskList);
+          }
+        }
 
         if (data.status) {
           // 当收到消息且有taskId时，更新对应任务

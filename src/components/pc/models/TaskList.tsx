@@ -284,9 +284,13 @@ const TaskList = forwardRef<
                 </span>
               </div>
             )}
-            {task.status === 'Running' && (
+            {task.status === 'Running' && task.progress_info && (
               <Progress
-                value={(task.progress_info.progress / task.progress_info.total) * 100}
+                value={
+                  task.progress_info.total > 0
+                    ? (task.progress_info.progress / task.progress_info.total) * 100
+                    : 0
+                }
                 className="w-full"
               />
             )}
