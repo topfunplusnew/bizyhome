@@ -1,6 +1,6 @@
 // 通知类型定义
 export enum NotificationType {
-  SYSTEM = 1, // 系统通知
+  SYSTEM = 1 || 4, // 系统通知
   PAYMENT = 2, // 账单通知
   REVIEW = 3, // 审核结果
   USER_LIKE = 101, // 收到的点赞
