@@ -322,8 +322,10 @@ export default function ModelList({
             sort: currentSort,
             model_types: newModelTypes.length > 0 ? newModelTypes : modelTypes,
             base_models: baseModels,
-            has_draft: hasDraft,
           };
+          if (hasDraft !== '' && hasDraft !== null) {
+            param.has_draft = hasDraft;
+          }
           if (mode === 'official') {
             param.mode = mode;
           }

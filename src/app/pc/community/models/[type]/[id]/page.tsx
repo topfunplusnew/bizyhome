@@ -923,8 +923,20 @@ export default function ModelDetailPage({ params }: PageProps) {
         .VAE {
           background: rgba(234, 179, 8, 0.4);
         }
+        .UNet {
+          background: rgba(168, 85, 247, 0.4);
+        }
+        .CLIP {
+          background: rgba(251, 146, 60, 0.4);
+        }
         .Upscaler {
           background: rgba(69, 244, 63, 0.4);
+        }
+        .Detection {
+          background: rgba(34, 197, 94, 0.4);
+        }
+        .Other {
+          background: rgba(156, 163, 175, 0.4);
         }
         .Embeddings {
           background: rgba(0, 26, 255, 0.4);
