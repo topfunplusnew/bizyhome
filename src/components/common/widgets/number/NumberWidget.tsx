@@ -41,10 +41,12 @@ export function NumberWidget({
   const step2 = getOption('step2', 0.1);
   const precision = getOption('precision', 0);
   const round = getOption('round', undefined);
+  const rounded = Math.round(round * 1e5) / 1e5;
   const MIN_ROUND = 0.00001;
   const effectiveRound =
-    round !== undefined && isFinite(round) && round > 0 ? Math.max(round, MIN_ROUND) : undefined;
-
+    rounded !== undefined && isFinite(rounded) && rounded > 0
+      ? Math.max(rounded, MIN_ROUND)
+      : undefined;
   const [value, setValue] = useState<number>(parseInitialValue());
   const [isDragging, setIsDragging] = useState(false);
   const [startX, setStartX] = useState(0);
