@@ -21,9 +21,10 @@ import {
 interface CodeDisplayProps {
   web_app_id: number;
   inputValues: any[];
+  className?: string;
 }
 
-export default function CodeDisplay({ web_app_id, inputValues }: CodeDisplayProps) {
+export default function CodeDisplay({ web_app_id, inputValues, className }: CodeDisplayProps) {
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState<'javascript' | 'python' | 'shell'>(
@@ -139,7 +140,7 @@ curl -X POST "${apiUrl}" \\
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="text-xs">
+        <Button variant="outline" size="sm" className={className}>
           <MousePointerClick className="w-3 h-3 mr-1" />
           API
         </Button>

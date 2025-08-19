@@ -5,7 +5,7 @@ import { clientFetch } from '@/utils/clientFetch';
 import Image from 'next/image';
 import CustomImage from '@/components/pc/models/customImage';
 import { debounce } from '@/utils/utils';
-import { formatCoinAmount } from '@/lib/utils';
+import { formatCoinAmount, cn } from '@/lib/utils';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Select,
@@ -16,34 +16,41 @@ import {
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useUserStore } from '@/store/userStore';
 import iconamoonSearchLight from '@/assets/images/iconamoon--search-light.svg';
-
 import iconUsedCount from '@/assets/images/icon-used-count.svg';
 import iconForkedCount from '@/assets/images/icon-forked-count.svg';
 import iconLikedCount from '@/assets/images/icon-liked-count.svg';
 import downloadIcon from '@/assets/images/icon-model-download.svg';
 // import iconPlay from '@/assets/images/solar--play-outline.svg';
 
-import { Model, PageCacheData, PageState } from '../types';
+import { Model } from '../types';
 import VTooltip from '@/components/pc/models/vTooltip';
 import { Filter } from 'lucide-react';
 // import { useRouter } from 'next/navigation';
 
 interface ModelListProps {
-  pageName: string; // 页面名称，用于缓存
-  title: string; // 页面标题
-  mode: string; // API 请求模式: 'official', 'publicity', 'my' 等
-  pageState: PageState; // 页面状态
-  updatePageState: (pageName: string, state: any) => void; // 更新页面状态方法
-  getCachedData: (pageName: string) => PageCacheData | null; // 获取缓存数据方法
-  updatePageCache: (pageName: string, data: PageCacheData) => void; // 更新缓存数据方法
-  uploadButtonText?: string; // 上传按钮文字
-  searchPlaceholder?: string; // 搜索框占位文字
-  modelTypes?: string[]; // 模型类型过滤
-  onModelClick?: (modelId: string, modelData?: Model) => void; // 模型点击回调，添加modelData参数
+  pageName: string;
+  title: string;
+  mode: string;
+  pageState: any;
+  updatePageState: (pageName: string, state: any) => void;
+  getCachedData: (pageName: string) => any;
+  updatePageCache: (pageName: string, data: any) => void;
+  uploadButtonText?: string;
+  searchPlaceholder?: string;
+  modelTypes?: string[];
+  onModelClick?: (modelId: string, modelData?: any) => void;
   defaultSelectedModelTypes?: string[]; // 默认选中的模型类型
   defaultSelectedBaseModels?: string[]; // 默认选中的基础模型
+  // 批量操作相关props
+  selectedModels?: Set<string>;
+  isSelectAll?: boolean;
+  showBatch?: boolean;
+  onModelSelect?: (modelId: string, checked: boolean) => void;
+  onSelectAll?: (checked: boolean) => void;
+  onSelectAllModels?: (modelIds: string[]) => void;
 }
 
 // 通用的错误处理函数
@@ -82,6 +89,13 @@ export default function ModelList({
   onModelClick,
   defaultSelectedModelTypes = [],
   defaultSelectedBaseModels = [],
+  // 批量操作相关props
+  selectedModels,
+  isSelectAll,
+  showBatch,
+  onModelSelect,
+  onSelectAll,
+  onSelectAllModels,
 }: ModelListProps) {
   // 从缓存或初始状态获取数据
   const cachedData = getCachedData(pageName);
@@ -123,6 +137,12 @@ export default function ModelList({
   const userManualFilterRef = useRef(false); // 标记用户是否手动修改了筛选条件
   const [hasDraft, setHasDraft] = useState<string | boolean | null>('');
   // const router = useRouter();
+
+  // 批量操作相关状态
+  // const [selectedModels, setSelectedModels] = useState<Set<string>>(new Set());
+  // const [isSelectAll, setIsSelectAll] = useState(false);
+  // const [showBatch, setShowBatch] = useState(false);
+  // const [batchDeleteLoading, setBatchDeleteLoading] = useState(false);
 
   // 防抖处理的保存状态函数
   const debouncedSaveStateToCache = useMemo(
@@ -742,6 +762,10 @@ export default function ModelList({
     // 标记用户手动修改了筛选条件
     userManualFilterRef.current = true;
 
+    // 清空选择状态
+    // setSelectedModels(new Set()); // This is now passed as a prop
+    // setIsSelectAll(false); // This is now passed as a prop
+
     // 重置页面状态并请求数据
     setCurrentPage(1);
     fetchModels(1, newSelectedTypes, selectedBaseModels, sort, keyword, hasDraft);
@@ -764,6 +788,8 @@ export default function ModelList({
       // 标记用户手动修改了筛选条件
       userManualFilterRef.current = true;
 
+      // 清空选择状态 - 由父组件处理
+
       // 重置页面状态并请求数据
       setCurrentPage(1);
       fetchModels(1, selectedModelTypes, newSelectedBaseModels, sort, keyword, hasDraft);
@@ -775,15 +801,54 @@ export default function ModelList({
       if (hasDraft === value) {
         // 如果当前按钮已经被选中，则取消选中（置为空字符串）
         setHasDraft('');
+        // 清空选择状态 - 由父组件处理
         fetchModels(1, selectedModelTypes, selectedBaseModels, sort, keyword);
       } else {
         // 否则选中该按钮
         setHasDraft(value);
+        // 清空选择状态 - 由父组件处理
         fetchModels(1, selectedModelTypes, selectedBaseModels, sort, keyword, value);
       }
     },
     [selectedBaseModels, hasDraft, selectedModelTypes, sort, keyword]
   );
+
+  // 处理单个模型的选择
+  const handleModelSelect = useCallback(
+    (modelId: string, checked: boolean) => {
+      if (!isComponentMounted.current) return;
+
+      // setSelectedModels(prev => { // This is now passed as a prop
+      //   const newSet = new Set(prev);
+      //   if (checked) {
+      //     newSet.add(modelId);
+      //   } else {
+      //     newSet.delete(modelId);
+      //   }
+      //   return newSet;
+      // });
+      onModelSelect?.(modelId, checked);
+    },
+    [onModelSelect]
+  );
+
+  // 同步全选状态 - 现在由父组件处理
+  useEffect(() => {
+    if (models.length > 0 && selectedModels && onSelectAll) {
+      const allSelected = models.every(model => selectedModels.has((model.versions[0] as any).id));
+      if (allSelected !== isSelectAll) {
+        onSelectAll(allSelected);
+      }
+    }
+  }, [selectedModels, models, isSelectAll, onSelectAll]);
+
+  // 处理全选逻辑
+  useEffect(() => {
+    if (isSelectAll && models.length > 0 && onSelectAllModels) {
+      const modelIds = models.map(model => (model.versions[0] as any).id);
+      onSelectAllModels(modelIds);
+    }
+  }, [isSelectAll, models, onSelectAllModels]);
 
   // 修改搜索框的onChange
   const handleKeywordChange = useCallback(
@@ -796,7 +861,8 @@ export default function ModelList({
       if (containerRef.current) {
         containerRef.current.scrollTop = 0;
       }
-      setHasMore(true);
+      // setHasMore(true); // This is now passed as a prop
+      // 清空选择状态 - 由父组件处理
       updatePageState(pageName, {
         currentPage: 1,
         keyword: newKeyword,
@@ -815,10 +881,11 @@ export default function ModelList({
       // 使用新的值直接更新状态和发送请求
       setCurrentPage(1);
       // setModels([]);
-      setHasMore(true);
+      // setHasMore(true); // This is now passed as a prop
       if (containerRef.current) {
         containerRef.current.scrollTop = 0;
       }
+      // 清空选择状态 - 由父组件处理
       updatePageState(pageName, {
         currentPage: 1,
         keyword,
@@ -881,6 +948,7 @@ export default function ModelList({
             </div>
           </div>
           <div className="flex items-center gap-2">
+            {/* 批量操作UI已移至父组件 */}
             {/* <Button className='px-4 py-2 bg-[#6D28D9] text-white rounded hover:bg-[#6D28D9]/80'>{uploadButtonText}</Button> */}
             <div className="bg-slate-900 py-[2px] rounded">
               <Select value={sort} onValueChange={e => handleSortChange(e)}>
@@ -1021,10 +1089,27 @@ export default function ModelList({
               <div
                 key={i}
                 data-model-item
-                className="bg-slate-900 rounded-lg overflow-hidden cursor-pointer hover:bg-[#3A3A3A] transition-colors"
-                onClick={() => handleModelClick(model.id)}
+                className="bg-slate-900 rounded-lg overflow-hidden cursor-pointer hover:bg-[#3A3A3A] transition-colors relative"
               >
-                <div className="relative aspect-[4/3]">
+                <label
+                  className={cn(
+                    'absolute top-0 right-0 z-20 cursor-pointer w-full h-full flex box-border justify-end pr-4 pt-4',
+                    selectedModels?.has(model.versions[0].id) &&
+                      'border-4 border-purple-500 rounded-lg',
+                    !showBatch && 'hidden'
+                  )}
+                >
+                  <Checkbox
+                    className="rounded-full w-5 h-5 data-[state=checked]:border-purple-600 data-[state=checked]:bg-purple-600 data-[state=checked]:text-white dark:data-[state=checked]:border-purple-700 dark:data-[state=checked]:bg-purple-700"
+                    // checked={selectedModels.has(model.versions[0].id)} // This is now passed as a prop
+                    checked={selectedModels?.has(model.versions[0].id)}
+                    onCheckedChange={checked =>
+                      handleModelSelect(model.versions[0].id, checked as boolean)
+                    }
+                    onClick={e => e.stopPropagation()}
+                  />
+                </label>
+                <div className="relative aspect-[4/3]" onClick={() => handleModelClick(model.id)}>
                   <CustomImage
                     picUrl={model.versions[0].cover_urls}
                     alt={model.name}

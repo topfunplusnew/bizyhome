@@ -59,7 +59,7 @@ export const showSuccessToast = (message: string, description?: string) => {
  * @param message - 通知内容
  * @param description - 详细描述
  */
-export const showErrorToast = (message: string, description?: string) => {
+export const showErrorToast = (message: any, description?: string) => {
   return showToast({
     title: message,
     description,

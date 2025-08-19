@@ -128,7 +128,7 @@ export async function middleware(request: NextRequest) {
 
       // 准备请求体
       let body: string | undefined = undefined;
-      if (['POST', 'PUT', 'PATCH'].includes(request.method.toUpperCase())) {
+      if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(request.method.toUpperCase())) {
         body = await request.text();
       }
       // 发送请求

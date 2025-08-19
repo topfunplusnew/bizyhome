@@ -1,13 +1,29 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { usePageState } from '../../../store/usePageStore';
 import ModelList from './components/ModelList';
 import { PageCacheData } from './types';
 import { Button } from '@/components/ui/button';
-import { Package, Plus } from 'lucide-react';
+import { Package, Plus, Trash2, Eye, EyeClosed } from 'lucide-react';
 import { clientFetch } from '@/utils/clientFetch';
+import { vConfirm } from '@/components/vConfirm';
+import { showErrorToast } from '@/utils/toast';
+import { cn } from '@/lib/utils';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import VTooltip from '@/components/pc/models/vTooltip';
+
+// 简化异步操作的辅助函数
+const safeAwait = async <T,>(promise: Promise<T>): Promise<[null, T] | [Error, null]> => {
+  try {
+    const data = await promise;
+    return [null, data];
+  } catch (error) {
+    return [error as Error, null];
+  }
+};
 
 export default function Mine() {
   const pathname = usePathname();
@@ -23,6 +39,157 @@ export default function Mine() {
 
   const [activeTab, setActiveTab] = useState('my');
 
+  // 批量操作相关状态
+  const [selectedModels, setSelectedModels] = useState<Set<string>>(new Set());
+  const [isSelectAll, setIsSelectAll] = useState(false);
+  const [showBatch, setShowBatch] = useState(false);
+  const [batchDeleteLoading, setBatchDeleteLoading] = useState(false);
+  const isComponentMounted = useRef(true);
+
+  // 处理单个模型选择
+  const handleModelSelect = useCallback((modelId: string, checked: boolean) => {
+    if (!isComponentMounted.current) return;
+    setSelectedModels(prev => {
+      const newSet = new Set(prev);
+      if (checked) {
+        newSet.add(modelId);
+      } else {
+        newSet.delete(modelId);
+      }
+      return newSet;
+    });
+  }, []);
+
+  // 处理全选
+  const handleSelectAll = useCallback((checked: boolean) => {
+    if (!isComponentMounted.current) return;
+    setIsSelectAll(checked);
+    // 取消全选时清空选择
+    if (!checked) {
+      setSelectedModels(new Set());
+    }
+    // 全选时，通知ModelList组件处理全选逻辑
+  }, []);
+
+  // 处理全选所有模型
+  const handleSelectAllModels = useCallback((modelIds: string[]) => {
+    if (!isComponentMounted.current) return;
+    setSelectedModels(new Set(modelIds));
+  }, []);
+
+  // 通用批量操作函数
+  const executeBatchOperation = useCallback(
+    async (
+      operationType: 'delete' | 'public' | 'private',
+      confirmMessage: string,
+      confirmText: string,
+      apiEndpoint: string,
+      method: 'DELETE' | 'PUT',
+      body: any,
+      errorMessage: string
+    ) => {
+      if (!isComponentMounted.current || selectedModels.size === 0) return;
+
+      const res = await vConfirm(confirmMessage, {
+        confirmText,
+        cancelText: '取消',
+      });
+
+      if (!res || !isComponentMounted.current) {
+        return;
+      }
+
+      // 显示批量操作加载状态
+      setBatchDeleteLoading(true);
+
+      try {
+        const [error, result] = await safeAwait(
+          clientFetch(apiEndpoint, {
+            method,
+            body,
+          })
+        );
+
+        if (error || !result) {
+          console.error(errorMessage, error);
+          return;
+        }
+
+        // 清空选择状态
+        setSelectedModels(new Set());
+        setIsSelectAll(false);
+
+        // 显示2秒loading动画
+        setTimeout(() => {
+          if (isComponentMounted.current) {
+            if (result.data.err_cn_msg) {
+              const errMsg = result.data.err_cn_msg.split('\n');
+              const errMsgEle = errMsg.map((item: string) => <p key={item}>{item}</p>);
+              showErrorToast(errMsgEle);
+            }
+            // 刷新页面数据
+            window.location.reload();
+          }
+        }, 2000);
+      } catch (error) {
+        console.error(errorMessage, error);
+      } finally {
+        // 2秒后关闭loading状态
+        setTimeout(() => {
+          if (isComponentMounted.current) {
+            setBatchDeleteLoading(false);
+          }
+        }, 2000);
+      }
+    },
+    [selectedModels]
+  );
+
+  // 批量删除
+  const deleteInBatches = useCallback(async () => {
+    await executeBatchOperation(
+      'delete',
+      `确认删除选中的 ${selectedModels.size} 个模型吗？删除之后无法恢复。`,
+      '确认删除',
+      '/x/v1/bizy_models/versions/batch_delete',
+      'DELETE',
+      { ids: Array.from(selectedModels).map(id => parseInt(id)) },
+      '批量删除失败:'
+    );
+  }, [selectedModels, executeBatchOperation]);
+
+  // 批量公开
+  const batchUpdatePublic = useCallback(async () => {
+    await executeBatchOperation(
+      'public',
+      `确认将选中的 ${selectedModels.size} 个模型设为公开吗？`,
+      '确认公开',
+      '/x/v1/bizy_models/versions/batch_update_public',
+      'PUT',
+      {
+        ids: Array.from(selectedModels).map(id => parseInt(id)),
+        public: true,
+      },
+      '批量公开失败:'
+    );
+  }, [selectedModels, executeBatchOperation]);
+
+  // 批量设为私有
+  const batchUpdatePrivate = useCallback(async () => {
+    await executeBatchOperation(
+      'private',
+      `确认将选中的 ${selectedModels.size} 个模型设为私有吗？`,
+      '确认设为私有',
+      '/x/v1/bizy_models/versions/batch_update_public',
+      'PUT',
+      {
+        ids: Array.from(selectedModels).map(id => parseInt(id)),
+        public: false,
+      },
+      '批量设为私有失败:'
+    );
+  }, [selectedModels, executeBatchOperation]);
+
   const getModelTypes = async () => {
     try {
       setIsLoadingTypes(true);
@@ -37,12 +204,28 @@ export default function Mine() {
       setIsLoadingTypes(false);
     }
   };
+
   // 路由变化监听
   useEffect(() => {
     // 路由变化时重新获取模型类型
     getModelTypes();
     return () => {};
   }, [pathname]);
+
+  // 组件挂载和卸载处理
+  useEffect(() => {
+    isComponentMounted.current = true;
+    return () => {
+      isComponentMounted.current = false;
+    };
+  }, []);
+
+  // 当activeTab发生变化时，重置批量操作相关状态
+  useEffect(() => {
+    setSelectedModels(new Set());
+    setIsSelectAll(false);
+    setShowBatch(false);
+  }, [activeTab]);
 
   function MyModelList(mode: string) {
     // 如果模型类型还在加载中，显示加载状态
@@ -67,6 +250,13 @@ export default function Mine() {
         searchPlaceholder="搜索内容..."
         modelTypes={modelTypes}
         defaultSelectedModelTypes={[]}
+        // 批量操作相关props
+        selectedModels={selectedModels}
+        isSelectAll={isSelectAll}
+        showBatch={showBatch}
+        onModelSelect={handleModelSelect}
+        onSelectAll={handleSelectAll}
+        onSelectAllModels={handleSelectAllModels}
         onModelClick={(modelId, modelData: any) => {
           // 获取模型数据
           const model = modelData || {};
@@ -83,6 +273,7 @@ export default function Mine() {
       />
     );
   }
+
   return (
     <>
       <div className="flex justify-between pr-4 mt-2">
@@ -112,16 +303,83 @@ export default function Mine() {
             我收藏的
           </Button>
         </div>
-        {/* setShowCreateDialog(true) */}
 
-        <Button
-          onClick={() => router.push('/publish/model')}
-          className="rounded-full text-white bg-purple-700 hover:bg-purple-600 px-6"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          发布模型
-        </Button>
+        <div className="flex items-center gap-2">
+          {/* 批量操作按钮组 */}
+
+          {activeTab === 'my' && (
+            <>
+              <div className={cn('flex items-center gap-2', !showBatch && 'hidden')}>
+                <Checkbox
+                  id="selectAll"
+                  checked={isSelectAll}
+                  onCheckedChange={handleSelectAll}
+                  className="w-5 h-5 data-[state=checked]:border-purple-600 data-[state=checked]:bg-purple-600 data-[state=checked]:text-white dark:data-[state=checked]:border-purple-700 dark:data-[state=checked]:bg-purple-700"
+                />
+                <Label htmlFor="selectAll" className="text-sm">
+                  全选
+                </Label>
+                <span className="text-sm text-gray-400">已选择 {selectedModels.size || 0} 项</span>
+                <VTooltip content="批量删除">
+                  <Button
+                    disabled={selectedModels.size === 0}
+                    onClick={deleteInBatches}
+                    variant="ghost"
+                    size="icon"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </VTooltip>
+                <VTooltip content="批量公开">
+                  <Button
+                    disabled={selectedModels.size === 0}
+                    onClick={batchUpdatePublic}
+                    variant="ghost"
+                    size="icon"
+                  >
+                    <Eye className="w-4 h-4" />
+                  </Button>
+                </VTooltip>
+                <VTooltip content="批量设为私有">
+                  <Button
+                    disabled={selectedModels.size === 0}
+                    onClick={batchUpdatePrivate}
+                    variant="ghost"
+                    size="icon"
+                  >
+                    <EyeClosed className="w-4 h-4" />
+                  </Button>
+                </VTooltip>
+              </div>
+              <Button
+                onClick={() => setShowBatch(!showBatch)}
+                className="rounded-full text-white bg-purple-700 hover:bg-purple-600 px-6"
+              >
+                {showBatch ? '取消' : '管理'}
+              </Button>
+            </>
+          )}
+
+          <Button
+            onClick={() => router.push('/publish/model')}
+            className="rounded-full text-white bg-purple-700 hover:bg-purple-600 px-6"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            发布模型
+          </Button>
+        </div>
       </div>
+
+      {/* 批量操作加载状态 */}
+      {batchDeleteLoading && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="flex flex-col items-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
+            <p className="text-white mt-4">批量操作中...</p>
+          </div>
+        </div>
+      )}
+
       {activeTab === 'my' && MyModelList('my')}
       {activeTab === 'my_fork' && MyModelList('my_fork')}
       {showCreateDialog && (
@@ -130,21 +388,7 @@ export default function Mine() {
           className="w-screen h-screen flex justify-center items-center fixed top-0 left-0 z-50 bg-black/90"
         >
           <div className="w-96">
-            {/* <h2 className="text-center text-2xl font-bold">创建新的工作流</h2> */}
-            {/* <p className="text-center text-sm text-gray-400 mt-4">选择你想要的开始的方式</p> */}
             <div className="flex justify-center items-center gap-4 mt-8">
-              {/* <div
-                onClick={e => {
-                  e.stopPropagation();
-                  router.push('/publish/workflow');
-                }}
-                className="flex flex-col items-center gap-2 cursor-pointer hover:scale-105 transition-all duration-300 p-10 bg-purple-900/20 rounded-xl border border-slate-700"
-              >
-                <div className="w-24 h-24 bg-gradient-to-br from-purple-800 to-purple-400 flex justify-center items-center rounded-xl">
-                  <Workflow className="w-6 h-6 text-white" />
-                </div>
-                <h3 className="text-sm font-bold">发布工作流</h3>
-              </div> */}
               <div
                 onClick={e => {
                   e.stopPropagation();

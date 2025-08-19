@@ -6,10 +6,10 @@ import Sidebar from '@/components/pc/models/Sidebar';
 import HomeHeader from '@/components/pc/models/homeHead';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Search, Plus, Clock3, Sparkles, FolderUp } from 'lucide-react';
+import { Search, Plus, Clock3, Sparkles, FolderUp, Trash2 } from 'lucide-react';
 import { clientFetch } from '@/utils/clientFetch';
 import { imageToOss } from '@/components/common/upload/imageToOss';
-import { debounce } from '@/utils/utils';
+import { cn, debounce } from '@/utils/utils';
 import VTooltip from '@/components/pc/models/vTooltip';
 
 // 假设这些是工作流卡片上的图标
@@ -21,6 +21,9 @@ import tdesignEnter from '@/assets/images/tdesign--enter.svg';
 import { useRouter } from 'next/navigation';
 import { useLocalFile } from '@/store/loadingWorkflow';
 import { vConfirm } from '@/components/vConfirm';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { showErrorToast } from '@/utils/toast';
 
 // 定义安全异步函数，用于处理请求错误
 const safeAwait = async <T,>(promise: Promise<T>): Promise<[Error | null, T | null]> => {
@@ -56,6 +59,10 @@ export default function WorkbenchPage() {
   const [searchKeyword, setSearchKeyword] = useState('');
   const [showCreateWorkflowDialog, setShowCreateWorkflowDialog] = useState(false);
 
+  // 批量删除相关状态
+  const [selectedWorkflows, setSelectedWorkflows] = useState<Set<number>>(new Set());
+  const [isSelectAll, setIsSelectAll] = useState(false);
+
   // 引用和状态跟踪
   const containerRef = useRef<HTMLDivElement>(null);
   const initialLoadRef = useRef(false);
@@ -69,7 +76,7 @@ export default function WorkbenchPage() {
   const abortControllerRef = useRef<AbortController | null>(null);
 
   const [showInner, setShowInner] = useState(false);
-
+  const [showBatch, setShowBatch] = useState(false);
   // 安全的状态更新函数
   const safeSetState = useCallback((updateFn: () => void) => {
     if (isComponentMounted.current) {
@@ -224,6 +231,8 @@ export default function WorkbenchPage() {
         setCurrentPage(1);
         setWorkflows([]);
         setHasMore(true);
+        setSelectedWorkflows(new Set());
+        setIsSelectAll(false);
       });
 
       lastLoadedPageRef.current = 0;
@@ -527,6 +536,8 @@ export default function WorkbenchPage() {
         setCurrentPage(1);
         setWorkflows([]);
         setHasMore(true);
+        setSelectedWorkflows(new Set());
+        setIsSelectAll(false);
       });
       lastLoadedPageRef.current = 0;
       isInitialLoadingRef.current = true;
@@ -570,6 +581,8 @@ export default function WorkbenchPage() {
         setCurrentPage(1);
         setWorkflows([]);
         setHasMore(true);
+        setSelectedWorkflows(new Set());
+        setIsSelectAll(false);
       });
       lastLoadedPageRef.current = 0;
       isInitialLoadingRef.current = true;
@@ -577,6 +590,105 @@ export default function WorkbenchPage() {
     },
     [safeSetState]
   );
+
+  // 处理单个工作流的选择
+  const handleWorkflowSelect = useCallback(
+    (workflowId: number, checked: boolean) => {
+      if (!isComponentMounted.current) return;
+
+      safeSetState(() => {
+        setSelectedWorkflows(prev => {
+          const newSet = new Set(prev);
+          if (checked) {
+            newSet.add(workflowId);
+          } else {
+            newSet.delete(workflowId);
+          }
+          return newSet;
+        });
+      });
+    },
+    [safeSetState]
+  );
+
+  // 处理全选
+  const handleSelectAll = useCallback(
+    (checked: boolean) => {
+      if (!isComponentMounted.current) return;
+
+      safeSetState(() => {
+        setIsSelectAll(checked);
+        if (checked) {
+          setSelectedWorkflows(new Set(workflows.map(w => w.id)));
+        } else {
+          setSelectedWorkflows(new Set());
+        }
+      });
+    },
+    [workflows, safeSetState]
+  );
+
+  // 批量删除
+  const deleteInBatches = useCallback(async () => {
+    if (!isComponentMounted.current || selectedWorkflows.size === 0) return;
+
+    const res = await vConfirm(
+      `确认删除选中的 ${selectedWorkflows.size} 个工作流吗？删除之后无法恢复。`,
+      {
+        confirmText: '确认删除',
+        cancelText: '取消',
+      }
+    );
+
+    if (!res || !isComponentMounted.current) {
+      return;
+    }
+
+    // 显示加载状态
+    safeSetState(() => setLoading(true));
+
+    try {
+      // 使用新的批量删除接口
+      const [error, result] = await safeAwait(
+        clientFetch('/x/v1/comfy/draft/batch_delete', {
+          method: 'DELETE',
+          body: {
+            ids: Array.from(selectedWorkflows),
+          },
+        })
+      );
+
+      if (error || !result) {
+        console.error('批量删除失败:', error);
+        return;
+      }
+
+      // 清空选择状态
+      safeSetState(() => {
+        setSelectedWorkflows(new Set());
+        setIsSelectAll(false);
+      });
+      if (result.data.err_cn_msg) {
+        const errMsg = result.data.err_cn_msg.split('\n');
+        const errMsgEle = errMsg.map((item: string) => <p key={item}>{item}</p>);
+        showErrorToast(errMsgEle);
+      }
+
+      // 刷新数据
+      safeSetState(() => {
+        setCurrentPage(1);
+        setWorkflows([]);
+        setHasMore(true);
+      });
+      lastLoadedPageRef.current = 0;
+      isInitialLoadingRef.current = true;
+      fetchWorkflows(1);
+    } catch (error) {
+      console.error('批量删除失败:', error);
+    } finally {
+      safeSetState(() => setLoading(false));
+    }
+  }, [selectedWorkflows, safeSetState]);
 
   const setIsEditing = useCallback(
     (id: number, isEditing: boolean) => {
@@ -592,6 +704,18 @@ export default function WorkbenchPage() {
     },
     [safeSetState]
   );
+
+  // 同步全选状态
+  useEffect(() => {
+    if (workflows.length > 0) {
+      const allSelected = workflows.every(workflow => selectedWorkflows.has(workflow.id));
+      if (allSelected !== isSelectAll) {
+        safeSetState(() => setIsSelectAll(allSelected));
+      }
+    } else {
+      safeSetState(() => setIsSelectAll(false));
+    }
+  }, [selectedWorkflows, workflows, isSelectAll, safeSetState]);
 
   // 处理搜索输入
   const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -618,6 +742,40 @@ export default function WorkbenchPage() {
                 />
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               </div>
+              <div className={cn('flex items-center gap-2', !showBatch && 'hidden')}>
+                <Checkbox
+                  id="selectAll"
+                  checked={isSelectAll}
+                  onCheckedChange={handleSelectAll}
+                  className="w-5 h-5 data-[state=checked]:border-purple-600 data-[state=checked]:bg-purple-600 data-[state=checked]:text-white dark:data-[state=checked]:border-purple-700 dark:data-[state=checked]:bg-purple-700"
+                />
+                <Label htmlFor="selectAll" className="text-sm">
+                  全选
+                </Label>
+                {/* {selectedWorkflows.size > 0 && (
+                  <> */}
+                <span className="text-sm text-gray-400">
+                  已选择 {selectedWorkflows.size || 0} 项
+                </span>
+                <VTooltip content="批量删除">
+                  <Button
+                    disabled={selectedWorkflows.size === 0}
+                    onClick={deleteInBatches}
+                    variant="ghost"
+                    size="icon"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </VTooltip>
+                {/* </>
+                )} */}
+              </div>
+              <Button
+                onClick={() => safeSetState(() => setShowBatch(!showBatch))}
+                className="rounded-full text-white bg-purple-700 hover:bg-purple-600 px-6"
+              >
+                {showBatch ? '取消' : '管理'}
+              </Button>
               <Button
                 onClick={() => safeSetState(() => setShowCreateWorkflowDialog(true))}
                 className="rounded-full text-white bg-purple-700 hover:bg-purple-600 px-6"
@@ -647,104 +805,122 @@ export default function WorkbenchPage() {
                 {workflows.map(workflow => (
                   <div
                     key={workflow.id}
-                    onClick={() => toComfyUI(workflow)}
-                    className="h-28 cursor-pointer bg-[#1E293B]/50 rounded-lg p-4 border border-slate-600 hover:bg-[#1E293B]/0 transition-all"
+                    className="h-28 cursor-pointer bg-[#1E293B]/50 rounded-lg p-4 border border-slate-600 hover:bg-[#1E293B]/0 transition-all relative"
                   >
-                    {workflow.isEditing ? (
-                      <Input
-                        ref={workflow.inputRef}
-                        onClick={e => e.stopPropagation()}
-                        className="flex-1 h-8 mr-8"
-                        type="text"
-                        value={workflow.name}
-                        onBlur={e => debouncedRename(workflow.id, e.target.value)}
-                        onKeyDown={e => {
-                          if (e.key === 'Enter') {
-                            debouncedRename(workflow.id, workflow.name);
-                          }
-                        }}
-                        onChange={e =>
-                          safeSetState(() => {
-                            setWorkflows(prevWorkflows =>
-                              prevWorkflows.map(w =>
-                                w.id === workflow.id ? { ...w, name: e.target.value } : w
-                              )
-                            );
-                          })
+                    <label
+                      className={cn(
+                        'w-full h-full absolute left-0 top-0 flex box-border justify-end pr-4 pt-4 cursor-pointer',
+                        selectedWorkflows.has(workflow.id) &&
+                          'border-4 border-purple-500 rounded-lg',
+                        !showBatch && 'hidden'
+                      )}
+                    >
+                      <Checkbox
+                        className="rounded-full w-5 h-5 data-[state=checked]:border-purple-600 data-[state=checked]:bg-purple-600 data-[state=checked]:text-white dark:data-[state=checked]:border-purple-700 dark:data-[state=checked]:bg-purple-700"
+                        checked={selectedWorkflows.has(workflow.id)}
+                        onCheckedChange={checked =>
+                          handleWorkflowSelect(workflow.id, checked as boolean)
                         }
+                        onClick={e => e.stopPropagation()}
                       />
-                    ) : (
-                      <h3 className="h-8 text-lg font-semibold truncate max-w-[95%]">
-                        {workflow.name}
-                      </h3>
-                    )}
+                    </label>
+                    <div onClick={() => toComfyUI(workflow)}>
+                      {workflow.isEditing ? (
+                        <Input
+                          ref={workflow.inputRef}
+                          onClick={e => e.stopPropagation()}
+                          className="flex-1 h-8 mr-8"
+                          type="text"
+                          value={workflow.name}
+                          onBlur={e => debouncedRename(workflow.id, e.target.value)}
+                          onKeyDown={e => {
+                            if (e.key === 'Enter') {
+                              debouncedRename(workflow.id, workflow.name);
+                            }
+                          }}
+                          onChange={e =>
+                            safeSetState(() => {
+                              setWorkflows(prevWorkflows =>
+                                prevWorkflows.map(w =>
+                                  w.id === workflow.id ? { ...w, name: e.target.value } : w
+                                )
+                              );
+                            })
+                          }
+                        />
+                      ) : (
+                        <h3 className="h-8 text-lg font-semibold truncate max-w-[95%]">
+                          {workflow.name}
+                        </h3>
+                      )}
 
-                    <div className="flex justify-between items-center mt-3 gap-2">
-                      <p className="text-sm text-gray-400 flex items-center flex-1 overflow-hidden">
-                        <Clock3 className="w-4 h-4 mr-2" />
-                        <span className="whitespace-nowrap text-ellipsis overflow-hidden flex-1">
-                          更新时间: {workflow.updated_at}
-                        </span>
-                      </p>
-                      <div className="flex items-center w-32 gap-1">
-                        {!workflow.isEditing ? (
-                          <VTooltip content="重命名">
+                      <div className="flex justify-between items-center mt-3 gap-2">
+                        <p className="text-sm text-gray-400 flex items-center flex-1 overflow-hidden">
+                          <Clock3 className="w-4 h-4 mr-2" />
+                          <span className="whitespace-nowrap text-ellipsis overflow-hidden flex-1">
+                            更新时间: {workflow.updated_at}
+                          </span>
+                        </p>
+                        <div className="flex items-center w-32 gap-1">
+                          {!workflow.isEditing ? (
+                            <VTooltip content="重命名">
+                              <Button
+                                onClick={e => {
+                                  e.stopPropagation();
+                                  setIsEditing(workflow.id, true);
+                                }}
+                                className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7"
+                              >
+                                <Image src={editTwotone} alt="重命名" width={16} height={16} />
+                              </Button>
+                            </VTooltip>
+                          ) : (
+                            <VTooltip content="保存">
+                              <Button
+                                onClick={e => {
+                                  e.stopPropagation();
+                                  debouncedRename(workflow.id, workflow.name);
+                                }}
+                                className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7"
+                              >
+                                <Image src={tdesignEnter} alt="保存" width={16} height={16} />
+                              </Button>
+                            </VTooltip>
+                          )}
+                          <VTooltip content="复制">
                             <Button
                               onClick={e => {
                                 e.stopPropagation();
-                                setIsEditing(workflow.id, true);
+                                copyWorkflow(workflow.id);
                               }}
                               className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7"
                             >
-                              <Image src={editTwotone} alt="重命名" width={16} height={16} />
+                              <Image src={copyIcon} alt="复制" width={16} height={16} />
                             </Button>
                           </VTooltip>
-                        ) : (
-                          <VTooltip content="保存">
+                          <VTooltip content="下载">
                             <Button
                               onClick={e => {
                                 e.stopPropagation();
-                                debouncedRename(workflow.id, workflow.name);
+                                downloadWorkflow(workflow);
                               }}
                               className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7"
                             >
-                              <Image src={tdesignEnter} alt="保存" width={16} height={16} />
+                              <Image src={downloadIcon} alt="下载" width={16} height={16} />
                             </Button>
                           </VTooltip>
-                        )}
-                        <VTooltip content="复制">
-                          <Button
-                            onClick={e => {
-                              e.stopPropagation();
-                              copyWorkflow(workflow.id);
-                            }}
-                            className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7"
-                          >
-                            <Image src={copyIcon} alt="复制" width={16} height={16} />
-                          </Button>
-                        </VTooltip>
-                        <VTooltip content="下载">
-                          <Button
-                            onClick={e => {
-                              e.stopPropagation();
-                              downloadWorkflow(workflow);
-                            }}
-                            className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7"
-                          >
-                            <Image src={downloadIcon} alt="下载" width={16} height={16} />
-                          </Button>
-                        </VTooltip>
-                        <VTooltip content="删除">
-                          <Button
-                            onClick={e => {
-                              e.stopPropagation();
-                              deleteWorkflow(workflow.id);
-                            }}
-                            className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7"
-                          >
-                            <Image src={deleteIcon} alt="删除" width={16} height={16} />
-                          </Button>
-                        </VTooltip>
+                          <VTooltip content="删除">
+                            <Button
+                              onClick={e => {
+                                e.stopPropagation();
+                                deleteWorkflow(workflow.id);
+                              }}
+                              className="bg-slate-900 border border-slate-700 hover:bg-slate-800 rounded-sm px-1.5 h-7"
+                            >
+                              <Image src={deleteIcon} alt="删除" width={16} height={16} />
+                            </Button>
+                          </VTooltip>
+                        </div>
                       </div>
                     </div>
                   </div>

@@ -577,7 +577,11 @@ export default function AppPage() {
                   alt="Like Count"
                 />
               </div>
-              <CodeDisplay web_app_id={detailData.id} inputValues={inputValues} />
+              <CodeDisplay
+                web_app_id={detailData.id}
+                inputValues={inputValues}
+                className="bg-[#6E29F6] hover:bg-[#6E29F6]/80"
+              />
             </div>
             <p className="mt-4 text-slate-400 ml-1">
               基础模型: {detailData && detailData.base_model}
