@@ -32,7 +32,7 @@ const getCrowdingClass = (crowding?: number): string => {
   return 'bg-red-600';
 };
 
-const LineSwitcherDrawer: React.FC<LineSwitcherDrawerProps> = ({ isOpen, onClose, type }) => {
+const LineSwitcherDrawer: React.FC<LineSwitcherDrawerProps> = ({ isOpen, type }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<DraftLinesResponse | null>(null);
@@ -96,7 +96,7 @@ const LineSwitcherDrawer: React.FC<LineSwitcherDrawerProps> = ({ isOpen, onClose
   return (
     <div
       className={
-        'absolute w-40 bg-[#1f2430] text-white border border-slate-700 rounded shadow-lg z-50'
+        'absolute w-40 rounded-md border bg-popover text-popover-foreground shadow-md z-50'
       }
       style={{
         top: 0,
@@ -109,16 +109,6 @@ const LineSwitcherDrawer: React.FC<LineSwitcherDrawerProps> = ({ isOpen, onClose
         boxShadow: '0 10px 15px -3px rgba(0,0,0,.1), 0 4px 6px -4px rgba(0,0,0,.1)',
       }}
     >
-      <div className="h-12 px-3 flex items-center justify-between border-b border-slate-800">
-        <div className="text-sm font-semibold">线路选择</div>
-        <button
-          onClick={onClose}
-          className="text-slate-400 hover:text-white text-xs px-2 py-1 rounded border border-slate-700 hover:border-slate-500"
-        >
-          关闭
-        </button>
-      </div>
-
       <div className="p-3 space-y-4 overflow-auto max-h-[60vh]">
         {loading && <div className="text-xs text-slate-400">加载中...</div>}
         {error && <div className="text-xs text-red-500">{error}</div>}
@@ -126,7 +116,7 @@ const LineSwitcherDrawer: React.FC<LineSwitcherDrawerProps> = ({ isOpen, onClose
         {!loading && !error && (
           <>
             <div>
-              <div className="text-xs text-slate-400 mb-2">共享队列</div>
+              <div className="text-xs text-slate-400 mb-2">共享</div>
               <div className="space-y-2">
                 {shareList.length === 0 && (
                   <div className="text-xs text-slate-500">暂无共享队列</div>
@@ -155,7 +145,7 @@ const LineSwitcherDrawer: React.FC<LineSwitcherDrawerProps> = ({ isOpen, onClose
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <div className="text-xs text-slate-400">专属队列</div>
+                <div className="text-xs text-slate-400">专属</div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-slate-400">Auto</span>
                   <Switch
@@ -166,17 +156,6 @@ const LineSwitcherDrawer: React.FC<LineSwitcherDrawerProps> = ({ isOpen, onClose
                 </div>
               </div>
               <div className="space-y-2">
-                {/* Auto模式显示 */}
-                {selection.queueType === 'on_demand' && selection.autoMode && (
-                  <div className="flex items-center justify-between px-2 py-2 rounded bg-blue-600/80 border border-blue-500">
-                    <div className="flex items-center gap-2">
-                      <span className="inline-block w-2 h-2 rounded-full bg-green-600" />
-                      <div className="text-sm text-white">自动选择</div>
-                    </div>
-                    <span className="text-xs text-slate-400">Auto</span>
-                  </div>
-                )}
-
                 {/* 专属队列列表 */}
                 {onDemandList.length === 0 && !selection.autoMode && (
                   <div className="text-xs text-slate-500">暂无专属队列</div>
