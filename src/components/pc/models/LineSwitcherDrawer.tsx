@@ -74,6 +74,7 @@ const LineSwitcherDrawer: React.FC<LineSwitcherDrawerProps> = ({ isOpen, type })
 
   const shareList = useMemo(() => data?.share || [], [data]);
   const onDemandList = useMemo(() => data?.on_demand || [], [data]);
+  const hasOnDemand = useMemo(() => data?.on_demand !== undefined, [data]);
 
   // 从localStorage加载选择状态
   useEffect(() => {
@@ -143,48 +144,50 @@ const LineSwitcherDrawer: React.FC<LineSwitcherDrawerProps> = ({ isOpen, type })
               </div>
             </div>
 
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <div className="text-xs text-slate-400">专属</div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-400">Auto</span>
-                  <Switch
-                    checked={selection.queueType === 'on_demand' && selection.autoMode}
-                    onCheckedChange={checked => toggleAutoMode(type || 'WEBAPP', checked)}
-                    className="scale-75 data-[state=checked]:bg-blue-600 data-[state=unchecked]:bg-slate-600"
-                  />
+            {hasOnDemand && (
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="text-xs text-slate-400">专属</div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-slate-400">Auto</span>
+                    <Switch
+                      checked={selection.queueType === 'on_demand' && selection.autoMode}
+                      onCheckedChange={checked => toggleAutoMode(type || 'WEBAPP', checked)}
+                      className="scale-75 data-[state=checked]:bg-blue-600 data-[state=unchecked]:bg-slate-600"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  {/* 专属队列列表 */}
+                  {onDemandList.length === 0 && !selection.autoMode && (
+                    <div className="text-xs text-slate-500">暂无专属队列</div>
+                  )}
+                  {onDemandList.map(item => (
+                    <div
+                      key={String(item.id || item.name)}
+                      className={`flex items-center justify-between px-2 py-2 rounded cursor-pointer transition-colors ${
+                        selection.queueType === 'on_demand' &&
+                        !selection.autoMode &&
+                        selection.queueId === item.id
+                          ? 'bg-blue-600/80 border border-blue-500'
+                          : 'bg-slate-800/60 hover:bg-slate-700/60'
+                      } ${selection.autoMode ? 'opacity-50 pointer-events-none' : ''}`}
+                      onClick={() =>
+                        !selection.autoMode && selectOnDemandQueue(type || 'WEBAPP', item.id!)
+                      }
+                    >
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`inline-block w-2 h-2 rounded-full ${getCrowdingClass(item.crowding)}`}
+                        />
+                        <div className="text-sm text-white truncate">{item.name}</div>
+                      </div>
+                      <span className="text-xs text-slate-400">{item.crowding}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
-              <div className="space-y-2">
-                {/* 专属队列列表 */}
-                {onDemandList.length === 0 && !selection.autoMode && (
-                  <div className="text-xs text-slate-500">暂无专属队列</div>
-                )}
-                {onDemandList.map(item => (
-                  <div
-                    key={String(item.id || item.name)}
-                    className={`flex items-center justify-between px-2 py-2 rounded cursor-pointer transition-colors ${
-                      selection.queueType === 'on_demand' &&
-                      !selection.autoMode &&
-                      selection.queueId === item.id
-                        ? 'bg-blue-600/80 border border-blue-500'
-                        : 'bg-slate-800/60 hover:bg-slate-700/60'
-                    } ${selection.autoMode ? 'opacity-50 pointer-events-none' : ''}`}
-                    onClick={() =>
-                      !selection.autoMode && selectOnDemandQueue(type || 'WEBAPP', item.id!)
-                    }
-                  >
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`inline-block w-2 h-2 rounded-full ${getCrowdingClass(item.crowding)}`}
-                      />
-                      <div className="text-sm text-white truncate">{item.name}</div>
-                    </div>
-                    <span className="text-xs text-slate-400">{item.crowding}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            )}
           </>
         )}
       </div>
