@@ -41,6 +41,7 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
   ) => {
     const [suppressPreviewOutput, setSuppressPreviewOutput] = useState(true);
     const [showLineDrawer, setShowLineDrawer] = useState(false);
+    const [settingsOpen, setSettingsOpen] = useState(false);
     const taskListRef = useRef<TaskListRef>(null);
 
     const { selectedStatuses, toggleStatus, getData } = useTaskStore();
@@ -129,7 +130,13 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
                   </Popover>
                 </VTooltip>
                 <VTooltip content="设置">
-                  <Popover>
+                  <Popover
+                    open={settingsOpen}
+                    onOpenChange={o => {
+                      setSettingsOpen(o);
+                      if (!o) setShowLineDrawer(false);
+                    }}
+                  >
                     <PopoverTrigger asChild>
                       <Settings className="w-4 h-4 cursor-pointer" />
                     </PopoverTrigger>
@@ -153,11 +160,7 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
                           <ChevronsLeft className="w-4 h-4 justify-self-start" />
                           <Label className="text-xs">切换线路</Label>
                         </div>
-                        <LineSwitcherDrawer
-                          isOpen={showLineDrawer}
-                          onClose={() => setShowLineDrawer(false)}
-                          type={type}
-                        />
+                        <LineSwitcherDrawer isOpen={showLineDrawer} type={type} />
                       </div>
                     </PopoverContent>
                   </Popover>

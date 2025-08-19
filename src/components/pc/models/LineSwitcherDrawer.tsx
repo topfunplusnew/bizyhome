@@ -20,7 +20,6 @@ interface DraftLinesResponse {
 
 interface LineSwitcherDrawerProps {
   isOpen: boolean;
-  onClose: () => void;
   type?: LineType;
 }
 
