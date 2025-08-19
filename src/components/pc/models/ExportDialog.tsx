@@ -29,6 +29,7 @@ import { useTaskStore } from '@/store/taskStore';
 import { useWorkflowInfoStore } from '@/store/workflowInfoStore';
 import { useWorkflowColorStore } from '@/store/workflowColorStore';
 import { vConfirm } from '@/components/vConfirm';
+import { possibleWidgetNames } from '@/utils/maps';
 
 // 定义基础模型类型接口
 interface BaseModelType {
@@ -906,31 +907,36 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
 
     // 新增：alickSaveWorkflow 处理 process_transform
     const alickSaveWorkflow = async (graphData: any) => {
-      let process_transforms: any[] = [];
+      const process_transforms: any[] = [];
       if (graphData && graphData.output) {
-        process_transforms = Object.entries(graphData.output)
-          .filter(
-            ([key, item]: [string, any]) =>
-              item &&
-              typeof item === 'object' &&
-              item.inputs &&
-              item.inputs.model_version_id !== undefined &&
-              key &&
-              !item.class_type?.toLowerCase().includes('bizyair')
-          )
-          .map(([key, item]: [string, any]) => {
-            const otherFieldKeys =
-              item && item.inputs
-                ? Object.keys(item.inputs).filter(inputKey => inputKey !== 'model_version_id')
-                : [];
-            const field_name = otherFieldKeys.length > 0 ? otherFieldKeys[0] : 'unknown';
-            return {
-              node_id: Number(item?._meta?.id ?? item?.id ?? item?.node_id ?? key),
-              field_name,
+        const filter_process_transform = Object.entries(graphData.output).filter(
+          ([key, item]: [string, any]) =>
+            item &&
+            typeof item === 'object' &&
+            item.inputs &&
+            item.inputs.model_version_id !== undefined &&
+            key &&
+            !item.class_type?.toLowerCase().includes('bizyair')
+        );
+
+        filter_process_transform.forEach(([, item]: [string, any]) => {
+          const otherFieldKeys = Object.keys(item.inputs).filter(inputKey =>
+            possibleWidgetNames.includes(inputKey)
+          );
+          const otherFieldVals = Object.keys(item.inputs).filter(
+            inputVal => inputVal.search('model_version_id') !== -1
+          );
+          otherFieldKeys.forEach((ele, index) => {
+            const key = otherFieldVals[index];
+            const field_value = item.inputs[key];
+            process_transforms.push({
+              node_id: Number(item?._meta?.id ?? item?.id ?? item?.node_id),
+              field_name: ele,
               class_type: item?.class_type,
-              field_value: Number(item?.inputs?.model_version_id),
-            };
+              field_value,
+            });
           });
+        });
       }
       // 准备封面图URL
       const coverUrls = coverImage ? [coverImage] : [];
