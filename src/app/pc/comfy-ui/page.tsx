@@ -37,6 +37,7 @@ import { LoaderCircle, Plus, Play } from 'lucide-react';
 import { calculateHash } from '@/components/common/upload/computeHash';
 import { vConfirm } from '@/components/vConfirm';
 import { useUserStore } from '@/store/userStore';
+import { useQueueStore } from '@/store/queueStore';
 import { uuid25 } from '@/utils/utils';
 import ExportDialog, { ExportDialogRef } from '@/components/pc/models/ExportDialog';
 import PublishWorkflowDialog from '@/components/pc/models/PublishWorkflowDialog';
@@ -70,6 +71,7 @@ export default function ComfyUiPage() {
   const [iframeLoadedOver, setIframeLoadedOver] = useState(false);
   // const [runBtnClick, setRunBtnClick] = useState(false);
   const { fetchUserMetadata } = useUserStore();
+  const { getBackendId } = useQueueStore();
   // const [detail, setDetail] = useState<any>(null);
   // 添加发布选择对话框状态
   const [showPublishChoiceDialog, setShowPublishChoiceDialog] = useState(false);
@@ -255,6 +257,7 @@ export default function ComfyUiPage() {
                   process_transform,
                   suppress_preview_output,
                   checksum,
+                  backend_id: getBackendId('ONLINE_COMFYUI'),
                 },
               });
               // 更新编辑工作流组件的状态，将最新的工作流内容传递给组件

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, forwardRef, useImperativeHandle, useRef } from 'react';
-import { ChevronsRight, ListFilter, Settings, Check } from 'lucide-react';
+import { ChevronsRight, ListFilter, Settings, Check, ChevronsLeft } from 'lucide-react';
 import VTooltip from '@/components/pc/models/vTooltip';
 import TaskList, { TaskListRef } from './TaskList';
 import { Switch } from '@/components/ui/switch';
@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { useTaskStore } from '@/store/taskStore';
-
+import LineSwitcherDrawer from '@/components/pc/models/LineSwitcherDrawer';
 interface TaskSidebarProps {
   showRightSidebar: boolean;
   setShowRightSidebar: (show: boolean) => void;
@@ -40,6 +40,7 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
     ref
   ) => {
     const [suppressPreviewOutput, setSuppressPreviewOutput] = useState(true);
+    const [showLineDrawer, setShowLineDrawer] = useState(false);
     const taskListRef = useRef<TaskListRef>(null);
 
     const { selectedStatuses, toggleStatus, getData } = useTaskStore();
@@ -89,7 +90,7 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
         }`}
       >
         {/* 主侧边栏 */}
-        <div className="h-full w-72 flex flex-col bg-[#232734] text-white p-3 pr-0 box-border">
+        <div className="h-full w-72 flex flex-col bg-[#232734] text-white p-3 pr-0 box-border relative">
           <div className="h-12 p-3">
             <div className="flex items-center justify-between">
               <div className="font-bold text-base">{title}</div>
@@ -132,16 +133,31 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
                     <PopoverTrigger asChild>
                       <Settings className="w-4 h-4 cursor-pointer" />
                     </PopoverTrigger>
-                    <PopoverContent className="w-56">
-                      <div className="flex items-center gap-2">
+                    <PopoverContent className="w-56 relative overflow-visible">
+                      <div className="grid grid-cols-[40px_1fr] items-center">
                         <Switch
                           checked={suppressPreviewOutput}
                           onCheckedChange={ChangeSwitch}
                           id="airplane-mode"
+                          className="justify-self-start"
                         />
                         <Label className="text-xs" htmlFor="airplane-mode">
                           屏蔽Preview节点出图
                         </Label>
+                      </div>
+                      <div className="relative mt-4">
+                        <div
+                          className="grid grid-cols-[40px_1fr] items-center cursor-pointer"
+                          onClick={() => setShowLineDrawer(prev => !prev)}
+                        >
+                          <ChevronsLeft className="w-4 h-4 justify-self-start" />
+                          <Label className="text-xs">切换线路</Label>
+                        </div>
+                        <LineSwitcherDrawer
+                          isOpen={showLineDrawer}
+                          onClose={() => setShowLineDrawer(false)}
+                          type={type}
+                        />
                       </div>
                     </PopoverContent>
                   </Popover>

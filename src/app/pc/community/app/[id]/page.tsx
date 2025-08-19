@@ -16,6 +16,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/components/ui/use-toast';
 import { WebSocketClient } from '@/utils/socket';
 import { useTaskStore } from '@/store/taskStore';
+import { useQueueStore } from '@/store/queueStore';
 import ThrottleButton from '@/components/common/throttleButton';
 import Cookies from 'js-cookie';
 
@@ -127,6 +128,8 @@ export default function AppPage() {
     }
   };
 
+  const { getBackendId } = useQueueStore();
+
   const handleRun = async () => {
     setPreviewResult('loading');
     const input_values: { [key: string]: string } = {};
@@ -137,6 +140,7 @@ export default function AppPage() {
       method: 'POST',
       body: {
         web_app_id: detailData.id,
+        backend_id: getBackendId('WEBAPP'),
         client_id: sessionStorage.getItem('LCLink'),
         suppress_preview_output: localStorage.getItem('suppress_preview_output') === 'true',
         input_values,
