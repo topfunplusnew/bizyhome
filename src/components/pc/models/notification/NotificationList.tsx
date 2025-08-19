@@ -151,6 +151,8 @@ export default function NotificationList({ onNotificationRead }: NotificationLis
         return '账单通知';
       case NotificationType.REVIEW:
         return '审核结果';
+      case NotificationType.SYSTEM_PAYMENT:
+        return '系统通知';
       case NotificationType.USER_LIKE:
         return '收到的点赞';
       case NotificationType.USER_FORK:

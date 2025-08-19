@@ -10,9 +10,9 @@ import {
 import { formatDistanceToNow } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
 import HomeHead from '@/components/pc/models/homeHead';
-import { useAuthStore } from '@/store/authStore';
 import { useNotificationStore } from '@/store/notificationStore';
 import { useRouter, usePathname } from 'next/navigation';
+import Cookies from 'js-cookie';
 import Sidebar from '@/components/pc/models/Sidebar';
 // 通知页面的Tab类型
 type TabType = 'all' | 'system' | 'favorite' | 'like';
@@ -23,13 +23,12 @@ type ReadStatusType = 'all' | 'read' | 'unread';
 export default function NotifyPage() {
   const router = useRouter();
   const pathname = usePathname();
-  const { isAuthenticated } = useAuthStore();
   const { fetchUnreadCount } = useNotificationStore();
   const [activeTab, setActiveTab] = useState<TabType>('all');
   const [readStatus, setReadStatus] = useState<ReadStatusType>('all');
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [hasMore, setHasMore] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [lastPmId, setLastPmId] = useState(0);
   const [lastBroadcastId, setLastBroadcastId] = useState(0);
   const [unreadCounts, setUnreadCounts] = useState<{ [key: number]: number }>({});
@@ -84,6 +83,7 @@ export default function NotifyPage() {
             NotificationType.SYSTEM,
             NotificationType.PAYMENT,
             NotificationType.REVIEW,
+            NotificationType.SYSTEM_PAYMENT,
           ]; // 系统通知、账单通知和审核结果
           break;
         case 'favorite':
@@ -233,6 +233,8 @@ export default function NotifyPage() {
         return '收到的点赞';
       case NotificationType.USER_FORK:
         return '用户收藏';
+      case NotificationType.SYSTEM_PAYMENT:
+        return '系统通知';
       default:
         return '通知';
     }
@@ -247,7 +249,8 @@ export default function NotifyPage() {
         const systemCount =
           (unreadCounts[NotificationType.SYSTEM] || 0) +
           (unreadCounts[NotificationType.PAYMENT] || 0) +
-          (unreadCounts[NotificationType.REVIEW] || 0);
+          (unreadCounts[NotificationType.REVIEW] || 0) +
+          (unreadCounts[NotificationType.SYSTEM_PAYMENT] || 0);
         return systemCount;
       }
       case 'favorite':
@@ -259,16 +262,17 @@ export default function NotifyPage() {
     }
   };
 
-  // 检查登录状态
+  // 首次挂载检查登录状态
   useEffect(() => {
-    if (!isAuthenticated) {
+    const authToken = Cookies.get('auth_token');
+    if (!authToken) {
       router.push('/login');
-    } else {
-      fetchNotifications();
-      fetchUnreadCountDetail();
-      fetchUnreadCount(); // 更新全局状态
+      return;
     }
-  }, [isAuthenticated]);
+    fetchNotifications();
+    fetchUnreadCountDetail();
+    fetchUnreadCount(); // 更新全局状态
+  }, []);
 
   // 监听滚动加载更多
   useEffect(() => {
@@ -286,10 +290,6 @@ export default function NotifyPage() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, [loading, hasMore, lastPmId, lastBroadcastId]);
-
-  if (!isAuthenticated) {
-    return null;
-  }
 
   return (
     <div className="min-h-screen bg-slate-950">
@@ -418,13 +418,15 @@ export default function NotifyPage() {
               ))
             ) : (
               <div className="flex flex-col items-center justify-center py-20 text-slate-500">
-                <p>暂无消息</p>
+                {loading ? <p>加载中...</p> : <p>暂无消息</p>}
               </div>
             )}
 
-            {loading && <div className="py-8 text-center text-slate-500">加载中...</div>}
+            {loading && notifications.length > 0 && (
+              <div className="py-8 text-center text-slate-500">加载中...</div>
+            )}
 
-            {hasMore && !loading && (
+            {hasMore && !loading && notifications.length > 0 && (
               <div className="text-center py-4">
                 <button
                   onClick={loadMore}
