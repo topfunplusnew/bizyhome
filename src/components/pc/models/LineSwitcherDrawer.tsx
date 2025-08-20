@@ -135,7 +135,7 @@ const LineSwitcherDrawer: React.FC<LineSwitcherDrawerProps> = ({ isOpen, type })
                       <span
                         className={`inline-block w-2 h-2 rounded-full ${getCrowdingClass(item.crowding)}`}
                       />
-                      <div className="text-sm text-white">{item.name}</div>
+                      <div className="text-xs text-white">{item.name}</div>
                     </div>
                     <span className="text-xs text-slate-400">{item.crowding}</span>
                   </div>
@@ -179,7 +179,7 @@ const LineSwitcherDrawer: React.FC<LineSwitcherDrawerProps> = ({ isOpen, type })
                         <span
                           className={`inline-block w-2 h-2 rounded-full ${getCrowdingClass(item.crowding)}`}
                         />
-                        <div className="text-sm text-white truncate">{item.name}</div>
+                        <div className="text-xs text-white truncate">{item.name}</div>
                       </div>
                       <span className="text-xs text-slate-400">{item.crowding}</span>
                     </div>
