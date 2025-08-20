@@ -668,7 +668,8 @@ export default function WorkbenchPage() {
         setSelectedWorkflows(new Set());
         setIsSelectAll(false);
       });
-      if (result.data.err_cn_msg) {
+      console.log(result);
+      if (result.data && result.data.err_cn_msg) {
         const errMsg = result.data.err_cn_msg.split('\n');
         const errMsgEle = errMsg.map((item: string) => <p key={item}>{item}</p>);
         showErrorToast(errMsgEle);
