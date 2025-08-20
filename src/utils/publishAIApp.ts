@@ -160,25 +160,21 @@ export async function publishAIApp(params: PublishParams) {
     };
 
     // 只有在创建应用时才添加path和sign参数
-    if (!isEditMode) {
-      // 创建应用时: content_key -> path, checksum -> sign
-      if (params.content_key) {
-        requestBody.path = params.content_key;
-        console.log('设置path参数:', params.content_key);
-      } else {
-        console.log('警告: 缺少content_key参数');
-      }
-
-      if (params.checksum) {
-        requestBody.sign = params.checksum;
-        console.log('设置sign参数:', params.checksum);
-      } else {
-        console.log('警告: 缺少checksum参数');
-      }
-    } else {
-      // 编辑模式不需要在请求体中设置path和sign
-      console.log('编辑模式，不设置path和sign参数');
+    // if (!isEditMode) {
+    // 创建应用时: content_key -> path, checksum -> sign
+    if (params.content_key) {
+      requestBody.path = params.content_key;
+      console.log('设置path参数:', params.content_key);
     }
+
+    if (params.checksum) {
+      requestBody.sign = params.checksum;
+      console.log('设置sign参数:', params.checksum);
+    }
+    // } else {
+    //   // 编辑模式不需要在请求体中设置path和sign
+    //   console.log('编辑模式，不设置path和sign参数');
+    // }
 
     // 如果是更新操作，添加version_id字段
     if (params.id && params.version_id) {

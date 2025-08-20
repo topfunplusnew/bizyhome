@@ -966,7 +966,7 @@ export default function ComfyUiPage() {
         <div className="flex gap-2 items-center justify-between">
           <ThrottleButton
             onClick={callCustomSocket}
-            disabled={isEditAppMode}
+            // disabled={isEditAppMode}
             icon={<Play className="w-4 h-4" />}
             className="rounded-full h-8 bg-purple-700 hover:bg-purple-600 text-white flex  items-center"
           >

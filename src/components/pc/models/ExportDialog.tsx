@@ -1110,7 +1110,8 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
     // 下一步
     const goToNextStep = async () => {
       // 校验运行状态
-      if (draftId && !isEditAppMode) {
+      if (draftId) {
+        // if (draftId && !isEditAppMode) {
         try {
           const res = await clientFetch(`/x/v1/comfy/draft/${draftId}/detail`);
           const { run_succeed_at, save_at } = res.data || {};
