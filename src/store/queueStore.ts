@@ -97,11 +97,11 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
 
   getBackendId: (type: string) => {
     const selection = get().getSelection(type);
-    if (selection.queueType === 'share') return -1;
+    if (selection.queueType === 'share') return 0;
     if (selection.queueType === 'on_demand') {
-      if (selection.autoMode) return 0;
-      return Number(selection.queueId) || 0;
+      if (selection.autoMode) return -1;
+      return Number(selection.queueId) || -1;
     }
-    return -1;
+    return 0;
   },
 }));
