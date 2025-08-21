@@ -705,7 +705,7 @@ export default function AppPage() {
                   className="h-full w-full bg-transparent"
                 />
               </div>
-              {introHeight > 160 && (
+              {introHeight > 100 && (
                 <VTooltip content={`${bigMarkdownHeight ? '收起' : '展开'}`}>
                   <ChevronsRight
                     className={`absolute bottom-2 right-2 bg-slate-900 hover:bg-slate-900 w-6 h-6 cursor-pointer ${bigMarkdownHeight ? '-rotate-90' : 'rotate-90'}`}
