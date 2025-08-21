@@ -207,7 +207,9 @@ const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = ({ onBack 
                           <td className="px-4 py-3 text-sm text-gray-400">
                             {formatDate(instance.created_at)}
                           </td>
-                          <td className="px-4 py-3 text-sm text-gray-400">{instance.expired_at}</td>
+                          <td className="px-4 py-3 text-sm text-gray-400">
+                            {formatDate(instance.expired_at)}
+                          </td>
                         </tr>
                       );
                     })}
