@@ -43,6 +43,7 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
     const [showLineDrawer, setShowLineDrawer] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(false);
     const taskListRef = useRef<TaskListRef>(null);
+    const lineDrawerTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     const { selectedStatuses, toggleStatus, getData } = useTaskStore();
 
@@ -63,11 +64,34 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
       localStorage.setItem('suppress_preview_output', checked ? 'true' : 'false');
     };
 
+    const handleLineDrawerMouseEnter = () => {
+      if (lineDrawerTimeoutRef.current) {
+        clearTimeout(lineDrawerTimeoutRef.current);
+        lineDrawerTimeoutRef.current = null;
+      }
+      setShowLineDrawer(true);
+    };
+
+    const handleLineDrawerMouseLeave = () => {
+      lineDrawerTimeoutRef.current = setTimeout(() => {
+        setShowLineDrawer(false);
+      }, 300); // 300ms 延迟hover
+    };
+
     useEffect(() => {
       const suppress_preview_output =
         localStorage.getItem('suppress_preview_output') === 'true' ||
         !localStorage.getItem('suppress_preview_output');
       setSuppressPreviewOutput(suppress_preview_output);
+    }, []);
+
+    // 清理定时器
+    useEffect(() => {
+      return () => {
+        if (lineDrawerTimeoutRef.current) {
+          clearTimeout(lineDrawerTimeoutRef.current);
+        }
+      };
     }, []);
 
     // 当筛选条件改变时重新获取数据
@@ -130,13 +154,7 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
                   </Popover>
                 </VTooltip>
                 <VTooltip content="设置">
-                  <Popover
-                    open={settingsOpen}
-                    onOpenChange={o => {
-                      setSettingsOpen(o);
-                      if (!o) setShowLineDrawer(false);
-                    }}
-                  >
+                  <Popover open={settingsOpen} onOpenChange={setSettingsOpen}>
                     <PopoverTrigger asChild>
                       <Settings className="w-4 h-4 cursor-pointer" />
                     </PopoverTrigger>
@@ -152,14 +170,15 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
                           屏蔽Preview节点出图
                         </Label>
                       </div>
-                      <div className="relative mt-4">
-                        <div
-                          className="grid grid-cols-[40px_1fr] items-center cursor-pointer"
-                          onClick={() => setShowLineDrawer(prev => !prev)}
-                        >
+                      <div
+                        className="relative mt-4"
+                        onMouseEnter={handleLineDrawerMouseEnter}
+                        onMouseLeave={handleLineDrawerMouseLeave}
+                      >
+                        <div className="grid grid-cols-[40px_1fr] items-center cursor-pointer">
                           <ChevronsLeft className="w-4 h-4 justify-self-start" />
                           <div className="flex items-center gap-1">
-                            <Label className="text-xs">切换线路</Label>
+                            <Label className="text-xs cursor-pointer">切换线路</Label>
                             {/* <VTooltip content="获取专属线路">
                               <a
                                 href="https://siliconflow.feishu.cn/share/base/form/shrcnsXLWuXltTLcxLpQss41X8f"

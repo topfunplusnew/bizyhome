@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import logo from '@/assets/images/logo.png';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 // import { clientFetch } from '@/utils/clientFetch';
 import { useAuthStore } from '@/store/authStore';
@@ -30,6 +30,17 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
   const pathname = usePathname();
   const { isAuthenticated, setAuthenticated } = useAuthStore();
   const { fetchUserMetadata, metadata, fetchUserWallet } = useUserStore();
+  const isHoverFetchingRef = useRef(false);
+
+  const handleAvatarEnter = () => {
+    if (isHoverFetchingRef.current) return;
+    isHoverFetchingRef.current = true;
+    Promise.all([fetchUserMetadata(true), fetchUserWallet(true)])
+      .catch(() => void 0)
+      .finally(() => {
+        isHoverFetchingRef.current = false;
+      });
+  };
   const [isShowCurser, setIsShowCurser] = useState(false);
 
   const toCommunity = () => {
@@ -118,7 +129,11 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
         <div className={cn('flex items-center', isMini ? 'gap-4' : 'gap-8')}>
           {isAuthenticated && <NotificationIcon className="text-slate-300 hover:text-white mr-1" />}
           {isAuthenticated ? (
-            <div className="relative group">
+            <div
+              className="relative group"
+              onMouseEnter={handleAvatarEnter}
+              onPointerEnter={handleAvatarEnter}
+            >
               {metadata?.avatar ? (
                 <img
                   className="cursor-pointer rounded-full"

@@ -105,7 +105,7 @@ const DeleteConfirmDialog = ({
   );
 };
 
-const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
+const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onSuccess }) => {
   const [apiKeys, setApiKeys] = useState<ApiKey[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
@@ -284,12 +284,12 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onBack, onSuccess }) => {
       <div className="w-full bg-[#0a0e1c] px-8 py-7 min-h-[450px]">
         <div className="mb-6 flex justify-between items-center">
           <h2 className="text-xl font-semibold">API密钥管理</h2>
-          <button
+          {/* <button
             onClick={onBack}
             className="text-sm text-gray-400 hover:text-white transition-colors"
           >
             返回
-          </button>
+          </button> */}
         </div>
 
         <div className="mb-6">

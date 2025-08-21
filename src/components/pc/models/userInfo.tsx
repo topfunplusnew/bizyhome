@@ -17,6 +17,7 @@ import ApiKeyModal from './userProfileModals/ApiKeyModal';
 import TopupModal from './userProfileModals/TopupModal';
 import UpdateInfoModal from './userProfileModals/UpdateInfoModal';
 import ThirdPartyAuthModal from './userProfileModals/ThirdPartyAuthModal';
+import ExclusiveInstanceModal from './userProfileModals/ExclusiveInstanceModal';
 
 interface UserInfoDialogProps {
   triggerElement?: React.ReactNode;
@@ -44,6 +45,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
   const [topupOpen, setTopupOpen] = useState(false);
   const [updateInfoOpen, setUpdateInfoOpen] = useState(false);
   const [thirdPartyAuthOpen, setThirdPartyAuthOpen] = useState(false);
+  const [exclusiveInstanceOpen, setExclusiveInstanceOpen] = useState(false);
   // 复制按钮防抖
   const [copyDisabled, setCopyDisabled] = useState(false);
 
@@ -121,6 +123,9 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
         break;
       case 'thirdPartyAuth':
         setThirdPartyAuthOpen(true);
+        break;
+      case 'exclusiveInstance':
+        setExclusiveInstanceOpen(true);
         break;
       case 'logout':
         logout();
@@ -217,6 +222,15 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
         </DialogContent>
       </Dialog>
 
+      <Dialog open={exclusiveInstanceOpen} onOpenChange={setExclusiveInstanceOpen}>
+        <DialogContent className="w-[900px] max-w-[900px] bg-[#0a0e1c] p-0 overflow-hidden">
+          <DialogHeader>
+            <DialogTitle className="sr-only">专属实例</DialogTitle>
+          </DialogHeader>
+          <ExclusiveInstanceModal onBack={() => setExclusiveInstanceOpen(false)} />
+        </DialogContent>
+      </Dialog>
+
       {/* 更新信息模态框 */}
       <UpdateInfoModal
         open={updateInfoOpen}
@@ -231,7 +245,8 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
 
   // 提取内容渲染逻辑为单独函数
   function renderContent() {
-    return loading ? (
+    const shouldShowLoading = loading && (!userMetadata || !userWallet);
+    return shouldShowLoading ? (
       <div className="flex justify-center items-center h-[400px]">
         <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-violet-600"></div>
       </div>
