@@ -143,7 +143,7 @@ const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = ({ onBack 
             {/* 右上角操作区 */}
             <div className="flex items-center  justify-end gap-2 px-6 pt-4">
               <button
-                className="px-3 py-1.5 text-xs rounded-lg bg-[#222] hover:bg-slate-800 transition-colors"
+                className="px-4 py-2 text-sm rounded-lg bg-violet-600 hover:bg-violet-700 transition-colors"
                 onClick={() =>
                   window.open(
                     'https://siliconflow.feishu.cn/share/base/form/shrcnsXLWuXltTLcxLpQss41X8f',

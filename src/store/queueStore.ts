@@ -34,7 +34,24 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
 
   getSelection: (type: string) => {
     const { selections } = get();
-    return selections[type] || defaultSelection;
+    const cached = selections[type];
+    if (cached) return cached;
+    // 懒加载：若内存中无记录，则尝试从 localStorage 恢复一次
+    if (typeof window !== 'undefined') {
+      const storageKey = `queue_selection_${type}`;
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved) as QueueSelection;
+        set(state => ({
+          selections: {
+            ...state.selections,
+            [type]: parsed,
+          },
+        }));
+        return parsed;
+      }
+    }
+    return defaultSelection;
   },
 
   setSelection: (type: string, selection: QueueSelection) => {
