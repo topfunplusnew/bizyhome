@@ -197,7 +197,7 @@ export default function Mine() {
 
     await executeBatchOperation(
       'public',
-      `确认将选中的 ${selectedModels.size} 个模型设为公开吗？`,
+      `确认将选中的 ${selectedModels.size} 个项目设为公开吗？`,
       '确认公开',
       '/x/v1/bizy_models/versions/batch_update_public',
       'PUT',
@@ -221,7 +221,7 @@ export default function Mine() {
 
     await executeBatchOperation(
       'private',
-      `确认将选中的 ${selectedModels.size} 个模型设为私有吗？`,
+      `确认将选中的 ${selectedModels.size} 个项目设为私有吗？`,
       '确认设为私有',
       '/x/v1/bizy_models/versions/batch_update_public',
       'PUT',
