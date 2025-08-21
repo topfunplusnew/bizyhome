@@ -12,6 +12,7 @@ interface ConfirmProps {
   cancelText?: string;
   confirmColor?: string;
   isClickMode?: boolean;
+  className?: string;
   open: boolean;
 }
 
@@ -23,6 +24,7 @@ const ConfirmModal = ({
   confirmText = '确认',
   cancelText = '取消',
   isClickMode = true,
+  className,
   open,
 }: ConfirmProps) => {
   const handleOpenChange = (open: boolean) => {
@@ -34,7 +36,10 @@ const ConfirmModal = ({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="bg-[#2A2A2A] w-[90%] sm:w-[80%] max-w-md p-4 pt-6" hideCloseButton>
+      <DialogContent
+        className={`bg-[#2A2A2A] w-[90%] sm:w-[80%] max-w-md p-4 pt-6 ${className}`}
+        hideCloseButton
+      >
         <DialogTitle className="sr-only">确认框</DialogTitle>
         <div className="text-white mb-6 text-sm sm:text-base">{message}</div>
         <div className="flex justify-end gap-3">
@@ -63,6 +68,7 @@ interface ConfirmOptions {
   cancelText?: string;
   confirmColor?: string;
   isClickMode?: boolean;
+  className?: string;
 }
 
 export const vConfirm = (
@@ -99,6 +105,7 @@ export const vConfirm = (
           cancelText={options.cancelText}
           confirmColor={options.confirmColor}
           isClickMode={options.isClickMode}
+          className={options.className}
           open={true}
         />
       );

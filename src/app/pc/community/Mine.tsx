@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { usePageState } from '../../../store/usePageStore';
 import ModelList from './components/ModelList';
@@ -44,6 +44,7 @@ export default function Mine() {
   const [isSelectAll, setIsSelectAll] = useState(false);
   const [showBatch, setShowBatch] = useState(false);
   const [batchDeleteLoading, setBatchDeleteLoading] = useState(false);
+  const [currentModels, setCurrentModels] = useState<any[]>([]); // 新增：存储当前显示的模型数据
   const isComponentMounted = useRef(true);
 
   // 处理单个模型选择
@@ -77,11 +78,27 @@ export default function Mine() {
     setSelectedModels(new Set(modelIds));
   }, []);
 
+  // 处理模型数据变化
+  const handleModelsDataChange = useCallback((models: any[]) => {
+    if (!isComponentMounted.current) return;
+    setCurrentModels(models);
+  }, []);
+
+  // 重新加载数据
+  const handleReload = useCallback(() => {
+    if (!isComponentMounted.current) return;
+    // 清空选择状态
+    setSelectedModels(new Set());
+    setIsSelectAll(false);
+    // 发送消息给 ModelList 组件重新加载数据
+    window.postMessage({ type: 'reload' }, '*');
+  }, []);
+
   // 通用批量操作函数
   const executeBatchOperation = useCallback(
     async (
       operationType: 'delete' | 'public' | 'private',
-      confirmMessage: string,
+      confirmMessage: React.ReactNode,
       confirmText: string,
       apiEndpoint: string,
       method: 'DELETE' | 'PUT',
@@ -93,6 +110,7 @@ export default function Mine() {
       const res = await vConfirm(confirmMessage, {
         confirmText,
         cancelText: '取消',
+        className: 'max-w-lg',
       });
 
       if (!res || !isComponentMounted.current) {
@@ -127,8 +145,9 @@ export default function Mine() {
               const errMsgEle = errMsg.map((item: string) => <p key={item}>{item}</p>);
               showErrorToast(errMsgEle);
             }
-            // 刷新页面数据
-            window.location.reload();
+            // 重新加载数据而不是刷新整个页面
+            handleReload();
+            setShowBatch(false);
           }
         }, 2000);
       } catch (error) {
@@ -149,9 +168,17 @@ export default function Mine() {
   const deleteInBatches = useCallback(async () => {
     await executeBatchOperation(
       'delete',
-      `确认删除选中的 ${selectedModels.size} 个模型吗？删除之后无法恢复。`,
+      <>
+        确认删除选中的 {selectedModels.size} 个项目吗？
+        <br />
+        <br />
+        <br />
+        ⚠️ 所选项目删除后无法恢复
+        <br />
+        ⚠️ 删除模型后引用该模型的工作流和AI应用将无法正常运行。
+      </>,
       '确认删除',
-      '/x/v1/bizy_models/versions/batch_delete',
+      '/x/v1/bizy_models/batch_delete',
       'DELETE',
       { ids: Array.from(selectedModels).map(id => parseInt(id)) },
       '批量删除失败:'
@@ -160,6 +187,14 @@ export default function Mine() {
 
   // 批量公开
   const batchUpdatePublic = useCallback(async () => {
+    // 从 model.id 转换为所有版本的 id
+    const versionIds = Array.from(selectedModels).flatMap(modelId => {
+      const model = currentModels.find(m => m.id === modelId);
+      return model
+        ? model.versions.map((version: any) => parseInt(version.id))
+        : [parseInt(modelId)];
+    });
+
     await executeBatchOperation(
       'public',
       `确认将选中的 ${selectedModels.size} 个模型设为公开吗？`,
@@ -167,15 +202,23 @@ export default function Mine() {
       '/x/v1/bizy_models/versions/batch_update_public',
       'PUT',
       {
-        ids: Array.from(selectedModels).map(id => parseInt(id)),
+        ids: versionIds,
         public: true,
       },
       '批量公开失败:'
     );
-  }, [selectedModels, executeBatchOperation]);
+  }, [selectedModels, currentModels, executeBatchOperation]);
 
   // 批量设为私有
   const batchUpdatePrivate = useCallback(async () => {
+    // 从 model.id 转换为所有版本的 id
+    const versionIds = Array.from(selectedModels).flatMap(modelId => {
+      const model = currentModels.find(m => m.id === modelId);
+      return model
+        ? model.versions.map((version: any) => parseInt(version.id))
+        : [parseInt(modelId)];
+    });
+
     await executeBatchOperation(
       'private',
       `确认将选中的 ${selectedModels.size} 个模型设为私有吗？`,
@@ -183,12 +226,12 @@ export default function Mine() {
       '/x/v1/bizy_models/versions/batch_update_public',
       'PUT',
       {
-        ids: Array.from(selectedModels).map(id => parseInt(id)),
+        ids: versionIds,
         public: false,
       },
       '批量设为私有失败:'
     );
-  }, [selectedModels, executeBatchOperation]);
+  }, [selectedModels, currentModels, executeBatchOperation]);
 
   const getModelTypes = async () => {
     try {
@@ -257,6 +300,8 @@ export default function Mine() {
         onModelSelect={handleModelSelect}
         onSelectAll={handleSelectAll}
         onSelectAllModels={handleSelectAllModels}
+        onModelsDataChange={handleModelsDataChange}
+        onReload={handleReload}
         onModelClick={(modelId, modelData: any) => {
           // 获取模型数据
           const model = modelData || {};

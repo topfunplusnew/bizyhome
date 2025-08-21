@@ -51,6 +51,8 @@ interface ModelListProps {
   onModelSelect?: (modelId: string, checked: boolean) => void;
   onSelectAll?: (checked: boolean) => void;
   onSelectAllModels?: (modelIds: string[]) => void;
+  onModelsDataChange?: (models: any[]) => void;
+  onReload?: () => void;
 }
 
 // 通用的错误处理函数
@@ -96,6 +98,7 @@ export default function ModelList({
   onModelSelect,
   onSelectAll,
   onSelectAllModels,
+  onModelsDataChange,
 }: ModelListProps) {
   // 从缓存或初始状态获取数据
   const cachedData = getCachedData(pageName);
@@ -208,6 +211,22 @@ export default function ModelList({
         setCurrentPage(1);
         setModels([]);
         setHasMore(true);
+        if (containerRef.current) {
+          containerRef.current.scrollTop = 0;
+        }
+        // 清除缓存
+        updatePageCache(pageName, {
+          models: [],
+          hasMore: true,
+          currentPage: 1,
+          scrollPosition: 0,
+          keyword,
+          sort,
+          baseModel,
+          selectedModelTypes,
+          selectedBaseModels,
+        });
+        // 重新加载数据
         fetchModels(1, selectedModelTypes, selectedBaseModels, sort, keyword);
       }
     };
@@ -815,18 +834,12 @@ export default function ModelList({
 
   // 处理单个模型的选择
   const handleModelSelect = useCallback(
-    (modelId: string, checked: boolean) => {
+    (model: any, checked: boolean) => {
       if (!isComponentMounted.current) return;
 
-      // setSelectedModels(prev => { // This is now passed as a prop
-      //   const newSet = new Set(prev);
-      //   if (checked) {
-      //     newSet.add(modelId);
-      //   } else {
-      //     newSet.delete(modelId);
-      //   }
-      //   return newSet;
-      // });
+      // 传递 model.id 而不是 model.versions[0].id
+      const modelId = model.id;
+      console.log(selectedModels);
       onModelSelect?.(modelId, checked);
     },
     [onModelSelect]
@@ -835,7 +848,7 @@ export default function ModelList({
   // 同步全选状态 - 现在由父组件处理
   useEffect(() => {
     if (models.length > 0 && selectedModels && onSelectAll) {
-      const allSelected = models.every(model => selectedModels.has((model.versions[0] as any).id));
+      const allSelected = models.every(model => selectedModels.has(model.id));
       if (allSelected !== isSelectAll) {
         onSelectAll(allSelected);
       }
@@ -845,10 +858,17 @@ export default function ModelList({
   // 处理全选逻辑
   useEffect(() => {
     if (isSelectAll && models.length > 0 && onSelectAllModels) {
-      const modelIds = models.map(model => (model.versions[0] as any).id);
+      const modelIds = models.map(model => model.id);
       onSelectAllModels(modelIds);
     }
   }, [isSelectAll, models, onSelectAllModels]);
+
+  // 当模型数据变化时通知父组件
+  useEffect(() => {
+    if (onModelsDataChange && models.length > 0) {
+      onModelsDataChange(models);
+    }
+  }, [models, onModelsDataChange]);
 
   // 修改搜索框的onChange
   const handleKeywordChange = useCallback(
@@ -930,13 +950,14 @@ export default function ModelList({
         <div className="flex flex-wrap items-center gap-4 pr-4">
           <div className="flex items-center flex-1">
             <h3 className="font-bold text-xl w-32">{title}</h3>
-            <div className="relative flex-1">
+            <div className={`relative flex-1 ${showBatch ? 'opacity-50 pointer-events-none' : ''}`}>
               <Input
                 type="text"
                 placeholder={searchPlaceholder}
                 className="pl-8 pr-4 py-2 bg-slate-900 text-white rounded-full w-[70%] min-w-[300px]"
                 value={keyword}
                 onChange={handleKeywordChange}
+                disabled={showBatch}
               />
               <Image
                 className="absolute left-3 top-1/2 -translate-y-1/2"
@@ -950,8 +971,10 @@ export default function ModelList({
           <div className="flex items-center gap-2">
             {/* 批量操作UI已移至父组件 */}
             {/* <Button className='px-4 py-2 bg-[#6D28D9] text-white rounded hover:bg-[#6D28D9]/80'>{uploadButtonText}</Button> */}
-            <div className="bg-slate-900 py-[2px] rounded">
-              <Select value={sort} onValueChange={e => handleSortChange(e)}>
+            <div
+              className={`bg-slate-900 py-[2px] rounded ${showBatch ? 'opacity-50 pointer-events-none' : ''}`}
+            >
+              <Select value={sort} onValueChange={e => handleSortChange(e)} disabled={showBatch}>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="排序" />
                 </SelectTrigger>
@@ -968,10 +991,15 @@ export default function ModelList({
                 </SelectContent>
               </Select>
             </div>
-            <div className="bg-slate-900 rounded box-border border border-slate-800">
+            <div
+              className={`bg-slate-900 rounded box-border border border-slate-800 ${showBatch ? 'opacity-50 pointer-events-none' : ''}`}
+            >
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button className="h-9 text-sm bg-slate-900 hover:bg-slate-900 text-slate-100">
+                  <Button
+                    className="h-9 text-sm bg-slate-900 hover:bg-slate-900 text-slate-100"
+                    disabled={showBatch}
+                  >
                     <Filter className="w-4 h-4 mr-2" />
                     筛选
                   </Button>
@@ -1094,18 +1122,15 @@ export default function ModelList({
                 <label
                   className={cn(
                     'absolute top-0 right-0 z-20 cursor-pointer w-full h-full flex box-border justify-end pr-4 pt-4',
-                    selectedModels?.has(model.versions[0].id) &&
-                      'border-4 border-purple-500 rounded-lg',
+                    selectedModels?.has(model.id) && 'border-4 border-purple-500 rounded-lg',
                     !showBatch && 'hidden'
                   )}
                 >
                   <Checkbox
                     className="rounded-full w-5 h-5 data-[state=checked]:border-purple-600 data-[state=checked]:bg-purple-600 data-[state=checked]:text-white dark:data-[state=checked]:border-purple-700 dark:data-[state=checked]:bg-purple-700"
-                    // checked={selectedModels.has(model.versions[0].id)} // This is now passed as a prop
-                    checked={selectedModels?.has(model.versions[0].id)}
-                    onCheckedChange={checked =>
-                      handleModelSelect(model.versions[0].id, checked as boolean)
-                    }
+                    // checked={selectedModels.has(model.id)} // This is now passed as a prop
+                    checked={selectedModels?.has(model.id)}
+                    onCheckedChange={checked => handleModelSelect(model, checked as boolean)}
                     onClick={e => e.stopPropagation()}
                   />
                 </label>
