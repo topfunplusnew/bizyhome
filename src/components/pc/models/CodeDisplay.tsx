@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { useQueueStore } from '@/store/queueStore';
 
 interface CodeDisplayProps {
   web_app_id: number;
@@ -27,6 +28,7 @@ interface CodeDisplayProps {
 export default function CodeDisplay({ web_app_id, inputValues, className }: CodeDisplayProps) {
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
+  const { getBackendId } = useQueueStore();
   const [selectedLanguage, setSelectedLanguage] = useState<'javascript' | 'python' | 'shell'>(
     'javascript'
   );
@@ -59,15 +61,18 @@ export default function CodeDisplay({ web_app_id, inputValues, className }: Code
 
   const generateApiCodeExamples = () => {
     const requestBody = generateRequestBody(inputValues);
-    const bodyString = JSON.stringify(
-      {
-        web_app_id,
-        suppress_preview_output: localStorage.getItem('suppress_preview_output') === 'true',
-        input_values: requestBody,
-      },
-      null,
-      2
-    );
+    const backendId = getBackendId('WEBAPP');
+
+    const requestBodyObj: any = {
+      web_app_id,
+      suppress_preview_output: localStorage.getItem('suppress_preview_output') === 'true',
+      input_values: requestBody,
+    };
+    if (backendId !== 0) {
+      requestBodyObj.backend_id = -1;
+    }
+
+    const bodyString = JSON.stringify(requestBodyObj, null, 2);
 
     const apiUrl = `${process.env.NEXT_PUBLIC_API_URL}/w/v1/webapp/task/openapi/create`;
 

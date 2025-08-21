@@ -158,7 +158,20 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
                           onClick={() => setShowLineDrawer(prev => !prev)}
                         >
                           <ChevronsLeft className="w-4 h-4 justify-self-start" />
-                          <Label className="text-xs">切换线路</Label>
+                          <div className="flex items-center gap-1">
+                            <Label className="text-xs">切换线路</Label>
+                            {/* <VTooltip content="获取专属线路">
+                              <a
+                                href="https://siliconflow.feishu.cn/share/base/form/shrcnsXLWuXltTLcxLpQss41X8f"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={e => e.stopPropagation()}
+                                aria-label="帮助"
+                              >
+                                <HelpCircle className="w-3.5 h-3.5 text-white/80 hover:text-white cursor-pointer" />
+                              </a>
+                            </VTooltip> */}
+                          </div>
                         </div>
                         <LineSwitcherDrawer isOpen={showLineDrawer} type={type} />
                       </div>

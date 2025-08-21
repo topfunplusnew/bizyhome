@@ -170,10 +170,15 @@ const LineSwitcherDrawer: React.FC<LineSwitcherDrawerProps> = ({ isOpen, type })
                         selection.queueId === item.id
                           ? 'bg-blue-600/80 border border-blue-500'
                           : 'bg-slate-800/60 hover:bg-slate-700/60'
-                      } ${selection.autoMode ? 'opacity-50 pointer-events-none' : ''}`}
-                      onClick={() =>
-                        !selection.autoMode && selectOnDemandQueue(type || 'WEBAPP', item.id!)
-                      }
+                      } ${
+                        selection.queueType === 'on_demand' && selection.autoMode
+                          ? 'opacity-50 pointer-events-none'
+                          : ''
+                      }`}
+                      onClick={() => {
+                        if (selection.queueType === 'on_demand' && selection.autoMode) return;
+                        selectOnDemandQueue(type || 'WEBAPP', item.id!);
+                      }}
                     >
                       <div className="flex items-center gap-2">
                         <span
