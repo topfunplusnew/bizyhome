@@ -133,10 +133,6 @@ export default function Mine() {
           return;
         }
 
-        // 清空选择状态
-        setSelectedModels(new Set());
-        setIsSelectAll(false);
-
         // 显示2秒loading动画
         setTimeout(() => {
           if (isComponentMounted.current) {
@@ -144,6 +140,9 @@ export default function Mine() {
               const errMsg = result.data.err_cn_msg.split('\n');
               const errMsgEle = errMsg.map((item: string) => <p key={item}>{item}</p>);
               showErrorToast(errMsgEle);
+              // 清空选择状态
+              setSelectedModels(new Set());
+              setIsSelectAll(false);
             }
             // 重新加载数据而不是刷新整个页面
             handleReload();
