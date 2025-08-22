@@ -18,7 +18,7 @@ interface ExclusiveInstanceModalProps {
   onBack: () => void;
 }
 
-const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = ({ onBack }) => {
+const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = () => {
   const [instances, setInstances] = useState<ExclusiveInstance[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,10 +81,7 @@ const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = ({ onBack 
       {/* 头部 */}
       <div className="flex items-center justify-between p-6 border-b border-slate-800">
         <div className="flex items-center gap-3">
-          <button onClick={onBack} className="p-2 hover:bg-slate-800 rounded-lg transition-colors">
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <h2 className="text-xl font-semibold">专属实例</h2>
+          <h2 className="text-1xl font-semibold">专属实例</h2>
         </div>
       </div>
 
@@ -122,7 +119,6 @@ const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = ({ onBack 
               </div>
               <p className="text-lg text-gray-300 mb-4">您还没有专属实例</p>
               <p className="text-sm text-gray-400 mb-8 inline-flex items-center gap-1 whitespace-nowrap">
-                <span>获取专属实例</span>
                 <VTooltip content="了解专属实例">
                   <a
                     href="https://siliconflow.feishu.cn/share/base/form/shrcnsXLWuXltTLcxLpQss41X8f"
@@ -132,6 +128,8 @@ const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = ({ onBack 
                     aria-label="帮助"
                     className="inline-flex items-center"
                   >
+                    <span>获取专属实例</span>
+                    &nbsp;
                     <HelpCircle className="w-4 h-4 text-white/80 hover:text-white cursor-pointer" />
                   </a>
                 </VTooltip>
