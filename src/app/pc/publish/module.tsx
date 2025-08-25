@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import Sidebar from '@/components/pc/models/Sidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -71,6 +71,9 @@ export default function PublishModule({
   const [activeTabValue, setActiveTabValue] = useState('0');
   const [showLoading, setShowLoading] = useState(false);
   const [hasDraftId, setHasDraftId] = useState<boolean>(false);
+  const [showMoreButton, setShowMoreButton] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const tabsContainerRef = useRef<HTMLDivElement>(null);
   const lastSubmitTimeRef = useRef<number>(0);
 
   const [formData, setFormData] = useState<FormData>({
@@ -102,6 +105,19 @@ export default function PublishModule({
     const res = await clientFetch('/special/community/base_model_types');
     setBaseModelOptions(res.data);
   };
+  // 检查容器高度的函数
+  const checkContainerHeight = useCallback(() => {
+    if (!tabsContainerRef.current || !formData.versions) return;
+
+    const container = tabsContainerRef.current;
+    const containerHeight = container.scrollHeight;
+
+    // 如果容器内容高度超过一行高度（大约40px），则显示更多按钮
+    const singleLineHeight = 40;
+    const needsMoreButton = containerHeight > singleLineHeight;
+    setShowMoreButton(needsMoreButton);
+  }, [formData.versions]);
+
   const getWorkflowDetail = async () => {
     if (workflowId) {
       try {
@@ -148,6 +164,29 @@ export default function PublishModule({
     getModel();
   }, [workflowId, modelId]);
 
+  // 监听容器高度变化
+  useEffect(() => {
+    if (formData.versions) {
+      // 延迟检查，确保DOM已渲染
+      setTimeout(() => {
+        checkContainerHeight();
+      }, 100);
+    }
+
+    // 使用 ResizeObserver 监听容器大小变化
+    const resizeObserver = new ResizeObserver(() => {
+      checkContainerHeight();
+    });
+
+    if (tabsContainerRef.current) {
+      resizeObserver.observe(tabsContainerRef.current);
+    }
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, [checkContainerHeight, formData.versions]);
+
   // 添加版本
   const addVersion = () => {
     const newVersion: Version = {
@@ -166,6 +205,14 @@ export default function PublishModule({
       versions: [...prev.versions, newVersion],
     }));
     setActiveTabValue(formData.versions.length.toString());
+
+    // 添加版本时强制展开容器
+    setIsExpanded(true);
+  };
+
+  // 展开/收起处理函数
+  const handleToggleExpansion = () => {
+    setIsExpanded(!isExpanded);
   };
 
   // 删除版本
@@ -389,37 +436,48 @@ export default function PublishModule({
               {formData.versions.length > 0 && (
                 <div className="space-y-4 mt-8">
                   <Tabs value={activeTabValue} onValueChange={setActiveTabValue}>
-                    <div className="flex items-center gap-2 mb-4">
-                      <TabsList className="mr-2 max-w-full overflow-x-auto overflow-y-hidden scrollbar-custom">
-                        {formData.versions.map((version, index) => (
-                          <TabsTrigger
-                            key={index}
-                            value={index.toString()}
-                            className="relative mr-1 flex items-center gap-2"
-                          >
-                            <span>{version.version || `版本 ${index + 1}`}</span>
-                            {formData.versions.length > 1 && (
-                              <Trash2
-                                onClick={() => deleteVersion(index)}
-                                className="h-4 w-4  ml-1"
-                              />
-                            )}
-                            {/* 上传进度指示器 */}
-                            {/* {version.progress !== undefined && version.progress < 100 && (
-                                                            <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gray-200 rounded-full overflow-hidden">
-                                                                <div 
-                                                                    className="h-full bg-blue-500 transition-all duration-300"
-                                                                    style={{ width: `${version.progress}%` }}
-                                                                />
-                                                            </div>
-                                                        )} */}
-                          </TabsTrigger>
-                        ))}
-                      </TabsList>
+                    <div className="flex items-start gap-2 mb-4">
+                      <div
+                        ref={tabsContainerRef}
+                        className={`flex-1 transition-all duration-300 ${
+                          isExpanded ? 'h-auto' : 'h-[40px] overflow-hidden'
+                        }`}
+                      >
+                        <TabsList className="bg-transparent border-none p-0 h-auto flex-wrap gap-2 max-w-full justify-start">
+                          {formData.versions.map((version, index) => (
+                            <TabsTrigger
+                              key={index}
+                              value={index.toString()}
+                              className="data-[state=active]:bg-[#7C3AED] data-[state=active]:text-white data-[state=inactive]:bg-slate-800 data-[state=inactive]:text-slate-300 data-[state=inactive]:hover:bg-slate-700 border-none rounded-md px-3 py-2 text-sm font-medium transition-all whitespace-normal break-words relative flex items-center gap-2"
+                            >
+                              <span>{version.version || `版本 ${index + 1}`}</span>
+                              {formData.versions.length > 1 && (
+                                <Trash2
+                                  onClick={e => {
+                                    e.stopPropagation();
+                                    deleteVersion(index);
+                                  }}
+                                  className="h-4 w-4 ml-1 cursor-pointer hover:text-red-500"
+                                />
+                              )}
+                            </TabsTrigger>
+                          ))}
+                        </TabsList>
+                      </div>
+                      {showMoreButton && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handleToggleExpansion}
+                          className="text-xs bg-slate-800 hover:bg-slate-700 flex-shrink-0"
+                        >
+                          {isExpanded ? '收起' : `更多版本 (${formData.versions.length - 5}+)`}
+                        </Button>
+                      )}
                       <Button
                         variant="outline"
                         onClick={addVersion}
-                        className="flex items-center gap-2"
+                        className="flex items-center gap-2 flex-shrink-0"
                       >
                         <Plus className="w-4 h-4" />
                         添加版本

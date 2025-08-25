@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { clientFetch } from '@/utils/clientFetch';
 import Image from 'next/image';
 // import HomeHead from "@/components/pc/models/homeHead";
@@ -28,6 +28,7 @@ import riShareLine from '@/assets/images/ri--share-line.svg';
 import loadWorkflow from '@/assets/images/load-workflow.svg';
 import symbolsDelete from '@/assets/images/material-symbols--delete-outline-rounded.svg';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatCoinAmount } from '@/lib/utils';
 import { Pencil } from 'lucide-react';
 import Cookies from 'js-cookie';
@@ -151,8 +152,9 @@ export default function ModelDetailPage({ params }: PageProps) {
   const [downloading, setDownloading] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('');
   const [showAllTags, setShowAllTags] = useState(false);
-  const [showAllVersions, setShowAllVersions] = useState(false);
-  const [visibleVersions, setVisibleVersions] = useState<ModelVersion[]>([]);
+  const [showMoreButton, setShowMoreButton] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const tabsContainerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { fetchDictData, dictData } = useUserStore();
   const searchParams = useSearchParams();
@@ -220,7 +222,6 @@ export default function ModelDetailPage({ params }: PageProps) {
       if (modelData.versions?.length > 0) {
         setCurrentVersion(modelData.versions[0]);
         setActiveTab(modelData.versions[0].id);
-        setVisibleVersions(modelData.versions.slice(0, 5));
       }
     }
 
@@ -232,10 +233,46 @@ export default function ModelDetailPage({ params }: PageProps) {
     await fetchDictData();
   };
 
+  // 检查容器高度的函数
+  const checkContainerHeight = useCallback(() => {
+    if (!tabsContainerRef.current || !model?.versions) return;
+
+    const container = tabsContainerRef.current;
+    const containerHeight = container.scrollHeight;
+
+    // 如果容器内容高度超过一行高度（大约40px），则显示更多按钮
+    const singleLineHeight = 40;
+    const needsMoreButton = containerHeight > singleLineHeight;
+    setShowMoreButton(needsMoreButton);
+  }, [model?.versions]);
+
   useEffect(() => {
     fetchModelDetail();
     getDictData(); // 获取字典数据
   }, [fetchModelDetail]);
+
+  // 监听容器高度变化
+  useEffect(() => {
+    if (model?.versions) {
+      // 延迟检查，确保DOM已渲染
+      setTimeout(() => {
+        checkContainerHeight();
+      }, 100);
+    }
+
+    // 使用 ResizeObserver 监听容器大小变化
+    const resizeObserver = new ResizeObserver(() => {
+      checkContainerHeight();
+    });
+
+    if (tabsContainerRef.current) {
+      resizeObserver.observe(tabsContainerRef.current);
+    }
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, [checkContainerHeight, model?.versions]);
 
   const handleTabChange = (versionId: string) => {
     const version = model?.versions?.find(v => v.id === versionId);
@@ -377,18 +414,8 @@ export default function ModelDetailPage({ params }: PageProps) {
     return tag?.label || tagId;
   };
 
-  const handleShowAllVersions = () => {
-    if (model?.versions) {
-      setVisibleVersions(model.versions);
-      setShowAllVersions(true);
-    }
-  };
-
-  const handleCollapse = () => {
-    if (model?.versions) {
-      setVisibleVersions(model.versions.slice(0, 5));
-      setShowAllVersions(false);
-    }
+  const handleToggleExpansion = () => {
+    setIsExpanded(!isExpanded);
   };
 
   const handleShare = async () => {
@@ -606,75 +633,82 @@ export default function ModelDetailPage({ params }: PageProps) {
               )}
             </div>
             {/* 版本选择 */}
-            <div className="border-b border-slate-700 w-full">
-              <div className="flex items-center">
-                <div className="flex-1 flex items-center justify-between w-full">
-                  <div className="flex justify-start">
-                    <div className="max-w-[calc(100vw-540px)] scrollbar-thin overflow-x-auto">
-                      <ul className="flex gap-4">
-                        {visibleVersions.map(version => (
-                          <li
-                            key={version.id}
-                            onClick={() => handleTabChange(version.id)}
-                            className={`cursor-pointer text-lg border-b px-2 py-1 whitespace-nowrap ${activeTab === version.id ? 'text-[#7C3AED] border-[#7C3AED]' : 'border-transparent'}`}
-                          >
-                            {version.version}
-                          </li>
-                        ))}
-                      </ul>
+            <div className="border-b border-slate-700 w-full pt-4">
+              <div className="flex items-start justify-between w-full">
+                <div className="flex-1">
+                  <div className="flex items-start gap-2">
+                    <div
+                      ref={tabsContainerRef}
+                      className={`flex-1 transition-all duration-300 ${
+                        isExpanded ? 'h-auto' : 'h-[40px] overflow-hidden'
+                      }`}
+                    >
+                      <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
+                        <TabsList className="bg-transparent border-none p-0 h-auto flex-wrap gap-2 max-w-[calc(100vw-540px)] justify-start">
+                          {model?.versions?.map(version => (
+                            <TabsTrigger
+                              key={version.id}
+                              value={version.id}
+                              className="data-[state=active]:bg-[#7C3AED] data-[state=active]:text-white data-[state=inactive]:bg-slate-800 data-[state=inactive]:text-slate-300 data-[state=inactive]:hover:bg-slate-700 border-none rounded-md px-3 py-2 text-sm font-medium transition-all whitespace-normal break-words"
+                            >
+                              {version.version}
+                            </TabsTrigger>
+                          ))}
+                        </TabsList>
+                      </Tabs>
                     </div>
-                    {model.versions && model.versions.length > 5 && (
+                    {showMoreButton && (
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={showAllVersions ? handleCollapse : handleShowAllVersions}
-                        className="text-xs bg-slate-800 hover:bg-slate-700 ml-1"
+                        onClick={handleToggleExpansion}
+                        className="text-xs bg-slate-800 hover:bg-slate-700 flex-shrink-0"
                       >
-                        {showAllVersions ? '收起' : `更多版本 (${model.versions.length - 5}+)`}
+                        {isExpanded ? '收起' : `更多版本 (${model.versions.length - 5}+)`}
                       </Button>
                     )}
                   </div>
-                  <div className="flex gap-4 pl-8">
-                    {type !== 'my' ? (
-                      <>
-                        <VTooltip content="分享">
-                          <div
-                            onClick={() => handleShare()}
-                            className="cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700"
-                          >
-                            <Image src={riShareLine} alt="分享" width={20} height={20} />
-                          </div>
-                        </VTooltip>
-                        <VTooltip content="点赞">
-                          <div
-                            onClick={() => handleLike()}
-                            className={`cursor-pointer px-4 py-1.5 rounded ${currentVersion?.liked ? 'bg-[#7C3AED] hover:bg-[#7C3AED]/80' : 'bg-slate-800 hover:bg-slate-700'}`}
-                          >
-                            <Image src={likeIcon} alt="点赞" width={20} height={20} />
-                          </div>
-                        </VTooltip>
-                      </>
-                    ) : !isFromMyFork ? (
-                      <>
-                        <VTooltip content="修改">
-                          <div
-                            onClick={handleEditWorkflow}
-                            className="cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700"
-                          >
-                            <Pencil className="w-3.5 h-3.5 mt-1" />
-                          </div>
-                        </VTooltip>
-                        <VTooltip content="删除">
-                          <div
-                            onClick={() => delModel()}
-                            className="cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700"
-                          >
-                            <Image src={symbolsDelete} alt="删除" width={20} height={20} />
-                          </div>
-                        </VTooltip>
-                      </>
-                    ) : null}
-                  </div>
+                </div>
+                <div className="flex gap-4 pl-8">
+                  {type !== 'my' ? (
+                    <>
+                      <VTooltip content="分享">
+                        <div
+                          onClick={() => handleShare()}
+                          className="cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700"
+                        >
+                          <Image src={riShareLine} alt="分享" width={20} height={20} />
+                        </div>
+                      </VTooltip>
+                      <VTooltip content="点赞">
+                        <div
+                          onClick={() => handleLike()}
+                          className={`cursor-pointer px-4 py-1.5 rounded ${currentVersion?.liked ? 'bg-[#7C3AED] hover:bg-[#7C3AED]/80' : 'bg-slate-800 hover:bg-slate-700'}`}
+                        >
+                          <Image src={likeIcon} alt="点赞" width={20} height={20} />
+                        </div>
+                      </VTooltip>
+                    </>
+                  ) : !isFromMyFork ? (
+                    <>
+                      <VTooltip content="修改">
+                        <div
+                          onClick={handleEditWorkflow}
+                          className="cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700"
+                        >
+                          <Pencil className="w-3.5 h-3.5 mt-1" />
+                        </div>
+                      </VTooltip>
+                      <VTooltip content="删除">
+                        <div
+                          onClick={() => delModel()}
+                          className="cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700"
+                        >
+                          <Image src={symbolsDelete} alt="删除" width={20} height={20} />
+                        </div>
+                      </VTooltip>
+                    </>
+                  ) : null}
                 </div>
               </div>
             </div>
