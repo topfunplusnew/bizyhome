@@ -12,6 +12,7 @@ import Cookies from 'js-cookie';
 
 // import mdiLightBell from '@/assets/images/mdi-light--bell.svg';
 import logIn from '@/assets/images/ic--twotone-log-in.svg';
+import iconGift from '@/assets/images/icon-gift.svg';
 // import avatar from '@/assets/images/avatar.svg';
 import { usePathname } from 'next/navigation';
 // import { useUser } from '@/hooks/useUser';
@@ -20,6 +21,7 @@ import { SplashCursor } from './splash-cursor';
 import UserInfoDialog from './userInfo';
 import { useState } from 'react';
 import { NotificationIcon } from './notification';
+import Link from 'next/link';
 
 interface HomeHeadProps {
   isMini?: boolean;
@@ -126,7 +128,10 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
           </ul>
         )}
 
-        <div className={cn('flex items-center', isMini ? 'gap-4' : 'gap-8')}>
+        <div className={cn('flex items-center pl-2', isMini ? 'gap-4' : 'gap-8')}>
+          <Link href="/gift">
+            <Image src={iconGift} alt="" width={20} height={20} />
+          </Link>
           {isAuthenticated && <NotificationIcon className="text-slate-300 hover:text-white mr-1" />}
           {isAuthenticated ? (
             <div
