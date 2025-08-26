@@ -50,6 +50,7 @@ interface NodeWidget {
   value: any;
   type: string;
   displayName?: string; // 添加用于显示的自定义名称
+  tooltip?: string;
   options?: {
     values?: string[];
     min?: number;
@@ -177,6 +178,7 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
               name: nodeInput.field_name,
               value: nodeInput.field_value,
               displayName: nodeInput.field_label || nodeInput.field_name,
+              tooltip: nodeInput.field_tooltip || '',
               type: nodeInput.field_type || 'string',
               options: widgetOptions,
             });

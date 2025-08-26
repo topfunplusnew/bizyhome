@@ -112,6 +112,7 @@ function formatNodeParams(nodes: Node[], paramOrder: ParamOrder[]) {
         field_type: widget.type, // 改为field_type
         field_options: field_options, // 序列化后的options
         field_label: widget.displayName || widget.label || widget.name, // 添加field_label
+        field_tooltip: widget.tooltip || '',
         field_value: field_value, // 处理后的值
         sort: param.order, // 使用参数的排序值
         is_load_field: false, // 默认为false

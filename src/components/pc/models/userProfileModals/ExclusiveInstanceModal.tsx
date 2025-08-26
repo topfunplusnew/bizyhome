@@ -119,20 +119,53 @@ const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = () => {
               </div>
               <p className="text-lg text-gray-300 mb-4">您还没有专属实例</p>
               <p className="text-sm text-gray-400 mb-8 inline-flex items-center gap-1 whitespace-nowrap">
-                <VTooltip content="了解专属实例">
-                  <a
-                    href="https://siliconflow.feishu.cn/share/base/form/shrcnsXLWuXltTLcxLpQss41X8f"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={e => e.stopPropagation()}
-                    aria-label="帮助"
-                    className="inline-flex items-center"
-                  >
+                <a
+                  href="https://siliconflow.feishu.cn/share/base/form/shrcnk0Rp7z2kOlu2NWjRPmBDxc"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={e => e.stopPropagation()}
+                  aria-label="帮助"
+                  className="inline-flex items-center"
+                >
+                  <VTooltip content="点击获取专属实例">
                     <span>获取专属实例</span>
-                    &nbsp;
+                  </VTooltip>
+                  &nbsp;
+                  <VTooltip
+                    content={
+                      <div className="space-y-2">
+                        <p className="font-medium">
+                          专属实例为您提供<strong>独占式算力环境</strong>：
+                        </p>
+                        <ul className="space-y-1 text-xs">
+                          <li className="flex items-start gap-2">
+                            <span className="text-blue-400 mt-1">•</span>
+                            <span>
+                              <strong>资源隔离</strong>：实例内
+                              GPU/CPU、显存均独享，避免与其他用户争抢，保障稳定、低延迟的服务。
+                            </span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="text-blue-400 mt-1">•</span>
+                            <span>
+                              <strong>专属任务队列</strong>
+                              ：您的任务将直接进入独立队列，无需排队，可实现毫秒级调度响应。
+                            </span>
+                          </li>
+                          <li className="flex items-start gap-2">
+                            <span className="text-blue-400 mt-1">•</span>
+                            <span>
+                              <strong>持久化缓存</strong>
+                              ：工作流所需的模型权重、预处理数据可缓存，后续相同工作流不再有额外加载时间。
+                            </span>
+                          </li>
+                        </ul>
+                      </div>
+                    }
+                  >
                     <HelpCircle className="w-4 h-4 text-white/80 hover:text-white cursor-pointer" />
-                  </a>
-                </VTooltip>
+                  </VTooltip>
+                </a>
               </p>
             </div>
           </div>

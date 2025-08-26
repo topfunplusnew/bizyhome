@@ -6,7 +6,7 @@ import { canParseJson, formatCoinAmount } from '@/lib/utils';
 import TaskSidebar, { TaskSidebarRef } from '@/components/pc/models/TaskSidebar';
 import { useEffect, useRef, useState } from 'react';
 
-import { Play, Star, ThumbsUp, Workflow, Edit, ChevronsRight, Trash2 } from 'lucide-react';
+import { Play, Star, ThumbsUp, Workflow, Edit, ChevronsRight, Trash2, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { uuid25 } from '@/utils/utils';
 
@@ -619,7 +619,14 @@ export default function AppPage() {
                 inputValues.length > 0 &&
                 inputValues.map((item: any, index: number) => (
                   <div key={index} className="pb-4">
-                    <p className="pb-2">{item.field_label}</p>
+                    <div className="pb-2 flex items-center gap-2">
+                      <p>{item.field_label}</p>
+                      {item.field_tooltip && (
+                        <VTooltip content={item.field_tooltip}>
+                          <Info className="w-4 h-4 text-gray-400 hover:text-gray-300 cursor-help" />
+                        </VTooltip>
+                      )}
+                    </div>
                     <WidgetRenderer
                       widget={{
                         node_id: item.node_id,
