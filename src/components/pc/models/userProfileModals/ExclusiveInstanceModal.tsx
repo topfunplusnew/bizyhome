@@ -76,6 +76,11 @@ const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = () => {
     return types.map(type => typeMap[type] || type);
   };
 
+  const isExpired = (dateString: string) => {
+    const expireTime = new Date(dateString).getTime();
+    return Number.isNaN(expireTime) ? false : expireTime < Date.now();
+  };
+
   return (
     <div className="w-full h-full bg-[#0a0e1c] text-white flex flex-col">
       {/* 头部 */}
@@ -174,15 +179,16 @@ const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = () => {
             {/* 右上角操作区 */}
             <div className="flex items-center  justify-end gap-2 px-6 pt-4">
               <button
-                className="px-4 py-2 text-sm rounded-lg bg-violet-600 hover:bg-violet-700 transition-colors"
+                className="px-4 py-2 text-sm rounded-lg bg-violet-600 hover:bg-violet-700 transition-colors inline-flex items-center gap-2"
                 onClick={() =>
                   window.open(
-                    'https://siliconflow.feishu.cn/share/base/form/shrcnsXLWuXltTLcxLpQss41X8f',
+                    'https://siliconflow.feishu.cn/share/base/form/shrcnk0Rp7z2kOlu2NWjRPmBDxc',
                     '_blank'
                   )
                 }
               >
                 获取专属实例
+                <HelpCircle className="w-4 h-4 text-white/80 hover:text-white cursor-pointer" />
               </button>
             </div>
             {/* 表格 */}
@@ -216,7 +222,9 @@ const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = () => {
                       const typeLabels = formatTypes(instance.types);
                       return (
                         <tr key={instance.id} className="hover:bg-slate-700/30 transition-colors">
-                          <td className="px-4 py-3 text-sm text-white font-medium">
+                          <td
+                            className={`px-4 py-3 text-sm font-medium ${isExpired(instance.expired_at) ? 'text-gray-400' : 'text-green-400'}`}
+                          >
                             {instance.name}
                           </td>
                           <td className="px-4 py-3 text-sm text-gray-400">{instance.id}</td>

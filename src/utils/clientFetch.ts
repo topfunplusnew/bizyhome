@@ -16,6 +16,7 @@ interface Options {
   credentials?: RequestCredentials;
   type?: 'json' | 'stream';
   signal?: AbortSignal;
+  skipServiceDownToast?: boolean;
 }
 
 export async function clientFetch(url: string, options?: Options): Promise<any> {
@@ -77,15 +78,24 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
     return;
   }
   if (response.status === 502 || response.status === 503) {
-    showErrorToast('服务开小差了，请稍后重试。');
-    return;
+    let parsedBody: any = null;
+    let textBody: string | null = null;
+    try {
+      parsedBody = await response.clone().json();
+    } catch {
+      textBody = await response.clone().text();
+    }
+    const errorMessage =
+      (parsedBody?.message || parsedBody?.data?.message || textBody || '').toString().trim() ||
+      '服务开小差了，请稍后重试。';
+    if (options.skipServiceDownToast) {
+      showErrorToast(errorMessage);
+      return { code: response.status, message: errorMessage, data: null } as any;
+    } else {
+      showErrorToast('服务开小差了，请稍后重试。');
+      return;
+    }
   }
-  // if (!response.ok) {
-  //   return {
-  //     status: response.status,
-  //     statusText: response
-  //   }
-  // }
 
   let data = null;
   if (options.type === 'stream') {

@@ -287,7 +287,7 @@ const TopupHistoryModal: React.FC = () => {
                 <TableHead className="text-gray-400 w-[15%]">交易时间</TableHead>
                 <TableHead className="text-gray-400 w-[15%]">交易金额</TableHead>
                 <TableHead className="text-gray-400 w-[15%]">订单状态</TableHead>
-                <TableHead className="text-gray-400 w-[20%]">操作</TableHead>
+                <TableHead className="text-gray-400 w-[22%]">操作</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -392,9 +392,9 @@ const TopupHistoryModal: React.FC = () => {
                           <span style={{ color: statusInfo.color }}>{statusInfo.label}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="py-5">
+                      <TableCell className="py-5 whitespace-nowrap">
                         {item.status === 'not_pay' && (
-                          <div className="flex space-x-2">
+                          <div className="flex justify-end gap-2">
                             <Button
                               variant="outline"
                               size="sm"

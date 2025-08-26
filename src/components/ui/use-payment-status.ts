@@ -320,12 +320,11 @@ export function usePaymentStatus({
             product_id: productId,
             platform,
           },
+          skipServiceDownToast: true,
         });
 
-        console.log('支付API响应:', res.data);
-
         // 检查响应状态码
-        if (res.data && res.data.code === 20000 && res.data.data) {
+        if (res?.data && res.data.code === 20000 && res.data.data) {
           const data = res.data.data;
 
           // 保存支付数据
@@ -356,21 +355,10 @@ export function usePaymentStatus({
 
           return payData;
         } else {
-          console.error('支付API响应异常:', res.data);
-          toast({
-            title: '获取支付信息失败',
-            description: res.data?.message || '请稍后再试',
-            variant: 'destructive',
-          });
           return null;
         }
       } catch (error) {
         console.error('支付请求失败:', error);
-        toast({
-          title: '支付请求失败',
-          description: '请稍后再试',
-          variant: 'destructive',
-        });
         return null;
       } finally {
         setLoading(false);

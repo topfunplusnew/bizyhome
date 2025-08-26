@@ -308,20 +308,17 @@ export function usePaymentStatus({
         // 清理之前的支付数据
         stopStatusCheck(); // 停止之前的轮询
         cleanup();
-
-        console.log('发送支付请求:', { product_id: productId, platform });
         const res = await clientFetch(`/y/v1/pay/product/${productId}`, {
           method: 'POST',
           body: {
             product_id: productId,
             platform,
           },
+          skipServiceDownToast: true,
         });
 
-        console.log('支付API响应:', res.data);
-
         // 检查响应状态码
-        if (res.data) {
+        if (res?.data) {
           const data = res.data;
 
           // 保存支付数据
@@ -352,21 +349,10 @@ export function usePaymentStatus({
 
           return payData;
         } else {
-          console.error('支付API响应异常:', res.data);
-          toast({
-            title: '获取支付信息失败',
-            description: res.data?.message || '请稍后再试',
-            variant: 'destructive',
-          });
           return null;
         }
       } catch (error) {
         console.error('支付请求失败:', error);
-        toast({
-          title: '支付请求失败',
-          description: '请稍后再试',
-          variant: 'destructive',
-        });
         return null;
       } finally {
         setLoading(false);
