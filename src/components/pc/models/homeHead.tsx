@@ -129,7 +129,7 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
         )}
 
         <div className={cn('flex items-center pl-2', isMini ? 'gap-4' : 'gap-8')}>
-          <Link href="/gift">
+          <Link href="/gift" target="_blank">
             <Image src={iconGift} alt="" width={20} height={20} />
           </Link>
           {isAuthenticated && <NotificationIcon className="text-slate-300 hover:text-white mr-1" />}

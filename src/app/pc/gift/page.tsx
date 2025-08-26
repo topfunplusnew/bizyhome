@@ -186,7 +186,7 @@ export default function NotifyPage() {
                 </Button>
               </div>
               <p className="text-center pt-4 text-gray-300 text-sm">
-                兑换码通常为8-16位字母数字组合，不区分大小写
+                兑换码通常为6-10位字母数字组合，区分大小写
               </p>
             </div>
 
