@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import svgGithub from '@/assets/images/github.svg';
+// import svgGithub from '@/assets/images/github.svg';
 import goToIcon from '@/assets/images/go-to-icon.svg';
 import HomeHead from '@/components/wap/homeHead';
 import HomeFoot from '@/components/wap/homeFoot';
@@ -65,12 +65,12 @@ export default function HomePage() {
         <div className="flex justify-center mt-6 mb-8">
           <a
             className="text-white px-6 py-2 bg-gradient-to-r from-[#743aed] to-[#3961ff] rounded-full flex items-center gap-2"
-            href="https://github.com/siliconflow/BizyAir/"
-            target="_blank"
+            href="/community"
+            target="_self"
             rel="noopener noreferrer"
           >
             立即使用 BizyAir
-            <Image src={svgGithub} alt="" width={20} height={20} />
+            {/* <Image src={svgGithub} alt="" width={20} height={20} /> */}
           </a>
         </div>
 
