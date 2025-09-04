@@ -28,8 +28,9 @@ import MarkdownEditor from '@/components/common/markdown/Index';
 import { useTaskStore } from '@/store/taskStore';
 import { useWorkflowInfoStore } from '@/store/workflowInfoStore';
 import { useWorkflowColorStore } from '@/store/workflowColorStore';
-import { vConfirm } from '@/components/vConfirm';
+import { vAlert } from '@/components/vAlert';
 import { possibleWidgetNames } from '@/utils/maps';
+import { calculateHash } from '@/components/common/upload/computeHash';
 
 // 定义基础模型类型接口
 interface BaseModelType {
@@ -43,6 +44,7 @@ interface ExportDialogProps {
   iframeRef: React.RefObject<HTMLIFrameElement>;
   appInfo?: any; // 添加应用信息属性
   isEditAppMode?: boolean;
+  runChecksum?: string;
 }
 
 interface NodeWidget {
@@ -84,7 +86,7 @@ export interface ExportDialogRef {
   collapseParamSelector: () => void;
 }
 const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
-  ({ isOpen, onClose, iframeRef, appInfo, isEditAppMode }, ref) => {
+  ({ isOpen, onClose, iframeRef, appInfo, isEditAppMode, runChecksum }, ref) => {
     const [selectedNodes, setSelectedNodes] = useState<Node[]>([]);
     const [currentStep, setCurrentStep] = useState(1); // 当前步骤：1-输入节点，2-应用信息
     const [appName, setAppName] = useState('');
@@ -127,6 +129,8 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
     const { checksum } = useWorkflowInfoStore();
     // 获取工作流颜色存储
     const { saveWorkflowColors, clearWorkflowColors } = useWorkflowColorStore();
+    // 编辑模式下：防止重复重新计算参数值
+    const recalculatedRef = useRef(false);
 
     // 暴露方法给父组件
     React.useImperativeHandle(ref, () => ({
@@ -201,6 +205,33 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
         }
       }
     }, [appInfo]);
+
+    // 在编辑模式下，同步 selectedNodes 和 availableParams
+    useEffect(() => {
+      if (isEditAppMode && appInfo && appInfo.input_nodes && availableParams.length > 0) {
+        // 创建可用参数的映射
+        const availableParamsMap = new Map();
+        availableParams.forEach(param => {
+          const key = `${param.nodeId}-${param.widgetName}`;
+          availableParamsMap.set(key, param);
+        });
+
+        // 过滤 selectedNodes，只保留在 availableParams 中存在的参数
+        setSelectedNodes(prev => {
+          const filteredNodes = prev
+            .map(node => {
+              const filteredWidgets = node.widgets.filter(widget => {
+                const key = `${node.id}-${widget.name}`;
+                return availableParamsMap.has(key);
+              });
+              return { ...node, widgets: filteredWidgets };
+            })
+            .filter(node => node.widgets.length > 0);
+
+          return filteredNodes;
+        });
+      }
+    }, [isEditAppMode, appInfo, availableParams]);
 
     // 监听store中的封面图片变化
     useEffect(() => {
@@ -355,7 +386,7 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
         order: index,
       }));
 
-      console.log('更新后的参数项:', sortedItems);
+      // console.log('更新后的参数项:', sortedItems);
       setParamItems(sortedItems);
     }, [selectedNodes]);
 
@@ -418,8 +449,51 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
     useEffect(() => {
       if (!isOpen) {
         resetAllStates();
+        recalculatedRef.current = false;
       }
     }, [isOpen]);
+    // 编辑模式：打开侧边栏时，用当前画布的widget值覆盖已选参数的field_value
+    useEffect(() => {
+      if (!isOpen || !isEditAppMode || selectedNodes.length === 0 || recalculatedRef.current)
+        return;
+      const fetchAll = async () => {
+        try {
+          const updates: Array<Promise<void>> = [];
+          selectedNodes.forEach(node => {
+            node.widgets.forEach(widget => {
+              updates.push(
+                getCompleteWidgetInfo(node.id, widget.name)
+                  .then(info => {
+                    setSelectedNodes(prev =>
+                      prev.map(n => {
+                        if (n.id !== node.id) return n;
+                        return {
+                          ...n,
+                          widgets: n.widgets.map(w =>
+                            w.name === widget.name
+                              ? {
+                                  ...w,
+                                  value: info?.value ?? w.value,
+                                  type: info?.type || w.type,
+                                  options: info?.options || w.options,
+                                }
+                              : w
+                          ),
+                        };
+                      })
+                    );
+                  })
+                  .catch(() => {})
+              );
+            });
+          });
+          await Promise.all(updates);
+          recalculatedRef.current = true;
+        } catch {}
+      };
+      fetchAll();
+    }, [isOpen, isEditAppMode, selectedNodes]);
+
     // 处理 workflow_io 返回的 inputs，弹出参数选择弹窗
     useEffect(() => {
       if (!paramSelectorOpen) return;
@@ -435,29 +509,70 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
         ) {
           const inputs = event.data.data.data.inputs;
           const params: any[] = [];
-          inputs.forEach((node: any) => {
-            if (Array.isArray(node.params)) {
-              node.params.forEach((param: any) => {
-                params.push({
-                  nodeId: node.nodeId,
-                  nodeName: node.title || node.displayName || node.name,
-                  widgetName: param.name,
-                  widgetLabel: param.displayName || param.name,
-                  checked: false,
+
+          // 在编辑模式下，只显示当前画布和原始工作流的交集节点
+          if (isEditAppMode && appInfo && appInfo.input_nodes) {
+            // 创建原始工作流中存在的节点ID集合（同时支持字符串和数字类型）
+            const originalNodeIds = new Set();
+            appInfo.input_nodes.forEach((inputNode: any) => {
+              // 同时存储数字和字符串版本
+              originalNodeIds.add(inputNode.node_id);
+              originalNodeIds.add(String(inputNode.node_id));
+              originalNodeIds.add(Number(inputNode.node_id));
+            });
+
+            inputs.forEach((node: any) => {
+              // 只处理在原始工作流中存在的节点
+              if (originalNodeIds.has(node.nodeId) && Array.isArray(node.params)) {
+                node.params.forEach((param: any) => {
+                  params.push({
+                    nodeId: node.nodeId,
+                    nodeName: node.title || node.displayName || node.name,
+                    widgetName: param.name,
+                    widgetLabel: param.displayName || param.name,
+                    checked: false,
+                  });
                 });
-              });
-            }
-          });
+              }
+            });
+          } else {
+            // 非编辑模式，显示所有参数
+            inputs.forEach((node: any) => {
+              if (Array.isArray(node.params)) {
+                node.params.forEach((param: any) => {
+                  params.push({
+                    nodeId: node.nodeId,
+                    nodeName: node.title || node.displayName || node.name,
+                    widgetName: param.name,
+                    widgetLabel: param.displayName || param.name,
+                    checked: false,
+                  });
+                });
+              }
+            });
+          }
           setAvailableParams(params);
-          // 保留已有的勾选状态，只初始化新参数
-          setParamSelectorChecked(prev => {
-            // 如果之前没有勾选状态，则初始化为空对象
-            if (Object.keys(prev).length === 0) {
-              return {};
-            }
-            // 否则保留已有的勾选状态
-            return { ...prev };
-          });
+
+          // 在编辑模式下，根据原始工作流设置勾选状态
+          if (isEditAppMode && appInfo && appInfo.input_nodes) {
+            const newChecked: Record<string, boolean> = {};
+            appInfo.input_nodes.forEach((inputNode: any) => {
+              const key = `${inputNode.node_id}-${inputNode.field_name}`;
+              // 只勾选在当前可用参数中存在的参数
+              if (params.some(p => `${p.nodeId}-${p.widgetName}` === key)) {
+                newChecked[key] = true;
+              }
+            });
+            setParamSelectorChecked(newChecked);
+          } else {
+            // 非编辑模式，保留已有的勾选状态
+            setParamSelectorChecked(prev => {
+              if (Object.keys(prev).length === 0) {
+                return {};
+              }
+              return { ...prev };
+            });
+          }
 
           setParamSelectorLoading(false);
           setWorkflowIoProcessed(true); // 标记为已处理
@@ -476,7 +591,7 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
         }
 
         // 创建一个唯一的消息ID
-        const messageId = `get_widget_${Date.now()}`;
+        const messageId = `get_widget_${nodeId}_${widgetName}_${Date.now()}_${Math.random().toString(36).slice(2)}`;
 
         // 监听iframe的响应
         const handleMessage = (event: MessageEvent) => {
@@ -520,7 +635,7 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
 
     // 参数选择弹窗勾选逻辑
     const handleParamSelectorChange = (param: any, checked: boolean) => {
-      console.log('param:', param);
+      // console.log('param:', param);
 
       // 先更新勾选状态
       setParamSelectorChecked(prev => {
@@ -1027,20 +1142,15 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
         postMessage('toggleExportMode', { enable: false });
         onClose();
         const webappId = result.data.id;
-        // 仅在拿到 id 时弹出确认并跳转
+        // 仅在拿到 id 时弹出通知并跳转
         if (webappId) {
           setTimeout(async () => {
-            const ok = await vConfirm('AI应用已发布成功!', {
+            await vAlert('AI应用已发布成功!', {
               confirmText: '前往查看',
-              cancelText: '回到上一页',
               isClickMode: false,
             });
-            if (ok) {
-              router.push(`/community/app/${webappId}?source=my`);
-            } else {
-              router.back();
-            }
-          }, 1500);
+            router.push(`/community/app/${webappId}?source=my`);
+          }, 1000);
         }
       } else {
         throw new Error(result?.message || (isEditMode ? '更新失败' : '发布失败'));
@@ -1049,7 +1159,7 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
 
     // 聚焦到节点（只聚焦，不高亮）
     const handleFocusNode = (nodeId: string) => {
-      console.log('ExportDialog handleFocusNode', nodeId);
+      // console.log('ExportDialog handleFocusNode', nodeId);
       // 通过iframeRef发送消息到iframe
       if (iframeRef.current?.contentWindow) {
         iframeRef.current.contentWindow.postMessage(
@@ -1125,7 +1235,8 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
             });
             return;
           }
-          if (new Date(save_at) > new Date(run_succeed_at)) {
+
+          if (!isEditAppMode && new Date(save_at) > new Date(run_succeed_at)) {
             toast({
               title: '检测到您在上次成功运行后修改了工作流，为保证发布质量，请重新运行一次。',
               variant: 'destructive',
@@ -1141,6 +1252,42 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
           });
           return;
         }
+      }
+      // 每次点击“下一步”时，算 openChecksum 再比较
+      const currentWorkflow: any = await new Promise((resolve, reject) => {
+        const handleMessage = (event: MessageEvent) => {
+          if (
+            event.data &&
+            event.data.type === 'functionResult' &&
+            event.data.method === 'getWorkflowNotSave'
+          ) {
+            window.removeEventListener('message', handleMessage);
+            resolve(event.data.result);
+          }
+        };
+        window.addEventListener('message', handleMessage);
+        postMessage('getWorkflowNotSave', {});
+        setTimeout(() => {
+          window.removeEventListener('message', handleMessage);
+          reject(new Error('getWorkflowNotSave timeout'));
+        }, 5000);
+      });
+      // console.log('currentWorkflow的', currentWorkflow);
+      const hashObj = await (async () => {
+        const file = new File([JSON.stringify(currentWorkflow)], 'workflow.json', {
+          type: 'application/json',
+        });
+        return calculateHash(file);
+      })();
+      const currentOpenChecksum = hashObj.sha256sum;
+
+      if (isEditAppMode && currentOpenChecksum !== runChecksum) {
+        toast({
+          title: '检测到您对工作流进行了修改，为保证发布质量，请重新运行一次。',
+          variant: 'destructive',
+          duration: 1000,
+        });
+        return;
       }
       if (paramItems.length === 0) {
         toast({
@@ -1172,14 +1319,11 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
           {/* 标题栏 */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-700">
             <h2 className="text-white font-medium">{isEditMode ? '编辑AI应用' : '发布AI应用'}</h2>
-            {!isEditAppMode && (
-              <button
-                className="text-gray-400 hover:text-white focus:outline-none"
-                onClick={onClose}
-              >
-                <X size={20} />
-              </button>
-            )}
+            {/* {!isEditAppMode && ( */}
+            <button className="text-gray-400 hover:text-white focus:outline-none" onClick={onClose}>
+              <X size={20} />
+            </button>
+            {/* )} */}
           </div>
 
           {/* 步骤指示器 */}
@@ -1514,11 +1658,13 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
             <ParamSelectorDialog
               isOpen={paramSelectorOpen}
               loading={paramSelectorLoading}
-              params={availableParams.map(param => {
-                // checked 只用 paramSelectorChecked 控制
-                const checked = !!paramSelectorChecked[param.nodeId + '-' + param.widgetName];
-                return { ...param, checked };
-              })}
+              params={(() => {
+                const mappedParams = availableParams.map(param => {
+                  const checked = !!paramSelectorChecked[param.nodeId + '-' + param.widgetName];
+                  return { ...param, checked };
+                });
+                return mappedParams;
+              })()}
               onChange={handleParamSelectorChange}
               onClose={() => setParamSelectorOpen(false)}
               onFocusNode={handleFocusNode}

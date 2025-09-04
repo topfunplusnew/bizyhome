@@ -459,16 +459,11 @@ export default function PublishWorkflowDialog({
         // 2秒后弹出确认并跳转
         setTimeout(async () => {
           if (modelId) {
-            const ok = await vConfirm('工作流已发布成功!', {
+            await vAlert('工作流已发布成功!', {
               confirmText: '前往查看',
-              cancelText: '回到上一页',
               isClickMode: false,
             });
-            if (ok) {
-              router.push(`/community/models/my/${modelId}?type=my`);
-            } else {
-              router.back();
-            }
+            router.push(`/community/models/my/${modelId}?type=my`);
           } else {
             await vAlert('工作流已发布成功!', {
               isClickMode: false,

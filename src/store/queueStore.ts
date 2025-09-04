@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { clientFetch } from '@/utils/clientFetch';
 
 export interface QueueSelection {
   queueType: 'share' | 'on_demand';
@@ -21,6 +22,10 @@ interface QueueStore {
   saveToStorage: (type: string, selection: QueueSelection) => void;
   // 获取 backend_id 值
   getBackendId: (type: string) => number;
+  // 验证并获取有效的 backend_id
+  getValidBackendId: (type: string) => Promise<number>;
+  // 检查队列是否有效
+  validateQueueSelection: (type: string) => Promise<boolean>;
 }
 
 const defaultSelection: QueueSelection = {
@@ -42,12 +47,15 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
       const saved = localStorage.getItem(storageKey);
       if (saved) {
         const parsed = JSON.parse(saved) as QueueSelection;
-        set(state => ({
-          selections: {
-            ...state.selections,
-            [type]: parsed,
-          },
-        }));
+        // 使用setTimeout避免在渲染过程中更新状态
+        setTimeout(() => {
+          set(state => ({
+            selections: {
+              ...state.selections,
+              [type]: parsed,
+            },
+          }));
+        }, 0);
         return parsed;
       }
     }
@@ -98,12 +106,15 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
     const saved = localStorage.getItem(storageKey);
     if (saved) {
       const parsed = JSON.parse(saved) as QueueSelection;
-      set(state => ({
-        selections: {
-          ...state.selections,
-          [type]: parsed,
-        },
-      }));
+      // 使用setTimeout避免在渲染过程中更新状态
+      setTimeout(() => {
+        set(state => ({
+          selections: {
+            ...state.selections,
+            [type]: parsed,
+          },
+        }));
+      }, 0);
     }
   },
 
@@ -120,5 +131,53 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
       return Number(selection.queueId) || -1;
     }
     return 0;
+  },
+  // 验证队列选择是否有效
+  validateQueueSelection: async (type: string) => {
+    const selection = get().getSelection(type);
+
+    // 如果是共享队列，总是有效的
+    if (selection.queueType === 'share') return true;
+
+    // 如果是专属队列，需要验证队列列表
+    if (selection.queueType === 'on_demand') {
+      try {
+        const apiUrl =
+          type === 'ONLINE_COMFYUI' ? '/w/v1/comfy/draft/backends' : '/w/v1/webapp/backends';
+        const response = await clientFetch(apiUrl);
+        const data = response?.data || response;
+
+        const onDemandQueues = data?.on_demand || [];
+
+        // 如果是自动模式，检查是否有专属队列可用
+        if (selection.autoMode) {
+          return onDemandQueues.length > 0;
+        }
+
+        // 如果不是自动模式，检查选择的队列ID是否仍然存在
+        if (selection.queueId) {
+          const queueExists = onDemandQueues.some((queue: any) => queue.id === selection.queueId);
+          return queueExists;
+        }
+      } catch (error) {
+        console.error('验证队列选择失败:', error);
+        return false;
+      }
+    }
+
+    return false;
+  },
+
+  // 获取有效的backend_id，如果当前选择无效则重置为共享队列
+  getValidBackendId: async (type: string) => {
+    const isValid = await get().validateQueueSelection(type);
+
+    if (!isValid) {
+      // 如果选择无效，重置为共享队列
+      get().selectShareQueue(type);
+      return 0;
+    }
+
+    return get().getBackendId(type);
   },
 }));

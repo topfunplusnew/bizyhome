@@ -71,7 +71,7 @@ export default function ComfyUiPage() {
   const [iframeLoadedOver, setIframeLoadedOver] = useState(false);
   // const [runBtnClick, setRunBtnClick] = useState(false);
   const { fetchUserMetadata } = useUserStore();
-  const { getBackendId } = useQueueStore();
+  const { getValidBackendId } = useQueueStore();
   // const [detail, setDetail] = useState<any>(null);
   // 添加发布选择对话框状态
   const [showPublishChoiceDialog, setShowPublishChoiceDialog] = useState(false);
@@ -80,6 +80,7 @@ export default function ComfyUiPage() {
   const [isExportMode, setIsExportMode] = useState(false);
   // 添加应用信息状态
   const [appInfo, setAppInfo] = useState<any>(null);
+  const [runChecksum, setRunChecksum] = useState<string>('');
   // 添加 popoverOpen 状态变量
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [convertPopoverOpen, setConvertPopoverOpen] = useState(false);
@@ -257,7 +258,7 @@ export default function ComfyUiPage() {
                   process_transform,
                   suppress_preview_output,
                   checksum,
-                  backend_id: getBackendId('ONLINE_COMFYUI'),
+                  backend_id: await getValidBackendId('ONLINE_COMFYUI'),
                 },
               });
               // 更新编辑工作流组件的状态，将最新的工作流内容传递给组件
@@ -278,7 +279,7 @@ export default function ComfyUiPage() {
           );
         }
         if (event.data.method === 'getClientId') {
-          console.log(event.data.result);
+          // console.log(event.data.result);
           // setClientId(event.data.result);
         }
         if (event.data.method === 'progress_info_change') {
@@ -395,15 +396,41 @@ export default function ComfyUiPage() {
             clientFetch(`/x/v1/webapp/${webappId}?source=my`).then(res => {
               if (res.data) {
                 setAppInfo(res.data);
-                setShowExportDialog(true);
-                postMessage('toggleExportMode', { enable: true });
               }
             });
           }
           setIframeLoadedOver(true);
+          postMessage('getWorkflowNotSave', {});
+        }
+        // 处理hookLoadImage完成的消息
+        if (event.data.method === 'hookLoadImageCompleted') {
+          // 重新获取工作流并更新runChecksum
+          const handleWorkflowUpdate = (event: MessageEvent) => {
+            if (
+              event.data &&
+              event.data.type === 'functionResult' &&
+              event.data.method === 'getWorkflowNotSave'
+            ) {
+              window.removeEventListener('message', handleWorkflowUpdate);
+              const workflow = event.data.result;
+              calculateHash(
+                new File([JSON.stringify(workflow)], 'workflow.json', {
+                  type: 'application/json',
+                })
+              ).then(hashObj => {
+                setRunChecksum(hashObj.sha256sum);
+              });
+            }
+          };
+          window.addEventListener('message', handleWorkflowUpdate);
+          postMessage('getWorkflowNotSave', {});
+          // 设置超时，避免无限等待
+          setTimeout(() => {
+            window.removeEventListener('message', handleWorkflowUpdate);
+          }, 3000);
         }
         if (event.data.method === 'preparingStatus') {
-          console.log(event.data.result);
+          // console.log(event.data.result);
           const state = useTaskStore.getState();
           const stateTaskList = [...state.tasksList]; // 创建新数组以触发更新
 
@@ -434,6 +461,34 @@ export default function ComfyUiPage() {
   }, [iframeReady, iframeLoaded, pendingWorkflow]);
 
   // 获取webapp详情
+
+  // 新增：在编辑模式进入页面时获取 checksum
+  useEffect(() => {
+    if (isEditAppMode && iframeReady) {
+      const handleMessage = (event: MessageEvent) => {
+        if (
+          event.data &&
+          event.data.type === 'functionResult' &&
+          event.data.method === 'getWorkflowNotSave'
+        ) {
+          window.removeEventListener('message', handleMessage);
+          // console.log('开始的getWorkflow', event.data.result);
+          const workflow = event.data.result;
+          calculateHash(
+            new File([JSON.stringify(workflow)], 'workflow.json', {
+              type: 'application/json',
+            })
+          ).then(hashObj => {
+            setRunChecksum(hashObj.sha256sum);
+          });
+        }
+      };
+      window.addEventListener('message', handleMessage);
+      return () => {
+        window.removeEventListener('message', handleMessage);
+      };
+    }
+  }, [isEditAppMode, webappId, iframeReady]);
 
   useEffect(() => {
     // if (!sessionStorage.getItem('LCLink')) {
@@ -479,8 +534,35 @@ export default function ComfyUiPage() {
           exportDialogRef.current?.collapseParamSelector();
         }
         if (data.status == 'Success') {
-          // const res = await clientFetch(`/x/v1/comfy/draft/${workflowId}/detail`);
-          // // setDetail(res.data);
+          // 新增：运行成功后，获取工作流并计算新的 checksum
+          if (isEditAppMode && webappId) {
+            // 发送消息获取工作流数据
+            const handleMessage = (event: MessageEvent) => {
+              if (
+                event.data &&
+                event.data.type === 'functionResult' &&
+                event.data.method === 'getWorkflowNotSave'
+              ) {
+                window.removeEventListener('message', handleMessage);
+                const workflow = event.data.result;
+                // console.log('重新赋值的workflow的', workflow);
+
+                calculateHash(
+                  new File([JSON.stringify(workflow)], 'workflow.json', {
+                    type: 'application/json',
+                  })
+                ).then(hashObj => {
+                  setRunChecksum(hashObj.sha256sum);
+                });
+              }
+            };
+            window.addEventListener('message', handleMessage);
+            postMessage('getWorkflowNotSave', {});
+            // 设置超时，避免无限等待
+            setTimeout(() => {
+              window.removeEventListener('message', handleMessage);
+            }, 5000);
+          }
         }
       };
     });
@@ -678,7 +760,6 @@ export default function ComfyUiPage() {
   // 用户选择发布AI应用
   const handlePublishAIAppSelect = async () => {
     setShowPublishChoiceDialog(false);
-    // await saveAmendWorkflow();
     setShowExportDialog(true);
   };
   // 关闭选择弹窗时解冻
@@ -973,23 +1054,45 @@ export default function ComfyUiPage() {
             运行
           </ThrottleButton>
 
-          <VTooltip content={isExportMode ? '请先继续或取消未完成的发布' : '发布'}>
-            <div style={{ display: 'inline-block' }}>
-              <Button
-                onClick={handlePublishBtnClick}
-                disabled={isExportMode || isEditWorkflowMode}
-                className={`rounded-full h-8 flex gap-2 items-center 
-                ${
-                  isExportMode
-                    ? 'bg-slate-950/50 cursor-not-allowed text-white'
-                    : 'bg-purple-700 hover:bg-purple-600 text-white'
-                }`}
-              >
-                <Plus className="w-3 h-3" />
-                发布
-              </Button>
-            </div>
-          </VTooltip>
+          {!isEditAppMode ? (
+            <VTooltip content={isExportMode ? '请先继续或取消未完成的发布' : '发布'}>
+              <div style={{ display: 'inline-block' }}>
+                <Button
+                  onClick={handlePublishBtnClick}
+                  disabled={isExportMode || isEditWorkflowMode}
+                  className={`rounded-full h-8 flex gap-2 items-center 
+                  ${
+                    isExportMode
+                      ? 'bg-slate-950/50 cursor-not-allowed text-white'
+                      : 'bg-purple-700 hover:bg-purple-600 text-white'
+                  }`}
+                >
+                  <Plus className="w-3 h-3" />
+                  发布
+                </Button>
+              </div>
+            </VTooltip>
+          ) : (
+            <VTooltip content={isExportMode ? '请先继续或取消未完成的更新' : '更新'}>
+              <div style={{ display: 'inline-block' }}>
+                <Button
+                  onClick={async () => {
+                    setShowExportDialog(true);
+                  }}
+                  disabled={isExportMode}
+                  className={`rounded-full h-8 flex gap-2 items-center 
+                  ${
+                    isExportMode
+                      ? 'bg-slate-950/50 cursor-not-allowed text-white'
+                      : 'bg-purple-700 hover:bg-purple-600 text-white'
+                  }`}
+                >
+                  <Plus className="w-3 h-3" />
+                  更新
+                </Button>
+              </div>
+            </VTooltip>
+          )}
 
           <HomeHead isMini={true} />
         </div>
@@ -1008,6 +1111,7 @@ export default function ComfyUiPage() {
               iframeRef={ref as React.RefObject<HTMLIFrameElement>}
               appInfo={appInfo}
               isEditAppMode={isEditAppMode}
+              runChecksum={runChecksum}
             />
           </div>
         )}

@@ -128,7 +128,7 @@ export default function AppPage() {
     }
   };
 
-  const { getBackendId } = useQueueStore();
+  const { getValidBackendId } = useQueueStore();
 
   const handleRun = async () => {
     setPreviewResult('loading');
@@ -140,7 +140,7 @@ export default function AppPage() {
       method: 'POST',
       body: {
         web_app_id: detailData.id,
-        backend_id: getBackendId('WEBAPP'),
+        backend_id: await getValidBackendId('WEBAPP'),
         client_id: sessionStorage.getItem('LCLink'),
         suppress_preview_output: localStorage.getItem('suppress_preview_output') === 'true',
         input_values,
