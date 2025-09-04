@@ -3,9 +3,10 @@ import type { Metadata } from 'next';
 import './globals.css';
 import '../assets/css/pc/alick.css';
 
-import ClarityInit from '@/components/pc/models/ClarityInit';
+// import ClarityInit from '@/components/pc/models/ClarityInit';
 import { PCToaster } from '@/components/pc/models/pc-toaster';
 import GoogleAnalytics from '@/components/pc/models/GoogleAnalytics';
+import BaiduAnalytics from '@/components/pc/models/BaiduAnalytics';
 
 import { apiClient } from '@/lib/apiClient';
 import { cookies } from 'next/headers';
@@ -35,8 +36,8 @@ export default async function RootLayout({
       <body className={`antialiased overflow-x-hidden`}>
         {children}
         <PCToaster />
-        <ClarityInit />
         <GoogleAnalytics />
+        <BaiduAnalytics />
       </body>
     </html>
   );

@@ -1121,7 +1121,7 @@ export default function ModelList({
               >
                 <label
                   className={cn(
-                    'absolute top-0 right-0 z-20 cursor-pointer w-full h-full flex box-border justify-end pr-4 pt-4',
+                    'absolute top-0 right-0 z-20 cursor-pointer w-full h-full flex box-border justify-end pr-4 pt-4 bg-black/40',
                     selectedModels?.has(model.id) && 'border-4 border-purple-500 rounded-lg',
                     !showBatch && 'hidden'
                   )}

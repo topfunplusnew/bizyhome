@@ -289,7 +289,7 @@ export default function WorkbenchPage() {
     loadingRef.current = true;
 
     // 创建新的AbortController
-    if (abortControllerRef.current && !abortControllerRef.current.signal.aborted) {
+    if (abortControllerRef.current && !(abortControllerRef.current.signal as any).aborted) {
       abortControllerRef.current?.abort();
     }
     abortControllerRef.current = new AbortController();
@@ -810,7 +810,7 @@ export default function WorkbenchPage() {
                   >
                     <label
                       className={cn(
-                        'w-full h-full absolute left-0 top-0 flex box-border justify-end pr-4 pt-4 cursor-pointer',
+                        'w-full h-full absolute left-0 top-0 flex box-border justify-end pr-4 pt-4 cursor-pointer bg-black/40',
                         selectedWorkflows.has(workflow.id) &&
                           'border-4 border-purple-500 rounded-lg',
                         !showBatch && 'hidden'
