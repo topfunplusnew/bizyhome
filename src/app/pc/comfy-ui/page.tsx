@@ -706,12 +706,14 @@ export default function ComfyUiPage() {
           }
         } catch (error) {
           console.error('[handleIframeLoad] 处理工作流时发生错误:', error);
-          toast({
-            title: '工作流加载失败',
-            description: '请稍后再试',
-            className: 'bg-red-500/60 text-white border-red-600',
-            duration: 3000,
-          });
+          if (
+            error instanceof Error &&
+            (error.message.includes('30037') || error.message.includes('画布不存在'))
+          ) {
+            router.push('/not-found?from=comfy');
+            return;
+          }
+
           postMessage('clearCanvas', {});
         }
         return;

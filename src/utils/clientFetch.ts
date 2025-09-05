@@ -123,12 +123,6 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
     debounce(() => {
       showErrorToast(data.message || '请求失败，请稍后重试');
     }, 400)();
-    // console.error(url, options, data)
-    if (data.code == '30037') {
-      setTimeout(() => {
-        history.go(-1);
-      }, 2500);
-    }
     throw new Error(data.message || '请求失败，请稍后重试');
   }
   return data;

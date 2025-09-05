@@ -259,6 +259,16 @@ export default function PublishWorkflowDialog({
       );
     };
   }, [isOpen, iframeRef]);
+  useEffect(() => {
+    if (!isOpen || !isEdit) return;
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data && event.data.type === 'collapsePublishWorkflowDialog') {
+        setCollapsed(true);
+      }
+    };
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [isOpen, isEdit]);
 
   // 添加版本
   const addVersion = () => {

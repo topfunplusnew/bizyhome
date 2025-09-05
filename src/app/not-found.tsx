@@ -1,14 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import logo from '@/assets/images/logo.png';
 
 export default function NotFoundPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [countdown, setCountdown] = useState(5);
   const [isMounted, setIsMounted] = useState(false);
+  const fromComfy = searchParams?.get('from') === 'comfy';
 
   useEffect(() => {
     setIsMounted(true);
@@ -16,7 +18,7 @@ export default function NotFoundPage() {
       setCountdown(prev => {
         if (prev <= 1) {
           setTimeout(() => {
-            router.push('/');
+            router.push(fromComfy ? '/pc/workbench' : '/');
           }, 0);
           return 0;
         }
@@ -104,7 +106,7 @@ export default function NotFoundPage() {
             ) : countdown > 0 ? (
               <>
                 <span className="inline-block w-4 h-4 border-2 border-violet-500 border-t-transparent rounded-full animate-spin mr-2"></span>
-                {countdown} 秒后自动返回首页
+                {countdown} 秒后自动{fromComfy ? '返回工作台' : '返回首页'}
               </>
             ) : (
               '正在跳转...'
