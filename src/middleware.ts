@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { decrypt } from '@/lib/decode';
+import { isPcOnlyRoute } from '@/lib/routeMaps';
 
 const RATE_LIMIT = new Map<string, number>();
 
@@ -285,6 +286,13 @@ export async function middleware(request: NextRequest) {
 
   // 处理常规路径访问
   if (!pathname.startsWith('/_next') && !pathname.startsWith('/api') && !pathname.includes('.')) {
+    // 移动端访问且为PC独有路径：重写到移动端提示页
+    if (isMobile && isPcOnlyRoute(pathname === '' ? '/' : pathname)) {
+      const tipUrl = request.nextUrl.clone();
+      tipUrl.pathname = '/wap/pc-only';
+      tipUrl.searchParams.set('from', pathname || '/');
+      return NextResponse.rewrite(tipUrl);
+    }
     // 根据设备类型内部重写URL，但不改变地址栏
     const internalUrl = request.nextUrl.clone();
     if (isMobile) {
