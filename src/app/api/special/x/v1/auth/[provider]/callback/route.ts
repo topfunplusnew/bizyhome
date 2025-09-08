@@ -63,7 +63,7 @@ export async function GET(request: NextRequest, context: any) {
     });
   }
   if (provider === 'siliconflow') {
-    console.log('siliconflow的登录');
+    console.log('[OAUTH] siliconflow callback start');
     if (!code) {
       return Response.json({ status: false, message: 'code invalid' }, { status: 403 });
     }
@@ -86,11 +86,21 @@ export async function GET(request: NextRequest, context: any) {
         bodyData.clientId = 'SFxCEfF3igUkbZcL4ZV1qp';
         bodyData.secret = 'qJLLuhWXszy5GsWoMAklovKi1rJCtLA3OXJrcDAx';
       }
+      const tokenFetchStarted = Date.now();
       const tokenFetch = await fetch('https://account.siliconflow.cn/api/open/oauth', {
         method: 'POST',
         body: JSON.stringify(bodyData),
       });
-      console.log(tokenFetch, 'tokenFetch---------------');
+      // 只在错误时记录日志
+      if (!tokenFetch.ok) {
+        console.error('[OAUTH] token fetch failed', {
+          timestamp: new Date().toISOString(),
+          ok: tokenFetch.ok,
+          status: tokenFetch.status,
+          durationMs: Date.now() - tokenFetchStarted,
+          url: 'https://account.siliconflow.cn/api/open/oauth',
+        });
+      }
 
       if (!tokenFetch.ok)
         return Response.json({ status: false, message: 'fetch error' }, { status: 500 });
@@ -98,12 +108,23 @@ export async function GET(request: NextRequest, context: any) {
       const access_token = tokenJson.status ? tokenJson.data?.access_token : null;
       // uat  https://cloud-uat.siliconflow.cn
       // prod https://cloud.siliconflow.cn
+      const apiKeyStarted = Date.now();
       const apiKey = await fetch('https://cloud.siliconflow.cn/api/oauth/apikeys', {
         method: 'POST',
         headers: {
           Authorization: `token ${access_token}`,
         },
       });
+      // 只在错误时记录日志
+      if (!apiKey.ok) {
+        console.error('[OAUTH] api keys fetch failed', {
+          timestamp: new Date().toISOString(),
+          ok: apiKey.ok,
+          status: apiKey.status,
+          durationMs: Date.now() - apiKeyStarted,
+          url: 'https://cloud.siliconflow.cn/api/oauth/apikeys',
+        });
+      }
       const apiKeysData = await apiKey.json();
       const secretKey = apiKeysData.data[0].secretKey;
       const encryptedSecretKey = encrypt(secretKey);
@@ -116,8 +137,13 @@ export async function GET(request: NextRequest, context: any) {
           data: [{ secretKey: secretKey }],
         },
       });
-    } catch (error) {
-      console.log('error', error);
+    } catch (error: any) {
+      console.error('[OAUTH ERROR]', {
+        timestamp: new Date().toISOString(),
+        message: error?.message,
+        name: error?.name,
+        stack: error?.stack,
+      });
       return Response.json({ status: false, message: 'fetch error' }, { status: 500 });
     }
   } else {

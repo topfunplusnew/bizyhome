@@ -139,12 +139,10 @@ export async function middleware(request: NextRequest) {
         body,
       });
 
-      // 读取响应数据
-      const responseData = await response.text();
-
-      // 准备响应头
+      // 准备响应头（保持原始编码与类型，避免重新编码导致的 CPU 开销）
       const responseHeaders: Record<string, string> = {
-        'content-type': response.headers.get('content-type') || 'application/json',
+        'content-type': response.headers.get('content-type') || 'application/octet-stream',
+        'content-encoding': response.headers.get('content-encoding') || '',
       };
 
       // 复制一些重要的响应头
@@ -156,13 +154,21 @@ export async function middleware(request: NextRequest) {
         }
       });
 
-      return new NextResponse(responseData, {
+      // 流式转发上游响应，避免将大文件加载进内存
+      return new NextResponse(response.body, {
         status: response.status,
         statusText: response.statusText,
         headers: responseHeaders,
       });
     } catch (error: any) {
-      console.error('API proxy error:', error);
+      console.error('[API PROXY ERROR]', {
+        timestamp: new Date().toISOString(),
+        message: error?.message,
+        name: error?.name,
+        stack: error?.stack,
+        method: request.method,
+        url: request.nextUrl?.href,
+      });
       return new NextResponse(
         JSON.stringify({
           error: 'Proxy request failed',
@@ -231,11 +237,10 @@ export async function middleware(request: NextRequest) {
         body,
       });
 
-      // 读取响应数据
-      const responseData = await response.text();
-      // 准备响应头
+      // 准备响应头（保持原始编码与类型，避免重新编码导致的 CPU 开销）
       const responseHeaders: Record<string, string> = {
-        'content-type': response.headers.get('content-type') || 'application/json',
+        'content-type': response.headers.get('content-type') || 'application/octet-stream',
+        'content-encoding': response.headers.get('content-encoding') || '',
       };
 
       // 复制一些重要的响应头
@@ -247,13 +252,21 @@ export async function middleware(request: NextRequest) {
         }
       });
 
-      return new NextResponse(responseData, {
+      // 流式转发上游响应，避免将大文件加载进内存
+      return new NextResponse(response.body, {
         status: response.status,
         statusText: response.statusText,
         headers: responseHeaders,
       });
     } catch (error: any) {
-      console.error('API proxy error:', error);
+      console.error('[COMFY PROXY ERROR]', {
+        timestamp: new Date().toISOString(),
+        message: error?.message,
+        name: error?.name,
+        stack: error?.stack,
+        method: request.method,
+        url: request.nextUrl?.href,
+      });
       return new NextResponse(
         JSON.stringify({
           error: 'Proxy request failed',
