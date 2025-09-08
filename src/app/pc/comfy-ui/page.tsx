@@ -217,6 +217,7 @@ export default function ComfyUiPage() {
                   process_transform.push({
                     node_id: item._meta.id,
                     field_name: ele,
+                    node_type: item._meta.class_type,
                     class_type: item.class_type,
                     field_value,
                   });

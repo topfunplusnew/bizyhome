@@ -1049,6 +1049,7 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
             process_transforms.push({
               node_id: Number(item?._meta?.id ?? item?.id ?? item?.node_id),
               field_name: ele,
+              node_type: item._meta.class_type,
               class_type: item?.class_type,
               field_value,
             });
