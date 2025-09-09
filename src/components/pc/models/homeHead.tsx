@@ -89,7 +89,7 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
       >
         {!isMini && (
           <h1 onClick={() => setIsShowCurser(!isShowCurser)}>
-            <Image aria-hidden src={logo} alt="" width={96} height={28} />
+            <Image aria-hidden src={logo} alt="" width={142} height={42} />
           </h1>
         )}
 

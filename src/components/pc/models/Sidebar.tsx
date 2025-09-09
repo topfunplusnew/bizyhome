@@ -11,6 +11,7 @@ import workbench from '@/assets/images/workbench.svg';
 import sidebarCutOff from '@/assets/images/sidebar-cut-off.svg';
 import sidebarBorder from '@/assets/images/sidebar-border.svg';
 import logo from '@/assets/images/logo.png';
+import smlLogo from '@/assets/images/sml-logo.png';
 import indentLeft from '@/assets/images/icon-park-outline--indent-left.svg';
 import doubleLeft from '@/assets/images/icon-park-outline--double-left.svg';
 import { useState } from 'react';
@@ -45,9 +46,27 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
       className={`h-full text-white p-4 box-border relative transition-all ${isShowAll ? 'w-24' : 'w-64'}`}
     >
       {showLogo && (
-        <div className="pb-[30px] pl-2 mt-[2px]">
+        <div className="pb-[30px] pl-2 mt-[-4px]">
           <Link href="/">
-            <Image className="w-[96px] h-[28px]" src={logo} alt="BizyAir" width={96} height={28} />
+            {!isShowAll ? (
+              <Image
+                className="w-[142px] h-[42px]"
+                src={logo}
+                alt="BizyAir"
+                width={142}
+                height={42}
+              />
+            ) : (
+              <div className="w-[36px] h-[36px] pt-4 pl-2 box-content">
+                <Image
+                  className="w-[36px] h-[36px]"
+                  src={smlLogo}
+                  alt="BizyAir"
+                  width={36}
+                  height={36}
+                />
+              </div>
+            )}
           </Link>
         </div>
       )}
