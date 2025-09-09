@@ -213,15 +213,15 @@ export default function ComfyUiPage() {
                 otherFieldKeys.forEach((ele, index) => {
                   const key = otherFieldVals[index];
                   const field_value = item.inputs[key];
-                  // if (field_value) {
-                  process_transform.push({
-                    node_id: item._meta.id,
-                    field_name: ele,
-                    node_type: item._meta.class_type,
-                    class_type: item.class_type,
-                    field_value,
-                  });
-                  // }
+                  if (field_value) {
+                    process_transform.push({
+                      node_id: item._meta.id,
+                      field_name: ele,
+                      node_type: item._meta.class_type,
+                      class_type: item.class_type,
+                      field_value,
+                    });
+                  }
                 });
               });
               const nodeId: any[] = [];
