@@ -96,7 +96,7 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
 
   return (
     <div
-      className={`h-full text-white p-4 box-border relative transition-all ${isShowAll ? 'w-[84]' : 'w-48'}`}
+      className={`h-full text-white p-4 box-border relative transition-all ${isShowAll ? 'w-[84px]' : 'w-48'}`}
     >
       {showLogo && (
         <div className="pb-[30px] pl-2 mt-[-4px]">
@@ -166,7 +166,7 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
         </Link>
       ))}
       <div
-        className={`indentLeft fixed bottom-0 left-4 w-8 h-8 cursor-pointer transition-all ${
+        className={`indentLeft fixed bottom-2 left-4 w-6 h-6 cursor-pointer transition-all ${
           !isShowAll ? 'indentLeft' : 'doubleLeft'
         } bg-white/50 hover:bg-white`}
         onClick={() => setIsShowAll(!isShowAll)}

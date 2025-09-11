@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { clientFetch } from '@/utils/clientFetch';
 import Image from 'next/image';
-// import HomeHead from "@/components/pc/models/homeHead";
+import HomeHead from '@/components/pc/models/homeHead';
 // import HomeFoot from "@/components/pc/models/homeFoot";
 import React from 'react';
 // import ReactMarkdown from 'react-markdown';
@@ -561,11 +561,11 @@ export default function ModelDetailPage({ params }: PageProps) {
     );
 
   return (
-    <>
-      {/* <HomeHead /> */}
-      <div className="flex w-full h-screen box-border">
-        <Sidebar currentPath={''} showLogo={true} />
-        <main className="flex-1 px-4 pr-10 py-8 overflow-y-auto scrollbar-custom">
+    <div className="w-[100vw] h-[100vh]">
+      <HomeHead />
+      <div className="flex w-full box-border">
+        <Sidebar currentPath={''} />
+        <main className="flex-1 px-4 pr-10 py-5">
           {/* 标题和基本信息 */}
           <header className="mb-6 w-full">
             {/* 标题和统计信息 */}
@@ -627,23 +627,23 @@ export default function ModelDetailPage({ params }: PageProps) {
               )}
             </div>
             {/* 版本选择 */}
-            <div className="w-full pt-4">
+            <div className="w-full pt-1">
               <div className="flex items-start justify-between w-full">
                 <div className="flex-1">
                   <div className="flex items-start gap-2">
                     <div
                       ref={tabsContainerRef}
                       className={`flex-1 transition-all duration-300 ${
-                        isExpanded ? 'h-auto' : 'h-[40px] overflow-hidden'
+                        isExpanded ? 'h-auto' : 'h-[32px] overflow-hidden'
                       }`}
                     >
                       <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-                        <TabsList className="bg-transparent border-none p-0 h-auto flex-wrap max-w-[calc(100vw-540px)] justify-start">
+                        <TabsList className="bg-transparent border-none p-0 h-auto flex-wrap justify-start gap-1">
                           {model?.versions?.map(version => (
                             <TabsTrigger
                               key={version.id}
                               value={version.id}
-                              className="data-[state=active]:bg-[#7C3AED] data-[state=active]:text-white data-[state=inactive]:bg-slate-800 data-[state=inactive]:text-slate-300 data-[state=inactive]:hover:bg-slate-700 border-none rounded-md px-3 py-2 text-sm font-medium transition-all whitespace-normal break-words"
+                              className="data-[state=active]:bg-[#7C3AED] data-[state=active]:text-white data-[state=inactive]:bg-slate-800 data-[state=inactive]:text-slate-300 data-[state=inactive]:hover:bg-slate-700 border-none rounded-md px-3 py-1 text-sm font-medium transition-all whitespace-normal break-words"
                             >
                               {version.version}
                             </TabsTrigger>
@@ -656,60 +656,19 @@ export default function ModelDetailPage({ params }: PageProps) {
                         variant="outline"
                         size="sm"
                         onClick={handleToggleExpansion}
-                        className="text-xs bg-slate-800 hover:bg-slate-700 flex-shrink-0"
+                        className="text-xs bg-slate-800 hover:bg-slate-700 flex-shrink-0 h-7"
                       >
                         {isExpanded ? '收起' : `更多版本 (${model.versions.length - 5}+)`}
                       </Button>
                     )}
                   </div>
                 </div>
-                <div className="flex gap-4 pl-8">
-                  {type !== 'my' ? (
-                    <>
-                      <VTooltip content="分享">
-                        <div
-                          onClick={() => handleShare()}
-                          className="cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700"
-                        >
-                          <Image src={riShareLine} alt="分享" width={20} height={20} />
-                        </div>
-                      </VTooltip>
-                      <VTooltip content="点赞">
-                        <div
-                          onClick={() => handleLike()}
-                          className={`cursor-pointer px-4 py-1.5 rounded ${currentVersion?.liked ? 'bg-[#7C3AED] hover:bg-[#7C3AED]/80' : 'bg-slate-800 hover:bg-slate-700'}`}
-                        >
-                          <Image src={likeIcon} alt="点赞" width={20} height={20} />
-                        </div>
-                      </VTooltip>
-                    </>
-                  ) : !isFromMyFork ? (
-                    <>
-                      <VTooltip content="修改">
-                        <div
-                          onClick={handleEditWorkflow}
-                          className="cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700"
-                        >
-                          <Pencil className="w-3.5 h-3.5 mt-1" />
-                        </div>
-                      </VTooltip>
-                      <VTooltip content="删除">
-                        <div
-                          onClick={() => delModel()}
-                          className="cursor-pointer px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700"
-                        >
-                          <Image src={symbolsDelete} alt="删除" width={20} height={20} />
-                        </div>
-                      </VTooltip>
-                    </>
-                  ) : null}
-                </div>
               </div>
             </div>
           </header>
 
           {/* 主内容区域 */}
-          <div className="flex flex-col md:flex-row gap-8 mx-auto">
+          <div className="flex flex-col md:flex-row gap-8 mx-auto max-w-[1200px]">
             {/* 左侧图片和介绍区域 */}
             <section className="md:w-[65%]">
               {currentVersion?.cover_urls?.[0] &&
@@ -754,7 +713,7 @@ export default function ModelDetailPage({ params }: PageProps) {
             </section>
 
             {/* 右侧信息区域 */}
-            <aside className="flex flex-col gap-4 md:max-w-[50%] ">
+            <aside className="flex flex-col gap-4 md:max-w-[36%]">
               {currentVersion && (
                 <>
                   {/* 操作按钮 */}
@@ -792,7 +751,48 @@ export default function ModelDetailPage({ params }: PageProps) {
                       />
                       {isForked ? '取消收藏' : '收藏'}
                     </Button>
-                    {model.type === 'Workflow' && (
+                    <div className="flex gap-2 flex-1">
+                      {type !== 'my' ? (
+                        <>
+                          <VTooltip content="分享">
+                            <Button
+                              className={`flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60`}
+                              onClick={handleShare}
+                            >
+                              <Image src={riShareLine} alt="分享" width={20} height={20} />
+                            </Button>
+                          </VTooltip>
+                          <VTooltip content="点赞">
+                            <Button
+                              className={`flex-1 text-white rounded-md  ${currentVersion?.liked ? 'bg-[#7C3AED] hover:bg-[#7C3AED]/80' : 'bg-slate-900 hover:bg-slate-900/60'}`}
+                              onClick={handleLike}
+                            >
+                              <Image src={likeIcon} alt="点赞" width={20} height={20} />
+                            </Button>
+                          </VTooltip>
+                        </>
+                      ) : !isFromMyFork ? (
+                        <>
+                          <VTooltip content="修改">
+                            <Button
+                              onClick={handleEditWorkflow}
+                              className=" flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60"
+                            >
+                              <Pencil className="w-3.5 h-3.5 mt-1" />
+                            </Button>
+                          </VTooltip>
+                          <VTooltip content="删除">
+                            <Button
+                              onClick={() => delModel()}
+                              className="flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60"
+                            >
+                              <Image src={symbolsDelete} alt="删除" width={20} height={20} />
+                            </Button>
+                          </VTooltip>
+                        </>
+                      ) : null}
+                    </div>
+                    {/* {model.type === 'Workflow' && (
                       <Button
                         className="flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60"
                         onClick={handleDownload}
@@ -809,7 +809,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                           ? '下载中...'
                           : `下载(${formatSize(currentVersion.file_size)})`}
                       </Button>
-                    )}
+                    )} */}
                   </div>
                   {/* 用户信息 */}
                   <div className="p-4 rounded-sm flex items-center gap-3 bg-slate-900">
@@ -917,14 +917,16 @@ export default function ModelDetailPage({ params }: PageProps) {
                           </span>
                         </span>
                         {model.type === 'Workflow' && (
-                          <Image
-                            src={downloadIcon}
-                            alt="Download Icon"
-                            width={20}
-                            height={20}
-                            className="cursor-pointer hover:opacity-80 ml-2 w-5 h-5"
-                            onClick={handleDownload}
-                          />
+                          <VTooltip content="下载">
+                            <Image
+                              src={downloadIcon}
+                              alt="Download Icon"
+                              width={20}
+                              height={20}
+                              className="cursor-pointer hover:opacity-80 ml-2 w-5 h-5"
+                              onClick={handleDownload}
+                            />
+                          </VTooltip>
                         )}
                       </div>
                     </div>
@@ -972,6 +974,6 @@ export default function ModelDetailPage({ params }: PageProps) {
           background: rgba(0, 178, 255, 0.4);
         }
       `}</style>
-    </>
+    </div>
   );
 }
