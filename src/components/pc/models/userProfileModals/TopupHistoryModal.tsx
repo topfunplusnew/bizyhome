@@ -282,12 +282,12 @@ const TopupHistoryModal: React.FC = () => {
           <Table>
             <TableHeader className="bg-[#1c2537]">
               <TableRow className="border-b border-[#2a3349]">
-                <TableHead className="text-gray-400 w-[20%]">订单编号</TableHead>
-                <TableHead className="text-gray-400 w-[15%]">商品名称</TableHead>
-                <TableHead className="text-gray-400 w-[15%]">交易时间</TableHead>
-                <TableHead className="text-gray-400 w-[15%]">交易金额</TableHead>
-                <TableHead className="text-gray-400 w-[15%]">订单状态</TableHead>
-                <TableHead className="text-gray-400 w-[22%]">操作</TableHead>
+                <TableHead className="text-gray-400 w-[18%]">订单编号</TableHead>
+                <TableHead className="text-gray-400 w-[13%]">商品名称</TableHead>
+                <TableHead className="text-gray-400 w-[13%]">交易时间</TableHead>
+                <TableHead className="text-gray-400 w-[13%]">交易金额</TableHead>
+                <TableHead className="text-gray-400 w-[13%]">订单状态</TableHead>
+                <TableHead className="text-gray-400 w-[30%]">操作</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -392,13 +392,13 @@ const TopupHistoryModal: React.FC = () => {
                           <span style={{ color: statusInfo.color }}>{statusInfo.label}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="py-5 whitespace-nowrap">
+                      <TableCell className="py-5">
                         {item.status === 'not_pay' && (
-                          <div className="flex justify-end gap-2">
+                          <div className="flex justify-start gap-2 min-w-0">
                             <Button
                               variant="outline"
                               size="sm"
-                              className="text-info-500 border-info-500 hover:bg-info-500/10"
+                              className="text-info-500 border-info-500 hover:bg-info-500/10 min-w-[60px] flex-shrink-0"
                               onClick={() => handlePayButtonClick(item)}
                               disabled={paymentLoading}
                             >
@@ -430,6 +430,7 @@ const TopupHistoryModal: React.FC = () => {
                             <Button
                               variant="outline"
                               size="sm"
+                              className="min-w-[60px] flex-shrink-0"
                               onClick={() => handleCancelOrder(item.order_no)}
                               disabled={cancelLoading}
                             >

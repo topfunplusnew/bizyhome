@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, forwardRef, useImperativeHandle, useRef } from 'react';
-import { ChevronsRight, ListFilter, Settings, Check, ChevronsLeft } from 'lucide-react';
+import { ChevronsRight, ListFilter, Settings, Check, ChevronsLeft, HelpCircle } from 'lucide-react';
 import VTooltip from '@/components/pc/models/vTooltip';
 import TaskList, { TaskListRef } from './TaskList';
 import { Switch } from '@/components/ui/switch';
@@ -179,9 +179,9 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
                           <ChevronsLeft className="w-4 h-4 justify-self-start" />
                           <div className="flex items-center gap-1">
                             <Label className="text-xs cursor-pointer">切换线路</Label>
-                            {/* <VTooltip content="获取专属线路">
+                            <VTooltip content="获取专属线路">
                               <a
-                                href="https://siliconflow.feishu.cn/share/base/form/shrcnsXLWuXltTLcxLpQss41X8f"
+                                href="https://siliconflow.feishu.cn/share/base/form/shrcnk0Rp7z2kOlu2NWjRPmBDxc"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={e => e.stopPropagation()}
@@ -189,7 +189,7 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
                               >
                                 <HelpCircle className="w-3.5 h-3.5 text-white/80 hover:text-white cursor-pointer" />
                               </a>
-                            </VTooltip> */}
+                            </VTooltip>
                           </div>
                         </div>
                         <LineSwitcherDrawer isOpen={showLineDrawer} type={type} />

@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { clientFetch } from '@/utils/clientFetch';
 import { Switch } from '@/components/ui/switch';
 import { useQueueStore } from '@/store/queueStore';
+import VTooltip from '@/components/pc/models/vTooltip';
 
 type LineType = 'WEBAPP' | 'ONLINE_COMFYUI';
 
@@ -180,11 +181,13 @@ const LineSwitcherDrawer: React.FC<LineSwitcherDrawerProps> = ({ isOpen, type })
                         selectOnDemandQueue(type || 'WEBAPP', item.id!);
                       }}
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 min-w-0 flex-1">
                         <span
-                          className={`inline-block w-2 h-2 rounded-full ${getCrowdingClass(item.crowding)}`}
+                          className={`inline-block w-2 h-2 rounded-full ${getCrowdingClass(item.crowding)} flex-shrink-0`}
                         />
-                        <div className="text-xs text-white truncate">{item.name}</div>
+                        <VTooltip content={item.name}>
+                          <div className="text-xs text-white truncate">{item.name}</div>
+                        </VTooltip>
                       </div>
                       <span className="text-xs text-slate-400">{item.crowding}</span>
                     </div>
