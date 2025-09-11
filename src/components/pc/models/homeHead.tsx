@@ -45,13 +45,13 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
   };
   const [isShowCurser, setIsShowCurser] = useState(false);
 
-  const toCommunity = () => {
-    if (isAuthenticated) {
-      router.push('/community');
-    } else {
-      router.push('/login');
-    }
-  };
+  // const toCommunity = () => {
+  //   if (isAuthenticated) {
+  //     router.push('/community');
+  //   } else {
+  //     router.push('/login');
+  //   }
+  // };
 
   const toLogin = () => {
     sessionStorage.setItem('previousPage', window.location.href);
@@ -82,14 +82,14 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
       <div
         className={cn(
           'z-50 h-16 flex justify-between items-center',
-          isMini
-            ? 'w-auto h-auto relative'
-            : 'fixed bg-slate-950/90 left-1/2 -translate-x-1/2 top-0 px-6 w-full mx-auto'
+          isMini ? 'w-auto h-auto relative' : 'bg-slate-950/90 px-6 w-full mx-auto'
         )}
       >
         {!isMini && (
-          <h1 onClick={() => setIsShowCurser(!isShowCurser)}>
-            <Image aria-hidden src={logo} alt="" width={142} height={42} />
+          <h1>
+            <Link href="/">
+              <Image aria-hidden src={logo} alt="" width={142} height={42} />
+            </Link>
           </h1>
         )}
 
@@ -109,7 +109,7 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
                 'cursor-pointer text-slate-400 hover:text-white',
                 pathname?.includes('/community') ? 'text-white' : ''
               )}
-              onClick={() => toCommunity()}
+              onClick={() => router.push('/community')}
             >
               社区
             </li>
@@ -146,6 +146,7 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
                   alt=""
                   width={32}
                   height={32}
+                  onClick={() => setIsShowCurser(!isShowCurser)}
                 />
               ) : (
                 <div className="cursor-pointer rounded-full w-8 h-8 overflow-hidden">

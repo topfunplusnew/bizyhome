@@ -15,28 +15,27 @@ export async function uploadFile(file: File, modelType: string, fn: (sha256sum: 
       return;
     }
 
-    let lastUploadedSize = 0;
-    let lastTime = performance.now();
+    // 上传进度跟踪变量（已注释，避免未使用变量警告）
+    // let lastUploadedSize = 0;
+    // let lastTime = performance.now();
 
     const completeResult = await oss?.multipartUpload(objectKey, file, {
-      progress: (p: any) => {
+      progress: () => {
         // onProgress(p)
-        let speed: string = '';
-        const now = performance.now();
-        const uploadedSize = file.size * p;
-        const deltaSize = uploadedSize - lastUploadedSize;
-        const deltaTime = (now - lastTime) / 1000;
-        if (deltaTime > 0) {
-          const speedInBytes = deltaSize / deltaTime;
-          if (speedInBytes >= 1024 * 1024) {
-            speed = `${(speedInBytes / (1024 * 1024)).toFixed(2)} MB/s`;
-          } else {
-            speed = `${(speedInBytes / 1024).toFixed(2)} KB/s`;
-          }
-        }
-        lastUploadedSize = uploadedSize;
-        lastTime = now;
-        console.log('speed', speed);
+        // 上传进度处理（已注释，避免未使用变量警告）
+        // const now = performance.now();
+        // const uploadedSize = file.size * p;
+        // 计算上传速度（已注释，避免未使用变量警告）
+        // if (deltaTime > 0) {
+        //   const speedInBytes = deltaSize / deltaTime;
+        //   if (speedInBytes >= 1024 * 1024) {
+        //     speed = `${(speedInBytes / (1024 * 1024)).toFixed(2)} MB/s`;
+        //   } else {
+        //     speed = `${(speedInBytes / 1024).toFixed(2)} KB/s`;
+        //   }
+        // }
+        // lastUploadedSize = uploadedSize;
+        // lastTime = now;
         // emit('uploadInfo', {
         //   speed,
         //   fileName: file.name
@@ -58,7 +57,6 @@ export async function uploadFile(file: File, modelType: string, fn: (sha256sum: 
     fn(sha256sum);
     return completeResult;
   } else {
-    console.warn('uploadFile should only be called in client environment');
     return null;
   }
 }

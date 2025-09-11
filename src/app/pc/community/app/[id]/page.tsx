@@ -505,7 +505,7 @@ export default function AppPage() {
   return (
     <>
       <HomeHead />
-      <div className="w-full h-[calc(100vh-48px)] overflow-hidden box-border p-4 mt-12 flex gap-6">
+      <div className="w-full h-[calc(100vh-64px)] overflow-hidden box-border p-4 flex gap-6">
         <div
           className={`w-1/4 min-w-[400px] flex flex-col gap-4 h-full ${isFromMy ? 'w-1/2' : ''}`}
         >

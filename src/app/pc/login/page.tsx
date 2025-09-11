@@ -88,7 +88,7 @@ export default function LoginPage() {
     if (location.origin == 'http://localhost:3000') {
       clientId = 'SF1RAE3KAmVBGTTHRkAL87';
     }
-    if (location.origin == 'http://192.168.20.73:3000') {
+    if (location.origin == 'http://192.168.20.39:3000') {
       clientId = 'SFxCEfF3igUkbZcL4ZV1qp';
     }
 

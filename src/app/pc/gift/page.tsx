@@ -156,7 +156,9 @@ export default function NotifyPage() {
 
   return (
     <div className="bg-slate-950 w-full h-screen overflow-hidden">
-      <HomeHead />
+      <div className="fixed top-0 left-0 z-10 w-full">
+        <HomeHead />
+      </div>
 
       <div className="flex relative w-full pt-16 h-full box-border">
         {/* Sidebar - fixed position */}

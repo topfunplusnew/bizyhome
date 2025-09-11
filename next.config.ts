@@ -96,9 +96,7 @@ const nextConfig: NextConfig = {
     APP_VERSION: process.env.npm_package_version,
     BUILD_TIME: new Date().toISOString(),
   },
-  devServer: {
-    host: '0.0.0.0',
-  },
+  // devServer 配置已移除，Next.js 15 不再支持此配置项
 };
 
 export default nextConfig;

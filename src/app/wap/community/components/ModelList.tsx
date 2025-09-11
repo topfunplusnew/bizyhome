@@ -176,6 +176,54 @@ export default function ModelList({
   useEffect(() => {
     isComponentMounted.current = true;
 
+    // 添加消息监听器
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type === 'reload') {
+        // 检查是否针对当前页面
+        const targetPages = event.data.targetPages;
+        if (targetPages && !targetPages.includes(pageName)) {
+          // 不是针对当前页面的重载消息，忽略
+          return;
+        }
+
+        console.log(`🔄 收到reload消息，重置页面: ${pageName}`);
+        // 重置状态并重新加载数据
+        setCurrentPage(1);
+        setModels([]);
+        setHasMore(true);
+        if (containerRef.current) {
+          containerRef.current.scrollTop = 0;
+        }
+
+        // 清除缓存并重置状态
+        updatePageCache(pageName, {
+          models: [],
+          hasMore: true,
+          currentPage: 1,
+          scrollPosition: 0,
+          keyword,
+          sort,
+          baseModel,
+          selectedModelTypes,
+          selectedBaseModels,
+        });
+
+        // 同时重置 pageStates 中的状态
+        updatePageState(pageName, {
+          currentPage: 1,
+          scrollPosition: 0,
+          keyword,
+          sort,
+          baseModel,
+        });
+
+        // 重新加载数据
+        fetchModels(1, selectedModelTypes, selectedBaseModels, sort, keyword);
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+
     // 添加beforeunload事件，确保页面刷新或关闭前保存状态
     const handleBeforeUnload = () => {
       if (containerRef.current) {
@@ -212,6 +260,7 @@ export default function ModelList({
       isComponentMounted.current = false;
 
       // 移除事件监听器
+      window.removeEventListener('message', handleMessage);
       window.removeEventListener('beforeunload', handleBeforeUnload);
 
       // 只在有容器引用时执行

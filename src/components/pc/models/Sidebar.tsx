@@ -2,19 +2,32 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams, usePathname } from 'next/navigation';
-import officialIcon from '@/assets/images/official.svg';
-import myIcon from '@/assets/images/publicity.svg';
-import publicityIcon from '@/assets/images/workflow.svg';
-import modelsIcon from '@/assets/images/models.svg';
-import aiAplication from '@/assets/images/aiAplication.svg';
-import workbench from '@/assets/images/workbench.svg';
+// import officialIcon from '@/assets/images/official.svg';
+// import myIcon from '@/assets/images/publicity.svg';
+// import publicityIcon from '@/assets/images/workflow.svg';
+// import modelsIcon from '@/assets/images/models.svg';
+// import aiAplication from '@/assets/images/aiAplication.svg';
+// import workbench from '@/assets/images/workbench.svg';
+// import sidebarBorder from '@/assets/images/sidebar-border.svg';
 import sidebarCutOff from '@/assets/images/sidebar-cut-off.svg';
-import sidebarBorder from '@/assets/images/sidebar-border.svg';
 import logo from '@/assets/images/logo.png';
 import smlLogo from '@/assets/images/sml-logo.png';
-import indentLeft from '@/assets/images/icon-park-outline--indent-left.svg';
-import doubleLeft from '@/assets/images/icon-park-outline--double-left.svg';
+// import indentLeft from '@/assets/images/icon-park-outline--indent-left.svg';
+// import doubleLeft from '@/assets/images/icon-park-outline--double-left.svg';
 import { useState } from 'react';
+import indentLeft from '@/assets/images/outdent.svg';
+import doubleLeft from '@/assets/images/menu.svg';
+
+import sidebar1Icon from '@/assets/images/sidebar-1.svg';
+import sidebar2Icon from '@/assets/images/sidebar-2.svg';
+// import sidebar3Icon from '@/assets/images/sidebar-3.svg';
+import sidebar4Icon from '@/assets/images/sidebar-4.svg';
+import sidebar5Icon from '@/assets/images/sidebar-5.svg';
+import sidebar6Icon from '@/assets/images/sidebar-6.svg';
+import sidebar7Icon from '@/assets/images/sidebar-7.svg';
+import sidebar8Icon from '@/assets/images/sidebar-8.svg';
+import sidebar9Icon from '@/assets/images/sidebar-9.svg';
+// import sidebar10Icon from '@/assets/images/sidebar-10.svg';
 
 interface SidebarProps {
   currentPath: string;
@@ -26,16 +39,56 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   // 获取当前URL中的path参数，如果没有则使用传入的currentPath
-  const effectivePath = searchParams?.get('path') || (pathname === '/community' ? 'official' : '');
-
+  const effectivePath = `${pathname}?path=${searchParams?.get('path') || (pathname === '/community' ? 'official' : '')}`;
   const menuItems = [
-    { path: 'official', label: '快速开始', icon: officialIcon },
-    { path: 'publicity', label: '工作流', icon: publicityIcon },
-    { path: 'models', label: '模型', icon: modelsIcon },
-    { path: 'app', label: 'AI应用', icon: aiAplication },
+    { router: '', path: '', label: '首页', icon: sidebar1Icon, className: 'sidebar1' },
+    {
+      router: 'community',
+      path: 'official',
+      label: '快速开始',
+      icon: sidebar2Icon,
+      className: 'sidebar2',
+    },
+    // { router: 'community', path: 'images', label: '作品广场', icon: sidebar3Icon },
+    {
+      router: 'community',
+      path: 'models',
+      label: '模型',
+      icon: sidebar4Icon,
+      className: 'sidebar4',
+    },
+    {
+      router: 'community',
+      path: 'publicity',
+      label: '工作流',
+      icon: sidebar5Icon,
+      className: 'sidebar5',
+    },
+    {
+      router: 'community',
+      path: 'app',
+      label: 'AI应用',
+      icon: sidebar6Icon,
+      className: 'sidebar6',
+    },
+    // { router: 'mcp', path: '', label: 'MCP', icon: sidebar7Icon, className: 'sidebar7' },
+  ];
+  const menuItems2 = [
+    {
+      router: 'community',
+      path: 'my',
+      label: '个人中心',
+      icon: sidebar8Icon,
+      className: 'sidebar8',
+    },
+    { router: 'workbench', path: '', label: '工作台', icon: sidebar9Icon, className: 'sidebar9' },
+    // { router: 'teamspace', path: '', label: '团队空间', icon: sidebar10Icon },
   ];
 
   const createQueryString = (path: string) => {
+    if (path === '') {
+      return '';
+    }
     const params = new URLSearchParams(searchParams?.toString());
     params.set('path', path);
     return params.toString();
@@ -43,7 +96,7 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
 
   return (
     <div
-      className={`h-full text-white p-4 box-border relative transition-all ${isShowAll ? 'w-24' : 'w-64'}`}
+      className={`h-full text-white p-4 box-border relative transition-all ${isShowAll ? 'w-[84]' : 'w-48'}`}
     >
       {showLogo && (
         <div className="pb-[30px] pl-2 mt-[-4px]">
@@ -73,25 +126,21 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
 
       {menuItems.map(item => (
         <Link
-          key={item.path}
-          href={`/community?${createQueryString(item.path)}`}
-          className={`block mb-4 cursor-pointer overflow-hidden px-4 py-2 border border-[#6D28D9]/0 rounded-full transition-all ${
-            effectivePath === item.path ? 'bg-[#6D28D9]/30 border-[#6D28D9]/100' : ''
-          }${!isShowAll ? 'w-56' : ''}`}
+          key={item.router + item.path}
+          href={`/${item.router}?${createQueryString(item.path)}`}
+          className={`block mb-2 cursor-pointer overflow-hidden px-4 py-2 rounded-full transition-all ${
+            effectivePath === `/${item.router}?path=${item.path}` ? 'bg-[#6E29F680]/50 ' : ''
+          }${!isShowAll ? 'w-40' : ''}`}
         >
-          <span className="flex items-center gap-2 relative h-10">
-            <Image
-              className="absolute left-0 w-8 h-8"
-              src={item.icon}
-              alt={item.label}
-              width={32}
-              height={32}
-            />
-            {!isShowAll ? <span className="font-bold absolute left-10">{item.label}</span> : null}
+          <span className="flex items-center gap-2 relative h-5">
+            <span
+              className={`${item.className} absolute left-0 w-5 h-5 bg-slate-400 hover:bg-white ${effectivePath === `/${item.router}?path=${item.path}` ? 'bg-white' : 'bg-slate-400'}`}
+            ></span>
+            {!isShowAll ? <span className="absolute left-10 text-sm">{item.label}</span> : null}
           </span>
         </Link>
       ))}
-      <div className="w-full h-1 py-2">
+      <div className="w-full h-1 py-4 mb-2">
         <Image
           className={`w-full h-1 transition-all ${isShowAll ? 'opacity-0' : 'opacity-100'}`}
           src={sidebarCutOff}
@@ -100,66 +149,84 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
           height={6}
         />
       </div>
-
-      <Link
-        href={`/workbench`}
-        className={`block mt-4 cursor-pointer px-4 py-2 border border-[#6D28D9]/0 rounded-full  ${
-          pathname === '/workbench' ? 'bg-[#6D28D9]/30 border-[#6D28D9]/100' : ''
-        }${!isShowAll ? 'w-56' : ''}`}
-      >
-        <span className="flex items-center gap-2 relative h-10">
-          <Image
-            className="absolute left-0 w-8 h-8"
-            src={workbench}
-            alt={'我的工作台'}
-            width={32}
-            height={32}
-          />
-          {!isShowAll ? <span className="font-bold absolute left-10">工作台</span> : null}
-        </span>
-      </Link>
-      <Link
-        href={`/community?${createQueryString('my')}`}
-        className={`block mt-4 cursor-pointer px-4 py-2 border border-[#6D28D9]/0 rounded-full  ${
-          effectivePath === 'my' ? 'bg-[#6D28D9]/30 border-[#6D28D9]/100' : ''
-        }${!isShowAll ? 'w-56' : ''}`}
-      >
-        <span className="flex items-center gap-2 relative h-10">
-          <Image
-            className="absolute left-0 w-8 h-8"
-            src={myIcon}
-            alt={'我的'}
-            width={32}
-            height={32}
-          />
-          {!isShowAll ? <span className="font-bold absolute left-10">我的</span> : null}
-        </span>
-      </Link>
-
-      <Image
-        className="h-full w-1 absolute top-0 right-0"
-        src={sidebarBorder}
-        alt={'sidebarBorder'}
-        width={10}
-        height={6}
-      />
-
-      <Image
-        className={`fixed bottom-0 left-56 w-8 h-8 cursor-pointer transition-all ${isShowAll ? 'opacity-0' : 'opacity-100'}`}
+      {menuItems2.map(item => (
+        <Link
+          key={item.router + item.path}
+          href={`/${item.router}?${createQueryString(item.path)}`}
+          className={`block mb-2 cursor-pointer overflow-hidden px-4 py-2 rounded-full transition-all ${
+            effectivePath === `/${item.router}?path=${item.path}` ? 'bg-[#6E29F680]/50 ' : ''
+          }${!isShowAll ? 'w-40' : ''}`}
+        >
+          <span className="flex items-center gap-2 relative h-5">
+            <span
+              className={`${item.className} absolute left-0 w-5 h-5 bg-slate-400 hover:bg-white ${effectivePath === `/${item.router}?path=${item.path}` ? 'bg-white' : 'bg-slate-400'}`}
+            ></span>
+            {!isShowAll ? <span className="absolute left-10 text-sm">{item.label}</span> : null}
+          </span>
+        </Link>
+      ))}
+      <div
+        className={`indentLeft fixed bottom-0 left-4 w-8 h-8 cursor-pointer transition-all ${
+          !isShowAll ? 'indentLeft' : 'doubleLeft'
+        } bg-white/50 hover:bg-white`}
+        onClick={() => setIsShowAll(!isShowAll)}
+      ></div>
+      {/* <div
+        className={`doubleLeft fixed bottom-0 left-4 w-8 h-8 cursor-pointer transition-all ${
+          !isShowAll ? 'hidden' : 'block'
+        } bg-white/50 hover:bg-white`}
+        onClick={() => setIsShowAll(!isShowAll)}
+      ></div> */}
+      {/* <Image
+        className={`fixed bottom-0 rotate-180 left-4 w-8 h-8 cursor-pointer transition-all ${isShowAll ? 'block' : 'none'}`}
         src={doubleLeft}
         alt={'sidebarBorder'}
         width={10}
         height={6}
         onClick={() => setIsShowAll(!isShowAll)}
-      />
-      <Image
-        className={`fixed bottom-0 rotate-180 left-0 w-8 h-8 cursor-pointer transition-all ${isShowAll ? 'opacity-100' : 'opacity-0'}`}
-        src={indentLeft}
-        alt={'sidebarBorder'}
-        width={10}
-        height={6}
-        onClick={() => setIsShowAll(!isShowAll)}
-      />
+      /> */}
+      <style jsx>{`
+        .sidebar1 {
+          mask: url(${sidebar1Icon.src}) no-repeat center center;
+          mask-size: 100% 100%;
+        }
+        .sidebar2 {
+          mask: url(${sidebar2Icon.src}) no-repeat center center;
+          mask-size: 100% 100%;
+        }
+        .sidebar4 {
+          mask: url(${sidebar4Icon.src}) no-repeat center center;
+          mask-size: 100% 100%;
+        }
+        .sidebar5 {
+          mask: url(${sidebar5Icon.src}) no-repeat center center;
+          mask-size: 100% 100%;
+        }
+        .sidebar6 {
+          mask: url(${sidebar6Icon.src}) no-repeat center center;
+          mask-size: 100% 100%;
+        }
+        .sidebar7 {
+          mask: url(${sidebar7Icon.src}) no-repeat center center;
+          mask-size: 100% 100%;
+        }
+        .sidebar8 {
+          mask: url(${sidebar8Icon.src}) no-repeat center center;
+          mask-size: 100% 100%;
+        }
+        .sidebar9 {
+          mask: url(${sidebar9Icon.src}) no-repeat center center;
+          mask-size: 100% 100%;
+        }
+        .indentLeft {
+          mask: url(${indentLeft.src}) no-repeat center center;
+          mask-size: 100% 100%;
+        }
+        .doubleLeft {
+          mask: url(${doubleLeft.src}) no-repeat center center;
+          mask-size: 100% 100%;
+        }
+      `}</style>
     </div>
   );
 }

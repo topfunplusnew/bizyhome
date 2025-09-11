@@ -5,16 +5,19 @@ export interface Model {
   versions: Array<{
     id: string;
     cover_urls: string;
+    draft_id?: string;
   }>;
   downloads: number;
   likes: number;
   favorites: number;
   base_model: string;
   type?: string;
+  tags?: string[];
   counter?: {
     used_count: number;
     forked_count: number;
     liked_count: number;
+    downloaded_count?: number; // 工作流模型专用
   };
 }
 

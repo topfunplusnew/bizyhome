@@ -46,12 +46,8 @@ const StatItem = ({ icon, count, alt }: { icon: any; count?: number; alt: string
 // 表格行组件
 const TableRow = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div className="flex w-full">
-    <div className="w-[100px] bg-[#FFF]/20 p-4 border-b border-[rgba(78,78,78,0.50)] whitespace-nowrap">
-      {label}
-    </div>
-    <div className="flex-1 p-4 border-b border-[rgba(78,78,78,0.50)] flex items-center">
-      {children}
-    </div>
+    <div className="w-[100px]  p-4 whitespace-nowrap text-slate-500">{label}</div>
+    <div className="flex-1 p-4 flex items-center overflow-auto">{children}</div>
   </div>
 );
 
@@ -503,6 +499,7 @@ export default function ModelDetailPage({ params }: PageProps) {
       window.opener?.postMessage(
         {
           type: 'reload',
+          targetPages: ['my', 'my_fork'], // 只重新加载"我的"相关页面
         },
         '*'
       );
@@ -566,12 +563,9 @@ export default function ModelDetailPage({ params }: PageProps) {
   return (
     <>
       {/* <HomeHead /> */}
-      <div className="flex w-full h-screen">
-        <div>
-          <Sidebar currentPath={''} showLogo={true} />
-        </div>
-
-        <main className="flex-1 px-4 py-8">
+      <div className="flex w-full h-screen box-border">
+        <Sidebar currentPath={''} showLogo={true} />
+        <main className="flex-1 px-4 pr-10 py-8 overflow-y-auto scrollbar-custom">
           {/* 标题和基本信息 */}
           <header className="mb-6 w-full">
             {/* 标题和统计信息 */}
@@ -633,7 +627,7 @@ export default function ModelDetailPage({ params }: PageProps) {
               )}
             </div>
             {/* 版本选择 */}
-            <div className="border-b border-slate-700 w-full pt-4">
+            <div className="w-full pt-4">
               <div className="flex items-start justify-between w-full">
                 <div className="flex-1">
                   <div className="flex items-start gap-2">
@@ -644,7 +638,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                       }`}
                     >
                       <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-                        <TabsList className="bg-transparent border-none p-0 h-auto flex-wrap gap-2 max-w-[calc(100vw-540px)] justify-start">
+                        <TabsList className="bg-transparent border-none p-0 h-auto flex-wrap max-w-[calc(100vw-540px)] justify-start">
                           {model?.versions?.map(version => (
                             <TabsTrigger
                               key={version.id}
@@ -715,7 +709,7 @@ export default function ModelDetailPage({ params }: PageProps) {
           </header>
 
           {/* 主内容区域 */}
-          <div className="flex flex-col md:flex-row gap-8 mx-auto max-w-[1080px]  ">
+          <div className="flex flex-col md:flex-row gap-8 mx-auto">
             {/* 左侧图片和介绍区域 */}
             <section className="md:w-[65%]">
               {currentVersion?.cover_urls?.[0] &&
@@ -760,11 +754,65 @@ export default function ModelDetailPage({ params }: PageProps) {
             </section>
 
             {/* 右侧信息区域 */}
-            <aside className="flex flex-col gap-6 md:w-[35%]">
+            <aside className="flex flex-col gap-4 md:max-w-[50%] ">
               {currentVersion && (
                 <>
+                  {/* 操作按钮 */}
+                  {model.type === 'Workflow' && (
+                    <Button
+                      onClick={() => loadModel()}
+                      variant="outline"
+                      className="w-full bg-[#6D28D9] hover:bg-[#6D28D9]/80 rounded-md"
+                    >
+                      <Image
+                        src={loadWorkflow}
+                        alt="Download Icon"
+                        width={20}
+                        height={20}
+                        className="mr-1"
+                      />
+                      运行工作流
+                    </Button>
+                  )}
+                  <div className="flex gap-2">
+                    <Button
+                      className={`flex-1 text-white rounded-md ${
+                        isForked
+                          ? 'bg-[#6D28D9] hover:bg-[#6D28D9]/80'
+                          : 'bg-slate-900 hover:bg-slate-900/60'
+                      }`}
+                      onClick={handleFork}
+                    >
+                      <Image
+                        src={starIcon}
+                        alt="Fork Icon"
+                        width={20}
+                        height={20}
+                        className="mr-1"
+                      />
+                      {isForked ? '取消收藏' : '收藏'}
+                    </Button>
+                    {model.type === 'Workflow' && (
+                      <Button
+                        className="flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60"
+                        onClick={handleDownload}
+                        disabled={downloading}
+                      >
+                        <Image
+                          src={downloadIcon}
+                          alt="Download Icon"
+                          width={20}
+                          height={20}
+                          className="mr-1"
+                        />
+                        {downloading
+                          ? '下载中...'
+                          : `下载(${formatSize(currentVersion.file_size)})`}
+                      </Button>
+                    )}
+                  </div>
                   {/* 用户信息 */}
-                  <div className="p-4 rounded-sm flex items-center gap-3 bg-slate-800">
+                  <div className="p-4 rounded-sm flex items-center gap-3 bg-slate-900">
                     <div className="w-12 h-12 rounded-full bg-gray-600 overflow-hidden flex items-center justify-center">
                       {currentVersion.original_user_avatar || currentVersion.user_avatar ? (
                         <Image
@@ -793,66 +841,9 @@ export default function ModelDetailPage({ params }: PageProps) {
                     </div>
                     <div>{currentVersion.original_user_name || currentVersion.user_name}</div>
                   </div>
-
-                  {/* 操作按钮 */}
-
-                  <div className="flex gap-2">
-                    <Button
-                      className={`flex-1 text-white rounded-full ${
-                        isForked
-                          ? 'bg-[#6D28D9] hover:bg-[#6D28D9]/80'
-                          : 'bg-slate-800 hover:bg-slate-800/60'
-                      }`}
-                      onClick={handleFork}
-                    >
-                      <Image
-                        src={starIcon}
-                        alt="Fork Icon"
-                        width={20}
-                        height={20}
-                        className="mr-1"
-                      />
-                      {isForked ? '取消收藏' : '收藏'}
-                    </Button>
-                    {model.type === 'Workflow' && (
-                      <Button
-                        className="flex-1 text-white rounded-full bg-slate-800 hover:bg-slate-800/60"
-                        onClick={handleDownload}
-                        disabled={downloading}
-                      >
-                        <Image
-                          src={downloadIcon}
-                          alt="Download Icon"
-                          width={20}
-                          height={20}
-                          className="mr-1"
-                        />
-                        {downloading
-                          ? '下载中...'
-                          : `下载(${formatSize(currentVersion.file_size)})`}
-                      </Button>
-                    )}
-                  </div>
-
-                  {model.type === 'Workflow' && (
-                    <Button
-                      onClick={() => loadModel()}
-                      variant="outline"
-                      className="w-full bg-[#F43F5E] hover:bg-[#F43F5E]/90 rounded-full"
-                    >
-                      <Image
-                        src={loadWorkflow}
-                        alt="Download Icon"
-                        width={20}
-                        height={20}
-                        className="mr-1"
-                      />
-                      运行工作流
-                    </Button>
-                  )}
                   {/* 模型属性表格 */}
-                  <div className="bg-slate-800 rounded-md p-4">
-                    <div className="rounded-md border border-[rgba(78,78,78,0.50)] text-[#F9FAFB] text-sm">
+                  <div className="bg-slate-900 rounded-md p-4">
+                    <div className="rounded-md text-[#F9FAFB] text-sm">
                       <TableRow label="类型">
                         <span className={`${model.type} inline-flex px-2.5 py-0.5 rounded-full`}>
                           {model.type}
@@ -893,8 +884,8 @@ export default function ModelDetailPage({ params }: PageProps) {
                         </TableRow>
                       )}
                       <TableRow label="文件签名">
-                        <span>
-                          {currentVersion.sign ? sliceString(currentVersion.sign, 15) : ''}
+                        <span className="overflow-hidden text-ellipsis whitespace-nowrap">
+                          {currentVersion.sign}
                         </span>
                         {currentVersion.sign && (
                           <Image
@@ -902,7 +893,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                             alt="Copy Icon"
                             width={20}
                             height={20}
-                            className="cursor-pointer hover:opacity-80 ml-2"
+                            className="cursor-pointer hover:opacity-80 ml-2 w-5 h-5"
                             onClick={() => handleCopy(currentVersion.sign || '')}
                           />
                         )}
@@ -911,17 +902,19 @@ export default function ModelDetailPage({ params }: PageProps) {
                   </div>
 
                   {/* 文件信息 */}
-                  <div className="bg-slate-800 rounded-md p-4">
-                    <div className="rounded-md border border-[#4e4e4e]">
-                      <div className="bg-[#FFF]/20 rounded-t-md h-11 px-3 flex items-center">
+                  <div className="bg-slate-900 rounded-md p-4">
+                    <div className="rounded-md">
+                      {/* <div className="bg-[#FFF]/20 rounded-t-md h-11 px-3 flex items-center">
                         文件
-                      </div>
-                      <div className="p-3 flex items-center text-[#F9FAFB] text-xs">
-                        <span className="flex-1">
-                          {currentVersion.file_name
-                            ? sliceString(currentVersion.file_name, 20)
-                            : ''}{' '}
-                          ({formatSize(currentVersion.file_size)})
+                      </div> */}
+                      <div className="p-2 flex items-center text-[#F9FAFB] text-xs">
+                        <span className="flex-1 overflow-hidden flex items-center gap-2">
+                          <span className="overflow-hidden text-ellipsis whitespace-nowrap">
+                            {currentVersion.file_name ? currentVersion.file_name : ''}
+                          </span>
+                          <span className="text-nowrap">
+                            ({formatSize(currentVersion.file_size)})
+                          </span>
                         </span>
                         {model.type === 'Workflow' && (
                           <Image
@@ -929,7 +922,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                             alt="Download Icon"
                             width={20}
                             height={20}
-                            className="cursor-pointer hover:opacity-80"
+                            className="cursor-pointer hover:opacity-80 ml-2 w-5 h-5"
                             onClick={handleDownload}
                           />
                         )}

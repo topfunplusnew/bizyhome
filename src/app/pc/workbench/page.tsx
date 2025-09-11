@@ -727,7 +727,7 @@ export default function WorkbenchPage() {
   return (
     <div className="flex flex-col h-screen">
       <HomeHeader />
-      <div className="flex-1 flex h-screen pt-[60px] box-border">
+      <div className="flex-1 flex h-[calc(100vh-50px)] box-border">
         <Sidebar currentPath="models" />
         <div className="flex-1 p-6 bg-black text-white h-full flex flex-col">
           <div className="flex justify-between items-center mb-6">

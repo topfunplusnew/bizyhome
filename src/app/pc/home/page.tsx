@@ -20,7 +20,9 @@ import HomeCourse3 from './course3';
 export default function PCHomePage() {
   return (
     <div>
-      <HomeHead />
+      <div className="fixed top-0 left-0 z-10 w-full">
+        <HomeHead />
+      </div>
       <div className="w-full overflow-hidden mask-bg bg-cover bg-center">
         <p className="h-[108px] text-center text-violet-600 text-[80px] mt-[106px] font-bold">
           {/* BizyAir */}

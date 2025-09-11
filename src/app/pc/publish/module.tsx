@@ -380,250 +380,253 @@ export default function PublishModule({
   // );
 
   return (
-    <div className="flex h-screen box-border pt-16">
+    <div className="h-screen box-border">
       <HomeHeader />
-      <Sidebar currentPath="models" />
-      <div className="flex-1 p-8 overflow-y-auto scrollbar-custom">
-        <div className="w-full max-w-4xl mx-auto">
-          <Card>
-            <CardHeader>
-              <CardTitle>{isModel ? (isEdit ? '编辑模型' : '发布模型') : '发布工作流'}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="modelName">{isModel ? '模型名称' : '工作流名称'}</Label>
-                  <Input
-                    id="modelName"
-                    value={formData.name}
-                    onChange={e =>
-                      setFormData(prev => ({
-                        ...prev,
-                        name: e.target.value,
-                        nameError: false,
-                      }))
-                    }
-                    placeholder={isModel ? '请输入模型名称' : '请输入工作流名称'}
-                    className={formData.nameError ? 'border-red-500 mt-2' : 'mt-2'}
-                  />
-                </div>
-              </div>
-              {isModel && (
-                <div className="mt-4">
-                  <Label>模型类型</Label>
-                  <div className="mt-2">
-                    <Select
-                      value={formData.type}
-                      onValueChange={value => {
-                        setFormData(prev => ({ ...prev, type: value }));
-                      }}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="请选择模型类型" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {modelOptions.map(option => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+      <div className="flex h-[calc(100vh-80px)]">
+        <Sidebar currentPath="models" />
+        <div className="flex-1 p-8 overflow-y-auto scrollbar-custom">
+          <div className="w-full max-w-4xl mx-auto">
+            <Card>
+              <CardHeader>
+                <CardTitle>{isModel ? (isEdit ? '编辑模型' : '发布模型') : '发布工作流'}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="modelName">{isModel ? '模型名称' : '工作流名称'}</Label>
+                    <Input
+                      id="modelName"
+                      value={formData.name}
+                      onChange={e =>
+                        setFormData(prev => ({
+                          ...prev,
+                          name: e.target.value,
+                          nameError: false,
+                        }))
+                      }
+                      placeholder={isModel ? '请输入模型名称' : '请输入工作流名称'}
+                      className={formData.nameError ? 'border-red-500 mt-2' : 'mt-2'}
+                    />
                   </div>
                 </div>
-              )}
-              {/* 版本管理 - 使用Tabs */}
-              {formData.versions.length > 0 && (
-                <div className="space-y-4 mt-8">
-                  <Tabs value={activeTabValue} onValueChange={setActiveTabValue}>
-                    <div className="flex items-start gap-2 mb-4">
-                      <div
-                        ref={tabsContainerRef}
-                        className={`flex-1 transition-all duration-300 ${
-                          isExpanded ? 'h-auto' : 'h-[40px] overflow-hidden'
-                        }`}
+                {isModel && (
+                  <div className="mt-4">
+                    <Label>模型类型</Label>
+                    <div className="mt-2">
+                      <Select
+                        value={formData.type}
+                        onValueChange={value => {
+                          setFormData(prev => ({ ...prev, type: value }));
+                        }}
                       >
-                        <TabsList className="bg-transparent border-none p-0 h-auto flex-wrap gap-2 max-w-full justify-start">
-                          {formData.versions.map((version, index) => (
-                            <TabsTrigger
-                              key={index}
-                              value={index.toString()}
-                              className="data-[state=active]:bg-[#7C3AED] data-[state=active]:text-white data-[state=inactive]:bg-slate-800 data-[state=inactive]:text-slate-300 data-[state=inactive]:hover:bg-slate-700 border-none rounded-md px-3 py-2 text-sm font-medium transition-all whitespace-normal break-words relative flex items-center gap-2"
-                            >
-                              <span>{version.version || `版本 ${index + 1}`}</span>
-                              {formData.versions.length > 1 && (
-                                <Trash2
-                                  onClick={e => {
-                                    e.stopPropagation();
-                                    deleteVersion(index);
-                                  }}
-                                  className="h-4 w-4 ml-1 cursor-pointer hover:text-red-500"
-                                />
-                              )}
-                            </TabsTrigger>
+                        <SelectTrigger>
+                          <SelectValue placeholder="请选择模型类型" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {modelOptions.map(option => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.name}
+                            </SelectItem>
                           ))}
-                        </TabsList>
-                      </div>
-                      {showMoreButton && (
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                )}
+                {/* 版本管理 - 使用Tabs */}
+                {formData.versions.length > 0 && (
+                  <div className="space-y-4 mt-8">
+                    <Tabs value={activeTabValue} onValueChange={setActiveTabValue}>
+                      <div className="flex items-start gap-2 mb-4">
+                        <div
+                          ref={tabsContainerRef}
+                          className={`flex-1 transition-all duration-300 ${
+                            isExpanded ? 'h-auto' : 'h-[40px] overflow-hidden'
+                          }`}
+                        >
+                          <TabsList className="bg-transparent border-none p-0 h-auto flex-wrap gap-2 max-w-full justify-start">
+                            {formData.versions.map((version, index) => (
+                              <TabsTrigger
+                                key={index}
+                                value={index.toString()}
+                                className="data-[state=active]:bg-[#7C3AED] data-[state=active]:text-white data-[state=inactive]:bg-slate-800 data-[state=inactive]:text-slate-300 data-[state=inactive]:hover:bg-slate-700 border-none rounded-md px-3 py-2 text-sm font-medium transition-all whitespace-normal break-words relative flex items-center gap-2"
+                              >
+                                <span>{version.version || `版本 ${index + 1}`}</span>
+                                {formData.versions.length > 1 && (
+                                  <Trash2
+                                    onClick={e => {
+                                      e.stopPropagation();
+                                      deleteVersion(index);
+                                    }}
+                                    className="h-4 w-4 ml-1 cursor-pointer hover:text-red-500"
+                                  />
+                                )}
+                              </TabsTrigger>
+                            ))}
+                          </TabsList>
+                        </div>
+                        {showMoreButton && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handleToggleExpansion}
+                            className="text-xs bg-slate-800 hover:bg-slate-700 flex-shrink-0"
+                          >
+                            {isExpanded ? '收起' : `更多版本 (${formData.versions.length - 5}+)`}
+                          </Button>
+                        )}
                         <Button
                           variant="outline"
-                          size="sm"
-                          onClick={handleToggleExpansion}
-                          className="text-xs bg-slate-800 hover:bg-slate-700 flex-shrink-0"
+                          onClick={addVersion}
+                          className="flex items-center gap-2 flex-shrink-0"
                         >
-                          {isExpanded ? '收起' : `更多版本 (${formData.versions.length - 5}+)`}
+                          <Plus className="w-4 h-4" />
+                          添加版本
                         </Button>
-                      )}
-                      <Button
-                        variant="outline"
-                        onClick={addVersion}
-                        className="flex items-center gap-2 flex-shrink-0"
-                      >
-                        <Plus className="w-4 h-4" />
-                        添加版本
-                      </Button>
-                    </div>
+                      </div>
 
-                    {formData.versions.map((version, index) => (
-                      <TabsContent key={index} value={index.toString()}>
-                        <Card>
-                          <CardContent className="p-6 space-y-6">
-                            {/* 版本名称 */}
-                            <div>
-                              <Label>版本名称</Label>
-                              <Input
-                                value={version.version}
-                                onChange={e => updateVersion(index, 'version', e.target.value)}
-                                placeholder="请输入版本名称，如 v1.0"
-                                className={version.versionError ? 'border-red-500 mt-2' : 'mt-2'}
-                              />
-                            </div>
+                      {formData.versions.map((version, index) => (
+                        <TabsContent key={index} value={index.toString()}>
+                          <Card>
+                            <CardContent className="p-6 space-y-6">
+                              {/* 版本名称 */}
+                              <div>
+                                <Label>版本名称</Label>
+                                <Input
+                                  value={version.version}
+                                  onChange={e => updateVersion(index, 'version', e.target.value)}
+                                  placeholder="请输入版本名称，如 v1.0"
+                                  className={version.versionError ? 'border-red-500 mt-2' : 'mt-2'}
+                                />
+                              </div>
 
-                            {/* 基础模型 */}
-                            <div>
-                              <Label>基础模型</Label>
-                              <div className="mt-2">
-                                <Select
-                                  value={version.base_model}
-                                  onValueChange={value => {
-                                    updateVersion(index, 'base_model', value);
-                                    // version.baseModelError
-                                    setFormData(prev => ({
-                                      ...prev,
-                                      versions: prev.versions.map((v, i) =>
-                                        i === index ? { ...v, baseModelError: false } : v
-                                      ),
-                                    }));
-                                  }}
-                                >
-                                  <SelectTrigger
-                                    className={version.baseModelError ? 'border-red-500' : ''}
+                              {/* 基础模型 */}
+                              <div>
+                                <Label>基础模型</Label>
+                                <div className="mt-2">
+                                  <Select
+                                    value={version.base_model}
+                                    onValueChange={value => {
+                                      updateVersion(index, 'base_model', value);
+                                      // version.baseModelError
+                                      setFormData(prev => ({
+                                        ...prev,
+                                        versions: prev.versions.map((v, i) =>
+                                          i === index ? { ...v, baseModelError: false } : v
+                                        ),
+                                      }));
+                                    }}
                                   >
-                                    <SelectValue placeholder="请选择基础模型" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {baseModelOptions.map(option => (
-                                      <SelectItem key={option.value} value={option.value}>
-                                        {option.label}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
+                                    <SelectTrigger
+                                      className={version.baseModelError ? 'border-red-500' : ''}
+                                    >
+                                      <SelectValue placeholder="请选择基础模型" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {baseModelOptions.map(option => (
+                                        <SelectItem key={option.value} value={option.value}>
+                                          {option.label}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
                               </div>
-                            </div>
 
-                            {/* 封面图片 */}
-                            <div>
-                              <Label>封面图片</Label>
-                              <VUploadImage
-                                modelValue={version.cover_urls && version.cover_urls[0]}
-                                onChange={value => {
-                                  updateVersion(index, 'cover_urls', [value]);
-                                  updateVersion(index, 'coverError', false);
-                                }}
-                                uploadType="both"
-                                className={`mt-2 ${version.coverError ? 'border-red-500 border-2 rounded' : ''}`}
-                              />
-                            </div>
-
-                            {/* 介绍 */}
-                            <div>
-                              <Label>{isModel ? '模型介绍' : '工作流介绍'}</Label>
-                              <div className="mt-2">
-                                <MarkdownEditor
-                                  value={version.intro}
-                                  onChange={value => updateVersion(index, 'intro', value)}
+                              {/* 封面图片 */}
+                              <div>
+                                <Label>封面图片</Label>
+                                <VUploadImage
+                                  modelValue={version.cover_urls && version.cover_urls[0]}
+                                  onChange={value => {
+                                    updateVersion(index, 'cover_urls', [value]);
+                                    updateVersion(index, 'coverError', false);
+                                  }}
+                                  uploadType="both"
+                                  className={`mt-2 ${version.coverError ? 'border-red-500 border-2 rounded' : ''}`}
                                 />
                               </div>
-                            </div>
 
-                            {/* 公开可见 */}
-                            <Label className="flex items-center">
-                              <Switch
-                                checked={version.public}
-                                onCheckedChange={checked => updateVersion(index, 'public', checked)}
-                              />
-                              <span className="ml-2">公开可见</span>
-                            </Label>
+                              {/* 介绍 */}
+                              <div>
+                                <Label>{isModel ? '模型介绍' : '工作流介绍'}</Label>
+                                <div className="mt-2">
+                                  <MarkdownEditor
+                                    value={version.intro}
+                                    onChange={value => updateVersion(index, 'intro', value)}
+                                  />
+                                </div>
+                              </div>
 
-                            {/* 工作流文件上传 */}
-                            <div>
-                              <Label>{isModel ? '模型文件' : '工作流文件'}</Label>
-                              <div className="mt-2">
-                                <UploadModule
-                                  accept={
-                                    isModel
-                                      ? '.safetensors, .pth, .bin, .pt, .ckpt, .gguf, .sft'
-                                      : '.json'
+                              {/* 公开可见 */}
+                              <Label className="flex items-center">
+                                <Switch
+                                  checked={version.public}
+                                  onCheckedChange={checked =>
+                                    updateVersion(index, 'public', checked)
                                   }
-                                  modelType={isModel ? formData.type : 'Workflow'}
-                                  isExternallyCompleted={version.isExternallyCompleted}
-                                  externalFileName={version.path}
-                                  onExternalCancel={() => {
-                                    // 重置外部完成状态
-                                    updateVersion(index, 'isExternallyCompleted', false);
-                                    updateVersion(index, 'sign', '');
-                                    updateVersion(index, 'path', '');
-                                  }}
-                                  onSuccess={payload => {
-                                    updateVersion(index, 'sign', payload.sha256sum);
-                                    updateVersion(index, 'path', payload.object_key);
-                                    updateVersion(index, 'isExternallyCompleted', true);
-                                    setHasDraftId(false);
-                                  }}
                                 />
+                                <span className="ml-2">公开可见</span>
+                              </Label>
+
+                              {/* 工作流文件上传 */}
+                              <div>
+                                <Label>{isModel ? '模型文件' : '工作流文件'}</Label>
+                                <div className="mt-2">
+                                  <UploadModule
+                                    accept={
+                                      isModel
+                                        ? '.safetensors, .pth, .bin, .pt, .ckpt, .gguf, .sft'
+                                        : '.json'
+                                    }
+                                    modelType={isModel ? formData.type : 'Workflow'}
+                                    isExternallyCompleted={version.isExternallyCompleted}
+                                    externalFileName={version.path}
+                                    onExternalCancel={() => {
+                                      // 重置外部完成状态
+                                      updateVersion(index, 'isExternallyCompleted', false);
+                                      updateVersion(index, 'sign', '');
+                                      updateVersion(index, 'path', '');
+                                    }}
+                                    onSuccess={payload => {
+                                      updateVersion(index, 'sign', payload.sha256sum);
+                                      updateVersion(index, 'path', payload.object_key);
+                                      updateVersion(index, 'isExternallyCompleted', true);
+                                      setHasDraftId(false);
+                                    }}
+                                  />
+                                </div>
                               </div>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </TabsContent>
-                    ))}
-                  </Tabs>
+                            </CardContent>
+                          </Card>
+                        </TabsContent>
+                      ))}
+                    </Tabs>
 
-                  {/* 底部操作按钮 */}
-                  <div className="flex justify-between items-center pt-6 border-t">
-                    {/* <Button
-                      onClick={handleSubmit}
-                      disabled={showLoading}
-                      className="flex items-center gap-2 min-w-[120px] rounded-full bg-purple-700 hover:bg-purple-600 text-white disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      {showLoading ? '发布中...' : '确定'}
-                    </Button> */}
+                    {/* 底部操作按钮 */}
+                    <div className="flex justify-between items-center pt-6 border-t">
+                      {/* <Button
+                        onClick={handleSubmit}
+                        disabled={showLoading}
+                        className="flex items-center gap-2 min-w-[120px] rounded-full bg-purple-700 hover:bg-purple-600 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {showLoading ? '发布中...' : '确定'}
+                      </Button> */}
 
-                    <ThrottleButton
-                      onClick={handleSubmit}
-                      className="flex items-center gap-2 min-w-[120px] rounded-full bg-purple-700 hover:bg-purple-600 text-white disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      确定
-                    </ThrottleButton>
+                      <ThrottleButton
+                        onClick={handleSubmit}
+                        className="flex items-center gap-2 min-w-[120px] rounded-full bg-purple-700 hover:bg-purple-600 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        确定
+                      </ThrottleButton>
+                    </div>
                   </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                )}
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
-
       {/* 全屏 Loading 覆盖层 */}
       {showLoading && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">

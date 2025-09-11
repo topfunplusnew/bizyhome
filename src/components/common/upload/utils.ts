@@ -29,7 +29,6 @@ export const isNetworkError = (errorStr: string): boolean => {
 export const isCredentialExpired = (expiration: string | number): boolean => {
   try {
     if (!expiration) {
-      console.warn('过期时间为空，认为已过期');
       return true;
     }
 
@@ -50,20 +49,12 @@ export const isCredentialExpired = (expiration: string | number): boolean => {
 
     const currentTime = Date.now();
     const timeDiff = expirationTime - currentTime;
-    const minutesRemaining = timeDiff / (1000 * 60);
-
-    console.log('凭证过期检查:', {
-      expiration: expiration,
-      expirationTime: new Date(expirationTime),
-      currentTime: new Date(currentTime),
-      minutesRemaining: minutesRemaining,
-      isExpired: timeDiff < 5 * 60 * 1000,
-    });
+    // 计算剩余分钟数（仅用于调试，已注释）
+    // timeDiff / (1000 * 60);
 
     // 提前5分钟判断过期
     return timeDiff < 5 * 60 * 1000;
-  } catch (e) {
-    console.error('判断凭证过期失败', e, '过期时间:', expiration);
+  } catch {
     return true;
   }
 };
@@ -110,8 +101,7 @@ export const saveUploadState = (
     }
 
     return updatedState;
-  } catch (e) {
-    console.error('保存上传状态失败', e);
+  } catch {
     return currentState;
   }
 };
@@ -126,14 +116,11 @@ export const getUploadState = (file: File, sha256sum: string): UploadState | nul
       if (state.fileName === file.name && state.fileSize === file.size) {
         return state;
       } else {
-        console.warn('文件名或大小不匹配，无法恢复上传');
         clearUploadState(sha256sum);
         return null;
       }
     }
-  } catch (e) {
-    console.error('获取上传状态失败', e);
-  }
+  } catch {}
   return null;
 };
 
@@ -141,7 +128,5 @@ export const clearUploadState = (sha256sum: string): void => {
   try {
     const key = `${STORAGE_KEY_PREFIX}${sha256sum}`;
     localStorage.removeItem(key);
-  } catch (e) {
-    console.error('清除上传状态失败', e);
-  }
+  } catch {}
 };

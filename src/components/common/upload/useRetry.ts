@@ -66,9 +66,8 @@ export function useRetry(
             await handleUploadSuccess(retryData.current as UploadData);
             disableUploadRef.set(false);
           }
-        } catch (e) {
+        } catch {
           // 如果重试失败，继续设置下一次重试
-          console.log('重试失败', e);
           setupAutoRetry(retryData.current as UploadData);
         }
       }, retryDelay);

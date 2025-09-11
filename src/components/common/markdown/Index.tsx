@@ -445,7 +445,7 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
           .w-md-editor[data-preview-mode='true']
           .w-md-editor-preview
           .wmde-markdown {
-          padding: 0 !important;
+          padding: 0 0 50px 0 !important;
           margin: 0 !important;
           background: transparent !important;
         }

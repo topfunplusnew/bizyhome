@@ -293,8 +293,9 @@ export default function NotifyPage() {
 
   return (
     <div className="min-h-screen bg-slate-950">
-      <HomeHead />
-
+      <div className="fixed top-0 left-0 z-10 w-full">
+        <HomeHead />
+      </div>
       {/* 通知详情模态框 */}
       <NotificationDetailModal
         notification={selectedNotification}

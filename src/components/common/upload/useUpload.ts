@@ -109,7 +109,6 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
         if (!autoRetry) {
           retry.resetRetryState();
         }
-        console.log('使用的client:', data.client);
         const completeResult = await data.client.multipartUpload(objectKey, file, uploadOptions);
 
         if (completeResult.res.status === 200 && data.sha256sum) {
@@ -119,8 +118,6 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
 
         return completeResult;
       } catch (e: any) {
-        console.error('上传错误', e);
-
         const errorStr = e?.toString() || '';
 
         // 特别处理AccessDeniedError，可能是凭证过期或权限策略问题
@@ -131,21 +128,9 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
           errorStr.includes('403') ||
           errorStr.includes("authorizer's policy")
         ) {
-          console.error('权限错误详细信息:', {
-            errorName: e.name,
-            errorCode: e.code,
-            errorMessage: e.message,
-            errorStr: errorStr,
-            requestId: e.requestId,
-            hostId: e.hostId,
-          });
-
-          console.log('检测到权限错误，尝试刷新凭证重试');
-
           // 如果有sha256sum，尝试刷新凭证并重试
           if (data.sha256sum && retryLimit > 0) {
             try {
-              console.log('尝试刷新OSS凭证并重试上传');
               // 等待一小段时间再重试，避免频繁请求
               await new Promise(resolve => setTimeout(resolve, 1000));
 
@@ -161,7 +146,6 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
                 autoRetry: true,
               });
             } catch (refreshError: any) {
-              console.error('刷新凭证失败', refreshError);
               e.isTokenExpired = true;
               e.refreshError = refreshError;
               throw e;
@@ -264,7 +248,6 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
 
         // 检查是否有有效的存储凭证
         if (state.accessKeyId && state.expiration && !isCredentialExpired(state.expiration)) {
-          console.log('使用保存的OSS凭证进行断点续传');
           ossClient = new OSS({
             accessKeyId: state.accessKeyId,
             accessKeySecret: state.accessKeySecret || '',
@@ -279,7 +262,6 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
 
         // 如果需要刷新凭证或没有有效凭证
         if (shouldRefreshCredentials) {
-          console.log('重新获取OSS凭证');
           const { oss, objectKey, md5Hash, sha256sum, fileId, credentials } = await creatClient(
             file,
             modelType
@@ -352,7 +334,6 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
           throw new Error('上传失败');
         }
       } catch (e: any) {
-        console.error('恢复上传失败', e);
         const errorStr = e?.toString?.() || '';
 
         if (isNetworkError(errorStr)) {
@@ -371,7 +352,6 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
           errorStr.includes('403') ||
           errorStr.includes('AccessDeniedError')
         ) {
-          console.log('断点续传中检测到凭证过期，清除状态并重新开始上传');
           clearUploadState(state.sha256sum);
 
           // 根据错误类型显示不同的提示
@@ -430,9 +410,7 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
                   sha256sum,
                 });
               }
-            } catch (retryError: any) {
-              console.error('重新上传失败', retryError);
-
+            } catch {
               toast({
                 description: '重新上传失败',
                 variant: 'destructive',
@@ -552,8 +530,6 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
           throw new Error('上传失败');
         }
       } catch (e: any) {
-        console.error('上传失败', e);
-
         const errorStr = e?.toString?.() || '';
         if (isNetworkError(errorStr)) {
           retry.setupAutoRetry({

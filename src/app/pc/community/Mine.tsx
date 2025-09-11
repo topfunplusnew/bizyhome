@@ -90,8 +90,14 @@ export default function Mine() {
     // 清空选择状态
     setSelectedModels(new Set());
     setIsSelectAll(false);
-    // 发送消息给 ModelList 组件重新加载数据
-    window.postMessage({ type: 'reload' }, '*');
+    // 发送消息给 ModelList 组件重新加载数据，只影响当前相关的页面
+    window.postMessage(
+      {
+        type: 'reload',
+        targetPages: ['my', 'my_fork'], // 只重新加载"我的"相关页面
+      },
+      '*'
+    );
   }, []);
 
   // 通用批量操作函数

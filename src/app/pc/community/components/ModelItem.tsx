@@ -1,0 +1,208 @@
+'use client';
+
+import React, { memo, useCallback, useRef, useEffect, useState } from 'react';
+import Image from 'next/image';
+import CustomImage from '@/components/pc/models/customImage';
+import { formatCoinAmount, cn } from '@/lib/utils';
+import { Checkbox } from '@/components/ui/checkbox';
+import VTooltip from '@/components/pc/models/vTooltip';
+import iconUsedCount from '@/assets/images/icon-used-count.svg';
+import iconForkedCount from '@/assets/images/icon-forked-count.svg';
+import iconLikedCount from '@/assets/images/icon-liked-count.svg';
+import downloadIcon from '@/assets/images/icon-model-download.svg';
+import { Model } from '../types';
+
+interface ModelItemProps {
+  model: Model;
+  gridConfig: {
+    itemWidth: number;
+    itemHeight: number;
+  };
+  selectedModels?: Set<string>;
+  showBatch?: boolean;
+  onModelSelect?: (model: any, checked: boolean) => void;
+  onModelClick?: (modelId: string) => void;
+  tagname?: (tagId: string) => string;
+}
+
+const ModelItem = memo(function ModelItem({
+  model,
+  gridConfig,
+  selectedModels,
+  showBatch,
+  onModelSelect,
+  onModelClick,
+  tagname,
+}: ModelItemProps) {
+  const itemRef = useRef<HTMLDivElement>(null);
+  const [hasBeenVisible, setHasBeenVisible] = useState(false);
+  const isInitialMount = useRef(true);
+
+  // 优化的IntersectionObserver - 减少状态变化，避免闪烁
+  useEffect(() => {
+    // 如果已经可见过，就不再使用观察器
+    if (hasBeenVisible) return;
+
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          // 只在进入视窗时设置为可见，避免频繁切换
+          if (entry.isIntersecting && !hasBeenVisible) {
+            setHasBeenVisible(true);
+          }
+        });
+      },
+      {
+        rootMargin: '100px', // 提前100px开始加载
+        threshold: 0.1, // 10%可见即触发
+      }
+    );
+
+    if (itemRef.current) {
+      observer.observe(itemRef.current);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [hasBeenVisible]);
+
+  // 处理初始挂载时就在视窗内的情况
+  useEffect(() => {
+    if (isInitialMount.current && itemRef.current) {
+      const rect = itemRef.current.getBoundingClientRect();
+      const isInViewport = rect.top < window.innerHeight && rect.bottom > 0;
+
+      if (isInViewport) {
+        setHasBeenVisible(true);
+      }
+
+      isInitialMount.current = false;
+    }
+  }, []);
+
+  const handleModelSelect = useCallback(
+    (checked: boolean) => {
+      onModelSelect?.(model, checked);
+    },
+    [model, onModelSelect]
+  );
+
+  const handleModelClick = useCallback(() => {
+    onModelClick?.(model.id);
+  }, [model.id, onModelClick]);
+
+  const handleCheckboxClick = useCallback((e: React.MouseEvent) => {
+    e.stopPropagation();
+  }, []);
+
+  // 如果从未可见过，渲染占位符
+  if (!hasBeenVisible) {
+    return (
+      <div
+        ref={itemRef}
+        className="bg-slate-900 rounded-lg overflow-hidden"
+        style={{
+          height: 'auto',
+          minHeight: `${gridConfig.itemHeight}px`,
+        }}
+      >
+        <div className="w-full aspect-[4/3] bg-slate-800 animate-pulse" />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={itemRef}
+      className="bg-slate-900 rounded-lg overflow-hidden cursor-pointer hover:bg-[#3A3A3A] transition-colors relative"
+      style={{
+        height: 'auto',
+        minHeight: `${gridConfig.itemHeight}px`,
+      }}
+    >
+      <label
+        className={cn(
+          'absolute top-0 right-0 z-20 cursor-pointer w-full h-full flex box-border justify-end pr-4 pt-4',
+          selectedModels?.has(model.id) && 'border-4 border-purple-500 rounded-lg',
+          !showBatch && 'hidden'
+        )}
+      >
+        <Checkbox
+          className="rounded-full w-5 h-5 data-[state=checked]:border-purple-600 data-[state=checked]:bg-purple-600 data-[state=checked]:text-white dark:data-[state=checked]:border-purple-700 dark:data-[state=checked]:bg-purple-700"
+          checked={selectedModels?.has(model.id)}
+          onCheckedChange={handleModelSelect}
+          onClick={handleCheckboxClick}
+        />
+      </label>
+      <div
+        className="relative"
+        onClick={handleModelClick}
+        style={{
+          height: `${gridConfig.itemHeight}px`,
+        }}
+      >
+        {/* 一旦可见过就始终显示图片，避免闪烁 */}
+        {hasBeenVisible ? (
+          <CustomImage
+            picUrl={model.versions[0].cover_urls}
+            alt={model.name}
+            width={gridConfig.itemWidth}
+            height={gridConfig.itemHeight}
+            className="object-cover w-full h-full"
+          />
+        ) : (
+          <div className="w-full h-full bg-slate-800 animate-pulse" />
+        )}
+        <div className="absolute left-2 top-3 h-[34px] flex items-center justify-start z-10 text-white font-inter text-base font-bold bg-[#25252566] backdrop-blur-sm px-2 rounded-[6px]">
+          {model.type}
+        </div>
+        <div className="p-4 absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent">
+          <h3 className="text-white mb-2 truncate w-full flex items-center">
+            {model.tags ? (
+              <span className="text-xs text-white bg-[#c60003] px-1 inline-block h-[18px] rounded mr-2">
+                {tagname?.(model.tags[0]) || model.tags[0]}
+              </span>
+            ) : (
+              model.type === 'Workflow' &&
+              model.versions.filter((version: any) => version.draft_id).length > 0 && (
+                <VTooltip content="可在线运行">
+                  <span className="text-xs text-white bg-[#7C3AED] px-1 inline-block h-[18px] rounded mr-2">
+                    ☁️
+                  </span>
+                </VTooltip>
+              )
+            )}
+            <VTooltip content={model.name}>
+              <span>{model.name}</span>
+            </VTooltip>
+          </h3>
+
+          <div className="flex gap-3 text-sm text-gray-400">
+            {model.type === 'Workflow' ? (
+              <span className="flex items-center gap-2">
+                <Image src={downloadIcon} alt="used" width={16} height={16} />
+                {formatCoinAmount(model.counter?.downloaded_count || 0)}
+              </span>
+            ) : (
+              <span className="flex items-center gap-2">
+                <Image src={iconUsedCount} alt="used" width={16} height={16} />
+                {formatCoinAmount(model.counter?.used_count || 0)}
+              </span>
+            )}
+            <span className="flex items-center gap-2">
+              <Image src={iconForkedCount} alt="forked" width={16} height={16} />
+              {formatCoinAmount(model.counter?.forked_count || 0)}
+            </span>
+            <span className="flex items-center gap-2">
+              <Image src={iconLikedCount} alt="liked" width={16} height={16} />
+              {formatCoinAmount(model.counter?.liked_count || 0)}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+});
+
+export default ModelItem;

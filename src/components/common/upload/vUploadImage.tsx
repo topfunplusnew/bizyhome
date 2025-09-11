@@ -98,9 +98,7 @@ const VUploadImage = ({
           setFileSrc(url);
           onChange?.(url);
         }
-      } catch (error) {
-        console.error('文件上传失败:', error);
-      }
+      } catch {}
 
       setShowLoading(false);
       onDone?.();

@@ -11,8 +11,8 @@ interface ImageProps {
   className?: string;
 }
 
-const DefaultImage = ({ width }: { width: number }) => {
-  const calculatedHeight = width * 1.2;
+const DefaultImage = ({ width, height }: { width: number; height?: number }) => {
+  const calculatedHeight = height || width * 1.3333; // 使用传入的height或计算3:4比例
   return (
     <div
       style={{ height: `${calculatedHeight}px` }}
@@ -37,16 +37,18 @@ const VideoComponent = ({
   thumbnailUrl,
   alt,
   width,
+  height,
   className,
 }: {
   videoUrl: string;
   thumbnailUrl: string;
   alt: string;
   width: number;
+  height?: number;
   className?: string;
 }) => {
   const [isHovered, setIsHovered] = useState(false);
-  const calculatedHeight = width * 1.2;
+  const calculatedHeight = height || width * 1.3333; // 使用传入的height或计算3:4比例
 
   return (
     <div
@@ -78,17 +80,23 @@ const VideoComponent = ({
   );
 };
 
-const CustomImage: React.FC<ImageProps> = ({ picUrl, alt = '图片', width = 200, className }) => {
+const CustomImage: React.FC<ImageProps> = ({
+  picUrl,
+  alt = '图片',
+  width = 200,
+  height,
+  className,
+}) => {
+  const calculatedHeight = height || width * 1.3333; // 使用传入的height或计算3:4比例
+
   if (!picUrl) {
-    return <DefaultImage width={width} />;
+    return <DefaultImage width={width} height={height} />;
   } else if (Array.isArray(picUrl) && picUrl.length > 0 && picUrl[0] !== '') {
     const finalPicUrl = picUrl[0];
     const fullUrl =
       typeof finalPicUrl === 'string' && finalPicUrl.startsWith('https')
         ? finalPicUrl
         : `https://bizyair-prod.oss-cn-shanghai.aliyuncs.com${finalPicUrl}`;
-
-    const calculatedHeight = width * 1.2;
 
     // 检查是否为视频
     if (isVideoFile(fullUrl)) {
@@ -99,6 +107,7 @@ const CustomImage: React.FC<ImageProps> = ({ picUrl, alt = '图片', width = 200
           thumbnailUrl={thumbnailUrl}
           alt={alt}
           width={width}
+          height={height}
           className={className}
         />
       );
@@ -125,8 +134,6 @@ const CustomImage: React.FC<ImageProps> = ({ picUrl, alt = '图片', width = 200
       ? finalPicUrl
       : `https://bizyair-prod.oss-cn-shanghai.aliyuncs.com${finalPicUrl}`;
 
-    const calculatedHeight = width * 1.2;
-
     // 检查是否为视频
     if (isVideoFile(fullUrl)) {
       const thumbnailUrl = `${fullUrl}?x-oss-process=video/snapshot,t_000,f_jpg`;
@@ -136,6 +143,7 @@ const CustomImage: React.FC<ImageProps> = ({ picUrl, alt = '图片', width = 200
           thumbnailUrl={thumbnailUrl}
           alt={alt}
           width={width}
+          height={height}
           className={className}
         />
       );
@@ -157,7 +165,7 @@ const CustomImage: React.FC<ImageProps> = ({ picUrl, alt = '图片', width = 200
       </div>
     );
   } else {
-    return <DefaultImage width={width} />;
+    return <DefaultImage width={width} height={height} />;
   }
 };
 
