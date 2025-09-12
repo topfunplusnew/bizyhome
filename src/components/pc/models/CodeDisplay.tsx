@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Highlight, themes, Prism } from 'prism-react-renderer';
 import { Button } from '@/components/ui/button';
-import { Copy, Check, MousePointerClick } from 'lucide-react';
+import { Copy, Check, MousePointerClick, HelpCircle } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useQueueStore } from '@/store/queueStore';
+import VTooltip from '@/components/pc/models/vTooltip';
 
 interface CodeDisplayProps {
   web_app_id: number;
@@ -170,6 +171,17 @@ curl -X POST "${apiUrl}" \\
                   <SelectItem value="shell">Shell</SelectItem>
                 </SelectContent>
               </Select>
+              <VTooltip content="更多用法">
+                <button
+                  onClick={() =>
+                    window.open('https://docs.bizyair.cn/api/api-reference.html', '_blank')
+                  }
+                  className="p-1 rounded-full hover:bg-slate-700 transition-colors"
+                  aria-label="更多用法"
+                >
+                  <HelpCircle className="w-4 h-4 text-slate-400 hover:text-white" />
+                </button>
+              </VTooltip>
             </div>
             <Button
               variant="ghost"
