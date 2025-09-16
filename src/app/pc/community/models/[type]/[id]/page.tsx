@@ -766,14 +766,18 @@ export default function ModelDetailPage({ params }: PageProps) {
                       </div>
                     ) : (
                       <div className="flex gap-2 flex-1">
-                        <VTooltip content="分享">
-                          <Button
-                            className={`flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60`}
-                            onClick={handleShare}
-                          >
-                            <Image src={riShareLine} alt="分享" width={20} height={20} />
-                          </Button>
-                        </VTooltip>
+                        <div>
+                          {model?.source !== 'my_fork' && (
+                            <VTooltip content="分享">
+                              <Button
+                                className={`flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60`}
+                                onClick={handleShare}
+                              >
+                                <Image src={riShareLine} alt="分享" width={20} height={20} />
+                              </Button>
+                            </VTooltip>
+                          )}
+                        </div>
                         {model?.source !== 'my_fork' && (
                           <VTooltip content="点赞">
                             <Button

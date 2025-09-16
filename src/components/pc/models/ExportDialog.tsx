@@ -1150,7 +1150,7 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
               confirmText: '前往查看',
               isClickMode: false,
             });
-            router.push(`/community/app/${webappId}?source=my`);
+            router.push(`/community/app/${webappId}`);
           }, 1000);
         }
       } else {
