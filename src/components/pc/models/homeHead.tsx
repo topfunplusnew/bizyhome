@@ -113,7 +113,7 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
         )}
       >
         {!isMini && (
-          <h1 className="w-[554px]">
+          <h1 className="w-[300px]">
             <Link href="/">
               <Image aria-hidden src={logo} alt="" width={142} height={42} />
             </Link>
@@ -155,9 +155,14 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
           </ul>
         )}
 
-        <div className={cn('flex items-center pl-2 w-[554px]', isMini ? 'gap-4' : 'gap-8')}>
-          {!isMini && topRightBanners.length > 0 && (
-            <TopRightBanner banners={topRightBanners} className="hidden md:block" />
+        <div className={cn('flex items-center pl-2 w-[300px]', isMini ? 'gap-4' : 'gap-8')}>
+          {!isMini && (
+            <div className="w-[120px] h-16 relative">
+              <TopRightBanner
+                banners={topRightBanners}
+                className="absolute right-0 top-1/2 -translate-y-1/2 w-[375px] h-12 origin-right sm:hidden md:block md:scale-50 lg:scale-50 xl:scale-75 2xl:scale-100"
+              />
+            </div>
           )}
           <Link href="/gift" target="_blank">
             <Image src={iconGift} alt="" width={20} height={20} />
