@@ -361,7 +361,7 @@ export default function AppPage() {
         if (data.data.balance_not_enough) {
           setPreviewResult({
             type: 'error',
-            message: '您的余额不足，请充值',
+            message: '您的余额不足，请先充值 BZ 币再继续创作～',
           });
           return;
         }
