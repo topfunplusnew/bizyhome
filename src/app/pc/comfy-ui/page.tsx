@@ -47,6 +47,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { saveWorkflowAndGetOssInfo } from '@/utils/workflow';
 import ThrottleButton from '@/components/common/throttleButton';
 import { possibleWidgetNames } from '@/utils/maps';
+import { eventManager } from '@/lib/eventManager';
 
 export default function ComfyUiPage() {
   const ref = useRef<HTMLIFrameElement>(null);
@@ -475,6 +476,16 @@ export default function ComfyUiPage() {
             state.setTasksList(stateTaskList);
           }
         }
+        if (event.data.method === 'balanceNotEnough') {
+          toast({
+            title: '余额不足',
+            description: '请充值',
+            className: 'bg-red-500/60 text-white border-red-600',
+            duration: 1500,
+          });
+          // 通知用户信息组件打开充值弹窗
+          eventManager.emit('balanceNotEnough');
+        }
       }
     };
 
@@ -551,7 +562,7 @@ export default function ComfyUiPage() {
         if (data.status == 'Preparing') {
           if (data.clientId == sessionStorage.getItem('LCLink')) {
             postMessage('customSocket', {
-              url: `${data.wsUrl}&token=${Cookies.get('auth_token')}`,
+              url: `${data.wsUrl}&token=${Cookies.get('auth_token')}&lang=zh`,
             });
           }
         }
@@ -563,6 +574,14 @@ export default function ComfyUiPage() {
           //     duration: 3000
           //   })
           // }
+          if (data.balanceNotEnough) {
+            toast({
+              description: data.message,
+              className: 'bg-red-500/60 text-white border-red-600',
+              duration: 3000,
+            });
+            eventManager.emit('balanceNotEnough');
+          }
           exportDialogRef.current?.collapseParamSelector();
         }
         if (data.status == 'Success') {
@@ -1084,6 +1103,7 @@ export default function ComfyUiPage() {
         <div className="flex gap-2 items-center justify-between">
           <ThrottleButton
             onClick={callCustomSocket}
+            loadingTime={2500}
             // disabled={isEditAppMode}
             icon={<Play className="w-4 h-4" />}
             className="rounded-full h-8 bg-purple-700 hover:bg-purple-600 text-white flex  items-center"

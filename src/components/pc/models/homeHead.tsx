@@ -68,7 +68,15 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
   };
 
   const toLogin = () => {
-    sessionStorage.setItem('previousPage', window.location.href);
+    if (sessionStorage.getItem('beforeChangePreviousPage')) {
+      sessionStorage.setItem(
+        'previousPage',
+        sessionStorage.getItem('beforeChangePreviousPage') as string
+      );
+      sessionStorage.removeItem('beforeChangePreviousPage');
+    } else {
+      sessionStorage.setItem('previousPage', window.location.href);
+    }
     router.push('/login');
   };
 

@@ -339,10 +339,23 @@ export default function AppPage() {
       const state = useTaskStore.getState();
       const stateTaskList = state.tasksList;
       const index = stateTaskList.findIndex((task: any) => task.id === data.progress_info?.task_id);
+      console.log(index);
       if (index !== -1) {
         // 正确处理 progress_info 字段
         stateTaskList[index].progress_info = data.progress_info;
         state.setTasksList(stateTaskList);
+      }
+      // 当 ws 的 type 为 load_start、load_end、prompt_id 时，更新任务的 preparingData
+      if (data && ['load_start', 'load_end', 'prompt_id'].includes(data.type)) {
+        const taskState = useTaskStore.getState();
+        const listCopy = [...taskState.tasksList];
+        if (listCopy[0]) {
+          listCopy[0] = {
+            ...listCopy[0],
+            preparingData: data,
+          };
+          taskState.setTasksList(listCopy);
+        }
       }
       if (data.type == 'error') {
         setPreviewResult({
@@ -401,7 +414,7 @@ export default function AppPage() {
         }
         if (data.status == 'Preparing') {
           if (data.clientId == sessionStorage.getItem('LCLink')) {
-            runTask(`${data.wsUrl}&token=${Cookies.get('auth_token')}`);
+            runTask(`${data.wsUrl}&token=${Cookies.get('auth_token')}&lang=zh`);
           }
         }
         if (data.status == 'Running') {

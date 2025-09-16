@@ -50,8 +50,15 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
     options.headers['Authorization'] = `Bearer ${authToken}`;
   }
   const toLogin = () => {
-    sessionStorage.setItem('previousPage', window.location.href);
-    console.log(url);
+    if (sessionStorage.getItem('beforeChangePreviousPage')) {
+      sessionStorage.setItem(
+        'previousPage',
+        sessionStorage.getItem('beforeChangePreviousPage') as string
+      );
+      sessionStorage.removeItem('beforeChangePreviousPage');
+    } else {
+      sessionStorage.setItem('previousPage', window.location.href);
+    }
     if (witeList.includes(url)) {
       return;
     }

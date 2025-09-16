@@ -55,7 +55,15 @@ export default function HomeHead() {
     if (isAuthenticated) {
       router.push('/wap/user');
     } else {
-      sessionStorage.setItem('previousPage', window.location.href);
+      if (sessionStorage.getItem('beforeChangePreviousPage')) {
+        sessionStorage.setItem(
+          'previousPage',
+          sessionStorage.getItem('beforeChangePreviousPage') as string
+        );
+        sessionStorage.removeItem('beforeChangePreviousPage');
+      } else {
+        sessionStorage.setItem('previousPage', window.location.href);
+      }
       router.push('/wap/login');
     }
   };

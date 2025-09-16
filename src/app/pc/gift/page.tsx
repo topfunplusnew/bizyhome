@@ -111,6 +111,7 @@ export default function NotifyPage() {
       setCode(urlCode);
       redeem(urlCode).finally(() => {
         // 移除 code 参数但不刷新页面
+        sessionStorage.setItem('beforeChangePreviousPage', window.location.href);
         const url = new URL(window.location.href);
         url.searchParams.delete('code');
         window.history.replaceState({}, '', url.toString());

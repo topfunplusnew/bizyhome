@@ -745,49 +745,47 @@ export default function ModelDetailPage({ params }: PageProps) {
                       />
                       {isForked ? '取消收藏' : '收藏'}
                     </Button>
-                    <div className="flex gap-2 flex-1">
-                      {model?.source === 'my' ? (
-                        <>
-                          <VTooltip content="修改">
+                    {model?.source === 'my' ? (
+                      <div className="flex gap-2 flex-1">
+                        <VTooltip content="修改">
+                          <Button
+                            onClick={handleEditWorkflow}
+                            className=" flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60"
+                          >
+                            <Pencil className="w-3.5 h-3.5 mt-1" />
+                          </Button>
+                        </VTooltip>
+                        <VTooltip content="删除">
+                          <Button
+                            onClick={() => delModel()}
+                            className="flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60"
+                          >
+                            <Image src={symbolsDelete} alt="删除" width={20} height={20} />
+                          </Button>
+                        </VTooltip>
+                      </div>
+                    ) : (
+                      <div className="flex gap-2 flex-1">
+                        <VTooltip content="分享">
+                          <Button
+                            className={`flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60`}
+                            onClick={handleShare}
+                          >
+                            <Image src={riShareLine} alt="分享" width={20} height={20} />
+                          </Button>
+                        </VTooltip>
+                        {model?.source !== 'my_fork' && (
+                          <VTooltip content="点赞">
                             <Button
-                              onClick={handleEditWorkflow}
-                              className=" flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60"
+                              className={`flex-1 text-white rounded-md  ${currentVersion?.liked ? 'bg-[#7C3AED] hover:bg-[#7C3AED]/80' : 'bg-slate-900 hover:bg-slate-900/60'}`}
+                              onClick={handleLike}
                             >
-                              <Pencil className="w-3.5 h-3.5 mt-1" />
+                              <Image src={likeIcon} alt="点赞" width={20} height={20} />
                             </Button>
                           </VTooltip>
-                          <VTooltip content="删除">
-                            <Button
-                              onClick={() => delModel()}
-                              className="flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60"
-                            >
-                              <Image src={symbolsDelete} alt="删除" width={20} height={20} />
-                            </Button>
-                          </VTooltip>
-                        </>
-                      ) : (
-                        <>
-                          <VTooltip content="分享">
-                            <Button
-                              className={`flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60`}
-                              onClick={handleShare}
-                            >
-                              <Image src={riShareLine} alt="分享" width={20} height={20} />
-                            </Button>
-                          </VTooltip>
-                          {model?.source !== 'my_fork' && (
-                            <VTooltip content="点赞">
-                              <Button
-                                className={`flex-1 text-white rounded-md  ${currentVersion?.liked ? 'bg-[#7C3AED] hover:bg-[#7C3AED]/80' : 'bg-slate-900 hover:bg-slate-900/60'}`}
-                                onClick={handleLike}
-                              >
-                                <Image src={likeIcon} alt="点赞" width={20} height={20} />
-                              </Button>
-                            </VTooltip>
-                          )}
-                        </>
-                      )}
-                    </div>
+                        )}
+                      </div>
+                    )}
                     {/* {model.type === 'Workflow' && (
                       <Button
                         className="flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60"

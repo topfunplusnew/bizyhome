@@ -41,6 +41,10 @@ interface MarkdownEditorProps {
   showDefaultImage?: boolean;
   // 新增：预览模式控制
   previewMode?: boolean;
+  // 新增：最大长度限制
+  maxLength?: number;
+  // 新增：是否排除 HTML 标签和 Markdown 语法的字符数
+  excludeHtmlTags?: boolean;
 }
 
 // 常量配置
@@ -48,6 +52,79 @@ const MAX_SIZE = 20 * 1024 * 1024; // 20MB (图片)
 const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100MB (视频)
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 const ALLOWED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/ogg', 'video/avi', 'video/mov'];
+
+// 计算有效内容长度：排除HTML标签和MD语法，但保留换行、图片、视频
+const getPlainTextLength = (text: string): number => {
+  let plainText = text;
+  let length = 0;
+
+  // 先处理图片和视频，给它们分配固定长度
+  const imageMatches = plainText.match(/!\[([^\]]*)\]\([^)]+\)/g) || [];
+  const videoMatches = plainText.match(/<video[^>]*>[\s\S]*?<\/video>/g) || [];
+
+  // 图片和视频各算3个字符
+  length += imageMatches.length * 3;
+  length += videoMatches.length * 3;
+
+  // 移除图片标记
+  plainText = plainText.replace(/!\[([^\]]*)\]\([^)]+\)/g, '');
+
+  // 移除视频标签
+  plainText = plainText.replace(/<video[^>]*>[\s\S]*?<\/video>/g, '');
+
+  // 移除其他 HTML 标签
+  plainText = plainText.replace(/<[^>]*>/g, '');
+
+  // 移除 Markdown 语法
+  // 移除标题标记 (# ## ### 等)
+  plainText = plainText.replace(/^#{1,6}\s+/gm, '');
+
+  // 移除粗体和斜体标记 (**text** __text__ *text* _text_)
+  plainText = plainText.replace(/\*\*([^*]+)\*\*/g, '$1');
+  plainText = plainText.replace(/__([^_]+)__/g, '$1');
+  plainText = plainText.replace(/\*([^*]+)\*/g, '$1');
+  plainText = plainText.replace(/_([^_]+)_/g, '$1');
+
+  // 移除删除线标记 (~~text~~)
+  plainText = plainText.replace(/~~([^~]+)~~/g, '$1');
+
+  // 移除代码块标记 (```code``` 和 `code`)
+  plainText = plainText.replace(/```[\s\S]*?```/g, '');
+  plainText = plainText.replace(/`([^`]+)`/g, '$1');
+
+  // 移除链接标记 ([text](url))
+  plainText = plainText.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+
+  // 移除引用标记 (> text)
+  plainText = plainText.replace(/^>\s*/gm, '');
+
+  // 移除列表标记 (- * + 1. 等)
+  plainText = plainText.replace(/^[\s]*[-*+]\s+/gm, '');
+  plainText = plainText.replace(/^[\s]*\d+\.\s+/gm, '');
+
+  // 移除水平线标记 (--- *** ___)
+  plainText = plainText.replace(/^[\s]*[-*_]{3,}[\s]*$/gm, '');
+
+  // 移除表格标记 (| 分隔符)
+  plainText = plainText.replace(/\|/g, '');
+
+  // 计算剩余文本长度，换行算1个字符
+  const lines = plainText.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    length += line.length;
+    // 除了最后一行，每行后面都有一个换行符
+    if (i < lines.length - 1) {
+      length += 1; // 换行算1个字符
+    }
+  }
+  // 如果原始文本以换行符结尾，也要计算
+  if (text.endsWith('\n')) {
+    length += 1;
+  }
+
+  return length;
+};
 
 // 默认工具栏配置
 const DEFAULT_TOOLBAR: ToolbarButton[] = [
@@ -77,7 +154,9 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   preview = 'edit',
   hideToolbar = false,
   toolbarButtons = DEFAULT_TOOLBAR,
+  maxLength = 5000,
   previewMode = false,
+  excludeHtmlTags = true,
 }) => {
   const [text, setText] = useState(value);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -96,10 +175,25 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   const handleChange = useCallback(
     (val?: string) => {
       const newValue = val || '';
+
+      // 检查长度限制
+      if (maxLength) {
+        const textLength = excludeHtmlTags ? getPlainTextLength(newValue) : newValue.length;
+
+        if (textLength > maxLength) {
+          toast({
+            title: '内容过长',
+            description: `内容长度不能超过 ${maxLength} 个字符，当前长度：${textLength}`,
+            variant: 'destructive',
+          });
+          return;
+        }
+      }
+
       setText(newValue);
       onChange?.(newValue);
     },
-    [onChange]
+    [onChange, maxLength, excludeHtmlTags, toast]
   );
 
   // 图片上传重试机制
@@ -182,6 +276,23 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
+    // 先检查添加图片后是否会超出长度限制
+    if (maxLength && excludeHtmlTags) {
+      const currentLength = getPlainTextLength(text);
+      const additionalLength = files.length * 3; // 每个图片算3个字符
+      const newlineLength = text.length > 0 ? 1 : 0; // 如果原文本不为空，会添加一个换行
+
+      if (currentLength + additionalLength + newlineLength > maxLength) {
+        toast({
+          title: '无法添加图片',
+          description: `添加 ${files.length} 张图片会超出长度限制（需要 ${additionalLength + newlineLength} 个字符）`,
+          variant: 'destructive',
+        });
+        e.target.value = '';
+        return;
+      }
+    }
+
     const urls = await handleUploadImg(files);
     if (urls.length > 0) {
       const imageMarkdown = urls.map(url => `![image](${url})`).join('\n');
@@ -250,6 +361,23 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
+    // 先检查添加视频后是否会超出长度限制
+    if (maxLength && excludeHtmlTags) {
+      const currentLength = getPlainTextLength(text);
+      const additionalLength = files.length * 3; // 每个视频算3个字符
+      const newlineLength = text.length > 0 ? 2 : 0; // 如果原文本不为空，会添加两个换行
+
+      if (currentLength + additionalLength + newlineLength > maxLength) {
+        toast({
+          title: '无法添加视频',
+          description: `添加 ${files.length} 个视频会超出长度限制（需要 ${additionalLength + newlineLength} 个字符）`,
+          variant: 'destructive',
+        });
+        e.target.value = '';
+        return;
+      }
+    }
+
     const urls = await handleUploadVideo(files);
     if (urls.length > 0) {
       const videoMarkdown = urls
@@ -281,6 +409,7 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
           onChange={handleFileChange}
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
         />
+        {/* eslint-disable-next-line jsx-a11y/alt-text */}
         <Image className="w-3.5 h-3.5" />
       </div>
     ),
@@ -355,12 +484,33 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
         <h3 className="text-lg font-medium text-gray-900 dark:text-white">
           Markdown 编辑器 - 全屏模式
         </h3>
-        <button
-          onClick={() => setIsFullscreen(false)}
-          className="p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300"
-        >
-          <Maximize className="w-4 h-4" />
-        </button>
+        <div className="flex items-center gap-4">
+          {maxLength && !previewMode && (
+            <div className="bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-3 py-1 rounded text-sm">
+              {(() => {
+                const currentLength = excludeHtmlTags ? getPlainTextLength(text) : text.length;
+                const remaining = maxLength - currentLength;
+                const percentage = Math.round((remaining / maxLength) * 100);
+
+                return (
+                  <>
+                    {currentLength}/{maxLength}
+                    {excludeHtmlTags && <span className="text-blue-500 ml-1">(有效内容)</span>}
+                    {currentLength > maxLength * 0.9 && (
+                      <span className="text-orange-500 ml-1">({percentage}% 剩余)</span>
+                    )}
+                  </>
+                );
+              })()}
+            </div>
+          )}
+          <button
+            onClick={() => setIsFullscreen(false)}
+            className="p-2 rounded hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300"
+          >
+            <Maximize className="w-4 h-4" />
+          </button>
+        </div>
       </div>
       <div className="h-[calc(100vh-80px)]">
         <MDEditor
@@ -388,6 +538,24 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
         {isUploading && (
           <div className="absolute top-2 right-2 z-10 bg-blue-500 text-white px-3 py-1 rounded-md text-sm">
             正在上传...
+          </div>
+        )}
+        {maxLength && !previewMode && (
+          <div className="absolute bottom-2 right-2 z-10 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-2 py-1 rounded text-xs">
+            {(() => {
+              const currentLength = excludeHtmlTags ? getPlainTextLength(text) : text.length;
+              const remaining = maxLength - currentLength;
+              const percentage = Math.round((remaining / maxLength) * 100);
+
+              return (
+                <>
+                  {currentLength}/{maxLength}
+                  {currentLength > maxLength * 0.9 && (
+                    <span className="text-orange-500 ml-1">({percentage}% 剩余)</span>
+                  )}
+                </>
+              );
+            })()}
           </div>
         )}
         <MDEditor

@@ -50,6 +50,34 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
   // 复制按钮防抖
   const [copyDisabled, setCopyDisabled] = useState(false);
 
+  // 组件加载时预加载用户数据
+  useEffect(() => {
+    // 如果当前有认证token，则预加载用户数据
+    const authToken = Cookies.get('auth_token');
+    if (authToken) {
+      // 立即加载数据
+      loadUserData();
+    }
+  }, [fetchUserMetadata, fetchUserWallet]);
+
+  // 监听余额不足事件：提示后 1.5 秒打开充值弹窗
+  useEffect(() => {
+    const handleBalanceNotEnough = () => {
+      // toast({
+      //   title: '余额不足',
+      //   description: '请充值',
+      //   className: 'bg-red-500/60 text-white border-red-600',
+      //   duration: 1000,
+      // });
+      setTimeout(() => setTopupOpen(true), 1500);
+    };
+
+    eventManager.on('balanceNotEnough', handleBalanceNotEnough);
+    return () => {
+      eventManager.off('balanceNotEnough', handleBalanceNotEnough);
+    };
+  }, [toast]);
+
   // 加载用户数据
   const loadUserData = useCallback(async () => {
     try {
