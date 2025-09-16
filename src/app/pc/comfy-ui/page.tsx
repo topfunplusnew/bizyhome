@@ -47,7 +47,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { saveWorkflowAndGetOssInfo } from '@/utils/workflow';
 import ThrottleButton from '@/components/common/throttleButton';
 import { possibleWidgetNames } from '@/utils/maps';
-import { eventManager } from '@/lib/eventManager';
+// import { eventManager } from '@/lib/eventManager';
 
 export default function ComfyUiPage() {
   const ref = useRef<HTMLIFrameElement>(null);
@@ -484,7 +484,7 @@ export default function ComfyUiPage() {
             duration: 1500,
           });
           // 通知用户信息组件打开充值弹窗
-          eventManager.emit('balanceNotEnough');
+          // eventManager.emit('balanceNotEnough');
         }
       }
     };
@@ -580,7 +580,7 @@ export default function ComfyUiPage() {
               className: 'bg-red-500/60 text-white border-red-600',
               duration: 3000,
             });
-            eventManager.emit('balanceNotEnough');
+            // eventManager.emit('balanceNotEnough');
           }
           exportDialogRef.current?.collapseParamSelector();
         }

@@ -357,10 +357,17 @@ export default function AppPage() {
           taskState.setTasksList(listCopy);
         }
       }
-      if (data.type == 'error') {
+      if (data.type == 'error' || data.type == 'execution_error') {
+        if (data.data.balance_not_enough) {
+          setPreviewResult({
+            type: 'error',
+            message: '您的余额不足，请充值',
+          });
+          return;
+        }
         setPreviewResult({
           type: 'error',
-          message: data.data.error_message,
+          message: data.data.error_message || data.data.exception_message,
         });
       }
     };
