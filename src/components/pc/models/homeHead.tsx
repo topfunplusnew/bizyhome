@@ -105,12 +105,7 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
     <>
       {isShowCurser ? <SplashCursor /> : null}
       {/* TopRightBanner - 固定在右上角 */}
-      {!isMini && topRightBanners.length > 0 && (
-        <TopRightBanner
-          banners={topRightBanners}
-          className="fixed top-2 right-60 z-40 hidden md:block"
-        />
-      )}
+
       <div
         className={cn(
           'z-50 h-16 flex justify-between items-center',
@@ -118,7 +113,7 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
         )}
       >
         {!isMini && (
-          <h1>
+          <h1 className="w-[554px]">
             <Link href="/">
               <Image aria-hidden src={logo} alt="" width={142} height={42} />
             </Link>
@@ -160,7 +155,10 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
           </ul>
         )}
 
-        <div className={cn('flex items-center pl-2', isMini ? 'gap-4' : 'gap-8')}>
+        <div className={cn('flex items-center pl-2 w-[554px]', isMini ? 'gap-4' : 'gap-8')}>
+          {!isMini && topRightBanners.length > 0 && (
+            <TopRightBanner banners={topRightBanners} className="hidden md:block" />
+          )}
           <Link href="/gift" target="_blank">
             <Image src={iconGift} alt="" width={20} height={20} />
           </Link>

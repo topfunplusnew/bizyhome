@@ -765,9 +765,9 @@ export default function ModelDetailPage({ params }: PageProps) {
                         </VTooltip>
                       </div>
                     ) : (
-                      <div className="flex gap-2 flex-1">
-                        <div>
-                          {model?.source !== 'my_fork' && (
+                      <>
+                        {model?.source !== 'my_fork' && (
+                          <div className="flex gap-2 flex-1">
                             <VTooltip content="分享">
                               <Button
                                 className={`flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60`}
@@ -776,19 +776,21 @@ export default function ModelDetailPage({ params }: PageProps) {
                                 <Image src={riShareLine} alt="分享" width={20} height={20} />
                               </Button>
                             </VTooltip>
-                          )}
-                        </div>
-                        {model?.source !== 'my_fork' && (
-                          <VTooltip content="点赞">
-                            <Button
-                              className={`flex-1 text-white rounded-md  ${currentVersion?.liked ? 'bg-[#7C3AED] hover:bg-[#7C3AED]/80' : 'bg-slate-900 hover:bg-slate-900/60'}`}
-                              onClick={handleLike}
-                            >
-                              <Image src={likeIcon} alt="点赞" width={20} height={20} />
-                            </Button>
-                          </VTooltip>
+                          </div>
                         )}
-                      </div>
+                        {model?.source !== 'my_fork' && (
+                          <div className="flex gap-2 flex-1">
+                            <VTooltip content="点赞">
+                              <Button
+                                className={`flex-1 text-white rounded-md  ${currentVersion?.liked ? 'bg-[#7C3AED] hover:bg-[#7C3AED]/80' : 'bg-slate-900 hover:bg-slate-900/60'}`}
+                                onClick={handleLike}
+                              >
+                                <Image src={likeIcon} alt="点赞" width={20} height={20} />
+                              </Button>
+                            </VTooltip>
+                          </div>
+                        )}
+                      </>
                     )}
                     {/* {model.type === 'Workflow' && (
                       <Button
