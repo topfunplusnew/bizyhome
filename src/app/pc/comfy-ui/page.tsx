@@ -478,8 +478,7 @@ export default function ComfyUiPage() {
         }
         if (event.data.method === 'balanceNotEnough') {
           toast({
-            title: '余额不足',
-            description: '请充值',
+            description: '您的余额不足，请先充值 BZ 币再继续创作～',
             className: 'bg-red-500/60 text-white border-red-600',
             duration: 1500,
           });
