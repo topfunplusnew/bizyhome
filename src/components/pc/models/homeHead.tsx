@@ -155,7 +155,7 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
           </ul>
         )}
 
-        <div className={cn('flex items-center pl-2 w-[300px]', isMini ? 'gap-4' : 'gap-8')}>
+        <div className={cn('flex items-center pl-2', isMini ? 'gap-4' : 'gap-8  w-[300px]')}>
           {!isMini && (
             <div className="w-[120px] h-16 relative">
               <TopRightBanner
