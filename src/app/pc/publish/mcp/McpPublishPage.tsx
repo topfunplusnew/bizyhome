@@ -1,0 +1,232 @@
+'use client';
+import { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+// import { ArrowLeft } from 'lucide-react';
+import { useToast } from '@/components/ui/use-toast';
+import { clientFetch } from '@/utils/clientFetch';
+import Sidebar from '@/components/pc/models/Sidebar';
+import HomeHeader from '@/components/pc/models/homeHead';
+import { McpFormData, InputNode, McpSubmitData } from './types';
+import { validateForm, getVariableType } from './utils';
+import BasicInfo from './BasicInfo';
+import ToolsConfig from './ToolsConfig';
+import ApiConfig from './ApiConfig';
+import { vAlert } from '@/components/vAlert';
+
+export default function McpPublishPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [appData, setAppData] = useState<any>(null);
+  // const [mcpData, setMcpData] = useState<any>(null);
+  const source = searchParams.get('source');
+  const mode = searchParams.get('mode');
+  const mcpId = searchParams.get('mcp_id');
+  const isEditMode = mode === 'edit' && mcpId;
+  const [formData, setFormData] = useState<McpFormData>({
+    name: '',
+    config_name: '',
+    description: '',
+    intro: '',
+    icon: 'bizyair',
+    public: false,
+    tool: {
+      name: 'generate_image',
+      intro: '',
+      properties: [],
+    },
+  });
+
+  // 获取应用数据和MCP数据
+  useEffect(() => {
+    const appId = searchParams?.get('id');
+    if (appId) {
+      getAppData(appId);
+    }
+    if (isEditMode && mcpId) {
+      getMcpData(mcpId);
+    }
+  }, [searchParams, isEditMode, mcpId]);
+
+  const getAppData = async (appId: string) => {
+    const res = await clientFetch(`/x/v1/webapp/${appId}?source=${source}`);
+    if (res.data) {
+      setAppData(res.data);
+
+      // 如果不是编辑模式，初始化表单数据
+      if (!isEditMode) {
+        const properties =
+          res.data.input_nodes?.map((node: InputNode) => ({
+            id: node.id,
+            input_node_id: node.id,
+            variable_desc: node.field_tooltip || '',
+            required: false,
+            variable_type: getVariableType(node.field_type),
+            variable_name: node.variable_name,
+            field_label: node.field_label,
+          })) || [];
+
+        setFormData(prev => ({
+          ...prev,
+          public: res.data.public || false,
+          icon: res.data.cover_urls?.[0] || 'bizyair',
+          tool: {
+            ...prev.tool,
+            properties,
+          },
+        }));
+      }
+    }
+  };
+
+  const getMcpData = async (mcpId: string) => {
+    const res = await clientFetch(`/x/v1/mcp_server/${mcpId}/detail`);
+    if (res.data) {
+      // setMcpData(res.data);
+      // 获取第一个工具的数据（通常只有一个工具）
+      const firstTool = res.data.tools?.[0] || {};
+      // 用MCP数据预填充表单
+      setFormData({
+        name: res.data.name || '',
+        config_name: res.data.config_name?.replace('-mcp', '') || '',
+        description: res.data.description || '',
+        intro: res.data.intro || '',
+        icon: res.data.icon || 'bizyair',
+        public: res.data.public || false,
+        tool: {
+          name: firstTool.name || 'generate_image',
+          intro: firstTool.intro || '',
+          properties: firstTool.properties || [],
+        },
+      });
+    }
+  };
+
+  const handleSubmit = async () => {
+    const errors = validateForm(formData);
+    if (errors.length > 0) {
+      toast({
+        title: '表单验证失败',
+        description: errors.join('\n'),
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setLoading(true);
+
+    const submitData: McpSubmitData = {
+      bizy_model_id: appData?.bizy_model_id || 0,
+      bizy_model_version_id: appData?.id || 0,
+      name: formData.name.trim(),
+      config_name: formData.config_name.trim() + '-mcp',
+      description: formData.description.trim(),
+      intro: formData.intro.trim(),
+      icon: formData.icon,
+      tool: {
+        name: formData.tool.name.trim(),
+        intro: formData.tool.intro.trim(),
+        properties: formData.tool.properties.map(prop => ({
+          id: prop.id,
+          input_node_id: prop.input_node_id,
+          variable_desc: prop.variable_desc.trim(),
+          required: prop.required,
+        })),
+      },
+    };
+
+    const endpoint = isEditMode ? `/x/v1/mcp_server/${mcpId}` : '/x/v1/mcp_server';
+    const method = isEditMode ? 'PUT' : 'POST';
+
+    const res = await clientFetch(endpoint, {
+      method,
+      body: submitData,
+    });
+
+    if (res.code === 20000) {
+      const newMcpId = isEditMode ? mcpId : res.data?.id;
+      toast({
+        title: isEditMode ? '修改成功' : '创建成功',
+        description: isEditMode ? 'MCP Server修改成功' : 'MCP Server创建成功',
+        className: 'bg-green-500/60 text-white border-green-600',
+        duration: 1000,
+      });
+      await vAlert(isEditMode ? '修改MCP Server成功' : '创建MCP Server成功', {
+        confirmText: '前往查看',
+        isClickMode: false,
+      });
+      if (newMcpId) {
+        router.push(`/community/mcp/${newMcpId}`);
+      } else {
+        router.push('/community?path=mcp');
+      }
+    }
+
+    setLoading(false);
+  };
+
+  return (
+    <div className="flex h-screen box-border pt-16">
+      <div className="w-full fixed left-0 top-0">
+        <HomeHeader />
+      </div>
+      <Sidebar currentPath="mcp" />
+      <div className="flex-1 p-8 overflow-y-auto scrollbar-custom">
+        <div className="w-full max-w-4xl mx-auto">
+          {/* 头部 */}
+          <div className="flex items-center gap-4 mb-8">
+            <h1 className="text-2xl font-bold text-white">
+              {isEditMode ? '修改MCP' : '发布为MCP'}
+            </h1>
+          </div>
+
+          <div className="grid gap-6">
+            {/* 基本信息 */}
+            <div className="bg-[#0a0a0a] rounded-lg border border-[#475569] p-6">
+              <h2 className="text-lg font-semibold text-white mb-6">基本信息</h2>
+              <BasicInfo formData={formData} setFormData={setFormData} />
+            </div>
+
+            {/* 工具定义 */}
+            <div className="bg-[#0a0a0a] rounded-lg border border-[#475569] p-6">
+              <h2 className="text-lg font-semibold text-white mb-6">工具定义</h2>
+              <ToolsConfig formData={formData} setFormData={setFormData} />
+            </div>
+
+            {/* API配置 */}
+            <div className="bg-[#0a0a0a] rounded-lg border border-[#475569] p-6">
+              <h2 className="text-lg font-semibold text-white mb-6">API配置</h2>
+              <ApiConfig formData={formData} setFormData={setFormData} />
+            </div>
+
+            {/* 提交按钮 */}
+            <div className="flex justify-end gap-4 pt-6  border-slate-700">
+              <Button
+                variant="outline"
+                onClick={() => router.back()}
+                className="border-slate-600 text-slate-300 hover:bg-slate-800 hover:text-white"
+              >
+                取消
+              </Button>
+              <Button
+                onClick={handleSubmit}
+                disabled={loading}
+                className="bg-purple-700 hover:bg-purple-600 text-white"
+              >
+                {loading
+                  ? isEditMode
+                    ? '修改中...'
+                    : '创建中...'
+                  : isEditMode
+                    ? '修改MCP Server'
+                    : '创建MCP Server'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

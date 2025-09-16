@@ -1,12 +1,13 @@
 'use client';
 import Cookies from 'js-cookie';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 // import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from '@/components/ui/use-toast';
 // import { formatCoinAmount } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuthStore } from '@/store/authStore';
 import { useUserStore } from '@/store/userStore';
+import { eventManager } from '@/lib/eventManager';
 
 // 导入独立组件
 import ProfileButtons, { ModalContentType } from './userProfileModals/ProfileButtons';
@@ -49,18 +50,8 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
   // 复制按钮防抖
   const [copyDisabled, setCopyDisabled] = useState(false);
 
-  // 组件加载时预加载用户数据
-  useEffect(() => {
-    // 如果当前有认证token，则预加载用户数据
-    const authToken = Cookies.get('auth_token');
-    if (authToken) {
-      // 立即加载数据
-      loadUserData();
-    }
-  }, [fetchUserMetadata, fetchUserWallet]);
-
   // 加载用户数据
-  const loadUserData = async () => {
+  const loadUserData = useCallback(async () => {
     try {
       // 使用userStore获取数据，第一次获取时强制刷新
       await fetchUserMetadata(true);
@@ -69,7 +60,39 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
       console.error('获取用户数据失败:', error);
       setAuthenticated(false);
     }
-  };
+  }, [fetchUserMetadata, fetchUserWallet, setAuthenticated]);
+
+  // 组件加载时预加载用户数据
+  useEffect(() => {
+    // 如果当前有认证token，则预加载用户数据
+    const authToken = Cookies.get('auth_token');
+    if (authToken) {
+      // 立即加载数据
+      loadUserData();
+    }
+  }, [loadUserData]);
+
+  // 监听用户更新事件，支付成功后自动弹出BZ币弹框
+  useEffect(() => {
+    const handleUserUpdate = () => {
+      // 重新加载用户数据
+      loadUserData();
+      // 关闭其他所有子弹框，仅打开钱包弹框
+      setTopupHistoryOpen(false);
+      setTopupOpen(false);
+      setBillHistoryOpen(false);
+      setApiKeyOpen(false);
+      setThirdPartyAuthOpen(false);
+      setExclusiveInstanceOpen(false);
+      setWalletOpen(true);
+    };
+
+    eventManager.on('user:update', handleUserUpdate);
+
+    return () => {
+      eventManager.off('user:update', handleUserUpdate);
+    };
+  }, [loadUserData]);
 
   const copyUserId = async () => {
     if (userMetadata?.id && !copyDisabled) {

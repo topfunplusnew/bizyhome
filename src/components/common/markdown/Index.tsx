@@ -426,6 +426,8 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
           background: transparent !important;
           margin: 0 !important;
           padding: 0 !important;
+          border: none !important;
+          box-shadow: none !important;
         }
         .markdown-line-breaks .w-md-editor[data-preview-mode='true'] .w-md-editor-content {
           height: auto !important;
@@ -433,13 +435,20 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
           background: transparent !important;
           margin: 0 !important;
           padding: 0 !important;
+          border-top: none !important;
         }
         .markdown-line-breaks .w-md-editor[data-preview-mode='true'] .w-md-editor-preview {
+          position: static !important;
+          top: auto !important;
+          right: auto !important;
+          bottom: auto !important;
+          width: 100% !important;
           height: auto !important;
           overflow: visible !important;
           padding: 0 !important;
           margin: 0 !important;
           background: transparent !important;
+          box-shadow: none !important;
         }
         .markdown-line-breaks
           .w-md-editor[data-preview-mode='true']

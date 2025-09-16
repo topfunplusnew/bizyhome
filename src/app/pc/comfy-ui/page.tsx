@@ -227,13 +227,44 @@ export default function ComfyUiPage() {
               const nodeId: any[] = [];
 
               let errorMessage = '';
-              process_transform.forEach((item: any) => {
-                if (!item.field_value) {
-                  nodeId.push(item.node_id);
-                  errorMessage += `${item.class_type}
-                - Custom validation failed for node: - Invaalid file: ${item.field_name}
-                `;
-                }
+              const inputs = filter_process_transform.map((item: any) => {
+                // 获取可能的字段名
+                const otherFieldKeys = Object.keys(item[1].inputs).filter(inputKey =>
+                  possibleWidgetNames.includes(inputKey)
+                );
+                const otherFieldVals = Object.keys(item[1].inputs).filter(
+                  inputVal => inputVal.search('model_version_id') !== -1
+                );
+
+                // 构建字段名映射
+                const fieldNameMap: { [key: string]: string } = {};
+                otherFieldKeys.forEach((ele, index) => {
+                  const key = otherFieldVals[index];
+                  if (key) {
+                    fieldNameMap[key] = ele;
+                  }
+                });
+
+                // 获取对应的field_name
+                const modelVersionKey = otherFieldVals.find(
+                  key => key.search('model_version_id') !== -1
+                );
+                const field_name = modelVersionKey ? fieldNameMap[modelVersionKey] : '';
+
+                return {
+                  ...item[1].inputs,
+                  node_id: item[0],
+                  class_type: item[1].class_type,
+                  field_name,
+                };
+              });
+              const anIllegalList = inputs.filter((item: any) => item.model_version_id === '');
+              console.log(anIllegalList);
+              anIllegalList.forEach((item: any) => {
+                nodeId.push(item.node_id);
+                errorMessage += `${item.class_type}
+              - Custom validation failed for node: - Invalid file: ${item.field_name}
+              `;
               });
 
               if (nodeId.length > 0) {
@@ -914,7 +945,6 @@ export default function ComfyUiPage() {
               </PopoverContent>
             </Popover>
           </VTooltip>
-
           <VTooltip content="清空">
             <Button
               onClick={() => clearCanvas()}
@@ -955,46 +985,48 @@ export default function ComfyUiPage() {
             </Button>
           </VTooltip>
           <VTooltip content={isExportMode ? '发布模式下不可用' : '转换为BizyAir节点'}>
-            <Popover open={convertPopoverOpen} onOpenChange={setConvertPopoverOpen}>
-              <PopoverTrigger asChild>
-                <Button
-                  className={`cursor-pointer rounded-full h-8 ${
-                    isExportMode
-                      ? 'bg-slate-950/50 cursor-not-allowed'
-                      : 'bg-slate-950 hover:bg-slate-800'
-                  }`}
-                  disabled={isExportMode}
-                >
-                  <Image
-                    src={convertToBizyAirIcon}
-                    alt="user"
-                    className={`w-4 h-4 cursor-pointer ${isExportMode ? 'opacity-50' : ''}`}
-                  />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-[176px] p-2 bg-slate-800">
-                <div className="w-40 flex flex-col gap-2">
+            <div>
+              <Popover open={convertPopoverOpen} onOpenChange={setConvertPopoverOpen}>
+                <PopoverTrigger asChild>
                   <Button
-                    onClick={() => {
-                      convertToBizyAir(true);
-                      setConvertPopoverOpen(false);
-                    }}
-                    className="rounded-sm h-8 bg-slate-950 hover:bg-slate-900 text-white flex gap-2 items-center"
+                    className={`cursor-pointer rounded-full h-8 ${
+                      isExportMode
+                        ? 'bg-slate-950/50 cursor-not-allowed'
+                        : 'bg-slate-950 hover:bg-slate-800'
+                    }`}
+                    disabled={isExportMode}
                   >
-                    转换为BizyAir节点
+                    <Image
+                      src={convertToBizyAirIcon}
+                      alt="user"
+                      className={`w-4 h-4 cursor-pointer ${isExportMode ? 'opacity-50' : ''}`}
+                    />
                   </Button>
-                  <Button
-                    onClick={() => {
-                      convertToBizyAir(false);
-                      setConvertPopoverOpen(false);
-                    }}
-                    className="rounded-sm h-8 bg-slate-950 hover:bg-slate-900 text-white flex gap-2 items-center"
-                  >
-                    转换为ComfyUI节点
-                  </Button>
-                </div>
-              </PopoverContent>
-            </Popover>
+                </PopoverTrigger>
+                <PopoverContent className="w-[176px] p-2 bg-slate-800">
+                  <div className="w-40 flex flex-col gap-2">
+                    <Button
+                      onClick={() => {
+                        convertToBizyAir(true);
+                        setConvertPopoverOpen(false);
+                      }}
+                      className="rounded-sm h-8 bg-slate-950 hover:bg-slate-900 text-white flex gap-2 items-center"
+                    >
+                      转换为BizyAir节点
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        convertToBizyAir(false);
+                        setConvertPopoverOpen(false);
+                      }}
+                      className="rounded-sm h-8 bg-slate-950 hover:bg-slate-900 text-white flex gap-2 items-center"
+                    >
+                      转换为ComfyUI节点
+                    </Button>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
           </VTooltip>
           <VTooltip content={isExportMode ? '发布模式下不可用' : 'BizyBot'}>
             <Button
@@ -1029,22 +1061,24 @@ export default function ComfyUiPage() {
             </Button>
           </VTooltip>
           <VTooltip content={isExportMode ? '发布模式下不可用' : '加入qq群'}>
-            <Popover open={qqPopoverOpen} onOpenChange={setQqPopoverOpen}>
-              <PopoverTrigger asChild>
-                <Button
-                  className={`rounded-full h-8 ${isExportMode ? 'bg-slate-950/50 cursor-not-allowed' : 'bg-slate-950 hover:bg-slate-800'}`}
-                  disabled={isExportMode}
-                >
-                  <Image src={qqIcon} alt="user" className="w-4 h-4 cursor-pointer" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="end">
-                <div className="p-2">
-                  <Image src={qqCode} alt="QQ群二维码" width={200} height={200} />
-                  <p className="text-center mt-2 text-sm">加入官方QQ群</p>
-                </div>
-              </PopoverContent>
-            </Popover>
+            <div>
+              <Popover open={qqPopoverOpen} onOpenChange={setQqPopoverOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    className={`rounded-full h-8 ${isExportMode ? 'bg-slate-950/50 cursor-not-allowed' : 'bg-slate-950 hover:bg-slate-800'}`}
+                    disabled={isExportMode}
+                  >
+                    <Image src={qqIcon} alt="user" className="w-4 h-4 cursor-pointer" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="end">
+                  <div className="p-2">
+                    <Image src={qqCode} alt="QQ群二维码" width={200} height={200} />
+                    <p className="text-center mt-2 text-sm">加入官方QQ群</p>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
           </VTooltip>
         </div>
         <div className="flex gap-2 items-center justify-between">

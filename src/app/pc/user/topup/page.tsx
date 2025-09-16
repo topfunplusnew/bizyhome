@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { clientFetch } from '@/utils/clientFetch';
 import QrCodeDisplay from '@/components/common/QrCodeDisplay';
 import { usePaymentStatus } from '@/hooks/use-payment-status';
+import { eventManager } from '@/lib/eventManager';
 
 export default function TopUpPage() {
   const [products, setProducts] = useState<any[]>([]);
@@ -26,6 +27,8 @@ export default function TopUpPage() {
   const paymentCallbacks = useMemo(
     () => ({
       onSuccess: () => {
+        // 触发用户更新事件：UserInfoDialog 会关闭其它弹框并打开“我的BZ币”
+        eventManager.emit('user:update');
         toast({
           title: '支付成功',
         });
@@ -41,6 +44,13 @@ export default function TopUpPage() {
   );
 
   const payment = usePaymentStatus(paymentCallbacks);
+
+  // 当支付结果弹窗关闭且状态为成功时，兜底触发“我的BZ币”弹框
+  useEffect(() => {
+    if (!payment.showResult && payment.status === 'success') {
+      eventManager.emit('user:update');
+    }
+  }, [payment.showResult, payment.status]);
 
   const handleAmount = useCallback(
     (index: number, productList = products) => {
@@ -251,7 +261,7 @@ export default function TopUpPage() {
               }
             }}
           >
-            <DialogContent className="sm:max-w-[340px]">
+            <DialogContent className="sm:max-w-[340px] bg-black">
               <DialogTitle className="text-xl font-bold mb-4 text-center">微信支付</DialogTitle>
               <div className="flex flex-col items-center">
                 {payment.paymentData?.codeUrl && (
@@ -298,7 +308,7 @@ export default function TopUpPage() {
 
           {/* 支付结果弹窗 */}
           <Dialog open={payment.showResult} onOpenChange={payment.setShowResult}>
-            <DialogContent className="sm:max-w-[400px]">
+            <DialogContent className="sm:max-w-[400px] bg-black">
               <DialogTitle className="sr-only">支付结果</DialogTitle>
               <div className="flex flex-col items-center p-6">
                 <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mb-4">

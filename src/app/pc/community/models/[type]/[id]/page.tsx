@@ -13,7 +13,7 @@ import { useToast } from '@/components/ui/use-toast';
 import Sidebar from '@/components/pc/models/Sidebar';
 import VTooltip from '@/components/pc/models/vTooltip';
 import { vConfirm } from '@/components/vConfirm';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useUserStore } from '@/store/userStore';
 
 // 导入SVG图标
@@ -119,6 +119,7 @@ interface Model {
   };
   created_at: string;
   updated_at: string;
+  source?: 'my' | 'my_fork' | 'others';
 }
 
 interface PageProps {
@@ -153,11 +154,8 @@ export default function ModelDetailPage({ params }: PageProps) {
   const tabsContainerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { fetchDictData, dictData } = useUserStore();
-  const searchParams = useSearchParams();
   const isFromMyFork = (currentVersion?.parent_id ?? 0) > 0;
   const [isForked, setIsForked] = useState(false);
-
-  const mode = searchParams?.get('type');
 
   useEffect(() => {
     // 在"我的收藏"界面下，如果 currentVersion.forked 明确为 false，则设置为 false
@@ -198,12 +196,8 @@ export default function ModelDetailPage({ params }: PageProps) {
 
   const fetchModelDetail = useCallback(async () => {
     setLoading(true);
-    let source = type === 'my' ? 'my' : 'publicity';
-    if (mode === 'my_fork') {
-      source = 'my_fork';
-    }
     const result = await safeApiCall(
-      () => clientFetch(`/x/v1/bizy_models/${id}/detail?source=${source}`),
+      () => clientFetch(`/x/v1/bizy_models/${id}/detail`),
       error => {
         console.error('获取模型详情失败:', error);
         // showErrorToast('获取模型详情失败，请稍后重试');
@@ -771,7 +765,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                             </Button>
                           </VTooltip>
                         </>
-                      ) : !isFromMyFork ? (
+                      ) : model?.source === 'my' && !isFromMyFork ? (
                         <>
                           <VTooltip content="修改">
                             <Button

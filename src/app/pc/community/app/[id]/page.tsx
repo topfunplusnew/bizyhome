@@ -6,7 +6,18 @@ import { canParseJson, formatCoinAmount } from '@/lib/utils';
 import TaskSidebar, { TaskSidebarRef } from '@/components/pc/models/TaskSidebar';
 import { useEffect, useRef, useState } from 'react';
 
-import { Play, Star, ThumbsUp, Workflow, Edit, ChevronsRight, Trash2, Info } from 'lucide-react';
+import {
+  Play,
+  Star,
+  ThumbsUp,
+  Workflow,
+  Edit,
+  // Eye,
+  ChevronsRight,
+  Trash2,
+  Info,
+  // MousePointerClick,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { uuid25 } from '@/utils/utils';
 
@@ -36,6 +47,7 @@ import { useUserStore } from '@/store/userStore';
 import VTooltip from '@/components/pc/models/vTooltip';
 import MarkdownEditor from '@/components/common/markdown/Index';
 import { vConfirm } from '@/components/vConfirm';
+import { WebAppDetailData } from '@/types/webapp';
 
 export default function AppPage() {
   const { toast } = useToast();
@@ -45,7 +57,8 @@ export default function AppPage() {
   const { id } = params as { id: string };
   const isFromMy = searchParams?.get('source') === 'my';
   const [isForked, setIsForked] = useState(false);
-  const [detailData, setDetailData] = useState<any>(null);
+  const [isLiked, setIsLiked] = useState(false);
+  const [detailData, setDetailData] = useState<WebAppDetailData | null>(null);
   const [inputValues, setInputValues] = useState<any>({});
   // const [showAuthor, setShowAuthor] = useState(false);
   const taskSidebarRef = useRef<TaskSidebarRef>(null);
@@ -72,6 +85,11 @@ export default function AppPage() {
       // 在普通界面下，依赖 detailData.forked
       setIsForked(detailData?.forked === true);
     }
+  }, [detailData]);
+
+  // like状态监听
+  useEffect(() => {
+    setIsLiked(detailData?.liked === true);
   }, [detailData]);
 
   // 监听 intro 内容变化，计算高度
@@ -139,7 +157,7 @@ export default function AppPage() {
     await clientFetch('/w/v1/webapp/task/create', {
       method: 'POST',
       body: {
-        web_app_id: detailData.id,
+        web_app_id: detailData?.id,
         backend_id: await getValidBackendId('WEBAPP'),
         client_id: sessionStorage.getItem('LCLink'),
         suppress_preview_output: localStorage.getItem('suppress_preview_output') === 'true',
@@ -284,11 +302,10 @@ export default function AppPage() {
     return tag?.label || tagId;
   };
   const getDetail = async () => {
-    const source = searchParams?.get('source') || 'publicity';
     const taskId = searchParams?.get('taskId');
-    let url = `/x/v1/webapp/${id}?source=${source}`;
+    let url = `/x/v1/webapp/${id}`;
     if (taskId) {
-      url = `/x/v1/webapp/${id}?source=${source}&task_id=${taskId}`;
+      url = `/x/v1/webapp/${id}?task_id=${taskId}`;
     }
     const res = await safeApiCall(
       () => clientFetch(url),
@@ -342,7 +359,7 @@ export default function AppPage() {
       body: {
         name: detailData?.name,
         create_mode: 'COMMUNITY',
-        bizy_model_version_id: detailData.id,
+        bizy_model_version_id: detailData?.id,
         is_update: true,
       },
     });
@@ -518,7 +535,7 @@ export default function AppPage() {
                 </span>
               )}
 
-              {isFromMy && !isFromMyFork && (
+              {detailData?.source === 'my' && !isFromMyFork && (
                 <div className="flex flex-row">
                   <VTooltip content="编辑应用">
                     <Button
@@ -571,17 +588,45 @@ export default function AppPage() {
                 />
                 <StatItem
                   icon={<ThumbsUp className="w-3 h-3" />}
-                  className="hover:text-[#FFE501]"
+                  className={`hover:text-[#FFE501] ${isLiked ? 'text-[#FFE501]' : ''}`}
                   count={(detailData && detailData.counter && detailData.counter.liked_count) || 0}
                   onClick={handleLike}
                   alt="Like Count"
                 />
               </div>
-              <CodeDisplay
-                web_app_id={detailData.id}
-                inputValues={inputValues}
-                className="bg-[#6E29F6] hover:bg-[#6E29F6]/80"
-              />
+              <div className="flex items-center gap-2">
+                {/* {detailData?.source === 'my' && !detailData?.mcp_id && (
+                  <Button
+                    onClick={() => {
+                      router.push(`/pc/publish/mcp?id=${id}`);
+                    }}
+                    variant="outline"
+                    size="sm"
+                    className="bg-[#6E29F6] hover:bg-[#6E29F6]/80 text-white border-[#6E29F6]"
+                  >
+                    <MousePointerClick className="w-3 h-3 mr-1" />
+                    发布为MCP
+                  </Button>
+                )}
+                {detailData?.source === 'my' && detailData?.mcp_id && (
+                  <Button
+                    onClick={() => {
+                      router.push(`/pc/community/mcp/${detailData.mcp_id}`);
+                    }}
+                    variant="outline"
+                    size="sm"
+                    className="bg-[#6E29F6] hover:bg-[#6E29F6]/80 text-white border-[#6E29F6]"
+                  >
+                    <Eye className="w-3 h-3 mr-1" />
+                    查看MCP
+                  </Button>
+                )} */}
+                <CodeDisplay
+                  web_app_id={detailData.id}
+                  inputValues={inputValues}
+                  className="bg-[#6E29F6] hover:bg-[#6E29F6]/80"
+                />
+              </div>
             </div>
             <p className="mt-4 text-slate-400 ml-1">
               基础模型: {detailData && detailData.base_model}

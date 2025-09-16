@@ -23,6 +23,8 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
   const [progress, setProgress] = useState(0);
   const [disableUpload, setDisableUpload] = useState(false);
   const [uploadSuccessful, setUploadSuccessful] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+  const maxRetryCount = 3;
 
   const onProgress = useCallback(
     (p: number) => {
@@ -34,8 +36,9 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
   );
 
   const handleUploadSuccess = useCallback(
-    async (data: UploadData) => {
-      retry.resetRetryState();
+    async (data: UploadData, retryInstance: any) => {
+      retryInstance.resetRetryState();
+      setRetryCount(0); // 重置重试次数
 
       await clientFetch('/x/v1/files', {
         method: 'POST',
@@ -65,10 +68,12 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
   );
 
   const doUpload = useCallback(
-    async (data: UploadData) => {
+    async (data: UploadData, retryInstance: any) => {
       const { file, objectKey, retryLimit = 3, checkpoint, autoRetry = false } = data;
       let lastUploadedSize = 0;
       let lastTime = performance.now();
+
+      console.log(`开始上传文件: ${file.name}, 重试限制: ${retryLimit}, 自动重试: ${autoRetry}`);
 
       try {
         const uploadOptions = {
@@ -107,13 +112,13 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
         };
 
         if (!autoRetry) {
-          retry.resetRetryState();
+          retryInstance.resetRetryState();
         }
         const completeResult = await data.client.multipartUpload(objectKey, file, uploadOptions);
 
         if (completeResult.res.status === 200 && data.sha256sum) {
           clearUploadState(data.sha256sum);
-          retry.resetRetryState();
+          retryInstance.resetRetryState();
         }
 
         return completeResult;
@@ -128,37 +133,46 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
           errorStr.includes('403') ||
           errorStr.includes("authorizer's policy")
         ) {
+          console.warn(`检测到访问拒绝错误: ${errorStr}, 重试限制: ${retryLimit}`);
+
           // 如果有sha256sum，尝试刷新凭证并重试
           if (data.sha256sum && retryLimit > 0) {
             try {
               // 等待一小段时间再重试，避免频繁请求
               await new Promise(resolve => setTimeout(resolve, 1000));
 
+              console.log('尝试刷新凭证并重试...');
               const { oss: newOss } = await creatClient(file, modelType);
 
               // 使用新的OSS客户端重试
-              return await doUpload({
-                ...data,
-                client: newOss,
-                retryLimit: retryLimit - 1,
-                checkpoint: uploadState.checkpoint,
-                uploadedParts: uploadState.uploadedParts,
-                autoRetry: true,
-              });
+              return await doUpload(
+                {
+                  ...data,
+                  client: newOss,
+                  retryLimit: retryLimit - 1,
+                  checkpoint: uploadState.checkpoint,
+                  uploadedParts: uploadState.uploadedParts,
+                  autoRetry: true,
+                },
+                retryInstance
+              );
             } catch (refreshError: any) {
+              console.error('刷新凭证失败:', refreshError);
               e.isTokenExpired = true;
               e.refreshError = refreshError;
               throw e;
             }
           } else {
+            console.error('凭证刷新重试次数已达上限或缺少sha256sum');
             e.isTokenExpired = true;
             throw e;
           }
         }
 
         if (isNetworkError(errorStr) && data.sha256sum) {
+          console.warn(`检测到网络错误: ${errorStr}, 自动重试: ${autoRetry}`);
           if (!autoRetry) {
-            retry.setupAutoRetry(data);
+            retryInstance.setupAutoRetry(data);
             return { status: 'retrying' };
           }
 
@@ -166,32 +180,44 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
         }
 
         if (e.name === 'cancel') {
+          console.log('上传被取消');
           return e;
         }
 
         if (retryLimit <= 0) {
+          console.error(`重试次数已达上限，停止重试: ${errorStr}`);
           throw e;
         } else {
-          return await doUpload({
-            ...data,
-            retryLimit: retryLimit - 1,
-            checkpoint: uploadState.checkpoint,
-            uploadedParts: uploadState.uploadedParts,
-          });
+          console.log(`准备重试上传，剩余重试次数: ${retryLimit - 1}`);
+          return await doUpload(
+            {
+              ...data,
+              retryLimit: retryLimit - 1,
+              checkpoint: uploadState.checkpoint,
+              uploadedParts: uploadState.uploadedParts,
+            },
+            retryInstance
+          );
         }
       }
     },
     [emitFn, onProgress, uploadState, modelType]
   );
 
-  const retryObject = useRetry(emitFn, doUpload, handleUploadSuccess, {
-    current: disableUpload,
-    set: setDisableUpload,
-  });
-  const retry = retryObject;
+  // 重新定义 retry，使用正确的函数引用
+  const retry = useRetry(
+    emitFn,
+    (data: UploadData) => doUpload(data, retry),
+    (data: UploadData) => handleUploadSuccess(data, retry),
+    {
+      current: disableUpload,
+      set: setDisableUpload,
+    }
+  );
 
   const interrupt = useCallback(async () => {
     retry.resetRetryState();
+    setRetryCount(0); // 中断时重置重试次数
 
     await client?.cancel();
     setDisableUpload(false);
@@ -201,6 +227,7 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
 
   const cancel = useCallback(() => {
     retry.resetRetryState();
+    setRetryCount(0); // 取消时重置重试次数
 
     if (uploadState.sha256sum) {
       clearUploadState(uploadState.sha256sum);
@@ -309,24 +336,30 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
           return;
         }
 
-        const result = await doUpload({
-          client: ossClient,
-          file,
-          objectKey: currentObjectKey,
-          md5Hash: state.md5Hash,
-          sha256sum: state.sha256sum,
-          checkpoint: state.checkpoint,
-          uploadedParts: state.uploadedParts,
-        });
-
-        if (result && result.res && result.res.status === 200) {
-          await handleUploadSuccess({
+        const result = await doUpload(
+          {
             client: ossClient,
             file,
             objectKey: currentObjectKey,
             md5Hash: state.md5Hash,
             sha256sum: state.sha256sum,
-          });
+            checkpoint: state.checkpoint,
+            uploadedParts: state.uploadedParts,
+          },
+          retry
+        );
+
+        if (result && result.res && result.res.status === 200) {
+          await handleUploadSuccess(
+            {
+              client: ossClient,
+              file,
+              objectKey: currentObjectKey,
+              md5Hash: state.md5Hash,
+              sha256sum: state.sha256sum,
+            },
+            retry
+          );
           setDisableUpload(false);
         } else if (result && result.status === 'retrying') {
           // 已经在重试中，不需要其他操作
@@ -354,14 +387,31 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
         ) {
           clearUploadState(state.sha256sum);
 
+          // 检查重试次数
+          if (retryCount >= maxRetryCount) {
+            console.error(`凭证过期重试次数已达上限 (${retryCount}/${maxRetryCount})，停止重试`);
+            toast({
+              description: '重试次数过多，请稍后再试',
+              variant: 'destructive',
+            });
+            setDisableUpload(false);
+            return;
+          }
+
           // 根据错误类型显示不同的提示
-          const errorMessage = '认证已过期，正在重新开始上传';
+          const errorMessage = `认证已过期，正在重新开始上传 (${retryCount + 1}/${maxRetryCount})`;
 
           toast({
             description: errorMessage,
             variant: 'default',
+            duration: 3000,
+            className: 'bg-orange-500/50 border border-orange-500',
           });
           setDisableUpload(false);
+
+          // 增加重试次数
+          setRetryCount(prev => prev + 1);
+
           // 重新开始完整的上传流程，避免循环引用
           setTimeout(async () => {
             try {
@@ -376,6 +426,7 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
 
               if (fileId) {
                 handleExistingFile(file, sha256sum, objectKey);
+                setRetryCount(0); // 成功时重置重试次数
                 return;
               }
 
@@ -393,24 +444,32 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
                 )
               );
 
-              const result = await doUpload({
-                client: oss,
-                file,
-                objectKey: objectKey || '',
-                md5Hash,
-                sha256sum,
-              });
-
-              if (result && result.res && result.res.status === 200) {
-                await handleUploadSuccess({
+              const result = await doUpload(
+                {
                   client: oss,
                   file,
                   objectKey: objectKey || '',
                   md5Hash,
                   sha256sum,
-                });
+                },
+                retry
+              );
+
+              if (result && result.res && result.res.status === 200) {
+                await handleUploadSuccess(
+                  {
+                    client: oss,
+                    file,
+                    objectKey: objectKey || '',
+                    md5Hash,
+                    sha256sum,
+                  },
+                  retry
+                );
+                setRetryCount(0); // 成功时重置重试次数
               }
-            } catch {
+            } catch (error) {
+              console.error('重新上传失败:', error);
               toast({
                 description: '重新上传失败',
                 variant: 'destructive',
@@ -437,8 +496,9 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
       handleExistingFile,
       handleUploadSuccess,
       modelType,
-      retry.setupAutoRetry,
+      retry,
       toast,
+      retryCount,
     ]
   );
 
@@ -457,6 +517,7 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
       }
 
       setDisableUpload(true);
+      setRetryCount(0); // 开始新上传时重置重试次数
       emitFn('path', file.name);
       emitFn('start');
 
@@ -478,6 +539,8 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
           toast({
             description: '检测到未完成的上传，自动恢复上传',
             variant: 'default',
+            duration: 3000,
+            className: 'bg-green-500/50 border border-green-500',
           });
 
           // 自动恢复上传
@@ -508,22 +571,28 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
           )
         );
 
-        const result = await doUpload({
-          client: oss,
-          file,
-          objectKey: objectKey || '',
-          md5Hash,
-          sha256sum,
-        });
-
-        if (result && result.res && result.res.status === 200) {
-          await handleUploadSuccess({
+        const result = await doUpload(
+          {
             client: oss,
             file,
             objectKey: objectKey || '',
             md5Hash,
             sha256sum,
-          });
+          },
+          retry
+        );
+
+        if (result && result.res && result.res.status === 200) {
+          await handleUploadSuccess(
+            {
+              client: oss,
+              file,
+              objectKey: objectKey || '',
+              md5Hash,
+              sha256sum,
+            },
+            retry
+          );
         } else if (result && result.status === 'retrying') {
           // 已经在重试中，不需要其他操作
         } else {
@@ -557,7 +626,7 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
       handleUploadSuccess,
       modelType,
       resumeUpload,
-      retry.setupAutoRetry,
+      retry,
       toast,
       uploadState.md5Hash,
       uploadState.objectKey,

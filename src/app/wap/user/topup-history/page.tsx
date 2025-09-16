@@ -134,6 +134,8 @@ export default function TopupHistoryPage() {
     await navigator.clipboard.writeText(text);
     toast({
       title: '订单号已复制',
+      duration: 3000,
+      className: 'bg-green-500/60 text-white border-green-600',
     });
   };
 
@@ -201,6 +203,8 @@ export default function TopupHistoryPage() {
       toast({
         title: '退单成功',
         description: '订单已取消',
+        duration: 3000,
+        className: 'bg-green-500/60 text-white border-green-600',
       });
       // 刷新订单列表
       fetchPaymentHistory();

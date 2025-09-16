@@ -126,6 +126,8 @@ const TopupHistoryModal: React.FC = () => {
     navigator.clipboard.writeText(text);
     toast({
       title: '订单号已复制',
+      duration: 3000,
+      className: 'bg-green-500/60 text-white border-green-600',
     });
   };
 
@@ -185,6 +187,7 @@ const TopupHistoryModal: React.FC = () => {
           title: '订单状态错误',
           description: '只能对未支付的订单进行支付操作',
           variant: 'destructive',
+          duration: 3000,
         });
       }
     } catch (error) {
@@ -202,6 +205,8 @@ const TopupHistoryModal: React.FC = () => {
       toast({
         title: '退单成功',
         description: '订单已取消',
+        duration: 3000,
+        className: 'bg-green-500/60 text-white border-green-600',
       });
       // 刷新订单列表
       fetchPaymentHistory();
@@ -212,6 +217,7 @@ const TopupHistoryModal: React.FC = () => {
         title: '退单请求失败',
         description: '请稍后再试',
         variant: 'destructive',
+        duration: 3000,
       });
     } finally {
       setCancelLoading(false);
@@ -484,7 +490,7 @@ const TopupHistoryModal: React.FC = () => {
           }
         }}
       >
-        <DialogContent className="sm:max-w-[340px]">
+        <DialogContent className="sm:max-w-[340px] bg-black">
           <DialogTitle className="text-xl font-bold mb-4 text-center">微信支付</DialogTitle>
           <div className="flex flex-col items-center">
             {payment.paymentData?.codeUrl && (
@@ -531,7 +537,7 @@ const TopupHistoryModal: React.FC = () => {
 
       {/* 支付结果弹窗 */}
       <Dialog open={payment.showResult} onOpenChange={payment.setShowResult}>
-        <DialogContent className="sm:max-w-[400px]">
+        <DialogContent className="sm:max-w-[400px] bg-black">
           <DialogTitle className="sr-only">支付结果</DialogTitle>
           <div className="flex flex-col items-center p-6">
             <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mb-4">

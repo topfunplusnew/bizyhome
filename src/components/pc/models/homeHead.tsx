@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils';
 // import { clientFetch } from '@/utils/clientFetch';
 import { useAuthStore } from '@/store/authStore';
 import { useUserStore } from '@/store/userStore';
+import TopRightBanner from '../../banner/TopRightBanner';
+import { useBannerStore } from '@/services/bannerService';
 
 import Cookies from 'js-cookie';
 
@@ -32,6 +34,7 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
   const pathname = usePathname();
   const { isAuthenticated, setAuthenticated } = useAuthStore();
   const { fetchUserMetadata, metadata, fetchUserWallet } = useUserStore();
+  const { topRightBanners, fetchBanners } = useBannerStore();
   const isHoverFetchingRef = useRef(false);
 
   const handleAvatarEnter = () => {
@@ -44,6 +47,7 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
       });
   };
   const [isShowCurser, setIsShowCurser] = useState(false);
+  const [clickCount, setClickCount] = useState(0);
 
   // const toCommunity = () => {
   //   if (isAuthenticated) {
@@ -52,6 +56,16 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
   //     router.push('/login');
   //   }
   // };
+
+  const countSetIsShowCurser = () => {
+    const newCount = clickCount + 1;
+    setClickCount(newCount);
+    if (newCount % 5 === 0) {
+      setIsShowCurser(true);
+    } else {
+      setIsShowCurser(false);
+    }
+  };
 
   const toLogin = () => {
     sessionStorage.setItem('previousPage', window.location.href);
@@ -74,11 +88,21 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
     if (authToken) {
       getUserData();
     }
+
+    // 获取banner数据
+    fetchBanners();
   }, [pathname, setAuthenticated]);
 
   return (
     <>
       {isShowCurser ? <SplashCursor /> : null}
+      {/* TopRightBanner - 固定在右上角 */}
+      {!isMini && topRightBanners.length > 0 && (
+        <TopRightBanner
+          banners={topRightBanners}
+          className="fixed top-2 right-60 z-40 hidden md:block"
+        />
+      )}
       <div
         className={cn(
           'z-50 h-16 flex justify-between items-center',
@@ -146,7 +170,7 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
                   alt=""
                   width={32}
                   height={32}
-                  onClick={() => setIsShowCurser(!isShowCurser)}
+                  onClick={() => countSetIsShowCurser()}
                 />
               ) : (
                 <div className="cursor-pointer rounded-full w-8 h-8 overflow-hidden">

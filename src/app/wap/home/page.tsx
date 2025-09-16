@@ -1,4 +1,7 @@
+'use client';
+
 import Image from 'next/image';
+import { useEffect } from 'react';
 // import svgGithub from '@/assets/images/github.svg';
 import goToIcon from '@/assets/images/go-to-icon.svg';
 import HomeHead from '@/components/wap/homeHead';
@@ -12,6 +15,9 @@ import HomeAdvantage2 from './advantage2';
 import HomeAdvantage3 from './advantage3';
 import HomeExample from './homeExample';
 import Course from '@/app/wap/home/course';
+import LoginPopupBanner from '@/components/banner/LoginPopupBanner';
+import { useBannerStore, BannerService } from '@/services/bannerService';
+import { useAuthStore } from '@/store/authStore';
 
 // 导入课程图片
 import course1Image from '@/assets/images/course1.webp';
@@ -41,6 +47,28 @@ const coursesData = [
 ];
 
 export default function HomePage() {
+  const { isAuthenticated } = useAuthStore();
+  const { popupBanners, hasShownPopup, fetchBanners, markPopupShown, isPopupExpired } =
+    useBannerStore();
+
+  // 获取banner数据
+  useEffect(() => {
+    fetchBanners();
+  }, [fetchBanners]);
+
+  // 处理弹框关闭
+  const handlePopupClose = () => {
+    markPopupShown();
+  };
+
+  // 判断是否显示弹框（移动端不显示右上角banner）
+  const shouldShowPopup = BannerService.shouldShowPopup(
+    isAuthenticated,
+    hasShownPopup,
+    popupBanners,
+    isPopupExpired()
+  );
+
   return (
     <div className="pb-6">
       <HomeHead />
@@ -243,6 +271,9 @@ export default function HomePage() {
       </div>
 
       <HomeFoot />
+
+      {/* Banner组件 - 移动端只显示弹框banner */}
+      {shouldShowPopup && <LoginPopupBanner banners={popupBanners} onClose={handlePopupClose} />}
     </div>
   );
 }

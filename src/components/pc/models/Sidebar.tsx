@@ -7,8 +7,8 @@ import { useSearchParams, usePathname } from 'next/navigation';
 // import publicityIcon from '@/assets/images/workflow.svg';
 // import modelsIcon from '@/assets/images/models.svg';
 // import aiAplication from '@/assets/images/aiAplication.svg';
+import mcpIcon from '@/assets/images/MCP.svg';
 // import workbench from '@/assets/images/workbench.svg';
-// import sidebarBorder from '@/assets/images/sidebar-border.svg';
 import sidebarCutOff from '@/assets/images/sidebar-cut-off.svg';
 import logo from '@/assets/images/logo.png';
 import smlLogo from '@/assets/images/sml-logo.png';
@@ -64,6 +64,13 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
       icon: sidebar5Icon,
       className: 'sidebar5',
     },
+    // {
+    //   router: 'community',
+    //   path: 'mcp',
+    //   label: 'MCP',
+    //   icon: mcpIcon,
+    //   className: 'mcpIcon',
+    // },
     {
       router: 'community',
       path: 'app',
@@ -224,6 +231,10 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
         }
         .doubleLeft {
           mask: url(${doubleLeft.src}) no-repeat center center;
+          mask-size: 100% 100%;
+        }
+        .mcpIcon {
+          mask: url(${mcpIcon.src}) no-repeat center center;
           mask-size: 100% 100%;
         }
       `}</style>

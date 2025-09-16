@@ -19,6 +19,7 @@ export interface Model {
     liked_count: number;
     downloaded_count?: number; // 工作流模型专用
   };
+  source?: 'my' | 'my_fork' | 'others'; // 模型来源
 }
 
 // 页面缓存数据接口

@@ -313,12 +313,12 @@ export default function Mine() {
           // 如果是Application类型，跳转到comfy-ui页面
           if (model.type === 'Application') {
             // 使用应用ID跳转到应用详情页
-            window.open(`/community/app/${modelId}?source=${mode}`, '_blank');
+            window.open(`/community/app/${modelId}`, '_blank');
             return;
           }
 
           // 默认行为：跳转到模型详情页
-          window.open(`/community/models/my/${modelId}?type=${mode}`, '_blank');
+          window.open(`/community/models/my/${modelId}`, '_blank');
         }}
       />
     );

@@ -1195,15 +1195,15 @@ export default function ModelList({
         )
       } */}
 
-      <div className="mb-6 space-y-4">
-        <div className="flex flex-wrap items-center gap-4 pr-4">
+      <div className="mb-2 space-y-4">
+        <div className="flex flex-wrap items-center gap-4 pr-6 w-full box-border">
           <div className="flex items-center flex-1">
-            <h3 className="font-bold text-xl w-32">{title}</h3>
+            <h3 className="font-bold text-xl pr-6">{title}</h3>
             <div className={`relative flex-1 ${showBatch ? 'opacity-50 pointer-events-none' : ''}`}>
               <Input
                 type="text"
                 placeholder={searchPlaceholder}
-                className="pl-8 pr-4 py-2 bg-slate-900 text-white rounded-full w-[70%] min-w-[300px]"
+                className="pl-8 pr-4 py-2 bg-slate-900 text-white rounded-full w-[70%] min-w-[300px] border-slate-700"
                 value={keyword}
                 onChange={handleKeywordChange}
                 disabled={showBatch}
@@ -1227,16 +1227,26 @@ export default function ModelList({
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="排序" />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Recently">最近</SelectItem>
+                <SelectContent className="bg-slate-950 border border-slate-600">
+                  <SelectItem className="focus:bg-slate-700" value="Recently">
+                    最近
+                  </SelectItem>
                   {pageName !== 'official' && pageName !== 'workflows' && (
-                    <SelectItem value="Most Used">最多使用</SelectItem>
+                    <SelectItem className="focus:bg-slate-700" value="Most Used">
+                      最多使用
+                    </SelectItem>
                   )}
-                  <SelectItem value="Most Forked">最多收藏</SelectItem>
+                  <SelectItem className="focus:bg-slate-700" value="Most Forked">
+                    最多收藏
+                  </SelectItem>
                   {(pageName === 'official' || pageName === 'workflows') && (
-                    <SelectItem value="Most Downloaded">最多下载</SelectItem>
+                    <SelectItem className="focus:bg-slate-700" value="Most Downloaded">
+                      最多下载
+                    </SelectItem>
                   )}
-                  <SelectItem value="Most Liked">最多点赞</SelectItem>
+                  <SelectItem className="focus:bg-slate-700" value="Most Liked">
+                    最多点赞
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -1356,7 +1366,7 @@ export default function ModelList({
           </div>
         ) : (
           <div
-            className="relative"
+            className="relative -mx-4"
             style={{
               height: virtualListState.isVirtualized ? virtualListState.totalHeight : 'auto',
             }}

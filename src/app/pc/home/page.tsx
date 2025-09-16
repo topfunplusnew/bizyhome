@@ -1,4 +1,7 @@
+'use client';
+
 import Image from 'next/image';
+import { useEffect } from 'react';
 import svgGithub from '@/assets/images/github.svg';
 import goToIcon from '@/assets/images/go-to-icon.svg';
 import HomeExample from './homeExample';
@@ -14,10 +17,45 @@ import HomeAdvantage3 from './advantage3';
 import HomeCourse1 from './course1';
 import HomeCourse2 from './course2';
 import HomeCourse3 from './course3';
+import LoginPopupBanner from '@/components/banner/LoginPopupBanner';
+import TopRightBanner from '@/components/banner/TopRightBanner';
+import { useBannerStore, BannerService } from '@/services/bannerService';
+import { useAuthStore } from '@/store/authStore';
 
 // process.env.NEXT_PUBLIC_PLATFORM
 
 export default function PCHomePage() {
+  const { isAuthenticated } = useAuthStore();
+  const {
+    popupBanners,
+    topRightBanners,
+    hasShownPopup,
+    fetchBanners,
+    markPopupShown,
+    isPopupExpired,
+  } = useBannerStore();
+
+  // 获取banner数据
+  useEffect(() => {
+    fetchBanners();
+  }, [fetchBanners]);
+
+  // 处理弹框关闭
+  const handlePopupClose = () => {
+    markPopupShown();
+  };
+
+  // 判断是否显示弹框
+  const shouldShowPopup = BannerService.shouldShowPopup(
+    isAuthenticated,
+    hasShownPopup,
+    popupBanners,
+    isPopupExpired()
+  );
+
+  // 判断是否显示右上角banner
+  const shouldShowTopRight = BannerService.shouldShowTopRight(topRightBanners);
+
   return (
     <div>
       <div className="fixed top-0 left-0 z-10 w-full">
@@ -175,6 +213,11 @@ export default function PCHomePage() {
         </a>
       </p>
       <HomeFoot />
+
+      {/* Banner组件 */}
+      {shouldShowPopup && <LoginPopupBanner banners={popupBanners} onClose={handlePopupClose} />}
+
+      {shouldShowTopRight && <TopRightBanner banners={topRightBanners} />}
     </div>
   );
 }

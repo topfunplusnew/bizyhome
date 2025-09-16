@@ -1,0 +1,139 @@
+'use client';
+
+import { Button } from '@/components/ui/button';
+import { Copy } from 'lucide-react';
+import { useToast } from '@/components/ui/use-toast';
+import { McpDetailData } from '@/types/mcp';
+import { Highlight, themes } from 'prism-react-renderer';
+
+interface McpCodeExampleProps {
+  data: McpDetailData;
+}
+
+export default function McpCodeExample({ data }: McpCodeExampleProps) {
+  const { toast } = useToast();
+  const HIGHLIGHT_TARGET = 'YOUR-API-KEY';
+
+  const generateConfigExample = () => {
+    return `{
+  "mcpServers": {
+    "${data.config_name}": {
+      "url": "${data.url}",
+      "headers": {
+        "Authorization": "Bearer YOUR-API-KEY"
+      }
+    }
+  }
+}`;
+  };
+
+  const handleCopyConfig = () => {
+    navigator.clipboard.writeText(generateConfigExample());
+    toast({
+      title: '已复制到剪贴板',
+      description: '配置代码已复制到剪贴板',
+    });
+  };
+
+  return (
+    <div className="bg-slate-900 rounded-md p-4 flex flex-col gap-2 opacity-100">
+      <div className="flex items-center justify-between">
+        <h3 className="text-2xl font-semibold">安装</h3>
+      </div>
+
+      <div>
+        <h4 className="text-sm font-medium text-slate-300 mb-2">📋 JSON Configuration</h4>
+        <p className="text-xs text-slate-400 mb-2">MCP服务器配置（所有客户端通用）</p>
+      </div>
+
+      <div className="rounded-md overflow-hidden bg-slate-800">
+        <div className="flex items-center justify-between px-3 pt-2 bg-slate-800">
+          <span className="text-xs text-slate-300">JSON</span>
+          <Button
+            onClick={handleCopyConfig}
+            variant="outline"
+            size="sm"
+            className="h-7 px-2 text-xs"
+          >
+            <Copy className="w-3 h-3 mr-1" />
+            复制
+          </Button>
+        </div>
+        <Highlight theme={themes.vsDark} code={generateConfigExample()} language={'json' as any}>
+          {({ className, style, tokens, getLineProps, getTokenProps }: any) => (
+            <pre
+              className={className}
+              style={{
+                ...style,
+                margin: 0,
+                padding: '1rem',
+                fontSize: '0.875rem',
+                lineHeight: '1.5',
+                backgroundColor: 'transparent',
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'keep-all',
+                overflow: 'visible',
+                color: '#e2e8f0',
+              }}
+            >
+              {tokens.map((line: any[], i: number) => {
+                const lineProps = getLineProps({ line });
+                return (
+                  <div key={i} {...lineProps}>
+                    {line.map((token: any, key: number) => {
+                      const tokenProps: any = getTokenProps({ token });
+                      const content = String(tokenProps.children ?? '');
+                      if (!content.includes(HIGHLIGHT_TARGET)) {
+                        return <span key={key} {...tokenProps} />;
+                      }
+                      const parts = content.split(HIGHLIGHT_TARGET);
+                      return (
+                        <span key={key} className={tokenProps.className} style={tokenProps.style}>
+                          {parts.map((part, idx) => (
+                            <span key={idx}>
+                              {part && (
+                                <span className={tokenProps.className} style={tokenProps.style}>
+                                  {part}
+                                </span>
+                              )}
+                              {idx < parts.length - 1 && (
+                                <mark
+                                  data-api-key-highlight="true"
+                                  style={{
+                                    backgroundColor: '#f59e0b33',
+                                    border: '1px solid #f59e0b66',
+                                    borderRadius: '4px',
+                                    padding: '0 2px',
+                                    color: '#fff',
+                                    display: 'inline',
+                                  }}
+                                >
+                                  {HIGHLIGHT_TARGET}
+                                </mark>
+                              )}
+                            </span>
+                          ))}
+                        </span>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </pre>
+          )}
+        </Highlight>
+      </div>
+
+      <div className="text-xs text-slate-400 flex flex-col gap-2">
+        <div className="flex items-start gap-4 rounded-lg p-2 border bg-[#EAB3081A] border-[#EAB308]">
+          <span>💡</span>
+          <span>请在上述配置中替换您的apikey，注意保管，避免外泄</span>
+        </div>
+        <div className="flex items-start gap-4 rounded-lg p-2 border bg-[#6E29F61A] border-[#6E29F6]">
+          <span>💡</span>
+          <span>若未显示绿色状态，请尝试重启客户端</span>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -505,7 +505,7 @@ export default function ModelDetailPage({ params }: PageProps) {
     <>
       {/* <HomeHead /> */}
       <div className="flex  w-full">
-        <main className="flex-1 px-4 py-8">
+        <main className="flex-1 px-4 py-8 box-border">
           {/* 标题和基本信息 */}
           <header className="mb-6 w-full">
             {/* 标题和统计信息 */}

@@ -52,6 +52,7 @@ export interface ModelDetail {
   download_count: number;
   last_updated: string;
   versions: ModelVersion[];
+  source?: 'my' | 'my_fork' | 'others'; // 模型来源
 }
 
 // 模型版本详情

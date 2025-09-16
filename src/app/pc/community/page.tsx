@@ -13,6 +13,7 @@ const QuickStartContent = lazy(() => import('./QuickStartContent'));
 const WorkflowsContent = lazy(() => import('./WorkflowsContent'));
 const Mine = lazy(() => import('./Mine'));
 const AiApp = lazy(() => import('./AiApp'));
+const McpContent = lazy(() => import('./McpContent'));
 
 export default function CommunityPage() {
   const searchParams = useSearchParams();
@@ -71,6 +72,18 @@ export default function CommunityPage() {
             <Mine />
           </Suspense>
         );
+      case 'mcp':
+        return (
+          <Suspense
+            fallback={
+              <div className="flex justify-center items-center h-full overflow-hidden">
+                加载中...
+              </div>
+            }
+          >
+            <McpContent mode="publicity" />
+          </Suspense>
+        );
       default:
         return <MainContent />;
     }
@@ -79,7 +92,7 @@ export default function CommunityPage() {
   return (
     <>
       <HomeHead />
-      <div className="flex w-full h-[calc(100vh-40px)] overflow-hidden">
+      <div className="flex w-full h-[calc(100vh-64px)] overflow-hidden">
         <div className="flex-shrink-0">
           <Sidebar currentPath={currentPath} />
         </div>
