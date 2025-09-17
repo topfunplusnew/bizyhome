@@ -1028,14 +1028,11 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
       if (graphData && graphData.output) {
         const filter_process_transform = Object.entries(graphData.output).filter(
           ([key, item]: [string, any]) =>
-            item &&
-            typeof item === 'object' &&
             item.inputs &&
             item.inputs.model_version_id !== undefined &&
             key &&
             !item.class_type?.toLowerCase().includes('bizyair')
         );
-
         filter_process_transform.forEach(([, item]: [string, any]) => {
           const otherFieldKeys = Object.keys(item.inputs).filter(inputKey =>
             possibleWidgetNames.includes(inputKey)
@@ -1046,13 +1043,15 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
           otherFieldKeys.forEach((ele, index) => {
             const key = otherFieldVals[index];
             const field_value = item.inputs[key];
-            process_transforms.push({
-              node_id: Number(item?._meta?.id ?? item?.id ?? item?.node_id),
-              field_name: ele,
-              node_type: item._meta.class_type,
-              class_type: item?.class_type,
-              field_value,
-            });
+            if (field_value) {
+              process_transforms.push({
+                node_id: item._meta.id,
+                field_name: ele,
+                node_type: item._meta.class_type,
+                class_type: item.class_type,
+                field_value,
+              });
+            }
           });
         });
       }

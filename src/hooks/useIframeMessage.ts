@@ -7,6 +7,7 @@ import { clientFetch } from '@/utils/clientFetch';
 import { calculateHash } from '@/components/common/upload/computeHash';
 import { vConfirm } from '@/components/vConfirm';
 import { imageToOss } from '@/components/common/upload/imageToOss';
+import { possibleWidgetNames } from '@/utils/maps';
 
 export const useIframeMessage = (
   iframeSrc: string,
@@ -77,26 +78,35 @@ export const useIframeMessage = (
       await alickSaveWorkflow(data.result.workflow);
       const jsonWorkflow = data.result.jsonWorkflow;
 
-      const process_transform = Object.entries(jsonWorkflow)
-        .filter(
-          ([key, item]: [string, any]) =>
-            item.inputs &&
-            item.inputs.model_version_id !== undefined &&
-            key &&
-            !item.class_type?.toLowerCase().includes('bizyair')
-        )
-        .map(([key, item]: [string, any]) => {
-          const otherFieldKeys = Object.keys(item.inputs).filter(
-            inputKey => inputKey !== 'model_version_id'
-          );
-          const field_name = otherFieldKeys.length > 0 ? otherFieldKeys[0] : 'unknown';
-          console.log(key);
-          return {
-            node_id: item._meta.id,
-            field_name,
-            field_value: Number(item.inputs.model_version_id),
-          };
+      const filter_process_transform = Object.entries(jsonWorkflow).filter(
+        ([key, item]: [string, any]) =>
+          item.inputs &&
+          item.inputs.model_version_id !== undefined &&
+          key &&
+          !item.class_type?.toLowerCase().includes('bizyair')
+      );
+      const process_transform: any[] = [];
+      filter_process_transform.forEach(([, item]: [string, any]) => {
+        const otherFieldKeys = Object.keys(item.inputs).filter(inputKey =>
+          possibleWidgetNames.includes(inputKey)
+        );
+        const otherFieldVals = Object.keys(item.inputs).filter(
+          inputVal => inputVal.search('model_version_id') !== -1
+        );
+        otherFieldKeys.forEach((ele, index) => {
+          const key = otherFieldVals[index];
+          const field_value = item.inputs[key];
+          if (field_value) {
+            process_transform.push({
+              node_id: item._meta.id,
+              field_name: ele,
+              node_type: item._meta.class_type,
+              class_type: item.class_type,
+              field_value,
+            });
+          }
         });
+      });
 
       console.log('process_transform:', process_transform);
 
