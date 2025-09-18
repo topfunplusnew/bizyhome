@@ -922,46 +922,48 @@ export default function ComfyUiPage() {
             </Button>
           </VTooltip>
           <VTooltip content={isExportMode ? '发布模式下不可用' : '导出'}>
-            <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
-              <PopoverTrigger asChild>
-                <Button
-                  className={`cursor-pointer rounded-full h-8 ${
-                    isExportMode
-                      ? 'bg-slate-950/50 cursor-not-allowed'
-                      : 'bg-slate-950 hover:bg-slate-800'
-                  }`}
-                  disabled={isExportMode}
-                >
-                  <Image
-                    src={downloadCloud}
-                    alt="user"
-                    className={`w-4 h-4 cursor-pointer ${isExportMode ? 'opacity-50' : ''}`}
-                  />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-[176px] p-2 bg-slate-800">
-                <div className="w-40 flex flex-col gap-2">
+            <div>
+              <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+                <PopoverTrigger asChild>
                   <Button
-                    onClick={() => {
-                      saveWorkflow();
-                      setPopoverOpen(false);
-                    }}
-                    className="rounded-sm h-8 bg-slate-950 hover:bg-slate-900 text-white flex gap-2 items-center"
+                    className={`cursor-pointer rounded-full h-8 ${
+                      isExportMode
+                        ? 'bg-slate-950/50 cursor-not-allowed'
+                        : 'bg-slate-950 hover:bg-slate-800'
+                    }`}
+                    disabled={isExportMode}
                   >
-                    导出工作流
+                    <Image
+                      src={downloadCloud}
+                      alt="user"
+                      className={`w-4 h-4 cursor-pointer ${isExportMode ? 'opacity-50' : ''}`}
+                    />
                   </Button>
-                  <Button
-                    onClick={() => {
-                      saveApiJson();
-                      setPopoverOpen(false);
-                    }}
-                    className="rounded-sm h-8 bg-slate-950 hover:bg-slate-900 text-white flex gap-2 items-center"
-                  >
-                    导出工作流API
-                  </Button>
-                </div>
-              </PopoverContent>
-            </Popover>
+                </PopoverTrigger>
+                <PopoverContent className="w-[176px] p-2 bg-slate-800">
+                  <div className="w-40 flex flex-col gap-2">
+                    <Button
+                      onClick={() => {
+                        saveWorkflow();
+                        setPopoverOpen(false);
+                      }}
+                      className="rounded-sm h-8 bg-slate-950 hover:bg-slate-900 text-white flex gap-2 items-center"
+                    >
+                      导出工作流
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        saveApiJson();
+                        setPopoverOpen(false);
+                      }}
+                      className="rounded-sm h-8 bg-slate-950 hover:bg-slate-900 text-white flex gap-2 items-center"
+                    >
+                      导出工作流API
+                    </Button>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
           </VTooltip>
           <VTooltip content="清空">
             <Button

@@ -13,6 +13,7 @@ export interface Model {
   base_model: string;
   type?: string;
   tags?: string[];
+  pinned?: boolean;
   counter?: {
     used_count: number;
     forked_count: number;

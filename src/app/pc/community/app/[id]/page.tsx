@@ -395,11 +395,12 @@ export default function AppPage() {
     clientFetch('/x/v1/user/metadata').then(metadataResponse => {
       const userId = metadataResponse.data.id;
       socket = new WebSocketClient(
-        `/comfy/draft/ws?userId=${userId}&type=WEBAPP&lang=zh&token=${Cookies.get('auth_token')}`
+        `/comfy/draft/ws?userId=${userId}&type=WEBAPP&lang=zh&token=${Cookies.get('auth_token')}&client_id=${sessionStorage.getItem('LCLink')}`
       );
       socket.onMessage = async (message: any) => {
         if (!canParseJson(message.data)) return;
         const data = JSON.parse(message.data);
+        if (data.clientId != sessionStorage.getItem('LCLink')) return;
         // 处理 progress_state 类型的消息
         if (data.type === 'progress_state' && data.progress_info) {
           const state = useTaskStore.getState();
@@ -420,9 +421,9 @@ export default function AppPage() {
           }
         }
         if (data.status == 'Preparing') {
-          if (data.clientId == sessionStorage.getItem('LCLink')) {
-            runTask(`${data.wsUrl}&token=${Cookies.get('auth_token')}&lang=zh`);
-          }
+          runTask(
+            `${data.wsUrl}&token=${Cookies.get('auth_token')}&lang=zh&client_id=${sessionStorage.getItem('LCLink')}`
+          );
         }
         if (data.status == 'Running') {
           console.log('Running');
@@ -434,7 +435,6 @@ export default function AppPage() {
           });
         }
         if (data.status == 'Success') {
-          if (data.clientId != sessionStorage.getItem('LCLink')) return;
           const res = await clientFetch(`/w/v1/comfy/task/${data.taskId}/detail`);
 
           if (res.data && res.data.outputs && res.data.outputs.length > 0) {

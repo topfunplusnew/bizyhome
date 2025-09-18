@@ -10,6 +10,7 @@ import iconUsedCount from '@/assets/images/icon-used-count.svg';
 import iconForkedCount from '@/assets/images/icon-forked-count.svg';
 import iconLikedCount from '@/assets/images/icon-liked-count.svg';
 import downloadIcon from '@/assets/images/icon-model-download.svg';
+import morethreads from '@/assets/images/morethreads.png';
 import { Model } from '../types';
 
 interface ModelItemProps {
@@ -154,6 +155,17 @@ const ModelItem = memo(function ModelItem({
         ) : (
           <div className="w-full h-full bg-slate-800 animate-pulse" />
         )}
+        {model.pinned && (
+          <Image
+            src={morethreads}
+            className="absolute -top-1 right-0"
+            width={48}
+            height={48}
+            unoptimized
+            alt="morethreads"
+          />
+        )}
+
         <div className="absolute left-2 top-3 h-[34px] flex items-center justify-start z-10 text-white font-inter text-base font-bold bg-[#25252566] backdrop-blur-sm px-2 rounded-[6px]">
           {model.type}
         </div>
