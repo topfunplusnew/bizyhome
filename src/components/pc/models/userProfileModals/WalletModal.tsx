@@ -151,7 +151,7 @@ const WalletModal: React.FC<WalletModalProps> = ({
       {/* 头部区域 */}
       <div className="flex items-center pb-2 px-4 pt-4">
         <div className="flex items-center">
-          <h2 className="text-lg font-semibold">我的 BZ 币</h2>
+          <h2 className="text-xl font-semibold">我的 BZ 币</h2>
         </div>
       </div>
 

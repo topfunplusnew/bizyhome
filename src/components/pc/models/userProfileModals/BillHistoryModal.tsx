@@ -374,7 +374,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
       {/* 固定高度的头部区域 */}
       <div className="flex-none">
         <div className="flex items-center h-10">
-          <h2 className="text-1xl font-semibold">消费账单</h2>
+          <h2 className="text-xl font-semibold">消费账单</h2>
         </div>
 
         <div className="flex h-12 items-center">
