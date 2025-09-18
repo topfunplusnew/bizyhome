@@ -47,4 +47,5 @@ export const possibleWidgetNames = [
   'upscale_model_3',
   'sam_model',
   'sam2_model',
+  'grounding_dino_model',
 ];

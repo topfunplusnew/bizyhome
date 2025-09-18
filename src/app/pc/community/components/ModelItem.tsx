@@ -155,7 +155,7 @@ const ModelItem = memo(function ModelItem({
         ) : (
           <div className="w-full h-full bg-slate-800 animate-pulse" />
         )}
-        {model.pinned && (
+        {(model.tags as number[] | undefined)?.includes(10005) && (
           <Image
             src={morethreads}
             className="absolute -top-1 right-0"
@@ -168,6 +168,7 @@ const ModelItem = memo(function ModelItem({
 
         <div className="absolute left-2 top-3 h-[34px] flex items-center justify-start z-10 text-white font-inter text-base font-bold bg-[#25252566] backdrop-blur-sm px-2 rounded-[6px]">
           {model.type}
+          {model.tags?.[1]}
         </div>
         <div className="p-4 absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent">
           <h3 className="text-white mb-2 truncate w-full flex items-center">
