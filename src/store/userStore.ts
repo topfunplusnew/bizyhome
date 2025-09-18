@@ -36,7 +36,7 @@ export interface UserWallet {
 
 // 字典数据类型定义
 export interface DictData {
-  tags?: Array<{ id: string; label: string }>;
+  tags?: Array<{ id: string; label: string; position?: string; class?: string }>;
   [key: string]: any;
 }
 

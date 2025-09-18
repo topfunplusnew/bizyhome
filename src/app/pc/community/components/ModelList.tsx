@@ -897,7 +897,12 @@ export default function ModelList({
   };
 
   const tagname = (tagId: string) => {
+    console.log(dictData?.tags);
     const tag = dictData?.tags?.find((tag: any) => tag.id === tagId);
+    console.log(tag);
+    if (tag && tag.position) {
+      return '';
+    }
     return tag?.label || tagId;
   };
 

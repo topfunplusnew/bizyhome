@@ -55,16 +55,18 @@ const TableRow = ({ label, children }: { label: string; children: React.ReactNod
 const Tag = ({
   onClick,
   children,
+  className,
   active = false,
 }: {
   onClick: () => void;
   children: React.ReactNode;
+  className?: string;
   active?: boolean;
 }) => (
   <div
     className={`px-2 py-0.5 text-xs rounded cursor-pointer hover:scale-105 transition-colors text-[#F9FAFB] ${
       active ? 'bg-[#c60003] hover:bg-[#c60003]' : 'bg-[#c60003] hover:bg-[#c60003]'
-    }`}
+    } ${className}`}
     onClick={onClick}
   >
     {children}
@@ -538,6 +540,13 @@ export default function ModelDetailPage({ params }: PageProps) {
     }
   };
 
+  const tagClassName = (tagId: string) => {
+    const tag = dictData?.tags?.find((tag: any) => tag.id === tagId);
+    if (tag && tag.class) {
+      return tag.class;
+    }
+  };
+
   if (loading)
     return (
       <div className="w-full h-screen flex items-center justify-center flex-col">
@@ -597,7 +606,11 @@ export default function ModelDetailPage({ params }: PageProps) {
               {model.tags && model.tags.length > 0 && (
                 <div className="flex-1 flex flex-wrap gap-2 mb-2">
                   {model.tags.slice(0, 6).map(tagId => (
-                    <Tag key={tagId} onClick={() => handleTagClick(tagId)}>
+                    <Tag
+                      key={tagId}
+                      onClick={() => handleTagClick(tagId)}
+                      className={tagClassName(tagId)}
+                    >
                       {tagname(tagId)}
                     </Tag>
                   ))}
@@ -613,7 +626,11 @@ export default function ModelDetailPage({ params }: PageProps) {
 
                   {showAllTags &&
                     model.tags.slice(6).map(tagId => (
-                      <Tag key={tagId} onClick={() => handleTagClick(tagId)}>
+                      <Tag
+                        key={tagId}
+                        onClick={() => handleTagClick(tagId)}
+                        className={tagClassName(tagId)}
+                      >
                         {tagname(tagId)}
                       </Tag>
                     ))}
@@ -972,6 +989,12 @@ export default function ModelDetailPage({ params }: PageProps) {
         }
         .Workflow {
           background: rgba(0, 178, 255, 0.4);
+        }
+        :global(.moore) {
+          background: #ff681f;
+        }
+        :global(.moore:hover) {
+          background: #ff681f;
         }
       `}</style>
     </div>

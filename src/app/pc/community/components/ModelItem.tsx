@@ -172,9 +172,9 @@ const ModelItem = memo(function ModelItem({
         </div>
         <div className="p-4 absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent">
           <h3 className="text-white mb-2 truncate w-full flex items-center">
-            {model.tags ? (
+            {model.tags && tagname?.(model.tags[0]) ? (
               <span className="text-xs text-white bg-[#c60003] px-1 inline-block h-[18px] rounded mr-2">
-                {tagname?.(model.tags[0]) || model.tags[0]}
+                {tagname?.(model.tags[0])}
               </span>
             ) : (
               model.type === 'Workflow' &&
