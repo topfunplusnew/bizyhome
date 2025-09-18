@@ -225,7 +225,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
       </Dialog>
 
       <Dialog open={topupHistoryOpen} onOpenChange={setTopupHistoryOpen}>
-        <DialogContent className=" max-w-[1000px] !w-[1000px] bg-[#0a0e1c] p-0 overflow-hidden">
+        <DialogContent className=" max-w-[1200px] !w-[1200px] bg-[#0a0e1c] p-0 overflow-hidden">
           <DialogHeader>
             <DialogTitle className="sr-only">充值记录</DialogTitle>
           </DialogHeader>

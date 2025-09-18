@@ -32,6 +32,7 @@ export default function McpCodeExample({ data }: McpCodeExampleProps) {
     toast({
       title: '已复制到剪贴板',
       description: '配置代码已复制到剪贴板',
+      className: 'bg-green-500/60 text-white border-green-600',
     });
   };
 

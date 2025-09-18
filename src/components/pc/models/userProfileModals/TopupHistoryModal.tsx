@@ -284,16 +284,16 @@ const TopupHistoryModal: React.FC = () => {
         </div>
 
         {/* 表格区域 */}
-        <div className="overflow-hidden rounded-md border border-[#1c2537]">
+        <div className="overflow-x-auto rounded-md border border-[#1c2537]">
           <Table>
             <TableHeader className="bg-[#1c2537]">
               <TableRow className="border-b border-[#2a3349]">
-                <TableHead className="text-gray-400 w-[18%]">订单编号</TableHead>
-                <TableHead className="text-gray-400 w-[13%]">商品名称</TableHead>
-                <TableHead className="text-gray-400 w-[13%]">交易时间</TableHead>
+                <TableHead className="text-gray-400 w-[20%]">订单编号</TableHead>
+                <TableHead className="text-gray-400 w-[12%]">商品名称</TableHead>
+                <TableHead className="text-gray-400 w-[15%]">交易时间</TableHead>
                 <TableHead className="text-gray-400 w-[13%]">交易金额</TableHead>
-                <TableHead className="text-gray-400 w-[13%]">订单状态</TableHead>
-                <TableHead className="text-gray-400 w-[30%]">操作</TableHead>
+                <TableHead className="text-gray-400 w-[12%]">订单状态</TableHead>
+                <TableHead className="text-gray-400 w-[24%]">操作</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
