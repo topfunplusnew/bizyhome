@@ -15,6 +15,9 @@ class HealthCheckService {
 const healthCheckService = new HealthCheckService();
 
 // POST 请求 - 翻转服务状态
+export async function PUT() {
+  return healthCheckService.toggle();
+}
 export async function POST() {
   return healthCheckService.toggle();
 }

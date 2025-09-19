@@ -333,7 +333,7 @@ export default function TopupHistoryPage() {
                           </svg>
                         )}
                         <span className="text-amber-500">
-                          {formatCoinAmount(item.amount / 100)} BZ币
+                          {formatCoinAmount(item.amount / 100)}
                         </span>
                       </div>
                     </div>

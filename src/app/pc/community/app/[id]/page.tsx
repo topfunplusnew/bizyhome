@@ -659,9 +659,9 @@ export default function AppPage() {
               src={
                 isFromMyFork
                   ? detailData.original_user_avatar ||
-                    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp'
+                    'https://storage.bizyair.cn/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp'
                   : detailData.user_avatar ||
-                    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp'
+                    'https://storage.bizyair.cn/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp'
               }
               alt="user avatar"
               width={40}

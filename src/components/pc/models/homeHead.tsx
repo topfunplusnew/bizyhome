@@ -186,7 +186,7 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
               ) : (
                 <div className="cursor-pointer rounded-full w-8 h-8 overflow-hidden">
                   <img
-                    src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp"
+                    src="https://storage.bizyair.cn/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp"
                     alt=""
                     width={32}
                     height={32}

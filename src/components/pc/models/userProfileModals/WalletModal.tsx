@@ -165,7 +165,7 @@ const WalletModal: React.FC<WalletModalProps> = ({
           <div className="flex items-center gap-2 mb-2">
             <div className="w-4 h-4 rounded-full bg-yellow-500 flex items-center justify-center">
               <img
-                src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/AdLFMb6DyYnpsJArdSpbPz8P7SzMFw3u.webp"
+                src="https://storage.bizyair.cn/web/AdLFMb6DyYnpsJArdSpbPz8P7SzMFw3u.webp"
                 alt=""
                 className="w-3 h-3"
               />
@@ -179,7 +179,7 @@ const WalletModal: React.FC<WalletModalProps> = ({
           <div className="flex items-center gap-2 mb-2">
             <div className="w-4 h-4 rounded-full bg-gray-400 flex items-center justify-center">
               <img
-                src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/FLrDPYmbuUnXSygQF1iePicnQwbPSWXD.webp"
+                src="https://storage.bizyair.cn/web/FLrDPYmbuUnXSygQF1iePicnQwbPSWXD.webp"
                 alt=""
                 className="w-3 h-3"
               />

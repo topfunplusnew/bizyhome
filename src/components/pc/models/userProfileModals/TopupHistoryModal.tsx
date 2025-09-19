@@ -387,7 +387,7 @@ const TopupHistoryModal: React.FC = () => {
                               />
                             </svg>
                           )}
-                          {formatCoinAmount(item.amount / 100)} BZ币
+                          ￥{formatCoinAmount(item.amount / 100)}
                         </div>
                       </TableCell>
                       <TableCell className="py-5">

@@ -13,19 +13,19 @@ const SelectAvatarModal = ({ open, onOpenChange, onSelect }: SelectAvatarModalPr
   const [selectedAvatar, setSelectedAvatar] = useState<string | null>(null);
 
   const avatarList = [
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/YDP6ZVq41yj9HCn4oQklNps7gkYXmYtF.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/am4o3LW21fiCtkHBn6sVcJQCabyXPRpP.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/SoEIUUVIlRI4jmS0oJGksF2oYWTXiFRH.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/neWI6jKICQYZmhGjrr4EEQ3ayyP9mTZr.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/5YPQStbsKrGqkZzwGvkHXzGhy2XX5bcb.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/yXPbljOblCjqRTWgbcHIhV6Qmtbo3Q3M.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/6GjafFtlRKO0Tb7j4pQFSUHBsRinI8Fl.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/qcVtbtFeBtk1bejEQ2lik4uUfvF6grKK.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/BRuIn69IDL74l0K5qqi4HA3GEqLSS209.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/NXywfJUeDimurtmtVmVM8PrkuFwyafoN.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/8JHxWscVaxw3at3uzhKqb2HR6V1O2YGr.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/McHuaZdFjCoqUf57m4j5XVanuDDRJTo1.webp',
+    'https://storage.bizyair.cn/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp',
+    'https://storage.bizyair.cn/web/YDP6ZVq41yj9HCn4oQklNps7gkYXmYtF.webp',
+    'https://storage.bizyair.cn/web/am4o3LW21fiCtkHBn6sVcJQCabyXPRpP.webp',
+    'https://storage.bizyair.cn/web/SoEIUUVIlRI4jmS0oJGksF2oYWTXiFRH.webp',
+    'https://storage.bizyair.cn/web/neWI6jKICQYZmhGjrr4EEQ3ayyP9mTZr.webp',
+    'https://storage.bizyair.cn/web/5YPQStbsKrGqkZzwGvkHXzGhy2XX5bcb.webp',
+    'https://storage.bizyair.cn/web/yXPbljOblCjqRTWgbcHIhV6Qmtbo3Q3M.webp',
+    'https://storage.bizyair.cn/web/6GjafFtlRKO0Tb7j4pQFSUHBsRinI8Fl.webp',
+    'https://storage.bizyair.cn/web/qcVtbtFeBtk1bejEQ2lik4uUfvF6grKK.webp',
+    'https://storage.bizyair.cn/web/BRuIn69IDL74l0K5qqi4HA3GEqLSS209.webp',
+    'https://storage.bizyair.cn/web/NXywfJUeDimurtmtVmVM8PrkuFwyafoN.webp',
+    'https://storage.bizyair.cn/web/8JHxWscVaxw3at3uzhKqb2HR6V1O2YGr.webp',
+    'https://storage.bizyair.cn/web/McHuaZdFjCoqUf57m4j5XVanuDDRJTo1.webp',
   ];
 
   const handleSelect = (avatarUrl: string) => {

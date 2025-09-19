@@ -57,7 +57,7 @@ export default function PCHomePage() {
   // const shouldShowTopRight = BannerService.shouldShowTopRight(topRightBanners);
 
   return (
-    <div>
+    <div className="h-screen overflow-y-auto scrollbar-custom">
       <div className="fixed top-0 left-0 z-10 w-full">
         <HomeHead />
       </div>

@@ -312,7 +312,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
               className="w-14 h-14 rounded-full"
               src={
                 userMetadata?.avatar ||
-                'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp'
+                'https://storage.bizyair.cn/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp'
               }
               alt="User Avatar"
             />
@@ -381,7 +381,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
           <div className="flex items-center gap-2 text-[#1F2937]">
             <img
               className="w-6 h-6"
-              src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250310/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
+              src="https://storage.bizyair.cn/img/20250310/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
               alt="Coin Icon"
             />
             <span className="text-sm">BZ币余额</span>
@@ -405,7 +405,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
                 <span className="flex items-center gap-1">
                   <img
                     className="w-6 h-6"
-                    src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/FLrDPYmbuUnXSygQF1iePicnQwbPSWXD.webp"
+                    src="https://storage.bizyair.cn/web/FLrDPYmbuUnXSygQF1iePicnQwbPSWXD.webp"
                     alt="Silver Coin"
                   />
                   赠送银币
@@ -418,7 +418,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
                 <span className="flex items-center gap-1">
                   <img
                     className="w-6 h-6"
-                    src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/AdLFMb6DyYnpsJArdSpbPz8P7SzMFw3u.webp"
+                    src="https://storage.bizyair.cn/web/AdLFMb6DyYnpsJArdSpbPz8P7SzMFw3u.webp"
                     alt="Gold Coin"
                   />
                   充值金币

@@ -390,7 +390,7 @@ export default function ModelList({
   const preloadNextPage = useCallback(
     async (
       page: number,
-      modelTypes: string[] = [],
+      modelTypesList: string[] = [],
       baseModelsList: string[] = [],
       sort: string = 'Recently',
       keyword: string = '',
@@ -399,7 +399,7 @@ export default function ModelList({
       const nextPage = page + 1;
       const cacheKey = generateCacheKey(
         nextPage,
-        modelTypes,
+        modelTypesList,
         baseModelsList,
         sort,
         keyword,
@@ -427,7 +427,7 @@ export default function ModelList({
           page_size: '28',
           keyword: keyword,
           sort: sort,
-          model_types: modelTypes.length > 0 ? modelTypes : modelTypes,
+          model_types: modelTypesList.length > 0 ? modelTypesList : modelTypes,
           base_models: baseModelsList,
         };
 

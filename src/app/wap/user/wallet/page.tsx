@@ -202,7 +202,7 @@ export default function WalletPage() {
                   <div className="flex items-center gap-2 text-[#1F2937]">
                     <img
                       className="w-6 h-6"
-                      src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250310/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
+                      src="https://storage.bizyair.cn/img/20250310/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
                       alt="Coin Icon"
                     />
                     <span className="text-sm">我的BZ币</span>
@@ -231,7 +231,7 @@ export default function WalletPage() {
                       <div className="flex items-center gap-2 mb-2">
                         <img
                           className="w-6 h-6"
-                          src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/AdLFMb6DyYnpsJArdSpbPz8P7SzMFw3u.webp"
+                          src="https://storage.bizyair.cn/web/AdLFMb6DyYnpsJArdSpbPz8P7SzMFw3u.webp"
                           alt="Gold Coin"
                         />
                         <span className="text-sm">金币</span>
@@ -246,7 +246,7 @@ export default function WalletPage() {
                       <div className="flex items-center gap-2 mb-2">
                         <img
                           className="w-6 h-6"
-                          src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/FLrDPYmbuUnXSygQF1iePicnQwbPSWXD.webp"
+                          src="https://storage.bizyair.cn/web/FLrDPYmbuUnXSygQF1iePicnQwbPSWXD.webp"
                           alt="Silver Coin"
                         />
                         <span className="text-sm">银币</span>

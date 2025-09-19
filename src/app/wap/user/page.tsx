@@ -195,15 +195,15 @@ export default function UserPage() {
 
   // 预设头像列表
   const avatarList = [
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/YDP6ZVq41yj9HCn4oQklNps7gkYXmYtF.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/am4o3LW21fiCtkHBn6sVcJQCabyXPRpP.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/SoEIUUVIlRI4jmS0oJGksF2oYWTXiFRH.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/neWI6jKICQYZmhGjrr4EEQ3ayyP9mTZr.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/5YPQStbsKrGqkZzwGvkHXzGhy2XX5bcb.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/yXPbljOblCjqRTWgbcHIhV6Qmtbo3Q3M.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/6GjafFtlRKO0Tb7j4pQFSUHBsRinI8Fl.webp',
-    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/qcVtbtFeBtk1bejEQ2lik4uUfvF6grKK.webp',
+    'https://storage.bizyair.cn/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp',
+    'https://storage.bizyair.cn/web/YDP6ZVq41yj9HCn4oQklNps7gkYXmYtF.webp',
+    'https://storage.bizyair.cn/web/am4o3LW21fiCtkHBn6sVcJQCabyXPRpP.webp',
+    'https://storage.bizyair.cn/web/SoEIUUVIlRI4jmS0oJGksF2oYWTXiFRH.webp',
+    'https://storage.bizyair.cn/web/neWI6jKICQYZmhGjrr4EEQ3ayyP9mTZr.webp',
+    'https://storage.bizyair.cn/web/5YPQStbsKrGqkZzwGvkHXzGhy2XX5bcb.webp',
+    'https://storage.bizyair.cn/web/yXPbljOblCjqRTWgbcHIhV6Qmtbo3Q3M.webp',
+    'https://storage.bizyair.cn/web/6GjafFtlRKO0Tb7j4pQFSUHBsRinI8Fl.webp',
+    'https://storage.bizyair.cn/web/qcVtbtFeBtk1bejEQ2lik4uUfvF6grKK.webp',
   ];
 
   return (
@@ -242,7 +242,7 @@ export default function UserPage() {
                     className="w-16 h-16 rounded-full"
                     src={
                       userMetadata?.avatar ||
-                      'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp'
+                      'https://storage.bizyair.cn/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp'
                     }
                     alt="用户头像"
                     priority
@@ -302,7 +302,7 @@ export default function UserPage() {
                   width={24}
                   height={24}
                   className="w-6 h-6"
-                  src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250310/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
+                  src="https://storage.bizyair.cn/img/20250310/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
                   alt="Coin Icon"
                   priority
                   unoptimized
@@ -330,7 +330,7 @@ export default function UserPage() {
                         width={20}
                         height={20}
                         className="w-5 h-5"
-                        src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/FLrDPYmbuUnXSygQF1iePicnQwbPSWXD.webp"
+                        src="https://storage.bizyair.cn/web/FLrDPYmbuUnXSygQF1iePicnQwbPSWXD.webp"
                         alt="Silver Coin"
                         priority
                         unoptimized
@@ -347,7 +347,7 @@ export default function UserPage() {
                         width={20}
                         height={20}
                         className="w-5 h-5"
-                        src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/AdLFMb6DyYnpsJArdSpbPz8P7SzMFw3u.webp"
+                        src="https://storage.bizyair.cn/web/AdLFMb6DyYnpsJArdSpbPz8P7SzMFw3u.webp"
                         alt="Gold Coin"
                         priority
                         unoptimized
@@ -426,7 +426,7 @@ export default function UserPage() {
                   height={80}
                   src={
                     editAvatar ||
-                    'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp'
+                    'https://storage.bizyair.cn/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp'
                   }
                   alt="Avatar"
                   className="w-20 h-20 rounded-full object-cover"

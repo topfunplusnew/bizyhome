@@ -96,7 +96,7 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
               <img
                 src={
                   avatar ||
-                  'https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp'
+                  'https://storage.bizyair.cn/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp'
                 }
                 alt="Avatar"
                 width={80}

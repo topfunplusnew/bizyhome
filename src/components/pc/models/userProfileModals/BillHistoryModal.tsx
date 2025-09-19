@@ -534,7 +534,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
                         <div className="flex items-center">
                           <div className="w-4 h-4 mr-2">
                             <img
-                              src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
+                              src="https://storage.bizyair.cn/web/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
                               alt="Coin"
                               className="w-full h-full"
                             />
@@ -586,7 +586,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
                         <div className="flex items-center">
                           <div className="w-4 h-4 mr-2">
                             <img
-                              src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
+                              src="https://storage.bizyair.cn/web/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
                               alt="Coin"
                               className="w-full h-full"
                             />
@@ -635,7 +635,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
                         <div className="flex items-center">
                           <div className="w-4 h-4 mr-2">
                             <img
-                              src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
+                              src="https://storage.bizyair.cn/web/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
                               alt="Coin"
                               className="w-full h-full"
                             />
@@ -724,7 +724,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
                         <div className="flex items-center">
                           <div className="w-4 h-4 mr-2">
                             <img
-                              src="https://bizyair-prod.oss-cn-shanghai.aliyuncs.com/web/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
+                              src="https://storage.bizyair.cn/web/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
                               alt="Coin"
                               className="w-full h-full"
                             />
