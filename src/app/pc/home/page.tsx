@@ -18,7 +18,7 @@ import HomeCourse1 from './course1';
 import HomeCourse2 from './course2';
 import HomeCourse3 from './course3';
 import LoginPopupBanner from '@/components/banner/LoginPopupBanner';
-import TopRightBanner from '@/components/banner/TopRightBanner';
+// import TopRightBanner from '@/components/banner/TopRightBanner';
 import { useBannerStore, BannerService } from '@/services/bannerService';
 import { useAuthStore } from '@/store/authStore';
 
@@ -28,7 +28,7 @@ export default function PCHomePage() {
   const { isAuthenticated } = useAuthStore();
   const {
     popupBanners,
-    topRightBanners,
+    // topRightBanners,
     hasShownPopup,
     fetchBanners,
     markPopupShown,
@@ -54,7 +54,7 @@ export default function PCHomePage() {
   );
 
   // 判断是否显示右上角banner
-  const shouldShowTopRight = BannerService.shouldShowTopRight(topRightBanners);
+  // const shouldShowTopRight = BannerService.shouldShowTopRight(topRightBanners);
 
   return (
     <div>
@@ -217,7 +217,7 @@ export default function PCHomePage() {
       {/* Banner组件 */}
       {shouldShowPopup && <LoginPopupBanner banners={popupBanners} onClose={handlePopupClose} />}
 
-      {shouldShowTopRight && <TopRightBanner banners={topRightBanners} />}
+      {/* {shouldShowTopRight && <TopRightBanner banners={topRightBanners} />} */}
     </div>
   );
 }
