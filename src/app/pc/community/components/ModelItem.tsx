@@ -12,6 +12,7 @@ import iconLikedCount from '@/assets/images/icon-liked-count.svg';
 import downloadIcon from '@/assets/images/icon-model-download.svg';
 import morethreads from '@/assets/images/morethreads.png';
 import { Model } from '../types';
+import { useUserStore } from '@/store/userStore';
 
 interface ModelItemProps {
   model: Model;
@@ -38,6 +39,19 @@ const ModelItem = memo(function ModelItem({
   const itemRef = useRef<HTMLDivElement>(null);
   const [hasBeenVisible, setHasBeenVisible] = useState(false);
   const isInitialMount = useRef(true);
+  const { dictData } = useUserStore();
+
+  // 检查模型标签是否包含position为item_right_top的标签
+  const hasRightTopTag = () => {
+    if (!model.tags || !dictData?.tags) return false;
+
+    // 找到position为item_right_top的标签
+    const rightTopTag = dictData.tags.find(tag => tag.position === 'item_right_top');
+    if (!rightTopTag) return false;
+
+    // 检查model.tags是否包含该标签的id
+    return (model.tags as string[]).includes(rightTopTag.id);
+  };
 
   // 优化的IntersectionObserver - 减少状态变化，避免闪烁
   useEffect(() => {
@@ -155,7 +169,7 @@ const ModelItem = memo(function ModelItem({
         ) : (
           <div className="w-full h-full bg-slate-800 animate-pulse" />
         )}
-        {(model.tags as number[] | undefined)?.includes(10005) && (
+        {hasRightTopTag() && (
           <Image
             src={morethreads}
             className="absolute -top-1 right-0"
