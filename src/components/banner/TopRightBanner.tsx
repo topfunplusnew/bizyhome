@@ -42,7 +42,7 @@ export default function TopRightBanner({ banners, className = '' }: TopRightBann
 
   return (
     <div className={className}>
-      <div className="relative bg-white rounded-lg shadow-lg overflow-hidden w-auto h-auto">
+      <div className="relative rounded-lg shadow-lg overflow-hidden w-auto h-auto">
         {/* 关闭按钮 */}
 
         {/* Banner图片 */}

@@ -160,7 +160,7 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
             <div className="w-[120px] h-16 relative">
               <TopRightBanner
                 banners={topRightBanners}
-                className="absolute right-0 top-1/2 -translate-y-1/2 w-[375px] h-12 origin-right sm:hidden md:block md:scale-50 lg:scale-50 xl:scale-75 2xl:scale-100"
+                className="absolute right-0 w-[500px] h-16 origin-right sm:hidden md:block md:scale-50 lg:scale-50 xl:scale-75 2xl:scale-100"
               />
             </div>
           )}
