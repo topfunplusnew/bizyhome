@@ -694,7 +694,8 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
         .markdown-line-breaks .w-md-editor-preview li code,
         .markdown-line-breaks .w-md-editor-preview td code,
         .markdown-line-breaks .w-md-editor-preview th code {
-          white-space: nowrap !important;
+          white-space: pre-wrap !important;
+          word-break: break-all !important;
           background-color: #f1f5f9 !important;
           padding: 2px 4px !important;
           border-radius: 3px !important;
@@ -706,6 +707,8 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
         .markdown-line-breaks[data-color-mode='dark'] .w-md-editor-preview li code,
         .markdown-line-breaks[data-color-mode='dark'] .w-md-editor-preview td code,
         .markdown-line-breaks[data-color-mode='dark'] .w-md-editor-preview th code {
+          white-space: pre-wrap !important;
+          word-break: break-all !important;
           background-color: #374151 !important;
           color: #f9fafb !important;
         }
