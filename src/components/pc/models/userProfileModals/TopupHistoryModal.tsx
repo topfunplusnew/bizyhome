@@ -94,8 +94,9 @@ const TopupHistoryModal: React.FC = () => {
       });
 
       if (response?.data) {
-        const { total, list } = response.data;
-        setPayList({ total: total || 0, list: list || [] });
+        const { list } = response.data;
+        const filterList = list.filter((item: OrderData) => item.platform !== 'share_code');
+        setPayList({ total: filterList.length || 0, list: filterList || [] });
       } else {
         throw new Error('获取充值记录失败');
       }
