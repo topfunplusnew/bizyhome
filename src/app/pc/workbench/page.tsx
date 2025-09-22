@@ -305,8 +305,8 @@ export default function WorkbenchPage() {
 
     try {
       // 检查用户是否已登录，如果未登录则不调用接口
-      const metadata2 = await fetchUserMetadata();
-      if (!metadata && !metadata2) {
+      const currentMetadata = await fetchUserMetadata();
+      if (!currentMetadata) {
         // 用户未登录，设置空数据并完成加载
         safeSetState(() => {
           setWorkflows([]);

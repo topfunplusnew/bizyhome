@@ -119,7 +119,7 @@ export default function ModelList({
     cachedData?.selectedBaseModels || defaultSelectedBaseModels
   );
   const [baseModels, setBaseModels] = useState<{ label: string; value: string }[]>([]);
-  const { fetchDictData, dictData, metadata } = useUserStore();
+  const { fetchDictData, dictData, metadata, fetchUserMetadata } = useUserStore();
 
   // 使用保存的状态初始化
   const [currentPage, setCurrentPage] = useState(initialPage);
@@ -811,6 +811,9 @@ export default function ModelList({
 
     // 获取字典数据
     getDictData();
+
+    // 获取用户metadata
+    fetchUserMetadata();
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
