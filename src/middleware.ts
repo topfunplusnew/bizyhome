@@ -16,6 +16,7 @@ const whiteUrls = [
   'bizy_models/community',
   'bizy_models/{id}/detail',
   '/x/v1/dict',
+  '/x/v1/banner_display',
 ];
 
 // 检查URL是否在白名单中

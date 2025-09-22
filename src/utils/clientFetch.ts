@@ -2,7 +2,7 @@ import Cookies from 'js-cookie';
 import { showErrorToast } from '@/utils/toast';
 import { debounce } from './utils';
 
-const witeList = ['/x/v1/user/metadata', '/y/v1/wallet'];
+const witeList = ['/x/v1/user/metadata', '/y/v1/wallet', '/x/v1/banner_display'];
 // 获取host的函数
 const getHost = () => {
   return `${window.location.origin}/api`;
