@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import defaultPic from '@/assets/images/default-pic.png';
 
 interface ImageProps {
@@ -16,12 +16,59 @@ const DefaultImage = ({ width, height }: { width: number; height?: number }) => 
   return (
     <div
       style={{ height: `${calculatedHeight}px` }}
-      className="w-full flex flex-col items-center pt-[24%] box-border bg-gray-900/30"
+      className="w-full flex flex-col box-border bg-gray-900/30 justify-center items-center"
     >
       <Image src={defaultPic} alt="暂无图片" width={width / 2} height={calculatedHeight / 2} />
-      <p className="text-gray-400">暂无图片</p>
+      <p className="text-gray-400 pb-8">暂无图片</p>
     </div>
   );
+};
+
+// 预探测图片是否可加载，成功才显示真实图，避免 onError 抖动
+const useImageCanLoad = (src?: string) => {
+  const [canLoad, setCanLoad] = useState(false);
+  const [tried, setTried] = useState(false);
+
+  const probeSrc = useMemo(() => src || '', [src]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      setCanLoad(false);
+      setTried(true);
+      return;
+    }
+
+    if (!probeSrc) {
+      setCanLoad(false);
+      setTried(true);
+      return;
+    }
+
+    let cancelled = false;
+    setCanLoad(false);
+    setTried(false);
+
+    const img = new window.Image();
+    img.onload = () => {
+      if (!cancelled) {
+        setCanLoad(true);
+        setTried(true);
+      }
+    };
+    img.onerror = () => {
+      if (!cancelled) {
+        setCanLoad(false);
+        setTried(true);
+      }
+    };
+    img.src = probeSrc;
+
+    return () => {
+      cancelled = true;
+    };
+  }, [probeSrc]);
+
+  return { canLoad, tried };
 };
 
 // 判断是否为视频文件
@@ -48,7 +95,7 @@ const VideoComponent = ({
   className?: string;
 }) => {
   const [isHovered, setIsHovered] = useState(false);
-  const [imageError, setImageError] = useState(false);
+  const { canLoad: thumbCanLoad } = useImageCanLoad(thumbnailUrl);
   const calculatedHeight = height || width * 1.3333; // 使用传入的height或计算3:4比例
 
   return (
@@ -59,22 +106,17 @@ const VideoComponent = ({
       onMouseLeave={() => setIsHovered(false)}
     >
       {!isHovered ? (
-        imageError ? (
+        <>
           <DefaultImage width={width} height={height} />
-        ) : (
           <Image
             src={thumbnailUrl}
             alt={alt}
             fill
-            className="object-cover object-center w-full h-full"
+            className={`object-cover object-center w-full h-full transition-opacity ${thumbCanLoad ? 'opacity-100' : 'opacity-0'}`}
             priority
             unoptimized
-            onError={() => {
-              console.log('error', thumbnailUrl);
-              setImageError(true);
-            }}
           />
-        )
+        </>
       ) : (
         <video
           src={videoUrl}
@@ -96,7 +138,23 @@ const CustomImage: React.FC<ImageProps> = ({
   height,
   className,
 }) => {
-  const [imageError, setImageError] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false); // 保留：用于渐显效果
+  const { canLoad: mainCanLoad } = useImageCanLoad(
+    (() => {
+      if (!picUrl) return '';
+      if (Array.isArray(picUrl) && picUrl.length > 0 && picUrl[0] !== '') {
+        const finalPicUrl = picUrl[0];
+        return typeof finalPicUrl === 'string' && finalPicUrl.startsWith('https')
+          ? finalPicUrl
+          : `https://bizyair-prod.oss-cn-shanghai.aliyuncs.com${finalPicUrl}`;
+      } else if (typeof picUrl === 'string' && picUrl !== '') {
+        return picUrl.startsWith('https')
+          ? picUrl
+          : `https://bizyair-prod.oss-cn-shanghai.aliyuncs.com${picUrl}`;
+      }
+      return '';
+    })()
+  );
   const calculatedHeight = height || width * 1.3333; // 使用传入的height或计算3:4比例
 
   if (!picUrl) {
@@ -128,19 +186,17 @@ const CustomImage: React.FC<ImageProps> = ({
         className={`relative overflow-hidden w-full ${className}`}
         style={{ height: calculatedHeight }}
       >
-        {imageError ? (
-          <DefaultImage width={width} height={height} />
-        ) : (
+        <DefaultImage width={width} height={height} />
+        {mainCanLoad && (
           <Image
             src={fullUrl}
             alt={alt}
             fill
-            className="object-cover object-center w-full h-full"
+            className={`object-cover object-center w-full h-full transition-opacity ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
             priority
             unoptimized
-            onError={() => {
-              console.log('error', fullUrl);
-              setImageError(true);
+            onLoadingComplete={() => {
+              setImgLoaded(true);
             }}
           />
         )}
@@ -172,17 +228,15 @@ const CustomImage: React.FC<ImageProps> = ({
         className={`relative overflow-hidden w-full ${className}`}
         style={{ height: calculatedHeight }}
       >
-        {imageError ? (
-          <DefaultImage width={width} height={height} />
-        ) : (
+        <DefaultImage width={width} height={height} />
+        {mainCanLoad && (
           <Image
             src={fullUrl}
             alt={alt}
             fill
-            className="object-cover object-center w-full h-full"
-            onError={() => {
-              console.log('error', fullUrl);
-              setImageError(true);
+            className={`object-cover object-center w-full h-full transition-opacity ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+            onLoadingComplete={() => {
+              setImgLoaded(true);
             }}
             priority
             unoptimized
