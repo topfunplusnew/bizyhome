@@ -48,6 +48,7 @@ const VideoComponent = ({
   className?: string;
 }) => {
   const [isHovered, setIsHovered] = useState(false);
+  const [imageError, setImageError] = useState(false);
   const calculatedHeight = height || width * 1.3333; // 使用传入的height或计算3:4比例
 
   return (
@@ -58,14 +59,22 @@ const VideoComponent = ({
       onMouseLeave={() => setIsHovered(false)}
     >
       {!isHovered ? (
-        <Image
-          src={thumbnailUrl}
-          alt={alt}
-          fill
-          className="object-cover object-center w-full h-full"
-          priority
-          unoptimized
-        />
+        imageError ? (
+          <DefaultImage width={width} height={height} />
+        ) : (
+          <Image
+            src={thumbnailUrl}
+            alt={alt}
+            fill
+            className="object-cover object-center w-full h-full"
+            priority
+            unoptimized
+            onError={() => {
+              console.log('error', thumbnailUrl);
+              setImageError(true);
+            }}
+          />
+        )
       ) : (
         <video
           src={videoUrl}
@@ -87,6 +96,7 @@ const CustomImage: React.FC<ImageProps> = ({
   height,
   className,
 }) => {
+  const [imageError, setImageError] = useState(false);
   const calculatedHeight = height || width * 1.3333; // 使用传入的height或计算3:4比例
 
   if (!picUrl) {
@@ -118,14 +128,22 @@ const CustomImage: React.FC<ImageProps> = ({
         className={`relative overflow-hidden w-full ${className}`}
         style={{ height: calculatedHeight }}
       >
-        <Image
-          src={fullUrl}
-          alt={alt}
-          fill
-          className="object-cover object-center w-full h-full"
-          priority
-          unoptimized
-        />
+        {imageError ? (
+          <DefaultImage width={width} height={height} />
+        ) : (
+          <Image
+            src={fullUrl}
+            alt={alt}
+            fill
+            className="object-cover object-center w-full h-full"
+            priority
+            unoptimized
+            onError={() => {
+              console.log('error', fullUrl);
+              setImageError(true);
+            }}
+          />
+        )}
       </div>
     );
   } else if (typeof picUrl === 'string' && picUrl !== '') {
@@ -154,14 +172,22 @@ const CustomImage: React.FC<ImageProps> = ({
         className={`relative overflow-hidden w-full ${className}`}
         style={{ height: calculatedHeight }}
       >
-        <Image
-          src={fullUrl}
-          alt={alt}
-          fill
-          className="object-cover object-center w-full h-full"
-          priority
-          unoptimized
-        />
+        {imageError ? (
+          <DefaultImage width={width} height={height} />
+        ) : (
+          <Image
+            src={fullUrl}
+            alt={alt}
+            fill
+            className="object-cover object-center w-full h-full"
+            onError={() => {
+              console.log('error', fullUrl);
+              setImageError(true);
+            }}
+            priority
+            unoptimized
+          />
+        )}
       </div>
     );
   } else {

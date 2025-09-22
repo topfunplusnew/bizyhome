@@ -48,7 +48,7 @@ interface Workflow {
 export default function WorkbenchPage() {
   const router = useRouter();
   const { setWorkflowJson, setWorkflowJsonName } = useLocalFile();
-  const { metadata } = useUserStore();
+  const { metadata, fetchUserMetadata } = useUserStore();
 
   // 工作流数据
   const [workflows, setWorkflows] = useState<Workflow[]>([]);
@@ -305,7 +305,8 @@ export default function WorkbenchPage() {
 
     try {
       // 检查用户是否已登录，如果未登录则不调用接口
-      if (!metadata) {
+      const metadata2 = await fetchUserMetadata();
+      if (!metadata && !metadata2) {
         // 用户未登录，设置空数据并完成加载
         safeSetState(() => {
           setWorkflows([]);
