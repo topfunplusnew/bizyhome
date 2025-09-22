@@ -134,7 +134,7 @@ export default function TaskListImage({
               >
                 {output.output_ext === '.mp4' || output.output_ext === '.webm' ? (
                   <img
-                    src={`${output.object_url}?x-oss-process=video/snapshot,t_7000,f_jpg,w_800,h_600,m_fast`}
+                    src={`${output.object_url}?x-oss-process=video/snapshot,t_000,f_jpg,w_360,m_fast`}
                     alt=""
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
@@ -166,7 +166,7 @@ export default function TaskListImage({
                   </div>
                 ) : (
                   <img
-                    src={output.object_url}
+                    src={`${output.object_url}?&x-oss-process=image/resize,w_480,m_lfit/format,webp`}
                     alt=""
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />

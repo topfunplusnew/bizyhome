@@ -302,7 +302,7 @@ export default function ImageViewer({
           {/* 图片 */}
           <div className="relative max-w-full max-h-[90vh] overflow-hidden">
             <img
-              src={images[currentIndex]}
+              src={`${images[currentIndex]}?x-oss-process=image/format,webp`}
               alt="大图预览"
               className="max-w-full max-h-[90vh] object-contain transition-transform duration-200"
               style={{

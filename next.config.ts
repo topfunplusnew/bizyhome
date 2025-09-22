@@ -2,6 +2,7 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  output: 'standalone',
   images: {
     // domains: [
     //   'bizyair-prod.oss-cn-shanghai.aliyuncs.com',
