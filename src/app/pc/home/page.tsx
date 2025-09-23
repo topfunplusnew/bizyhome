@@ -59,7 +59,7 @@ export default function PCHomePage() {
     setClickCount(newCount);
     if (newCount % 5 === 0) {
       console.log(
-        '%c🚀 BizyAir 正式版%c 这是正式的代码',
+        '%c🚀 BizyAir 公测版%c ',
         'background:#743aed;color:#fff;padding:6px 12px;border-radius:4px;font-size:32px',
         'color:#9ca3af;font-size:16px'
       );
