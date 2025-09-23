@@ -443,7 +443,9 @@ export default function ComfyUiPage() {
               }
             });
           }
-          setIframeLoadedOver(true);
+          setTimeout(() => {
+            setIframeLoadedOver(true); // 临时解决一下
+          }, 2000);
           postMessage('getWorkflowNotSave', {});
         }
         // 处理hookLoadImage完成的消息
@@ -923,7 +925,7 @@ export default function ComfyUiPage() {
               />
             </Button>
           </VTooltip>
-          <VTooltip content={isExportMode ? '发布模式下不可用' : '导出'}>
+          <VTooltip disabled={popoverOpen} content={isExportMode ? '发布模式下不可用' : '导出'}>
             <div>
               <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
                 <PopoverTrigger asChild>
@@ -1006,7 +1008,10 @@ export default function ComfyUiPage() {
               />
             </Button>
           </VTooltip>
-          <VTooltip content={isExportMode ? '发布模式下不可用' : '转换为BizyAir节点'}>
+          <VTooltip
+            disabled={convertPopoverOpen}
+            content={isExportMode ? '发布模式下不可用' : '转换为BizyAir节点'}
+          >
             <div>
               <Popover open={convertPopoverOpen} onOpenChange={setConvertPopoverOpen}>
                 <PopoverTrigger asChild>
