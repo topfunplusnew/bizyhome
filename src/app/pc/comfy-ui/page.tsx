@@ -148,6 +148,17 @@ export default function ComfyUiPage() {
               value: e?.id,
               days: 30,
             });
+            if (e?.online_tester) {
+              postMessage('setCookie', {
+                name: 'abtest',
+                value: 'bza-849c108f-3d91-4600-ae04-65e6d0bc1345',
+                days: 1,
+              });
+            } else {
+              postMessage('removeCookie', {
+                name: 'abtest',
+              });
+            }
             // setIframeLoadedOver(true);
           });
         }, 100);
@@ -533,16 +544,7 @@ export default function ComfyUiPage() {
   }, [isEditAppMode, webappId, iframeReady]);
 
   useEffect(() => {
-    // if (!sessionStorage.getItem('LCLink')) {
     sessionStorage.setItem('LCLink', uuid25());
-    // }
-    // setIframeSrc(`http://192.168.20.73:8188/?t=${new Date().getTime()}`);
-    // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
-
-    // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
-    // setIframeSrc(`http://127.0.0.1:8188/?t=${new Date().getTime()}`);
-    // setIframeSrc(`http://localhost:8188/?t=${new Date().getTime()}`);
-    // setIframeSrc(`https://uat87-comfy.bizyair.cn/?t=${new Date().getTime()}`);
     setIframeSrc(`${process.env.NEXT_PUBLIC_COMFY_URL}?t=${new Date().getTime()}`);
     let socket: any;
     clientFetch('/x/v1/user/metadata').then(metadataResponse => {

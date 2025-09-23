@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { clientFetch } from '@/utils/clientFetch';
 import { eventManager } from '@/lib/eventManager';
+import Cookies from 'js-cookie';
 
 // 用户元数据类型定义
 export interface UserMetadata {
@@ -12,6 +13,7 @@ export interface UserMetadata {
   auth: 0 | 1 | 2;
   auth_type: 0 | 1;
   level?: number;
+  online_tester?: boolean;
   third_party_binds?: {
     siliconcloud: boolean;
     wechat: boolean;
@@ -94,7 +96,11 @@ export const useUserStore = create<UserState>((set, get) => ({
 
     if (metadataResponse && metadataResponse.data) {
       const userData = metadataResponse.data;
-
+      if (userData.online_tester) {
+        Cookies.set('abtest', 'bza-849c108f-3d91-4600-ae04-65e6d0bc1345');
+      } else {
+        Cookies.remove('abtest');
+      }
       // 更新状态
       set({
         metadata: userData,
