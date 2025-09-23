@@ -33,6 +33,11 @@ export default function HomeHead() {
       metadataResponse.data.data &&
       metadataResponse.data.data.avatar
     ) {
+      if (metadataResponse.data.online_tester) {
+        Cookies.set('abtest', 'bza-849c108f-3d91-4600-ae04-65e6d0bc1345');
+      } else {
+        Cookies.remove('abtest');
+      }
       setAvatarPic(metadataResponse.data.data.avatar);
     }
   };

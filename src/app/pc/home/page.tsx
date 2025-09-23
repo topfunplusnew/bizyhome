@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import svgGithub from '@/assets/images/github.svg';
 import goToIcon from '@/assets/images/go-to-icon.svg';
 import HomeExample from './homeExample';
@@ -26,6 +26,7 @@ import { useAuthStore } from '@/store/authStore';
 
 export default function PCHomePage() {
   const { isAuthenticated } = useAuthStore();
+  const [clickCount, setClickCount] = useState(0);
   const {
     popupBanners,
     // topRightBanners,
@@ -53,6 +54,18 @@ export default function PCHomePage() {
     isPopupExpired()
   );
 
+  const handleClickTitle = () => {
+    const newCount = clickCount + 1;
+    setClickCount(newCount);
+    if (newCount % 5 === 0) {
+      console.log(
+        '%c🚀 BizyAir 公测版%c 这是公测的代码',
+        'background:#743aed;color:#fff;padding:6px 12px;border-radius:4px;font-size:32px',
+        'color:#9ca3af;font-size:16px'
+      );
+    }
+  };
+
   // 判断是否显示右上角banner
   // const shouldShowTopRight = BannerService.shouldShowTopRight(topRightBanners);
 
@@ -62,7 +75,10 @@ export default function PCHomePage() {
         <HomeHead />
       </div>
       <div className="w-full overflow-hidden mask-bg bg-cover bg-center">
-        <p className="h-[108px] text-center text-violet-600 text-[80px] mt-[106px] font-bold">
+        <p
+          onClick={handleClickTitle}
+          className="h-[108px] text-center text-violet-600 text-[80px] mt-[106px] font-bold"
+        >
           {/* BizyAir */}
           BizyAir
         </p>
