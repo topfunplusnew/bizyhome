@@ -47,6 +47,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { saveWorkflowAndGetOssInfo } from '@/utils/workflow';
 import ThrottleButton from '@/components/common/throttleButton';
 import { possibleWidgetNames } from '@/utils/maps';
+import { showToast } from '@/utils/toast';
 // import { eventManager } from '@/lib/eventManager';
 
 export default function ComfyUiPage() {
@@ -416,7 +417,7 @@ export default function ComfyUiPage() {
               body: json,
             }).then(response => {
               if (response && response.data) {
-                toast({
+                showToast({
                   title: '转换成功',
                   description: isBizyAirParam
                     ? '已成功转换为BizyAir节点'

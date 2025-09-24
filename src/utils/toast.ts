@@ -10,20 +10,25 @@ interface ShowToastOptions {
   type?: ToastType;
   duration?: number;
   className?: string;
+  // 是否强制在 duration 到达时关闭（防止toast显示时点击其他页面导致无法自动关闭），默认开启
+  forceAutoClose?: boolean;
 }
 
 /**
  * 显示通知提示
- * @param options - 通知选项
  */
 export const showToast = (options: ShowToastOptions | string) => {
-  // 如果传入的是字符串，则将其作为标题
+  // 字符串快捷用法
   if (typeof options === 'string') {
-    return toast({
+    const duration = 2000;
+    const handle = toast({
       title: options,
       variant: 'default',
-      duration: 3000,
+      duration,
     });
+    // 字符串用法做兜底关闭
+    setTimeout(() => handle.dismiss(), duration);
+    return handle;
   }
 
   // 处理不同类型的通知样式
@@ -32,19 +37,26 @@ export const showToast = (options: ShowToastOptions | string) => {
     variant = 'destructive';
   }
 
-  return toast({
+  const duration = options.duration || 3000;
+  const forceAutoClose = options.forceAutoClose ?? true;
+
+  const handle = toast({
     title: options.title,
     description: options.description,
     variant,
-    duration: options.duration || 3000,
+    duration,
     className: options.className,
   });
+
+  if (forceAutoClose) {
+    setTimeout(() => handle.dismiss(), duration);
+  }
+
+  return handle;
 };
 
 /**
  * 显示成功通知
- * @param message - 通知内容
- * @param description - 详细描述
  */
 export const showSuccessToast = (message: string, description?: string) => {
   return showToast({
@@ -56,8 +68,6 @@ export const showSuccessToast = (message: string, description?: string) => {
 
 /**
  * 显示错误通知
- * @param message - 通知内容
- * @param description - 详细描述
  */
 export const showErrorToast = (message: any, description?: string) => {
   return showToast({
