@@ -24,7 +24,7 @@ export default function ToolsConfig({ formData, setFormData }: ToolsConfigProps)
     <div className="space-y-6">
       <div>
         <Label htmlFor="tool_name" className="text-sm font-medium text-slate-200">
-          方法名称 *
+          方法名称 <span className="text-red-500 ml-1">*</span>
         </Label>
         <Input
           id="tool_name"
@@ -46,7 +46,7 @@ export default function ToolsConfig({ formData, setFormData }: ToolsConfigProps)
 
       <div>
         <Label htmlFor="tool_intro" className="text-sm font-medium text-slate-200">
-          方法描述 *
+          方法描述 <span className="text-red-500 ml-1">*</span>
         </Label>
         <Textarea
           id="tool_intro"
@@ -87,7 +87,9 @@ export default function ToolsConfig({ formData, setFormData }: ToolsConfigProps)
               </div>
 
               <div>
-                <Label className="text-sm text-slate-300">参数描述 *</Label>
+                <Label className="text-sm text-slate-300">
+                  参数描述 <span className="text-red-500 ml-1">*</span>
+                </Label>
                 <Textarea
                   value={property.variable_desc}
                   onChange={e => updateProperty(index, 'variable_desc', e.target.value)}

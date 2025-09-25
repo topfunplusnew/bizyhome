@@ -16,10 +16,12 @@ import {
   ChevronsRight,
   Trash2,
   Info,
+  Plus,
   // MousePointerClick,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { uuid25 } from '@/utils/utils';
+import McpIcon from '@/assets/images/MCP.svg';
 
 import CodeDisplay from '@/components/pc/models/CodeDisplay';
 import { clientFetch } from '@/utils/clientFetch';
@@ -615,37 +617,37 @@ export default function AppPage() {
                 />
               </div>
               <div className="flex items-center gap-2">
-                {/* {detailData?.source === 'my' && !detailData?.mcp_id && (
+                <CodeDisplay
+                  web_app_id={detailData.id}
+                  inputValues={inputValues}
+                  className="bg-[#6E29F6] hover:bg-[#6E29F6]/80"
+                />
+                {detailData?.source === 'my' && !detailData?.mcp_id && (
                   <Button
                     onClick={() => {
                       router.push(`/pc/publish/mcp?id=${id}`);
                     }}
                     variant="outline"
                     size="sm"
-                    className="bg-[#6E29F6] hover:bg-[#6E29F6]/80 text-white border-[#6E29F6]"
+                    className="bg-green-600 hover:bg-green-700 text-white border-green-600"
                   >
-                    <MousePointerClick className="w-3 h-3 mr-1" />
+                    <Plus className="w-3 h-3 mr-1" />
                     发布为MCP
                   </Button>
                 )}
-                {detailData?.source === 'my' && detailData?.mcp_id && (
+                {detailData?.mcp_id && (
                   <Button
                     onClick={() => {
                       router.push(`/pc/community/mcp/${detailData.mcp_id}`);
                     }}
                     variant="outline"
                     size="sm"
-                    className="bg-[#6E29F6] hover:bg-[#6E29F6]/80 text-white border-[#6E29F6]"
+                    className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600"
                   >
-                    <Eye className="w-3 h-3 mr-1" />
-                    查看MCP
+                    <Image src={McpIcon} alt="MCP" className="w-3 h-3 mr-1" />
+                    MCP
                   </Button>
-                )} */}
-                <CodeDisplay
-                  web_app_id={detailData.id}
-                  inputValues={inputValues}
-                  className="bg-[#6E29F6] hover:bg-[#6E29F6]/80"
-                />
+                )}
               </div>
             </div>
             <p className="mt-4 text-slate-400 ml-1">

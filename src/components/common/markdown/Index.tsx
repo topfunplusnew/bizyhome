@@ -731,6 +731,7 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
           padding-left: 1rem !important;
           margin: 1rem 0 !important;
           font-style: italic !important;
+          line-height: 0.6 !important;
         }
         .markdown-line-breaks[data-color-mode='dark'] .w-md-editor-preview blockquote {
           border-left-color: #4b5563 !important;

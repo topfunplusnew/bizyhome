@@ -357,7 +357,7 @@ export default function PublishModule({
             isClickMode: false,
           });
           if (res) {
-            router.push(`/community/models/my/${modelId}?type=my`);
+            router.push(`/community/models/my/${modelId}`);
           } else {
             router.back();
           }
@@ -366,7 +366,7 @@ export default function PublishModule({
             isClickMode: false,
             confirmText: '前往查看',
           });
-          router.push(`/community/models/my/${res.data.id}?type=my`);
+          router.push(`/community/models/my/${res.data.id}`);
         }
       }, 2000);
     } catch (error) {

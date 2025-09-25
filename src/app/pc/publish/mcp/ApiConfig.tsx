@@ -9,15 +9,14 @@ interface ApiConfigProps {
   setFormData: (data: McpFormData) => void;
 }
 
-// 生成随机六位数字
-const generateRandomSuffix = () => {
-  return Math.floor(100000 + Math.random() * 900000).toString();
-};
 export default function ApiConfig({ formData, setFormData }: ApiConfigProps) {
   // 设置默认值
   useEffect(() => {
     if (!formData.config_name) {
-      const defaultName = `bizyair_${generateRandomSuffix()}`;
+      // 从URL中获取id参数作为webappid
+      const urlParams = new URLSearchParams(window.location.search);
+      const webappid = urlParams.get('id') || '000000';
+      const defaultName = `bizyair-${webappid}`;
       setFormData({ ...formData, config_name: defaultName });
     }
   }, []);
@@ -25,7 +24,8 @@ export default function ApiConfig({ formData, setFormData }: ApiConfigProps) {
     <div className="space-y-6">
       <div>
         <Label htmlFor="config_name" className="text-sm font-medium text-slate-200">
-          MCP Server名称 *
+          MCP Server名称
+          <span className="text-red-500 ml-1">*</span>
         </Label>
         <div className="flex items-center gap-2 mt-2">
           <Input

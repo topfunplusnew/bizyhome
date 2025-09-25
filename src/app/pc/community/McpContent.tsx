@@ -25,6 +25,7 @@ interface McpServer {
   id: string;
   name: string;
   description: string;
+  intro?: string;
   user_name: string;
   user_avatar: string;
   created_at: string;
@@ -271,7 +272,7 @@ export default function McpContent({ mode }: McpContentProps) {
 
                   {/* 简介 */}
                   <p className="text-slate-400 text-sm mb-3 line-clamp-2 flex-1">
-                    {server.description || '暂无描述'}
+                    {server.intro || '暂无简介'}
                   </p>
 
                   {/* 统计信息 */}

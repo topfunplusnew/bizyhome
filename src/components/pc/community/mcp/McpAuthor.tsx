@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { McpDetailData } from '@/types/mcp';
+import defaultAvatar from '@/assets/images/avatar.svg';
 
 interface McpAuthorProps {
   data: McpDetailData;
@@ -26,7 +27,7 @@ export default function McpAuthor({ data }: McpAuthorProps) {
     <div className="bg-slate-900 rounded-md p-4 mb-4 h-16 gap-2 flex">
       <div className="flex items-center gap-3">
         <Image
-          src={displayUser.avatar || '/default-avatar.png'}
+          src={displayUser.avatar || defaultAvatar}
           alt={displayUser.name || ''}
           width={32}
           height={32}

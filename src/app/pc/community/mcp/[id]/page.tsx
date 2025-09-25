@@ -7,7 +7,7 @@ import { clientFetch } from '@/utils/clientFetch';
 import HomeHead from '@/components/pc/models/homeHead';
 // import { ThumbsUp, Copy, ExternalLink, Download, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
-import { Play, CopyCheck, Copy, Edit, Trash2 } from 'lucide-react';
+import { Play, CopyCheck, Copy, Pencil, Trash2 } from 'lucide-react';
 import { McpDetailData } from '@/types/mcp';
 import McpHeader from '@/components/pc/community/mcp/McpHeader';
 import McpDescription from '@/components/pc/community/mcp/McpDescription';
@@ -159,14 +159,13 @@ export default function McpDetailPage() {
 
   // 复制URL
   const handleCopyUrl = () => {
-    if (detailData?.url) {
-      navigator.clipboard.writeText(detailData.url);
-      toast({
-        title: '已复制到剪贴板',
-        className: 'bg-green-500/60 text-white border-green-600',
-        duration: 1000,
-      });
-    }
+    const currentUrl = window.location.href;
+    navigator.clipboard.writeText(currentUrl);
+    toast({
+      title: '已复制到剪贴板',
+      className: 'bg-green-500/60 text-white border-green-600',
+      duration: 1000,
+    });
   };
 
   useEffect(() => {
@@ -228,17 +227,43 @@ export default function McpDetailPage() {
               </div>
               {/* 右侧边栏 */}
               <div className="lg:col-span-1 space-y-4">
-                {/* 作者信息容器 */}
-                <div className="relative">
-                  {/* 作者信息 */}
-                  <McpAuthor data={detailData} />
-                  {(() => {
-                    const shouldShowButtons = detailData.source === 'my';
-                    const hasParentId = Boolean(detailData.parent_id && detailData.parent_id > 0);
-                    const isDisabled = shouldShowButtons && hasParentId;
+                {/* 作者信息 */}
+                <McpAuthor data={detailData} />
+                {(() => {
+                  const shouldShowButtons = detailData.source === 'my';
+                  const hasParentId = Boolean(detailData.parent_id && detailData.parent_id > 0);
+                  const isDisabled = shouldShowButtons && hasParentId;
 
-                    return shouldShowButtons ? (
-                      <div className="absolute top-2 right-2 flex gap-1">
+                  return shouldShowButtons ? (
+                    <div className="space-y-3">
+                      {/* 运行按钮单独一行 */}
+                      <Button
+                        onClick={() => router.push(`/pc/community/app/${detailData.bizy_model_id}`)}
+                        className="w-full h-9 px-6 py-2 rounded-lg bg-[#6E29F6] hover:bg-[#6E29F6]/90 text-white gap-2"
+                      >
+                        <Play className="w-4 h-4" />
+                        运行 AI 应用
+                      </Button>
+
+                      {/* 克隆、修改、删除按钮同一行 */}
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={handleFork}
+                          className={`flex-1 h-9 px-4 py-2 rounded-lg bg-[#0F172A] border border-[#6E29F6] hover:bg-[#0F172A]/50 text-white gap-2`}
+                        >
+                          {isForked ? (
+                            <>
+                              <CopyCheck className="w-4 h-4 text-[#6E29F6]" />
+                              <span className="text-[#6E29F6]">已克隆</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-4 h-4" />
+                              <span>克隆</span>
+                            </>
+                          )}
+                        </Button>
+
                         <VTooltip content="编辑">
                           <Button
                             onClick={() => {
@@ -247,13 +272,12 @@ export default function McpDetailPage() {
                               );
                             }}
                             disabled={isDisabled}
-                            variant="outline"
-                            size="sm"
-                            className="p-1.5 h-8 w-8"
+                            className="flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60"
                           >
-                            <Edit className="w-4 h-4" />
+                            <Pencil className="w-3.5 h-3.5" />
                           </Button>
                         </VTooltip>
+
                         <VTooltip content="删除">
                           <Button
                             onClick={async () => {
@@ -285,43 +309,42 @@ export default function McpDetailPage() {
                               }
                             }}
                             disabled={isDisabled}
-                            variant="outline"
-                            size="sm"
-                            className="p-1.5 h-8 w-8 text-red-400 hover:text-red-300"
+                            className="flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60"
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>
                         </VTooltip>
                       </div>
-                    ) : null;
-                  })()}
-                </div>
-                {/* 运行与克隆按钮 */}
-                <div className="flex gap-3">
-                  <Button
-                    onClick={() => router.push(`/pc/community/app/${detailData.bizy_model_id}`)}
-                    className="flex-1 h-9 px-6 py-2 rounded-lg bg-[#6E29F6] hover:bg-[#6E29F6]/90 text-white gap-2"
-                  >
-                    <Play className="w-4 h-4" />
-                    运行 AI 应用
-                  </Button>
-                  <Button
-                    onClick={handleFork}
-                    className={`flex-1 h-9 px-6 py-2 rounded-lg bg-[#0F172A] border border-[#6E29F6] hover:bg-[#0F172A]/50 text-white gap-2`}
-                  >
-                    {isForked ? (
-                      <>
-                        <CopyCheck className="w-4 h-4 text-[#6E29F6]" />
-                        <span className="text-[#6E29F6]">已克隆</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-4 h-4" />
-                        <span>克隆</span>
-                      </>
-                    )}
-                  </Button>
-                </div>
+                    </div>
+                  ) : (
+                    // 没有修改删除按钮时
+                    <div className="flex gap-3">
+                      <Button
+                        onClick={() => router.push(`/pc/community/app/${detailData.bizy_model_id}`)}
+                        className="flex-1 h-9 px-6 py-2 rounded-lg bg-[#6E29F6] hover:bg-[#6E29F6]/90 text-white gap-2"
+                      >
+                        <Play className="w-4 h-4" />
+                        运行 AI 应用
+                      </Button>
+                      <Button
+                        onClick={handleFork}
+                        className={`flex-1 h-9 px-6 py-2 rounded-lg bg-[#0F172A] border border-[#6E29F6] hover:bg-[#0F172A]/50 text-white gap-2`}
+                      >
+                        {isForked ? (
+                          <>
+                            <CopyCheck className="w-4 h-4 text-[#6E29F6]" />
+                            <span className="text-[#6E29F6]">已克隆</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-4 h-4" />
+                            <span>克隆</span>
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  );
+                })()}
                 {/* 代码示例 */}
                 <McpCodeExample data={detailData} />
               </div>

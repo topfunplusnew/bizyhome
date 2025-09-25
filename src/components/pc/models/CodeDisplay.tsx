@@ -87,7 +87,10 @@ const response = await fetch('${apiUrl}', {
     'Content-Type': 'application/json',
     'Authorization': 'Bearer YOUR_API_KEY'
   },
-  body: JSON.stringify(${bodyString})
+  body: JSON.stringify(${bodyString
+    .split('\n')
+    .map((line, index) => (index === 0 ? line : '    ' + line))
+    .join('\n')})
 });
 
 const result = await response.json();
@@ -104,7 +107,14 @@ headers = {
     "Content-Type": "application/json",
     "Authorization": "Bearer YOUR_API_KEY"
 }
-data = ${bodyString.replace(/"suppress_preview_output": (true|false)/g, (match, boolValue) => `"suppress_preview_output": ${boolValue === 'true' ? 'True' : 'False'}`)}
+data = ${bodyString
+          .replace(
+            /"suppress_preview_output": (true|false)/g,
+            boolValue => `"suppress_preview_output": ${boolValue === 'true' ? 'True' : 'False'}`
+          )
+          .split('\n')
+          .map((line, index) => (index === 0 ? line : '    ' + line))
+          .join('\n')}
 
 response = requests.post(url, headers=headers, json=data)
 result = response.json()

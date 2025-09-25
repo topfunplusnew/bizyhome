@@ -68,13 +68,14 @@ export default function McpCodeExample({ data }: McpCodeExampleProps) {
                 ...style,
                 margin: 0,
                 padding: '1rem',
-                fontSize: '0.875rem',
-                lineHeight: '1.5',
+                fontSize: '0.75rem',
+                lineHeight: '1rem',
                 backgroundColor: 'transparent',
-                whiteSpace: 'pre-wrap',
-                wordBreak: 'keep-all',
-                overflow: 'visible',
+                whiteSpace: 'pre',
+                overflowX: 'auto',
                 color: '#e2e8f0',
+                scrollbarWidth: 'thin',
+                scrollbarColor: '#64748b #374151',
               }}
             >
               {tokens.map((line: any[], i: number) => {
@@ -130,6 +131,9 @@ export default function McpCodeExample({ data }: McpCodeExampleProps) {
           <span>💡</span>
           <span>请在上述配置中替换您的apikey，注意保管，避免外泄</span>
         </div>
+      </div>
+
+      <div className="text-xs text-slate-400 flex flex-col gap-2">
         <div className="flex items-start gap-4 rounded-lg p-2 border bg-[#6E29F61A] border-[#6E29F6]">
           <span>💡</span>
           <span>若未显示绿色状态，请尝试重启客户端</span>

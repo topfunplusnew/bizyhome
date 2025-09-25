@@ -19,7 +19,7 @@ export default function BasicInfo({ formData, setFormData }: BasicInfoProps) {
     <div className="space-y-6">
       <div>
         <Label htmlFor="name" className="text-sm font-medium text-slate-200">
-          MCP名称 *
+          MCP名称 <span className="text-red-500 ml-1">*</span>
         </Label>
         <Input
           id="name"
@@ -43,7 +43,7 @@ export default function BasicInfo({ formData, setFormData }: BasicInfoProps) {
 
       <div>
         <Label htmlFor="description" className="text-sm font-medium text-slate-200">
-          概要 *
+          概要 <span className="text-red-500 ml-1">*</span>
         </Label>
         <div className="mt-2 min-h-[200px] border border-slate-600 rounded-md overflow-hidden">
           <MarkdownEditor
@@ -57,7 +57,7 @@ export default function BasicInfo({ formData, setFormData }: BasicInfoProps) {
 
       <div>
         <Label htmlFor="intro" className="text-sm font-medium text-slate-200">
-          简要描述 *
+          简要描述 <span className="text-red-500 ml-1">*</span>
         </Label>
         <Textarea
           id="intro"

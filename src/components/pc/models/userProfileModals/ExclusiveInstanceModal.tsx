@@ -190,7 +190,9 @@ const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = () => {
                 }
               >
                 获取专属实例
-                <HelpCircle className="w-4 h-4 text-white/80 hover:text-white cursor-pointer" />
+                <VTooltip content="点击获取专属实例">
+                  <HelpCircle className="w-4 h-4 text-white/80 hover:text-white cursor-pointer" />
+                </VTooltip>
               </button>
             </div>
             {/* 表格 */}

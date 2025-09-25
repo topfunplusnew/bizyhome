@@ -13,7 +13,7 @@ export interface McpDetailData {
   counter: {
     forked_count: string;
     liked_count: string;
-    called_count: string;
+    used_count: string;
   };
   parent_id: number;
   user_id: string;

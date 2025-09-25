@@ -33,10 +33,12 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
   const { updateUserMetadata, metadata } = useUserStore();
 
   useEffect(() => {
-    setName(userMetadata.name || '');
-    setIntroduction(userMetadata.introduction || '');
-    setAvatar(userMetadata.avatar || '');
-  }, [userMetadata]);
+    if (open) {
+      setName(userMetadata.name || '');
+      setIntroduction(userMetadata.introduction || '');
+      setAvatar(userMetadata.avatar || '');
+    }
+  }, [open]);
 
   const handleSubmit = async () => {
     if (!name.trim()) {
@@ -79,8 +81,9 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
     }
   };
 
-  const handleAvatarSelect = (selectedAvatar: string) => {
-    setAvatar(selectedAvatar);
+  const handleAvatarSelect = (avatarUrl: string) => {
+    setAvatar(avatarUrl);
+    setShowAvatarModal(false);
   };
 
   return (
