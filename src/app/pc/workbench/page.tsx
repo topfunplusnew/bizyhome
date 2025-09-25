@@ -48,7 +48,7 @@ interface Workflow {
 export default function WorkbenchPage() {
   const router = useRouter();
   const { setWorkflowJson, setWorkflowJsonName } = useLocalFile();
-  const { metadata, fetchUserMetadata } = useUserStore();
+  const { fetchUserMetadata } = useUserStore();
 
   // 工作流数据
   const [workflows, setWorkflows] = useState<Workflow[]>([]);
@@ -399,9 +399,9 @@ export default function WorkbenchPage() {
       if (!file || !isComponentMounted.current) return;
 
       // 检查用户是否已登录
-      if (!metadata) {
+      const currentMetadata = await fetchUserMetadata();
+      if (!currentMetadata) {
         showErrorToast('请先登录后再创建工作流');
-
         return;
       }
 
@@ -484,7 +484,8 @@ export default function WorkbenchPage() {
       if (!isComponentMounted.current) return;
 
       // 检查用户是否已登录
-      if (!metadata) {
+      const currentMetadata = await fetchUserMetadata();
+      if (!currentMetadata) {
         showErrorToast('请先登录后再创建工作流');
         return;
       }
