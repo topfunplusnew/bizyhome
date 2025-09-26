@@ -32,7 +32,7 @@ export default function Mine() {
   const [modelTypes, setModelTypes] = useState<string[]>([]);
   const [isLoadingTypes, setIsLoadingTypes] = useState(true);
   const { pageStates, updatePageState, getCachedData, updatePageCache } = usePageState();
-  const { metadata } = useUserStore();
+  const { fetchUserMetadata } = useUserStore();
   const router = useRouter();
   // 类型断言转换，确保类型兼容
   const typedGetCachedData = (pageName: string) => getCachedData(pageName) as PageCacheData | null;
@@ -101,15 +101,15 @@ export default function Mine() {
       '*'
     );
   }, []);
-
   // 处理发布模型点击
-  const handlePublishModel = useCallback(() => {
-    if (!metadata) {
+  const handlePublishModel = useCallback(async () => {
+    const currentMetadata = await fetchUserMetadata();
+    if (!currentMetadata) {
       showErrorToast('请先登录');
       return;
     }
     router.push('/publish/model');
-  }, [metadata, router]);
+  }, [fetchUserMetadata, router]);
 
   // 通用批量操作函数
   const executeBatchOperation = useCallback(
