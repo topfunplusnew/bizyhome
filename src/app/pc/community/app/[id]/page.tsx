@@ -832,14 +832,12 @@ export default function AppPage() {
                 {previewResult.message}
                 <Button
                   variant="outline"
+                  onClick={() => {
+                    setShowErrorDialog(true);
+                  }}
                   className="mx-auto mt-4 cursor-pointer flex items-center justify-center h-12"
                 >
-                  <CircleAlert
-                    className="w-6 h-6 "
-                    onClick={() => {
-                      setShowErrorDialog(true);
-                    }}
-                  />
+                  <CircleAlert className="w-6 h-6 " />
                 </Button>
               </div>
             </div>
