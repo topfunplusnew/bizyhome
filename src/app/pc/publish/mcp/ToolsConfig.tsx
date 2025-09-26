@@ -3,6 +3,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
+import { HelpCircle } from 'lucide-react';
+import VTooltip from '@/components/pc/models/vTooltip';
 import { McpFormData, ToolProperty } from './types';
 
 interface ToolsConfigProps {
@@ -24,7 +26,7 @@ export default function ToolsConfig({ formData, setFormData }: ToolsConfigProps)
     <div className="space-y-6">
       <div>
         <Label htmlFor="tool_name" className="text-sm font-medium text-slate-200">
-          方法名称 <span className="text-red-500 ml-1">*</span>
+          方法名称<span className="text-red-500 ml-1">*</span>
         </Label>
         <Input
           id="tool_name"
@@ -45,8 +47,14 @@ export default function ToolsConfig({ formData, setFormData }: ToolsConfigProps)
       </div>
 
       <div>
-        <Label htmlFor="tool_intro" className="text-sm font-medium text-slate-200">
+        <Label
+          htmlFor="tool_intro"
+          className="text-sm font-medium text-slate-200 flex items-center gap-1"
+        >
           方法描述 <span className="text-red-500 ml-1">*</span>
+          <VTooltip content="向AI解释方法是能做什么，描述的准确性会影响AI在选取了工具时的判断">
+            <HelpCircle className="w-3 h-3 text-slate-400 hover:text-slate-200 cursor-help" />
+          </VTooltip>
         </Label>
         <Textarea
           id="tool_intro"
@@ -87,8 +95,11 @@ export default function ToolsConfig({ formData, setFormData }: ToolsConfigProps)
               </div>
 
               <div>
-                <Label className="text-sm text-slate-300">
+                <Label className="text-sm text-slate-300 flex items-center gap-1">
                   参数描述 <span className="text-red-500 ml-1">*</span>
+                  <VTooltip content="向AI解释参数的作用、取值范围，描述的准确性会影响AI对参数取值的判断">
+                    <HelpCircle className="w-3 h-3 text-slate-400 hover:text-slate-200 cursor-help" />
+                  </VTooltip>
                 </Label>
                 <Textarea
                   value={property.variable_desc}

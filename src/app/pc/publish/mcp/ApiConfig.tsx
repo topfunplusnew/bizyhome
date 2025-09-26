@@ -35,10 +35,10 @@ export default function ApiConfig({ formData, setFormData }: ApiConfigProps) {
             placeholder="请输入Server名称"
             className="bg-[#0a0a0a] border-slate-600 text-white placeholder:text-slate-400 focus:border-purple-500 focus:ring-purple-500"
           />
-          <span className="text-slate-400 text-sm whitespace-nowrap">-mcp</span>
+          {/* <span className="text-slate-400 text-sm whitespace-nowrap">-mcp</span> */}
         </div>
         <p className="text-xs text-slate-400 mt-2">
-          配置文件中的服务器标识符，格式为&quot;您的输入-mcp&quot;。只能包含字母、数字、下划线和连字符
+          配置文件中的服务器标识符，只能包含字母、数字、下划线和连字符
         </p>
       </div>
 

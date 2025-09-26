@@ -16,7 +16,6 @@ import {
   ChevronsRight,
   Trash2,
   Info,
-  Plus,
   // MousePointerClick,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -24,6 +23,7 @@ import { uuid25 } from '@/utils/utils';
 import McpIcon from '@/assets/images/MCP.svg';
 
 import CodeDisplay from '@/components/pc/models/CodeDisplay';
+import VTooltip from '@/components/pc/models/vTooltip';
 import { clientFetch } from '@/utils/clientFetch';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/components/ui/use-toast';
@@ -46,7 +46,6 @@ import {
   CarouselPrevious,
 } from '@/components/common/carousel';
 import { useUserStore } from '@/store/userStore';
-import VTooltip from '@/components/pc/models/vTooltip';
 import MarkdownEditor from '@/components/common/markdown/Index';
 import { vConfirm } from '@/components/vConfirm';
 import { WebAppDetailData } from '@/types/webapp';
@@ -623,30 +622,34 @@ export default function AppPage() {
                   className="bg-[#6E29F6] hover:bg-[#6E29F6]/80"
                 />
                 {detailData?.source === 'my' && !detailData?.mcp_id && (
-                  <Button
-                    onClick={() => {
-                      router.push(`/pc/publish/mcp?id=${id}`);
-                    }}
-                    variant="outline"
-                    size="sm"
-                    className="bg-green-600 hover:bg-green-700 text-white border-green-600"
-                  >
-                    <Plus className="w-3 h-3 mr-1" />
-                    发布为MCP
-                  </Button>
+                  <VTooltip content="发布为MCP">
+                    <Button
+                      onClick={() => {
+                        router.push(`/pc/publish/mcp?id=${id}`);
+                      }}
+                      variant="outline"
+                      size="sm"
+                      className="bg-green-600 hover:bg-green-700 text-white border-green-600"
+                    >
+                      <Image src={McpIcon} alt="MCP" className="w-3 h-3 mr-1" />
+                      MCP
+                    </Button>
+                  </VTooltip>
                 )}
                 {detailData?.mcp_id && (
-                  <Button
-                    onClick={() => {
-                      router.push(`/pc/community/mcp/${detailData.mcp_id}`);
-                    }}
-                    variant="outline"
-                    size="sm"
-                    className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600"
-                  >
-                    <Image src={McpIcon} alt="MCP" className="w-3 h-3 mr-1" />
-                    MCP
-                  </Button>
+                  <VTooltip content="查看MCP">
+                    <Button
+                      onClick={() => {
+                        router.push(`/pc/community/mcp/${detailData.mcp_id}`);
+                      }}
+                      variant="outline"
+                      size="sm"
+                      className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600"
+                    >
+                      <Image src={McpIcon} alt="MCP" className="w-3 h-3 mr-1" />
+                      MCP
+                    </Button>
+                  </VTooltip>
                 )}
               </div>
             </div>
