@@ -367,10 +367,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
   };
 
   return (
-    <div
-      className="w-full h-full bg-[#0a0e1c] p-6 max-h-[80vh] overflow-y-auto flex flex-col"
-      style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-    >
+    <div className="w-full h-full bg-[#0a0e1c] p-6 max-h-[80vh] overflow-y-auto flex flex-col scrollbar-custom">
       {/* 固定高度的头部区域 */}
       <div className="flex-none">
         <div className="flex items-center h-10">
@@ -464,7 +461,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
 
       {/* 年度账单表格 */}
       {activeTab === 'yearly' && (
-        <div className="flex-grow overflow-y-auto min-h-[300px] mt-4">
+        <div className="flex-grow overflow-y-auto min-h-[300px] mt-4 scrollbar-custom">
           <div className="overflow-hidden rounded-md border border-[#1c2537]">
             <Table>
               <TableHeader className="bg-[#1c2537]">
