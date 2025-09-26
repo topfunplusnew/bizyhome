@@ -184,23 +184,25 @@ const ModelItem = memo(function ModelItem({
           {model.type}
         </div>
         <div className="p-4 absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent">
-          <h3 className="text-white mb-2 truncate w-full flex items-center">
+          <h3 className="text-white mb-2 w-full flex items-center">
             {model.tags && tagname?.(model.tags[0]) ? (
-              <span className="text-xs text-white bg-[#c60003] px-1 inline-block h-[18px] rounded mr-2">
+              <span className="text-xs text-white bg-[#c60003] px-1 inline-block h-[18px] rounded mr-2 flex-shrink-0">
                 {tagname?.(model.tags[0])}
               </span>
             ) : (
               model.type === 'Workflow' &&
               model.versions.filter((version: any) => version.draft_id).length > 0 && (
                 <VTooltip content="可在线运行">
-                  <span className="text-xs text-white bg-[#7C3AED] px-1 inline-block h-[18px] rounded mr-2">
+                  <span className="text-xs text-white bg-[#7C3AED] px-1 inline-block h-[18px] rounded mr-2 flex-shrink-0">
                     ☁️
                   </span>
                 </VTooltip>
               )
             )}
             <VTooltip content={model.name}>
-              <span>{model.name}</span>
+              <span className="truncate text-ellipsis overflow-hidden min-w-0 flex-1">
+                {model.name}
+              </span>
             </VTooltip>
           </h3>
 

@@ -21,6 +21,7 @@ import LoginPopupBanner from '@/components/banner/LoginPopupBanner';
 // import TopRightBanner from '@/components/banner/TopRightBanner';
 import { useBannerStore, BannerService } from '@/services/bannerService';
 import { useAuthStore } from '@/store/authStore';
+import Cookies from 'js-cookie';
 
 // process.env.NEXT_PUBLIC_PLATFORM
 
@@ -58,8 +59,17 @@ export default function PCHomePage() {
     const newCount = clickCount + 1;
     setClickCount(newCount);
     if (newCount % 5 === 0) {
+      let envionmentVariables = '';
+      if (
+        Cookies.get('abtest') &&
+        Cookies.get('abtest') === 'bza-849c108f-3d91-4600-ae04-65e6d0bc1345'
+      ) {
+        envionmentVariables = '🚀 BizyAir 公测版';
+      } else {
+        envionmentVariables = '🚀 BizyAir 正式版';
+      }
       console.log(
-        '%c🚀 BizyAir 公测版%c ',
+        `%c${envionmentVariables}%c `,
         'background:#743aed;color:#fff;padding:6px 12px;border-radius:4px;font-size:32px',
         'color:#9ca3af;font-size:16px'
       );

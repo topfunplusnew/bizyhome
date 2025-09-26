@@ -16,6 +16,7 @@ import {
   ChevronsRight,
   Trash2,
   Info,
+  CircleAlert,
   // MousePointerClick,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -49,6 +50,7 @@ import { useUserStore } from '@/store/userStore';
 import MarkdownEditor from '@/components/common/markdown/Index';
 import { vConfirm } from '@/components/vConfirm';
 import { WebAppDetailData } from '@/types/webapp';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 
 export default function AppPage() {
   const { toast } = useToast();
@@ -70,6 +72,8 @@ export default function AppPage() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const introRef = useRef<HTMLDivElement>(null);
   const { fetchDictData, dictData } = useUserStore();
+  const [showErrorDialog, setShowErrorDialog] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const router = useRouter();
   // const router = useRouter();
 
@@ -366,10 +370,11 @@ export default function AppPage() {
           });
           return;
         }
-        setPreviewResult({
-          type: 'error',
-          message: data.data.error_message || data.data.exception_message,
-        });
+        setErrorMessage(data.data.error_message || data.data.exception_message);
+        // setPreviewResult({
+        //   type: 'error',
+        //   message: data.data.error_message || data.data.exception_message,
+        // });
       }
     };
   };
@@ -825,6 +830,12 @@ export default function AppPage() {
             <div className="md:w-[95%] mx-auto mt-40 pt-6 ">
               <div className="text-red-500 w-full absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
                 {previewResult.message}
+                <CircleAlert
+                  className="w-8 h-8 mx-auto mt-4 cursor-pointer"
+                  onClick={() => {
+                    setShowErrorDialog(true);
+                  }}
+                />
               </div>
             </div>
           )}
@@ -863,6 +874,14 @@ export default function AppPage() {
           ref={taskSidebarRef}
         />
       </div>
+      <Dialog open={showErrorDialog} onOpenChange={setShowErrorDialog}>
+        <DialogContent className="max-w-[80vw] max-h-[90vh] bg-black">
+          <DialogTitle>错误信息</DialogTitle>
+          <pre className="bg-slate-900 p-4 rounded-md text-red-500 whitespace-pre-wrap break-all h-[calc(90vh-100px)] overflow-y-auto scrollbar-custom">
+            {errorMessage}
+          </pre>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
