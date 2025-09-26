@@ -107,7 +107,7 @@ export default function ModelList({
   const [error, setError] = useState<string | null>(null);
   const [keyword, setKeyword] = useState(cachedData?.keyword || '');
   const [sort, setSort] = useState(
-    cachedData?.sort || (pageName === 'official' ? 'Auto' : 'Recently')
+    cachedData?.sort || (pageName === 'official' || pageName === 'workflows' ? 'Auto' : 'Recently')
   );
   const [baseModel] = useState(cachedData?.baseModel || '');
   const [selectedModelTypes, setSelectedModelTypes] = useState<string[]>(
@@ -1243,7 +1243,7 @@ export default function ModelList({
                   <SelectValue placeholder="排序" />
                 </SelectTrigger>
                 <SelectContent className="bg-slate-950 border border-slate-600">
-                  {pageName === 'official' && (
+                  {(pageName === 'official' || pageName === 'workflows') && (
                     <SelectItem className="focus:bg-slate-700" value="Auto">
                       推荐
                     </SelectItem>

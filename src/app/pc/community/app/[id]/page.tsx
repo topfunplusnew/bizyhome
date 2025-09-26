@@ -830,12 +830,17 @@ export default function AppPage() {
             <div className="md:w-[95%] mx-auto mt-40 pt-6 ">
               <div className="text-red-500 w-full absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
                 {previewResult.message}
-                <CircleAlert
-                  className="w-8 h-8 mx-auto mt-4 cursor-pointer"
-                  onClick={() => {
-                    setShowErrorDialog(true);
-                  }}
-                />
+                <Button
+                  variant="outline"
+                  className="mx-auto mt-4 cursor-pointer flex items-center justify-center h-12"
+                >
+                  <CircleAlert
+                    className="w-6 h-6 "
+                    onClick={() => {
+                      setShowErrorDialog(true);
+                    }}
+                  />
+                </Button>
               </div>
             </div>
           )}
