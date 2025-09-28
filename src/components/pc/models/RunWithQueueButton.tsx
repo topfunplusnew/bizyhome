@@ -225,7 +225,7 @@ const RunWithQueueButton: React.FC<RunWithQueueButtonProps> = ({
     <div
       className={cn(
         'relative h-10',
-        className?.includes('flex-1') ? '' : 'w-[210px] flex-shrink-0',
+        className?.includes('flex-1') ? 'w-[320px] flex-shrink-0' : 'w-[210px] flex-shrink-0',
         className
       )}
       ref={dropdownRef}
@@ -244,7 +244,7 @@ const RunWithQueueButton: React.FC<RunWithQueueButtonProps> = ({
           onClick={handleRunClick}
           disabled={disabled || isLoading}
           className={cn(
-            className?.includes('flex-1') ? 'flex-1' : 'w-[100px]',
+            className?.includes('flex-1') ? 'w-[213px]' : 'w-[100px]',
             'flex items-center justify-center gap-2 px-3 text-sm hover:bg-black/10 transition-colors',
             (disabled || isLoading) && 'opacity-50 cursor-not-allowed'
           )}
@@ -261,13 +261,13 @@ const RunWithQueueButton: React.FC<RunWithQueueButtonProps> = ({
           onClick={handleDropdownClick}
           disabled={disabled || isLoading}
           className={cn(
-            className?.includes('flex-1') ? 'min-w-[120px]' : 'w-[110px]',
+            className?.includes('flex-1') ? 'flex-1' : 'w-[110px]',
             'flex items-center gap-2 px-3 hover:bg-black/10 transition-colors',
             (disabled || isLoading) && 'opacity-50 cursor-not-allowed'
           )}
         >
           <div className="flex items-center gap-1 flex-1 min-w-0">
-            <div className="text-left text-sm truncate flex-1 min-w-0">{getCurrentQueueName()}</div>
+            <div className="text-left text-xs truncate flex-1 min-w-0">{getCurrentQueueName()}</div>
           </div>
           <ChevronDown
             className={cn('w-4 h-4 transition-transform duration-200 flex-shrink-0', {
