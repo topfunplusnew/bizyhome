@@ -225,7 +225,7 @@ const RunWithQueueButton: React.FC<RunWithQueueButtonProps> = ({
     <div
       className={cn(
         'relative h-10',
-        className?.includes('flex-1') ? 'w-[320px] flex-shrink-0' : 'w-[210px] flex-shrink-0',
+        className?.includes('flex-1') ? 'w-[320px] flex-shrink-0' : 'w-[200px] flex-shrink-0',
         className
       )}
       ref={dropdownRef}
@@ -233,7 +233,9 @@ const RunWithQueueButton: React.FC<RunWithQueueButtonProps> = ({
       {/* 统一的按钮容器 */}
       <div
         className={cn(
-          'flex h-full text-white overflow-hidden border w-full',
+          className?.includes('flex-1')
+            ? 'grid grid-cols-[2fr_1px_1fr] h-full text-white overflow-hidden border w-full'
+            : 'grid grid-cols-[1fr_1px_1.4fr] h-full text-white overflow-hidden border w-full',
           baseColors,
           borderColor,
           variant === 'rounded' ? 'rounded-full' : 'rounded-md'
@@ -244,8 +246,7 @@ const RunWithQueueButton: React.FC<RunWithQueueButtonProps> = ({
           onClick={handleRunClick}
           disabled={disabled || isLoading}
           className={cn(
-            className?.includes('flex-1') ? 'w-[213px]' : 'w-[100px]',
-            'flex items-center justify-center gap-2 px-3 text-sm hover:bg-black/10 transition-colors',
+            'min-w-0 flex items-center justify-center gap-2 px-3 text-sm hover:bg-black/10 transition-colors',
             (disabled || isLoading) && 'opacity-50 cursor-not-allowed'
           )}
         >
@@ -261,8 +262,7 @@ const RunWithQueueButton: React.FC<RunWithQueueButtonProps> = ({
           onClick={handleDropdownClick}
           disabled={disabled || isLoading}
           className={cn(
-            className?.includes('flex-1') ? 'flex-1' : 'w-[110px]',
-            'flex items-center gap-2 px-3 hover:bg-black/10 transition-colors',
+            'min-w-0 flex items-center gap-2 px-3 hover:bg-black/10 transition-colors',
             (disabled || isLoading) && 'opacity-50 cursor-not-allowed'
           )}
         >
