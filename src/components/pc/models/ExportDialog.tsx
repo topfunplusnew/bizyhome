@@ -1033,9 +1033,10 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
             key &&
             !item.class_type?.toLowerCase().includes('bizyair')
         );
+        const possibleWidgetNamesVal = await possibleWidgetNames();
         filter_process_transform.forEach(([, item]: [string, any]) => {
           const otherFieldKeys = Object.keys(item.inputs).filter(inputKey =>
-            possibleWidgetNames.includes(inputKey)
+            possibleWidgetNamesVal.includes(inputKey)
           );
           const otherFieldVals = Object.keys(item.inputs).filter(
             inputVal => inputVal.search('model_version_id') !== -1

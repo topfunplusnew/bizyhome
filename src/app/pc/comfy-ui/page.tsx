@@ -217,10 +217,11 @@ export default function ComfyUiPage() {
                   !item.class_type?.toLowerCase().includes('bizyair')
               );
               const process_transform: any[] = [];
+              const possibleWidgetNamesVal = await possibleWidgetNames();
               filter_process_transform.forEach(([, item]: [string, any]) => {
-                const otherFieldKeys = Object.keys(item.inputs).filter(inputKey =>
-                  possibleWidgetNames.includes(inputKey)
-                );
+                const otherFieldKeys = Object.keys(item.inputs).filter(inputKey => {
+                  return possibleWidgetNamesVal.includes(inputKey);
+                });
                 const otherFieldVals = Object.keys(item.inputs).filter(
                   inputVal => inputVal.search('model_version_id') !== -1
                 );
@@ -244,7 +245,7 @@ export default function ComfyUiPage() {
               const inputs = filter_process_transform.map((item: any) => {
                 // 获取可能的字段名
                 const otherFieldKeys = Object.keys(item[1].inputs).filter(inputKey =>
-                  possibleWidgetNames.includes(inputKey)
+                  possibleWidgetNamesVal.includes(inputKey)
                 );
                 const otherFieldVals = Object.keys(item[1].inputs).filter(
                   inputVal => inputVal.search('model_version_id') !== -1
@@ -272,6 +273,47 @@ export default function ComfyUiPage() {
                   field_name,
                 };
               });
+              console.log(inputs, 'inputs');
+              console.log((possibleWidgetNamesVal as any).original(), 'possibleWidgetNamesVal');
+
+              // 获取配置数据
+              const configData = (possibleWidgetNamesVal as any).original();
+              const weightLoadNodes = configData?.weight_load_nodes || {};
+
+              // 验证必填字段
+              const requiredValidationErrors: any[] = [];
+
+              inputs.forEach((item: any) => {
+                const nodeClassType = item.class_type;
+                const nodeConfig = weightLoadNodes[nodeClassType];
+
+                if (nodeConfig && nodeConfig.inputs) {
+                  // 检查每个必填字段
+                  Object.entries(nodeConfig.inputs).forEach(
+                    ([fieldName, fieldConfig]: [string, any]) => {
+                      if (fieldConfig.required === true || fieldConfig.required === 'true') {
+                        // 检查对应的输入值是否为空
+                        const inputValue = item[fieldName];
+                        if (
+                          !inputValue ||
+                          inputValue === '' ||
+                          inputValue === null ||
+                          inputValue === undefined
+                        ) {
+                          requiredValidationErrors.push({
+                            node_id: item.node_id,
+                            class_type: nodeClassType,
+                            field_name: fieldName,
+                            field_config: fieldConfig,
+                          });
+                        }
+                      }
+                    }
+                  );
+                }
+              });
+
+              // 原有的 model_version_id 验证
               const anIllegalList = inputs.filter((item: any) => item.model_version_id === '');
               console.log(anIllegalList);
               anIllegalList.forEach((item: any) => {
@@ -280,6 +322,17 @@ export default function ComfyUiPage() {
               - Custom validation failed for node: - Invalid file: ${item.field_name}
               `;
               });
+
+              // 添加必填字段验证错误
+              if (requiredValidationErrors.length > 0) {
+                console.log('Required field validation errors:', requiredValidationErrors);
+                requiredValidationErrors.forEach((error: any) => {
+                  nodeId.push(error.node_id);
+                  errorMessage += `${error.class_type}
+              - Required field validation failed: ${error.field_name} is required but empty
+              `;
+                });
+              }
 
               if (nodeId.length > 0) {
                 postMessage('clearAllCustomStyles', {});

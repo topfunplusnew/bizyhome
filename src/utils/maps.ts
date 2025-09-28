@@ -1,4 +1,5 @@
-export const possibleWidgetNames = [
+import { clientFetch } from './clientFetch';
+const supplement = [
   'clip_name',
   'clip_name1',
   'clip_name2',
@@ -49,3 +50,20 @@ export const possibleWidgetNames = [
   'sam2_model',
   'grounding_dino_model',
 ];
+export const possibleWidgetNames = async (): Promise<string[]> => {
+  const url = '/special/comfyagent_node_config?t=' + Math.floor(Date.now() / 60000);
+  const res = await clientFetch(url);
+  if (res.data && res.data.weight_load_nodes) {
+    const w = res.data.weight_load_nodes;
+    const keys = Object.keys(w);
+    const values = keys.map(e => w[e].inputs).map(e => Object.keys(e));
+    const valuesFlat = values.flat();
+    const wholeVals: any = [...valuesFlat, ...supplement];
+    wholeVals.original = () => {
+      return w;
+    };
+    return wholeVals;
+  } else {
+    return [];
+  }
+};
