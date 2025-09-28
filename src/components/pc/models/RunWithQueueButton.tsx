@@ -266,8 +266,10 @@ const RunWithQueueButton: React.FC<RunWithQueueButtonProps> = ({
             (disabled || isLoading) && 'opacity-50 cursor-not-allowed'
           )}
         >
-          <div className="flex items-center gap-1 flex-1 min-w-0">
-            <div className="text-left text-xs truncate flex-1 min-w-0">{getCurrentQueueName()}</div>
+          <div className="flex items-center justify-center gap-1 flex-1 min-w-0">
+            <div className="text-center text-xs truncate flex-1 min-w-0">
+              {getCurrentQueueName()}
+            </div>
           </div>
           <ChevronDown
             className={cn('w-4 h-4 transition-transform duration-200 flex-shrink-0', {
