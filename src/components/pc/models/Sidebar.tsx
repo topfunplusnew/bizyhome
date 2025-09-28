@@ -72,14 +72,13 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
       icon: sidebar6Icon,
       className: 'sidebar6',
     },
-    // {
-    //   router: 'community',
-    //   path: 'mcp',
-    //   label: 'MCP',
-    //   icon: mcpIcon,
-    //   className: 'mcpIcon',
-    // },
-    // { router: 'mcp', path: '', label: 'MCP', icon: sidebar7Icon, className: 'sidebar7' },
+    {
+      router: 'community',
+      path: 'mcp',
+      label: 'MCP',
+      icon: mcpIcon,
+      className: 'mcpIcon',
+    },
   ];
   const menuItems2 = [
     {

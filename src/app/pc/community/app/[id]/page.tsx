@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { uuid25 } from '@/utils/utils';
-// import McpIcon from '@/assets/images/MCP.svg';
+import McpIcon from '@/assets/images/MCP.svg';
 
 import CodeDisplay from '@/components/pc/models/CodeDisplay';
 import VTooltip from '@/components/pc/models/vTooltip';
@@ -627,7 +627,7 @@ export default function AppPage() {
                   inputValues={inputValues}
                   className="bg-[#6E29F6] hover:bg-[#6E29F6]/80"
                 />
-                {/* {detailData?.source === 'my' && !detailData?.mcp_id && (
+                {detailData?.source === 'my' && !detailData?.mcp_id && (
                   <VTooltip content="发布为MCP">
                     <Button
                       onClick={() => {
@@ -656,7 +656,7 @@ export default function AppPage() {
                       MCP
                     </Button>
                   </VTooltip>
-                )} */}
+                )}
               </div>
             </div>
             <p className="mt-4 text-slate-400 ml-1">
