@@ -32,7 +32,7 @@ import { useToast } from '@/components/ui/use-toast';
 import TaskSidebar, { TaskSidebarRef } from '@/components/pc/models/TaskSidebar';
 import { WebSocketClient } from '@/utils/socket';
 
-import { LoaderCircle, Plus, Play } from 'lucide-react';
+import { LoaderCircle, Plus } from 'lucide-react';
 // import { createMD5 } from 'hash-wasm'
 import { calculateHash } from '@/components/common/upload/computeHash';
 import { vConfirm } from '@/components/vConfirm';
@@ -45,7 +45,8 @@ import PublishChoiceDialog from '@/components/pc/models/PublishChoiceDialog';
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { saveWorkflowAndGetOssInfo } from '@/utils/workflow';
-import ThrottleButton from '@/components/common/throttleButton';
+// import ThrottleButton from '@/components/common/throttleButton';
+import RunWithQueueButton from '@/components/pc/models/RunWithQueueButton';
 import { possibleWidgetNames } from '@/utils/maps';
 import { showToast } from '@/utils/toast';
 // import { eventManager } from '@/lib/eventManager';
@@ -1110,15 +1111,13 @@ export default function ComfyUiPage() {
           </VTooltip>
         </div>
         <div className="flex gap-2 items-center justify-between">
-          <ThrottleButton
-            onClick={callCustomSocket}
+          <RunWithQueueButton
+            onRun={callCustomSocket}
+            type="ONLINE_COMFYUI"
             loadingTime={2500}
-            // disabled={isEditAppMode}
-            icon={<Play className="w-4 h-4" />}
-            className="rounded-full h-8 bg-purple-700 hover:bg-purple-600 text-white flex  items-center"
-          >
-            运行
-          </ThrottleButton>
+            dropdownDirection="down"
+            className="h-8"
+          />
 
           {!isEditAppMode ? (
             <VTooltip content={isExportMode ? '请先继续或取消未完成的发布' : '发布'}>

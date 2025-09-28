@@ -14,7 +14,6 @@ import { cn } from '@/lib/utils';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import VTooltip from '@/components/pc/models/vTooltip';
-import { useUserStore } from '@/store/userStore';
 
 // 简化异步操作的辅助函数
 const safeAwait = async <T,>(promise: Promise<T>): Promise<[null, T] | [Error, null]> => {
@@ -32,7 +31,6 @@ export default function Mine() {
   const [modelTypes, setModelTypes] = useState<string[]>([]);
   const [isLoadingTypes, setIsLoadingTypes] = useState(true);
   const { pageStates, updatePageState, getCachedData, updatePageCache } = usePageState();
-  const { fetchUserMetadata } = useUserStore();
   const router = useRouter();
   // 类型断言转换，确保类型兼容
   const typedGetCachedData = (pageName: string) => getCachedData(pageName) as PageCacheData | null;
@@ -101,15 +99,6 @@ export default function Mine() {
       '*'
     );
   }, []);
-  // 处理发布模型点击
-  const handlePublishModel = useCallback(async () => {
-    const currentMetadata = await fetchUserMetadata();
-    if (!currentMetadata) {
-      showErrorToast('请先登录');
-      return;
-    }
-    router.push('/publish/model');
-  }, [fetchUserMetadata, router]);
 
   // 通用批量操作函数
   const executeBatchOperation = useCallback(
@@ -422,7 +411,7 @@ export default function Mine() {
           )}
 
           <Button
-            onClick={handlePublishModel}
+            onClick={() => router.push('/publish/model')}
             className="rounded-full text-white bg-purple-700 hover:bg-purple-600 px-6"
           >
             <Plus className="w-4 h-4 mr-2" />

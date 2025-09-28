@@ -31,7 +31,8 @@ import { useToast } from '@/components/ui/use-toast';
 import { WebSocketClient } from '@/utils/socket';
 import { useTaskStore } from '@/store/taskStore';
 import { useQueueStore } from '@/store/queueStore';
-import ThrottleButton from '@/components/common/throttleButton';
+// import ThrottleButton from '@/components/common/throttleButton';
+import RunWithQueueButton from '@/components/pc/models/RunWithQueueButton';
 import Cookies from 'js-cookie';
 
 // import SelectModel from '@/components/common/widgets/select-model';
@@ -745,20 +746,7 @@ export default function AppPage() {
                   工作流
                 </Button>
               )}
-              {/* <Button
-                onClick={handleRun}
-                className="bg-[#6E29F6] hover:bg-[#6E29F6]/80 text-white flex-1"
-              >
-                <Play className="w-4 h-4" />
-                运行
-              </Button> */}
-              <ThrottleButton
-                onClick={handleRun}
-                icon={<Play className="w-4 h-4" />}
-                className="bg-[#6E29F6] hover:bg-[#6E29F6]/80 text-white flex-1"
-              >
-                运行
-              </ThrottleButton>
+              <RunWithQueueButton onRun={handleRun} type="WEBAPP" className="flex-1" />
             </div>
           </div>
         </div>

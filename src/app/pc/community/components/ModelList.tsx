@@ -119,7 +119,7 @@ export default function ModelList({
     cachedData?.selectedBaseModels || defaultSelectedBaseModels
   );
   const [baseModels, setBaseModels] = useState<{ label: string; value: string }[]>([]);
-  const { fetchDictData, dictData, metadata, fetchUserMetadata } = useUserStore();
+  const { fetchDictData, dictData } = useUserStore();
 
   // 使用保存的状态初始化
   const [currentPage, setCurrentPage] = useState(initialPage);
@@ -563,11 +563,6 @@ export default function ModelList({
         const currentBaseModel = baseModel;
 
         const api = () => {
-          // 检查登录状态，如果是个人中心页面且未登录，则不调用接口
-          if ((mode === 'my' || mode === 'my_fork') && !metadata) {
-            return Promise.resolve({ data: { list: [], total: 0 } });
-          }
-
           let url = '/x/v1/bizy_models/official';
           if (mode === 'publicity' || mode === 'app') {
             url = `/x/v1/bizy_models/community`;
@@ -811,9 +806,6 @@ export default function ModelList({
 
     // 获取字典数据
     getDictData();
-
-    // 获取用户metadata
-    fetchUserMetadata();
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

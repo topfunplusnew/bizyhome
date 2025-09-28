@@ -24,7 +24,6 @@ import { vConfirm } from '@/components/vConfirm';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { showErrorToast } from '@/utils/toast';
-import { useUserStore } from '@/store/userStore';
 
 // 定义安全异步函数，用于处理请求错误
 const safeAwait = async <T,>(promise: Promise<T>): Promise<[Error | null, T | null]> => {
@@ -48,7 +47,6 @@ interface Workflow {
 export default function WorkbenchPage() {
   const router = useRouter();
   const { setWorkflowJson, setWorkflowJsonName } = useLocalFile();
-  const { fetchUserMetadata } = useUserStore();
 
   // 工作流数据
   const [workflows, setWorkflows] = useState<Workflow[]>([]);
@@ -304,29 +302,12 @@ export default function WorkbenchPage() {
     }
 
     try {
-      // 检查用户是否已登录，如果未登录则不调用接口
-      const currentMetadata = await fetchUserMetadata();
-      if (!currentMetadata) {
-        // 用户未登录，设置空数据并完成加载
-        safeSetState(() => {
-          setWorkflows([]);
-          setHasMore(false);
-          setLoading(false);
-          setPageLoading(false);
-        });
-        loadingRef.current = false;
-        if (page === 1) {
-          isInitialLoadingRef.current = false;
-        }
-        return;
-      }
-
       // 使用safeAwait处理API请求
       const [error, result] = await safeAwait(
         clientFetch(`/x/v1/comfy/draft`, {
           method: 'GET',
           param,
-          signal: abortControllerRef.current.signal,
+          signal: abortControllerRef.current?.signal,
         })
       );
 
@@ -397,13 +378,6 @@ export default function WorkbenchPage() {
     async (e: any) => {
       const file = e.target.files[0];
       if (!file || !isComponentMounted.current) return;
-
-      // 检查用户是否已登录
-      const currentMetadata = await fetchUserMetadata();
-      if (!currentMetadata) {
-        showErrorToast('请先登录后再创建工作流');
-        return;
-      }
 
       const reader = new FileReader();
       let isReaderCancelled = false;
@@ -482,13 +456,6 @@ export default function WorkbenchPage() {
   const createWorkflowBlank = useCallback(
     async (create_mode: string) => {
       if (!isComponentMounted.current) return;
-
-      // 检查用户是否已登录
-      const currentMetadata = await fetchUserMetadata();
-      if (!currentMetadata) {
-        showErrorToast('请先登录后再创建工作流');
-        return;
-      }
 
       const [error, result] = await safeAwait(
         clientFetch('/x/v1/comfy/draft', {

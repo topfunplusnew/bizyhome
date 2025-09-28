@@ -9,6 +9,7 @@ export interface QueueSelection {
 
 interface QueueStore {
   selections: Record<string, QueueSelection>; // key为type类型
+  queueData: Record<string, any>; // 缓存队列数据
   getSelection: (type: string) => QueueSelection;
   // 设置选择状态
   setSelection: (type: string, selection: QueueSelection) => void;
@@ -26,6 +27,12 @@ interface QueueStore {
   getValidBackendId: (type: string) => Promise<number>;
   // 检查队列是否有效
   validateQueueSelection: (type: string) => Promise<boolean>;
+  // 获取队列数据
+  fetchQueueData: (type: string) => Promise<any>;
+  // 获取缓存的队列数据
+  getQueueData: (type: string) => any;
+  // 初始化队列数据
+  initializeQueue: (type: string) => Promise<void>;
 }
 
 const defaultSelection: QueueSelection = {
@@ -36,6 +43,7 @@ const defaultSelection: QueueSelection = {
 
 export const useQueueStore = create<QueueStore>((set, get) => ({
   selections: {},
+  queueData: {},
 
   getSelection: (type: string) => {
     const { selections } = get();
@@ -179,5 +187,49 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
     }
 
     return get().getBackendId(type);
+  },
+
+  // 获取队列数据
+  fetchQueueData: async (type: string) => {
+    const apiUrl =
+      type === 'ONLINE_COMFYUI' ? '/w/v1/comfy/draft/backends' : '/w/v1/webapp/backends';
+    const res: any = await clientFetch(apiUrl);
+    const payload = (res && res.data) || res;
+
+    // 缓存队列数据
+    set(state => ({
+      queueData: {
+        ...state.queueData,
+        [type]: payload,
+      },
+    }));
+
+    return payload;
+  },
+
+  // 获取缓存的队列数据
+  getQueueData: (type: string) => {
+    const { queueData } = get();
+    return queueData[type] || null;
+  },
+
+  // 初始化队列数据
+  initializeQueue: async (type: string) => {
+    // 从 localStorage 加载选择状态
+    get().loadFromStorage(type);
+
+    // 获取队列数据
+    await get().fetchQueueData(type);
+
+    // 确保有默认选择
+    const currentSelection = get().getSelection(type);
+    const hasSelection =
+      currentSelection.queueType === 'share' ||
+      (currentSelection.queueType === 'on_demand' &&
+        (currentSelection.autoMode || !!currentSelection.queueId));
+
+    if (!hasSelection) {
+      get().selectShareQueue(type);
+    }
   },
 }));

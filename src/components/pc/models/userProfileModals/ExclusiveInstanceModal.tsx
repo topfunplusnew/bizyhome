@@ -229,7 +229,13 @@ const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = () => {
                           <td
                             className={`px-4 py-3 text-sm font-medium ${isExpired(instance.expired_at) ? 'text-gray-400' : 'text-green-400'}`}
                           >
-                            {instance.name}
+                            {isExpired(instance.expired_at) ? (
+                              <VTooltip content="已过期">
+                                <span className="cursor-pointer">{instance.name}</span>
+                              </VTooltip>
+                            ) : (
+                              instance.name
+                            )}
                           </td>
                           <td className="px-4 py-3 text-sm text-gray-400">{instance.id}</td>
                           <td className="px-4 py-3 text-sm text-gray-400">

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, forwardRef, useImperativeHandle, useRef } from 'react';
-import { ChevronsRight, ListFilter, Settings, Check, ChevronsLeft, HelpCircle } from 'lucide-react';
+import { ChevronsRight, ListFilter, Settings, Check } from 'lucide-react';
 import VTooltip from '@/components/pc/models/vTooltip';
 import TaskList, { TaskListRef } from './TaskList';
 import { Switch } from '@/components/ui/switch';
@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { useTaskStore } from '@/store/taskStore';
-import LineSwitcherDrawer from '@/components/pc/models/LineSwitcherDrawer';
+// import LineSwitcherDrawer from '@/components/pc/models/LineSwitcherDrawer';
 interface TaskSidebarProps {
   showRightSidebar: boolean;
   setShowRightSidebar: (show: boolean) => void;
@@ -40,7 +40,7 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
     ref
   ) => {
     const [suppressPreviewOutput, setSuppressPreviewOutput] = useState(true);
-    const [showLineDrawer, setShowLineDrawer] = useState(false);
+    // const [showLineDrawer, setShowLineDrawer] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(false);
     const taskListRef = useRef<TaskListRef>(null);
     const lineDrawerTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -64,19 +64,19 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
       localStorage.setItem('suppress_preview_output', checked ? 'true' : 'false');
     };
 
-    const handleLineDrawerMouseEnter = () => {
-      if (lineDrawerTimeoutRef.current) {
-        clearTimeout(lineDrawerTimeoutRef.current);
-        lineDrawerTimeoutRef.current = null;
-      }
-      setShowLineDrawer(true);
-    };
+    // const handleLineDrawerMouseEnter = () => {
+    //   if (lineDrawerTimeoutRef.current) {
+    //     clearTimeout(lineDrawerTimeoutRef.current);
+    //     lineDrawerTimeoutRef.current = null;
+    //   }
+    //   // setShowLineDrawer(true);
+    // };
 
-    const handleLineDrawerMouseLeave = () => {
-      lineDrawerTimeoutRef.current = setTimeout(() => {
-        setShowLineDrawer(false);
-      }, 300); // 300ms 延迟hover
-    };
+    // const handleLineDrawerMouseLeave = () => {
+    //   lineDrawerTimeoutRef.current = setTimeout(() => {
+    //     // setShowLineDrawer(false);
+    //   }, 300); // 300ms 延迟hover
+    // };
 
     useEffect(() => {
       const suppress_preview_output =
@@ -169,30 +169,6 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
                         <Label className="text-xs" htmlFor="airplane-mode">
                           屏蔽Preview节点出图
                         </Label>
-                      </div>
-                      <div
-                        className="relative mt-4"
-                        onMouseEnter={handleLineDrawerMouseEnter}
-                        onMouseLeave={handleLineDrawerMouseLeave}
-                      >
-                        <div className="grid grid-cols-[40px_1fr] items-center cursor-pointer">
-                          <ChevronsLeft className="w-4 h-4 justify-self-start" />
-                          <div className="flex items-center gap-1">
-                            <Label className="text-xs cursor-pointer">切换线路</Label>
-                            <VTooltip content="获取专属线路">
-                              <a
-                                href="https://siliconflow.feishu.cn/share/base/form/shrcnk0Rp7z2kOlu2NWjRPmBDxc"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={e => e.stopPropagation()}
-                                aria-label="帮助"
-                              >
-                                <HelpCircle className="w-3.5 h-3.5 text-white/80 hover:text-white cursor-pointer" />
-                              </a>
-                            </VTooltip>
-                          </div>
-                        </div>
-                        <LineSwitcherDrawer isOpen={showLineDrawer} type={type} />
                       </div>
                     </PopoverContent>
                   </Popover>

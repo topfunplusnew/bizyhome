@@ -41,7 +41,7 @@ export default function TopRightBanner({ banners, className = '' }: TopRightBann
   if (!currentBanner || !isVisible) return null;
 
   return (
-    <div className={className}>
+    <div className={`hidden lg:block ${className}`}>
       <div className="relative rounded-lg shadow-lg overflow-hidden w-auto h-auto">
         {/* 关闭按钮 */}
 
