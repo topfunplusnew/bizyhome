@@ -1,13 +1,28 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET,OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With',
-};
 
-export async function OPTIONS() {
-  return new NextResponse(null, { status: 204, headers: corsHeaders });
+const ALLOWED_ORIGINS = new Set<string>(['https://comfy.bizyair.cn', 'http://localhost:3000']);
+
+function buildCorsHeaders(request: Request) {
+  const origin = request.headers.get('origin') || '';
+  const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : '';
+
+  const headers = new Headers({
+    'Access-Control-Allow-Methods': 'GET,OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With',
+    'Access-Control-Allow-Credentials': 'true',
+    Vary: 'Origin',
+  });
+
+  if (allowOrigin) {
+    headers.set('Access-Control-Allow-Origin', allowOrigin);
+  }
+
+  return headers;
+}
+
+export async function OPTIONS(request: Request) {
+  return new NextResponse(null, { status: 204, headers: buildCorsHeaders(request) });
 }
 
 export async function GET(request: Request) {
@@ -27,7 +42,7 @@ export async function GET(request: Request) {
         code: 20000,
         data,
       },
-      { headers: corsHeaders }
+      { headers: buildCorsHeaders(request) }
     );
   } else {
     return NextResponse.json(
@@ -35,7 +50,7 @@ export async function GET(request: Request) {
         code: 500,
         message: '获取ComfyAgent节点配置失败',
       },
-      { status: 500, headers: corsHeaders }
+      { status: 500, headers: buildCorsHeaders(request) }
     );
   }
 }

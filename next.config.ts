@@ -63,10 +63,6 @@ const nextConfig: NextConfig = {
         source: '/api/:path*',
         headers: [
           {
-            key: 'Access-Control-Allow-Origin',
-            value: process.env.ALLOWED_ORIGINS || '*',
-          },
-          {
             key: 'X-Content-Type-Options',
             value: 'nosniff',
           },
