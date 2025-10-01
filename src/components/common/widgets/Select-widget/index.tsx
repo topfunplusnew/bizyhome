@@ -40,6 +40,9 @@ const SelectWidget = ({
     if (typeof value === 'string' && value.startsWith('"') && value.endsWith('"')) {
       cleanValue = value.slice(1, -1);
     }
+
+    // 确保 cleanValue 始终是字符串类型，解决数字类型不匹配问题
+    cleanValue = String(cleanValue);
     setInputValue(cleanValue);
 
     if (options.values) {
