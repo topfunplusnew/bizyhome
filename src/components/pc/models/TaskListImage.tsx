@@ -117,6 +117,10 @@ export default function TaskListImage({
   const isImageFile = (ext: string) =>
     ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.heic', '.heif'].includes(ext);
 
+  const isVideoFile = (ext: string) => ['.mp4', '.webm'].includes(ext);
+
+  const canSetAsCover = (ext: string) => isImageFile(ext) || isVideoFile(ext);
+
   function handleUnknownFileChange(open: boolean): void {
     setIsUnknownFileOpen(open);
   }
@@ -124,8 +128,14 @@ export default function TaskListImage({
   return (
     <>
       <div className="w-full grid grid-cols-2 gap-1">
-        {localUrlArray.map(
-          (output: any, index: number) =>
+        {localUrlArray.map((output: any, index: number) => {
+          const showCoverIcon =
+            (isExportMode || isEditWorkflowMode) &&
+            setCoverImageUrl &&
+            canSetAsCover(output.output_ext) &&
+            (exportCurrentStep === null || exportCurrentStep === 2);
+
+          return (
             output.object_url && (
               <div
                 key={output.id}
@@ -176,26 +186,24 @@ export default function TaskListImage({
                     {renderFileIcon(output)}
                   </div>
 
-                  {(isExportMode || isEditWorkflowMode) &&
-                    setCoverImageUrl &&
-                    isImageFile(output.output_ext) &&
-                    (exportCurrentStep === null || exportCurrentStep === 2) && (
-                      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        <VTooltip content="设为封面">
-                          <ImageIcon
-                            className="w-5 h-5 text-white cursor-pointer"
-                            onClick={e => {
-                              e.stopPropagation();
-                              setCoverImageUrl(output.object_url);
-                            }}
-                          />
-                        </VTooltip>
-                      </div>
-                    )}
+                  {showCoverIcon && (
+                    <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <VTooltip content="设为封面">
+                        <ImageIcon
+                          className="w-5 h-5 text-white cursor-pointer"
+                          onClick={e => {
+                            e.stopPropagation();
+                            setCoverImageUrl(output.object_url);
+                          }}
+                        />
+                      </VTooltip>
+                    </div>
+                  )}
                 </div>
               </div>
             )
-        )}
+          );
+        })}
       </div>
 
       {/* 图片查看器 */}
@@ -226,6 +234,9 @@ export default function TaskListImage({
           output_id={localUrlArray[selectedImageIndex].id}
           taskId={taskId}
           onVideoDeleted={handleImageDeleted}
+          isExportMode={isExportMode}
+          isEditWorkflowMode={isEditWorkflowMode}
+          setCoverImageUrl={setCoverImageUrl}
         />
       )}
 

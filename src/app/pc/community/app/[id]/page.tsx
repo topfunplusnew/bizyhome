@@ -156,9 +156,35 @@ export default function AppPage() {
 
   const handleRun = async () => {
     setPreviewResult('loading');
-    const input_values: { [key: string]: string } = {};
+
+    const input_values: { [key: string]: any } = {};
     inputValues.forEach((item: any) => {
-      input_values[item.variable_name] = item.field_value;
+      let finalValue = item.field_value;
+
+      // 对于 combo 类型，根据 options 中的原始类型恢复值的类型
+      if (item.field_type?.toLowerCase() === 'combo') {
+        // 解析 field_options
+        let parsedOptions = item.field_options;
+        if (typeof parsedOptions === 'string') {
+          try {
+            parsedOptions = JSON.parse(parsedOptions);
+          } catch (e) {
+            console.error('Failed to parse field_options:', e);
+          }
+        }
+
+        // 检查 parsedOptions 的结构并提取 values
+        if (parsedOptions?.values && Array.isArray(parsedOptions.values)) {
+          const matchedOption = parsedOptions.values.find(
+            (opt: any) => String(opt) === String(finalValue)
+          );
+          if (matchedOption !== undefined) {
+            finalValue = matchedOption;
+          }
+        }
+      }
+
+      input_values[item.variable_name] = finalValue;
     });
     await clientFetch('/w/v1/webapp/task/create', {
       method: 'POST',
@@ -524,15 +550,15 @@ export default function AppPage() {
             const isVideo = /\.(mp4|webm|ogg|mov|avi|mkv)(\?.*)?$/i.test(mediaUrl);
 
             return isVideo ? (
-              <video
-                src={mediaUrl}
-                width={620}
-                height={512}
-                className="object-cover rounded-lg mx-auto"
-                controls
-                preload="metadata"
-                poster=""
-              />
+              <div className="w-full h-[calc(100vh-300px)] flex items-center justify-center">
+                <video
+                  src={mediaUrl}
+                  className="rounded-lg mx-auto max-h-full max-w-full"
+                  controls
+                  preload="metadata"
+                  poster=""
+                />
+              </div>
             ) : (
               <div className="w-full h-[calc(100vh-300px)]">
                 <img
@@ -751,7 +777,7 @@ export default function AppPage() {
           </div>
         </div>
 
-        <div className="flex-1 relative overflow-hidden h-full">
+        <div className="flex-1 relative overflow-y-auto h-full scrollbar-custom">
           {detailData?.intro && (
             <div
               className={`absolute bg-slate-900 p-4 h-40 rounded-md max-w-[100%] w-full mx-auto transition-all duration-300 z-10 ${
@@ -802,7 +828,7 @@ export default function AppPage() {
             </div>
           )}
           {previewResult === 'loading' && (
-            <div className="md:w-[95%] mx-auto mt-40 pt-6 h-[calc(100vh-220px)] relative">
+            <div className="md:w-[95%] mx-auto mt-40 pt-6 min-h-[400px] relative">
               {/* <p className="text-slate-300 text-center">正在生成图片...</p> */}
               <video
                 src="/createImageLoading.mp4"
@@ -831,7 +857,7 @@ export default function AppPage() {
             </div>
           )}
           {Array.isArray(previewResult) && previewResult.length > 0 && (
-            <div className="md:w-[95%] mx-auto pt-48 h-[calc(100vh-100px)] box-border ">
+            <div className="md:w-[95%] mx-auto pt-48 pb-6 box-border ">
               <div className="relative">
                 <Carousel onSlideChange={setCurrentImageIndex}>
                   <CarouselContent>
