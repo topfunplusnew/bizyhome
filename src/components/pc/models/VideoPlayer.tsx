@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import NextImage from 'next/image';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { ArrowDownToLine, Trash2 } from 'lucide-react';
+import { ArrowDownToLine, Trash2, Image as ImageIcon } from 'lucide-react';
 import VTooltip from '@/components/pc/models/vTooltip';
 import { Button } from '@/components/ui/button';
 import { vConfirm } from '@/components/vConfirm';
@@ -23,6 +23,9 @@ interface VideoPlayerProps {
   webAppId?: string;
   onVideoDeleted?: (deletedOutputId?: number) => void;
   taskId?: number;
+  isExportMode?: boolean;
+  isEditWorkflowMode?: boolean;
+  setCoverImageUrl?: (url: string) => void;
 }
 
 export default function VideoPlayer({
@@ -33,10 +36,13 @@ export default function VideoPlayer({
   webAppId,
   onVideoDeleted,
   taskId,
+  isExportMode = false,
+  isEditWorkflowMode = false,
+  setCoverImageUrl,
 }: VideoPlayerProps) {
   const [loading, setLoading] = useState(false);
   const searchParams = useSearchParams();
-  const { loadWorkflow, clearCanvas, setWorkflowJsonName } = useTaskStore();
+  const { loadWorkflow, clearCanvas, setWorkflowJsonName, exportCurrentStep } = useTaskStore();
 
   const handleClose = () => {
     onOpenChange(false);
@@ -201,6 +207,22 @@ export default function VideoPlayer({
 
           {/* 视频控制按钮 */}
           <div className="absolute bottom-4 right-4 flex space-x-2">
+            {(isExportMode || isEditWorkflowMode) &&
+              setCoverImageUrl &&
+              (exportCurrentStep === null || exportCurrentStep === 2) && (
+                <VTooltip content="设为封面">
+                  <Button
+                    className="bg-purple-700/90 hover:bg-purple-500/80"
+                    variant={'secondary'}
+                    onClick={() => {
+                      setCoverImageUrl(videoUrl);
+                      handleClose();
+                    }}
+                  >
+                    <ImageIcon className="h-5 w-5" />
+                  </Button>
+                </VTooltip>
+              )}
             <VTooltip content="再次生成">
               <Button
                 className="bg-purple-700/90 hover:bg-purple-500/80"

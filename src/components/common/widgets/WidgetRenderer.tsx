@@ -60,6 +60,8 @@ const parseFieldValue = (val: any) => {
  */
 const ComboWidget = ({ widget, disabled, className, onChange }: any) => {
   const [modelTypes, setModelTypes] = React.useState<string[]>(['Other']);
+  const lastCorrectedValueRef = React.useRef<any>(undefined);
+
   // 获取可用的模型类型列表
   React.useEffect(() => {
     clientFetch('/special/community/model_types').then((res: any) => {
@@ -74,26 +76,69 @@ const ComboWidget = ({ widget, disabled, className, onChange }: any) => {
   const cleanValue = parseFieldValue(widget.value);
   const cleanOptions = parseFieldValue(widget.options);
 
+  // 为了显示，需要转换为字符串
+  const displayValue = String(cleanValue);
+
+  // 自动修正值的类型
+  React.useEffect(() => {
+    if (!onChange || !cleanOptions?.values || !Array.isArray(cleanOptions.values)) {
+      return;
+    }
+
+    // 找到匹配的选项
+    const matchedOption = cleanOptions.values.find(
+      (opt: any) => String(opt) === String(cleanValue)
+    );
+
+    // 如果找到匹配项，且类型不同，且不是上次修正过的值
+    if (
+      matchedOption !== undefined &&
+      matchedOption !== cleanValue &&
+      matchedOption !== lastCorrectedValueRef.current
+    ) {
+      lastCorrectedValueRef.current = matchedOption;
+      onChange(matchedOption);
+    }
+  }, [cleanValue, cleanOptions, onChange]);
+
+  const handleChange = React.useCallback(
+    (newValue: any) => {
+      if (!onChange) return;
+
+      // 如果 options.values 存在，根据匹配的选项恢复原始类型
+      if (cleanOptions?.values && Array.isArray(cleanOptions.values)) {
+        const matchedOption = cleanOptions.values.find(
+          (opt: any) => String(opt) === String(newValue)
+        );
+        // 如果找到匹配的选项，使用原始类型
+        onChange(matchedOption !== undefined ? matchedOption : newValue);
+      } else {
+        onChange(newValue);
+      }
+    },
+    [onChange, cleanOptions]
+  );
+
   const regex = /^(\w+).*Loader.*/i;
   if (widget.node_type?.match(regex)) {
     return (
       <SelectModelWidget
-        value={cleanValue}
+        value={displayValue}
         options={cleanOptions}
         disabled={disabled}
         className={className}
         modelType={modelTypes} // 模型类型
-        onChange={onChange}
+        onChange={handleChange}
       />
     );
   }
   return (
     <Select
-      value={cleanValue}
+      value={displayValue}
       options={cleanOptions}
       disabled={disabled}
       className={className}
-      onChange={onChange}
+      onChange={handleChange}
     />
   );
 };
@@ -104,10 +149,18 @@ const ImageWidget = ({ widget, disabled, onChange }: any) => {
   if (loadNodeList.includes(nodeType)) {
     const imageValue = parseFieldValue(widget.value);
 
+    // 根据节点类型确定上传类型
+    let uploadType: 'image' | 'video' | 'both' = 'both';
+    if (nodeType === 'LoadImage' || nodeType === 'LoadImageMask' || nodeType === '图像') {
+      uploadType = 'image';
+    } else if (nodeType === 'LoadVideo') {
+      uploadType = 'video'; // 只支持视频
+    }
+
     return (
       <VUploadImage
         modelValue={imageValue}
-        uploadType={'both'}
+        uploadType={uploadType}
         previewPrc={imageValue}
         onChange={onChange}
         fileTypeSite={'inputs'}
@@ -169,7 +222,7 @@ export function WidgetRenderer({ widget, disabled = true, className = '', onChan
     case 'combo':
       return (
         <ComboWidget
-          widget={{ ...widget, value: cleanValue }}
+          widget={{ ...widget, value: cleanValue, options: cleanOptions }}
           disabled={disabled}
           className={className}
           onChange={onChange}

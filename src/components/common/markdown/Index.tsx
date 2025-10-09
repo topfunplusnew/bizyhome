@@ -171,6 +171,52 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
     setText(value);
   }, [value]);
 
+  // 禁用自动数字列表补全
+  useEffect(() => {
+    const handleInput = (e: Event) => {
+      const target = e.target as HTMLTextAreaElement;
+      if (!target || target.tagName !== 'TEXTAREA') return;
+
+      const { value, selectionStart } = target;
+
+      // 检测是否发生了自动补全
+      const lines = value.split('\n');
+      const cursorLine = value.substring(0, selectionStart).split('\n').length - 1;
+      const currentLine = lines[cursorLine] || '';
+
+      const autoListPattern = /^\s*\d+\.\s*$/;
+
+      if (autoListPattern.test(currentLine)) {
+        // 检查上一行是否以数字开头但不是标准列表
+        if (cursorLine > 0) {
+          const prevLine = lines[cursorLine - 1] || '';
+          const nonStandardNumber = /^\s*\d+[^\s.]/.test(prevLine);
+
+          if (nonStandardNumber) {
+            // 这是一个不需要的自动补全，删除它
+            const linesBeforeCurrent = lines.slice(0, cursorLine);
+            const linesAfterCurrent = lines.slice(cursorLine + 1);
+            const newValue = [...linesBeforeCurrent, '', ...linesAfterCurrent].join('\n');
+            const newCursor = linesBeforeCurrent.join('\n').length + 1;
+
+            target.value = newValue;
+            target.selectionStart = target.selectionEnd = newCursor;
+            // 更新状态，避免循环依赖
+            setText(newValue);
+            onChange?.(newValue);
+            return;
+          }
+        }
+      }
+    };
+    // 使用捕获阶段，优先级更高
+    document.addEventListener('input', handleInput, true);
+
+    return () => {
+      document.removeEventListener('input', handleInput, true);
+    };
+  }, [onChange]);
+
   // 处理输入变化
   const handleChange = useCallback(
     (val?: string) => {
@@ -717,11 +763,19 @@ const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
         .markdown-line-breaks .w-md-editor-preview ul,
         .markdown-line-breaks .w-md-editor-preview ol {
           white-space: normal !important;
-          padding-left: 1.5rem !important;
+          padding-left: 2rem !important;
+          margin: 0.5rem 0 !important;
+        }
+        .markdown-line-breaks .w-md-editor-preview ul {
+          list-style-type: disc !important;
+        }
+        .markdown-line-breaks .w-md-editor-preview ol {
+          list-style-type: decimal !important;
         }
         .markdown-line-breaks .w-md-editor-preview li {
           white-space: pre-wrap !important;
           margin-bottom: 0.25rem !important;
+          display: list-item !important;
         }
 
         /* 引用样式修复 */

@@ -15,7 +15,7 @@ interface InputWidgetProps {
   label?: string;
   placeholder?: string;
   disabled?: boolean;
-  onChange?: (value: string) => void;
+  onChange?: (value: any) => void;
   options: any;
   className?: string;
 }
@@ -29,23 +29,32 @@ const SelectWidget = ({
   options,
   className = '',
 }: InputWidgetProps) => {
-  // 本地状态用于控制输入值
-  const [inputValue, setInputValue] = useState(value);
-  const [selectOptions, setSelectOptions] = useState([]);
+  // 标准化处理函数 - 确保值始终是字符串
+  const normalizeValue = (val: any): string => {
+    if (val === null || val === undefined) return '';
+    let cleanValue = val;
+    // 处理双重引号问题
+    if (typeof cleanValue === 'string' && cleanValue.startsWith('"') && cleanValue.endsWith('"')) {
+      cleanValue = cleanValue.slice(1, -1);
+    }
+    return String(cleanValue);
+  };
+
+  // 本地状态用于控制输入值 - 初始化时就确保是字符串
+  const [inputValue, setInputValue] = useState(() => normalizeValue(value));
+  const [selectOptions, setSelectOptions] = useState<string[]>([]);
+  // 保存原始选项用于类型恢复
+  const [originalOptions, setOriginalOptions] = useState<any[]>([]);
 
   // 当外部value变化时更新本地状态
   useEffect(() => {
-    // 处理双重引号问题
-    let cleanValue = value;
-    if (typeof value === 'string' && value.startsWith('"') && value.endsWith('"')) {
-      cleanValue = value.slice(1, -1);
-    }
-
-    // 确保 cleanValue 始终是字符串类型，解决数字类型不匹配问题
-    cleanValue = String(cleanValue);
+    const cleanValue = normalizeValue(value);
     setInputValue(cleanValue);
 
-    if (options.values) {
+    if (options?.values) {
+      // 保存原始选项
+      setOriginalOptions(options.values);
+      // 转换为字符串用于UI显示
       setSelectOptions(options.values.map((v: any) => String(v)));
     }
   }, [value, options]);
@@ -60,11 +69,16 @@ const SelectWidget = ({
           if (!disabled) {
             setInputValue(value);
             if (onChange) {
-              onChange(value);
+              // 找到对应的原始值并返回原始类型
+              const index = selectOptions.indexOf(value);
+              const originalValue =
+                index !== -1 && originalOptions[index] !== undefined
+                  ? originalOptions[index]
+                  : value;
+              onChange(originalValue);
             }
           }
         }}
-        // disabled={disabled}
       >
         <SelectTrigger
           disabled={disabled}
