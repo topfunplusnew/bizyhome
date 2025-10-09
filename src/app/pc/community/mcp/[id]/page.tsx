@@ -245,7 +245,7 @@ export default function McpDetailPage() {
                         运行 AI 应用
                       </Button>
 
-                      {/* 克隆、修改、删除按钮同一行 */}
+                      {/* 收藏、修改、删除按钮同一行 */}
                       <div className="flex gap-2">
                         <Button
                           onClick={handleFork}
@@ -254,12 +254,12 @@ export default function McpDetailPage() {
                           {isForked ? (
                             <>
                               <CopyCheck className="w-4 h-4 text-[#6E29F6]" />
-                              <span className="text-[#6E29F6]">已克隆</span>
+                              <span className="text-[#6E29F6]">取消收藏</span>
                             </>
                           ) : (
                             <>
                               <Copy className="w-4 h-4" />
-                              <span>克隆</span>
+                              <span>收藏</span>
                             </>
                           )}
                         </Button>
@@ -333,12 +333,12 @@ export default function McpDetailPage() {
                         {isForked ? (
                           <>
                             <CopyCheck className="w-4 h-4 text-[#6E29F6]" />
-                            <span className="text-[#6E29F6]">已克隆</span>
+                            <span className="text-[#6E29F6]">取消收藏</span>
                           </>
                         ) : (
                           <>
                             <Copy className="w-4 h-4" />
-                            <span>克隆</span>
+                            <span>收藏</span>
                           </>
                         )}
                       </Button>

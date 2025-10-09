@@ -8,7 +8,7 @@ import { clientFetch } from '@/utils/clientFetch';
 import Sidebar from '@/components/pc/models/Sidebar';
 import HomeHeader from '@/components/pc/models/homeHead';
 import { McpFormData, InputNode, McpSubmitData } from './types';
-import { validateForm, getVariableType } from './utils';
+import { validateForm, getVariableType, generateComboDescription } from './utils';
 import BasicInfo from './BasicInfo';
 import ToolsConfig from './ToolsConfig';
 import ApiConfig from './ApiConfig';
@@ -58,18 +58,29 @@ export default function McpPublishPage() {
       // 如果不是编辑模式，初始化表单数据
       if (!isEditMode) {
         const properties =
-          res.data.input_nodes?.map((node: InputNode) => ({
-            id: node.id,
-            input_node_id: node.id,
-            variable_desc: node.field_tooltip || '',
-            required: false,
-            variable_type: getVariableType(node.field_type),
-            variable_name: node.variable_name,
-            field_label: node.field_label,
-          })) || [];
+          res.data.input_nodes?.map((node: InputNode) => {
+            let defaultDesc = node.field_tooltip || '';
+            // 如果是combo类型，生成默认描述
+            if (node.field_type === 'combo' && node.field_options) {
+              const comboDesc = generateComboDescription(node.field_label, node.field_options);
+              if (comboDesc) {
+                defaultDesc = comboDesc;
+              }
+            }
+            return {
+              id: node.id,
+              input_node_id: node.id,
+              variable_desc: defaultDesc,
+              required: false,
+              variable_type: getVariableType(node.field_type),
+              variable_name: node.variable_name,
+              field_label: node.field_label,
+            };
+          }) || [];
 
         setFormData(prev => ({
           ...prev,
+          name: res.data.name || '',
           public: res.data.public || false,
           icon: res.data.cover_urls?.[0] || 'bizyair',
           tool: {
@@ -117,54 +128,65 @@ export default function McpPublishPage() {
 
     setLoading(true);
 
-    const submitData: McpSubmitData = {
-      bizy_model_id: appData?.bizy_model_id || 0,
-      bizy_model_version_id: appData?.id || 0,
-      name: formData.name.trim(),
-      config_name: formData.config_name.trim() + '-mcp',
-      description: formData.description.trim(),
-      intro: formData.intro.trim(),
-      icon: formData.icon,
-      tool: {
-        name: formData.tool.name.trim(),
-        intro: formData.tool.intro.trim(),
-        properties: formData.tool.properties.map(prop => ({
-          id: prop.id,
-          input_node_id: prop.input_node_id,
-          variable_desc: prop.variable_desc.trim(),
-          required: prop.required,
-        })),
-      },
-    };
+    try {
+      const submitData: McpSubmitData = {
+        bizy_model_id: appData?.bizy_model_id || 0,
+        bizy_model_version_id: appData?.id || 0,
+        name: formData.name.trim(),
+        config_name: formData.config_name.trim() + '-mcp',
+        description: formData.description.trim(),
+        intro: formData.intro.trim(),
+        icon: formData.icon,
+        tool: {
+          name: formData.tool.name.trim(),
+          intro: formData.tool.intro.trim(),
+          properties: formData.tool.properties.map(prop => ({
+            id: prop.id,
+            input_node_id: prop.input_node_id,
+            variable_desc: prop.variable_desc.trim(),
+            required: prop.required,
+          })),
+        },
+      };
 
-    const endpoint = isEditMode ? `/x/v1/mcp_server/${mcpId}` : '/x/v1/mcp_server';
-    const method = isEditMode ? 'PUT' : 'POST';
+      const endpoint = isEditMode ? `/x/v1/mcp_server/${mcpId}` : '/x/v1/mcp_server';
+      const method = isEditMode ? 'PUT' : 'POST';
 
-    const res = await clientFetch(endpoint, {
-      method,
-      body: submitData,
-    });
-
-    if (res.code === 20000) {
-      const newMcpId = isEditMode ? mcpId : res.data?.id;
-      toast({
-        title: isEditMode ? '修改成功' : '创建成功',
-        description: isEditMode ? 'MCP Server修改成功' : 'MCP Server创建成功',
-        className: 'bg-green-500/60 text-white border-green-600',
-        duration: 1000,
+      const res = await clientFetch(endpoint, {
+        method,
+        body: submitData,
       });
-      await vAlert(isEditMode ? '修改MCP Server成功' : '创建MCP Server成功', {
-        confirmText: '前往查看',
-        isClickMode: false,
-      });
-      if (newMcpId) {
-        router.push(`/community/mcp/${newMcpId}`);
+
+      if (res.code === 20000) {
+        const newMcpId = isEditMode ? mcpId : res.data?.id;
+        toast({
+          title: isEditMode ? '修改成功' : '创建成功',
+          description: isEditMode ? 'MCP Server修改成功' : 'MCP Server创建成功',
+          className: 'bg-green-500/60 text-white border-green-600',
+          duration: 1000,
+        });
+        await vAlert(isEditMode ? '修改MCP Server成功' : '创建MCP Server成功', {
+          confirmText: '前往查看',
+          isClickMode: false,
+        });
+        if (newMcpId) {
+          router.push(`/community/mcp/${newMcpId}`);
+        } else {
+          router.push('/community?path=mcp');
+        }
       } else {
-        router.push('/community?path=mcp');
+        // 处理API错误响应
+        toast({
+          title: isEditMode ? '修改失败' : '创建失败',
+          description: res.message || '操作失败，请重试',
+          variant: 'destructive',
+        });
       }
+    } catch (error) {
+      console.error('MCP操作失败:', error);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   return (

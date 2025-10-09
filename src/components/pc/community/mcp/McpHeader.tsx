@@ -70,13 +70,15 @@ export default function McpHeader({
                   {formatCoinAmount(parseInt(data.counter.liked_count))}
                 </span>
               </div>
-              <div
-                className="bg-slate-800 cursor-pointer rounded-full py-1 px-2 flex items-center gap-1 min-w-[40px]"
-                onClick={onCopyUrl}
-              >
-                <ExternalLink className="w-3 h-3" />
-                <span className="text-xs">分享</span>
-              </div>
+              {data.public && (
+                <div
+                  className="bg-slate-800 cursor-pointer rounded-full py-1 px-2 flex items-center gap-1 min-w-[40px]"
+                  onClick={onCopyUrl}
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  <span className="text-xs">分享</span>
+                </div>
+              )}
             </div>
           </div>
 

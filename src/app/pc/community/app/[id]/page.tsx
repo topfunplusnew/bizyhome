@@ -653,21 +653,22 @@ export default function AppPage() {
                   inputValues={inputValues}
                   className="bg-[#6E29F6] hover:bg-[#6E29F6]/80"
                 />
-                {detailData?.source === 'my' && !detailData?.mcp_id && (
-                  <VTooltip content="发布为MCP">
-                    <Button
-                      onClick={() => {
-                        router.push(`/pc/publish/mcp?id=${id}`);
-                      }}
-                      variant="outline"
-                      size="sm"
-                      className="bg-green-600 hover:bg-green-700 text-white border-green-600"
-                    >
-                      <Image src={McpIcon} alt="MCP" className="w-3 h-3 mr-1" />
-                      MCP
-                    </Button>
-                  </VTooltip>
-                )}
+                {(detailData?.source === 'my' || detailData?.source === 'my_fork') &&
+                  !detailData?.mcp_id && (
+                    <VTooltip content="发布为MCP">
+                      <Button
+                        onClick={() => {
+                          router.push(`/pc/publish/mcp?id=${id}`);
+                        }}
+                        variant="outline"
+                        size="sm"
+                        className="bg-green-600 hover:bg-green-700 text-white border-green-600"
+                      >
+                        <Image src={McpIcon} alt="MCP" className="w-3 h-3 mr-1" />
+                        MCP
+                      </Button>
+                    </VTooltip>
+                  )}
                 {detailData?.mcp_id && (
                   <VTooltip content="查看MCP">
                     <Button

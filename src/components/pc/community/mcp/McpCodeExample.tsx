@@ -127,14 +127,14 @@ export default function McpCodeExample({ data }: McpCodeExampleProps) {
       </div>
 
       <div className="text-xs text-slate-400 flex flex-col gap-2">
-        <div className="flex items-start gap-4 rounded-lg p-2 border bg-[#EAB3081A] border-[#EAB308]">
+        <div className="flex items-start gap-1 rounded-lg p-2 border bg-[#EAB3081A] border-[#EAB308]">
           <span>💡</span>
           <span>请在上述配置中替换您的apikey，注意保管，避免外泄</span>
         </div>
       </div>
 
       <div className="text-xs text-slate-400 flex flex-col gap-2">
-        <div className="flex items-start gap-4 rounded-lg p-2 border bg-[#6E29F61A] border-[#6E29F6]">
+        <div className="flex items-start gap-1 rounded-lg p-2 border bg-[#6E29F61A] border-[#6E29F6]">
           <span>💡</span>
           <span>若未显示绿色状态，请尝试重启客户端</span>
         </div>

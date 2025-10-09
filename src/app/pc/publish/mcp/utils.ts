@@ -71,3 +71,16 @@ export const getVariableType = (fieldType: string): string => {
       return 'string';
   }
 };
+
+export const generateComboDescription = (fieldLabel: string, fieldOptions: string): string => {
+  try {
+    const options = JSON.parse(fieldOptions);
+    if (options.values && Array.isArray(options.values)) {
+      const valuesList = options.values.join('、');
+      return `${fieldLabel}参数，必须从以下选项中取值：${valuesList}`;
+    }
+  } catch (error) {
+    console.error('解析field_options失败:', error);
+  }
+  return '';
+};
