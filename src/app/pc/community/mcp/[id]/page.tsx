@@ -58,8 +58,10 @@ export default function McpDetailPage() {
         setIsLiked(response.data.liked);
         setIsForked(response.data.forked);
       }
-    } catch (err: any) {
-      setError(err.message || '获取MCP详情失败');
+    } catch {
+      setTimeout(() => {
+        router.push('/community?path=mcp');
+      }, 500);
     } finally {
       setLoading(false);
     }
