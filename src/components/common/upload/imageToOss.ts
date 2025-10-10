@@ -36,7 +36,11 @@ export const formatToWebp = (file: File): Promise<{ file: File; base64: string }
   });
 };
 
-export async function imageToOss(file: File, fileType?: string) {
+export async function imageToOss(
+  file: File,
+  fileType?: string,
+  onProgress?: (progress: number) => void
+) {
   const data = await clientFetch(`/x/v1/upload/token?file_name=${file.name}&file_type=${fileType}`);
   const client = new OSS({
     accessKeyId: data.data.file.access_key_id,
@@ -46,10 +50,19 @@ export async function imageToOss(file: File, fileType?: string) {
     region: data.data.storage.region,
     secure: true,
   });
-  const res = await client.put(data.data.file.object_key, file);
+
+  // 使用 multipartUpload 支持进度回调
+  const res = await client.multipartUpload(data.data.file.object_key, file, {
+    progress: (p: number) => {
+      console.log('OSS上传进度回调:', p);
+      if (onProgress) {
+        onProgress(p);
+      }
+    },
+  });
 
   return {
-    url: res.url,
+    url: (res.res as any).requestUrls[0].split('?')[0], // 获取不带参数的URL
     ossTokenFile: data.data.file,
     ossTokenStorage: data.data.storage,
   };

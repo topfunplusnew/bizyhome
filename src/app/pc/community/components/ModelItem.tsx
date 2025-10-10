@@ -144,7 +144,7 @@ const ModelItem = memo(function ModelItem({
         )}
       >
         <Checkbox
-          className="rounded-full w-5 h-5 data-[state=checked]:border-purple-600 data-[state=checked]:bg-purple-600 data-[state=checked]:text-white dark:data-[state=checked]:border-purple-700 dark:data-[state=checked]:bg-purple-700"
+          className="rounded-full bg-purple-500/30 w-5 h-5 data-[state=checked]:border-purple-600 data-[state=checked]:bg-purple-600 data-[state=checked]:text-white dark:data-[state=checked]:border-purple-700 dark:data-[state=checked]:bg-purple-700"
           checked={selectedModels?.has(model.id)}
           onCheckedChange={handleModelSelect}
           onClick={handleCheckboxClick}

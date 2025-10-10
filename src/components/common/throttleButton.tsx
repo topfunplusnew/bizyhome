@@ -22,7 +22,7 @@ export default function ThrottleButton({
   size = 'default',
   loadingTime = 1500,
   icon,
-}: ThrottleButtonProps) {
+}: Readonly<ThrottleButtonProps>) {
   const [isLoading, setIsLoading] = useState(false);
 
   const handleClick = async () => {

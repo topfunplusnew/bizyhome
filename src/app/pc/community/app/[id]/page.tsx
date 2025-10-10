@@ -69,6 +69,7 @@ export default function AppPage() {
   const [loading, setLoading] = useState(true);
   const [bigMarkdownHeight, setBigMarkdownHeight] = useState(false);
   const [previewResult, setPreviewResult] = useState<any>('');
+  const [isAnyUploading, setIsAnyUploading] = useState(false);
   const [introHeight, setIntroHeight] = useState(0);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const introRef = useRef<HTMLDivElement>(null);
@@ -751,6 +752,19 @@ export default function AppPage() {
                           };
                           return newValues;
                         });
+                        // 只通过 onChange 判断上传状态：blob: 代表上传中
+                        if (typeof e === 'string' && e.startsWith('blob:')) {
+                          setIsAnyUploading(true);
+                        } else {
+                          // 若不是 blob，扫描是否仍有其他未完成项
+                          const hasBlob = (inputValues || []).some((v: any) => {
+                            return (
+                              typeof v?.field_value === 'string' &&
+                              v.field_value.startsWith('blob:')
+                            );
+                          });
+                          setIsAnyUploading(hasBlob);
+                        }
                       }}
                       key={index}
                       disabled={false} // 只用于展示，不允许编辑
@@ -773,7 +787,13 @@ export default function AppPage() {
                   工作流
                 </Button>
               )}
-              <RunWithQueueButton onRun={handleRun} type="WEBAPP" className="flex-1" />
+              {isAnyUploading ? (
+                <div className="w-full h-10 flex items-center justify-center rounded-md bg-slate-700/70 text-white opacity-80 cursor-not-allowed">
+                  上传中...
+                </div>
+              ) : (
+                <RunWithQueueButton onRun={handleRun} type="WEBAPP" className="flex-1" />
+              )}
             </div>
           </div>
         </div>

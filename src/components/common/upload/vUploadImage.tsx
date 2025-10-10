@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
-import { Trash2, Loader } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { formatToWebp, imageToOss } from './imageToOss';
 import { cn } from '@/lib/utils';
 import { showErrorToast } from '@/utils/toast';
@@ -33,6 +33,13 @@ const VUploadImage = ({
   const [fileType, setFileType] = useState<'image' | 'video'>('image');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showLoading, setShowLoading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [isUploading, setIsUploading] = useState(false);
+
+  // 调试信息
+  useEffect(() => {
+    console.log('状态更新:', { showLoading, isUploading, uploadProgress, fileType, fileSrc });
+  }, [showLoading, isUploading, uploadProgress, fileType, fileSrc]);
 
   const getAcceptType = () => {
     switch (uploadType) {
@@ -49,6 +56,82 @@ const VUploadImage = ({
 
   const getFileType = (file: File): 'image' | 'video' => {
     return file.type.startsWith('image/') ? 'image' : 'video';
+  };
+
+  // 验证文件大小
+  const validateFileSize = (file: File): boolean => {
+    const currentFileType = getFileType(file);
+    const maxSize =
+      currentFileType === 'video'
+        ? 50 * 1024 * 1024 // 视频50MB
+        : 20 * 1024 * 1024; // 图片20MB
+    return file.size <= maxSize;
+  };
+
+  // 验证图片尺寸
+  const validateImageDimensions = (file: File): Promise<boolean> => {
+    return new Promise(resolve => {
+      if (!file.type.startsWith('image/')) {
+        resolve(true);
+        return;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        const maxDimension = 8192;
+        const isValid = img.width <= maxDimension && img.height <= maxDimension;
+        resolve(isValid);
+      };
+      img.onerror = () => resolve(false);
+      img.src = URL.createObjectURL(file);
+    });
+  };
+
+  // 验证视频是否可播放（基本编解码支持/文件未损坏）
+  const validateVideoPlayable = (file: File): Promise<boolean> => {
+    return new Promise(resolve => {
+      if (!file.type.startsWith('video/')) {
+        resolve(true);
+        return;
+      }
+
+      const url = URL.createObjectURL(file);
+      const video = document.createElement('video');
+      let settled = false;
+
+      const cleanup = () => {
+        if (!settled) {
+          settled = true;
+          try {
+            URL.revokeObjectURL(url);
+          } catch {}
+          video.src = '';
+        }
+      };
+
+      const handleSuccess = () => {
+        cleanup();
+        resolve(true);
+      };
+
+      const handleError = () => {
+        cleanup();
+        resolve(false);
+      };
+
+      // 一些环境下需要静音以便尝试解码
+      video.muted = true;
+      video.preload = 'metadata';
+      video.onloadedmetadata = handleSuccess;
+      video.oncanplay = handleSuccess;
+      video.onerror = handleError;
+      video.src = url;
+
+      // 超时兜底（例如异常文件/不触发事件）
+      setTimeout(() => {
+        if (!settled) handleError();
+      }, 8000);
+    });
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -68,13 +151,52 @@ const VUploadImage = ({
       showErrorToast('文件格式不对，只支持图片或者视频。');
       return;
     }
-    setShowLoading(true);
-    onChangeFiles?.(files);
 
     if (files && files[0]) {
       const file = files[0];
       const currentFileType = getFileType(file);
 
+      // 验证文件大小
+      if (!validateFileSize(file)) {
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
+        setFileSrc('');
+        const maxSizeText = currentFileType === 'video' ? '50MB' : '20MB';
+        showErrorToast(`文件大小不能超过${maxSizeText}，请选择较小的文件。`);
+        return;
+      }
+
+      // 验证视频可播放
+      if (currentFileType === 'video') {
+        const canPlay = await validateVideoPlayable(file);
+        if (!canPlay) {
+          if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+          }
+          setFileSrc('');
+          showErrorToast('该视频无法播放，请选择其他视频文件。');
+          return;
+        }
+      }
+
+      // 验证图片尺寸
+      if (currentFileType === 'image') {
+        const isValidDimensions = await validateImageDimensions(file);
+        if (!isValidDimensions) {
+          if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+          }
+          setFileSrc('');
+          showErrorToast('图片尺寸不能超过8192x8192像素，请选择较小的图片。');
+          return;
+        }
+      }
+
+      setShowLoading(true);
+      setIsUploading(true);
+      setUploadProgress(0);
+      onChangeFiles?.(files);
       setFileType(currentFileType);
 
       const objectUrl = URL.createObjectURL(file);
@@ -84,22 +206,36 @@ const VUploadImage = ({
       try {
         if (currentFileType === 'image') {
           if (file.type === 'image/gif') {
-            const { url } = await imageToOss(file, fileTypeSite || 'img');
+            const { url } = await imageToOss(file, fileTypeSite || 'img', progress => {
+              console.log('GIF上传进度:', progress);
+              setUploadProgress(progress * 100);
+            });
             setFileSrc(url);
             onChange?.(url);
           } else {
             const { file: webpFile } = await formatToWebp(file);
-            const { url } = await imageToOss(webpFile, fileTypeSite || 'img');
+            const { url } = await imageToOss(webpFile, fileTypeSite || 'img', progress => {
+              console.log('WebP上传进度:', progress);
+              setUploadProgress(progress * 100);
+            });
             setFileSrc(url);
             onChange?.(url);
           }
         } else if (currentFileType === 'video') {
-          const { url } = await imageToOss(file, fileTypeSite || 'Video');
+          const { url } = await imageToOss(file, fileTypeSite || 'Video', progress => {
+            console.log('视频上传进度:', progress);
+            setUploadProgress(progress * 100);
+          });
           setFileSrc(url);
           onChange?.(url);
         }
-      } catch {}
+      } catch (error) {
+        console.error('上传失败:', error);
+        showErrorToast('上传失败，请重试');
+      }
 
+      setIsUploading(false);
+      setUploadProgress(0);
       setShowLoading(false);
       onDone?.();
     } else {
@@ -110,6 +246,8 @@ const VUploadImage = ({
   const clearVal = () => {
     setFileSrc('');
     setFileType('image');
+    setUploadProgress(0);
+    setIsUploading(false);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -120,14 +258,17 @@ const VUploadImage = ({
     const src = previewPrc || modelValue;
     if (src) {
       setFileSrc(src);
-      const isVideo =
-        src.includes('.mp4') ||
-        src.includes('.mov') ||
-        src.includes('.avi') ||
-        src.includes('.webm') ||
-        src.includes('.mkv') ||
-        src.includes('.flv');
-      setFileType(isVideo ? 'video' : 'image');
+      // 只有在不是 blob URL 时才根据文件扩展名判断类型
+      if (!src.startsWith('blob:')) {
+        const isVideo =
+          src.includes('.mp4') ||
+          src.includes('.mov') ||
+          src.includes('.avi') ||
+          src.includes('.webm') ||
+          src.includes('.mkv') ||
+          src.includes('.flv');
+        setFileType(isVideo ? 'video' : 'image');
+      }
     }
   }, [previewPrc, modelValue]);
 
@@ -153,6 +294,47 @@ const VUploadImage = ({
         )}
         title={getTitle()}
       >
+        {showLoading && (
+          <div className="absolute left-0 top-0 w-full h-full bg-black/40 z-20 flex flex-col items-center justify-center">
+            {isUploading ? (
+              <div className="flex flex-col items-center">
+                <div className="w-20 h-20 mb-3 relative">
+                  {/* 简化的圆形进度条 */}
+                  <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                    {/* 背景圆 */}
+                    <circle cx="50" cy="50" r="40" stroke="#374151" strokeWidth="8" fill="none" />
+                    {/* 进度圆 */}
+                    <circle
+                      cx="50"
+                      cy="50"
+                      r="40"
+                      stroke="#3b82f6"
+                      strokeWidth="8"
+                      fill="none"
+                      strokeLinecap="round"
+                      strokeDasharray={`${2 * Math.PI * 40}`}
+                      strokeDashoffset={`${2 * Math.PI * 40 * (1 - uploadProgress / 100)}`}
+                    />
+                    {/* 中心文字 */}
+                    <text
+                      x="50"
+                      y="50"
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      fill="#ffffff"
+                      fontSize="12"
+                      fontWeight="bold"
+                      transform="rotate(90 50 50)"
+                    >
+                      {Math.round(uploadProgress)}%
+                    </text>
+                  </svg>
+                </div>
+                <div className="text-white text-sm text-center">上传中...</div>
+              </div>
+            ) : null}
+          </div>
+        )}
         <input
           ref={fileInputRef}
           className="cursor-pointer opacity-0 w-full h-full absolute left-0 top-0 z-20"
@@ -179,7 +361,7 @@ const VUploadImage = ({
           ))}
         <div className="w-[64%] h-1 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-slate-400 rounded-md"></div>
         <div className="w-1 h-[64%] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-slate-400 rounded-md"></div>
-        {fileSrc && !disabled && (
+        {fileSrc && !disabled && !isUploading && !showLoading && (
           <Trash2
             className="absolute right-2 top-2 z-30 cursor-pointer text-white bg-black/50 rounded p-1"
             size={20}
@@ -187,18 +369,6 @@ const VUploadImage = ({
           />
         )}
       </div>
-      {showLoading && (
-        <div className="fixed w-[100vw] h-[100vh] left-0 top-0 bg-black/40 z-[13000]">
-          <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-            <Loader
-              className="text-white animate-spin "
-              size={96}
-              style={{ animationDuration: '2s' }}
-            />
-          </div>
-          <div className="fixed left-1/2 top-[60%] -translate-x-1/2 text-white">加载中...</div>
-        </div>
-      )}
     </div>
   );
 };

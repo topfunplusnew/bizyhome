@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-// import { Progress } from "@/components/ui/progress";
 import {
   Select,
   SelectContent,
@@ -17,7 +16,7 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Trash2, Plus } from 'lucide-react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from '@/components/ui/use-toast';
 import { vConfirm } from '@/components/vConfirm';
@@ -25,7 +24,6 @@ import HomeHeader from '@/components/pc/models/homeHead';
 import UploadModule from '@/components/common/upload';
 import VUploadImage from '@/components/common/upload/vUploadImage';
 import MarkdownEditor from '@/components/common/markdown/Index';
-import { useRouter } from 'next/navigation';
 import { vAlert } from '@/components/vAlert';
 import ThrottleButton from '@/components/common/throttleButton';
 
@@ -47,6 +45,7 @@ interface Version {
   coverError?: boolean;
   filePathError?: boolean;
   isExternallyCompleted?: boolean;
+  isUploading?: boolean;
 }
 
 interface FormData {
@@ -245,6 +244,11 @@ export default function PublishModule({
     }));
   };
 
+  // 检查是否有任何版本正在上传
+  const isAnyVersionUploading = () => {
+    return formData.versions.some(version => version.isUploading === true);
+  };
+
   // 验证表单
   const validateForm = () => {
     let isValid = true;
@@ -298,7 +302,7 @@ export default function PublishModule({
         toast({
           variant: 'destructive',
           title: '错误',
-          description: `请上传版本 ${index + 1} 的工作流文件`,
+          description: `请上传版本 ${index + 1} 的${isModel ? '模型文件' : '工作流文件'}`,
         });
         setActiveTabValue(index.toString());
         isValid = false;
@@ -539,8 +543,16 @@ export default function PublishModule({
                                 <VUploadImage
                                   modelValue={version.cover_urls && version.cover_urls[0]}
                                   onChange={value => {
+                                    // 如果是blob URL（临时预览），说明正在上传
+                                    if (value && value.startsWith('blob:')) {
+                                      updateVersion(index, 'isUploading', true);
+                                    }
                                     updateVersion(index, 'cover_urls', [value]);
                                     updateVersion(index, 'coverError', false);
+                                  }}
+                                  onDone={() => {
+                                    // 上传完成
+                                    updateVersion(index, 'isUploading', false);
                                   }}
                                   uploadType="both"
                                   className={`mt-2 ${version.coverError ? 'border-red-500 border-2 rounded' : ''}`}
@@ -582,17 +594,31 @@ export default function PublishModule({
                                     modelType={isModel ? formData.type : 'Workflow'}
                                     isExternallyCompleted={version.isExternallyCompleted}
                                     externalFileName={version.path}
+                                    onStart={() => {
+                                      updateVersion(index, 'isUploading', true);
+                                    }}
+                                    onProgress={p => {
+                                      // 保护性处理：进度未达100视为上传中
+                                      if (typeof p === 'number') {
+                                        updateVersion(index, 'isUploading', p < 100);
+                                      }
+                                    }}
                                     onExternalCancel={() => {
                                       // 重置外部完成状态
                                       updateVersion(index, 'isExternallyCompleted', false);
                                       updateVersion(index, 'sign', '');
                                       updateVersion(index, 'path', '');
+                                      updateVersion(index, 'isUploading', false);
                                     }}
                                     onSuccess={payload => {
                                       updateVersion(index, 'sign', payload.sha256sum);
                                       updateVersion(index, 'path', payload.object_key);
                                       updateVersion(index, 'isExternallyCompleted', true);
+                                      updateVersion(index, 'isUploading', false);
                                       setHasDraftId(false);
+                                    }}
+                                    onError={() => {
+                                      updateVersion(index, 'isUploading', false);
                                     }}
                                   />
                                 </div>
@@ -605,19 +631,12 @@ export default function PublishModule({
 
                     {/* 底部操作按钮 */}
                     <div className="flex justify-between items-center pt-6 border-t">
-                      {/* <Button
-                        onClick={handleSubmit}
-                        disabled={showLoading}
-                        className="flex items-center gap-2 min-w-[120px] rounded-full bg-purple-700 hover:bg-purple-600 text-white disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        {showLoading ? '发布中...' : '确定'}
-                      </Button> */}
-
                       <ThrottleButton
                         onClick={handleSubmit}
+                        disabled={isAnyVersionUploading() || showLoading}
                         className="flex items-center gap-2 min-w-[120px] rounded-full bg-purple-700 hover:bg-purple-600 text-white disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        确定
+                        {isAnyVersionUploading() ? '上传中...' : '确定'}
                       </ThrottleButton>
                     </div>
                   </div>

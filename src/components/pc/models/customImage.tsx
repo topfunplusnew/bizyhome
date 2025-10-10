@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import defaultPic from '@/assets/images/default-pic.png';
 
 interface ImageProps {
@@ -95,8 +95,27 @@ const VideoComponent = ({
   className?: string;
 }) => {
   const [isHovered, setIsHovered] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const { canLoad: thumbCanLoad } = useImageCanLoad(thumbnailUrl);
   const calculatedHeight = height || width * 1.3333; // 使用传入的height或计算3:4比例
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (isHovered) {
+      // 鼠标移入时开始播放
+      video.play().catch(() => {
+        // 忽略可能的自动播放限制错误
+      });
+    } else {
+      // 鼠标移出时暂停并重置到开头
+      video.pause();
+      try {
+        video.currentTime = 0;
+      } catch {}
+    }
+  }, [isHovered]);
 
   return (
     <div
@@ -105,28 +124,24 @@ const VideoComponent = ({
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      {!isHovered ? (
-        <>
-          <DefaultImage width={width} height={height} />
-          <Image
-            src={thumbnailUrl}
-            alt={alt}
-            fill
-            className={`object-cover object-center w-full h-full transition-opacity ${thumbCanLoad ? 'opacity-100' : 'opacity-0'}`}
-            priority
-            unoptimized
-          />
-        </>
-      ) : (
-        <video
-          src={videoUrl}
-          className="object-cover object-center w-full h-full"
-          autoPlay
-          muted
-          loop
-          playsInline
-        />
-      )}
+      {isHovered && <DefaultImage width={width} height={height} />}
+      <Image
+        src={thumbnailUrl}
+        alt={alt}
+        fill
+        className={`absolute left-0 top-0 object-cover object-center w-full h-full transition-opacity ${thumbCanLoad ? 'opacity-100' : 'opacity-0'} ${isHovered ? 'opacity-0' : 'opacity-100'}`}
+        priority
+        unoptimized
+      />
+      <video
+        src={videoUrl}
+        className={`absolute left-0 top-0 object-cover object-center w-full h-full ${isHovered ? 'opacity-100' : 'opacity-0'}`}
+        ref={videoRef}
+        preload="metadata"
+        muted
+        loop
+        playsInline
+      />
     </div>
   );
 };
@@ -195,7 +210,7 @@ const CustomImage: React.FC<ImageProps> = ({
             className={`object-cover object-center w-full h-full transition-opacity ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
             priority
             unoptimized
-            onLoadingComplete={() => {
+            onLoad={() => {
               setImgLoaded(true);
             }}
           />
@@ -235,7 +250,7 @@ const CustomImage: React.FC<ImageProps> = ({
             alt={alt}
             fill
             className={`object-cover object-center w-full h-full transition-opacity ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
-            onLoadingComplete={() => {
+            onLoad={() => {
               setImgLoaded(true);
             }}
             priority

@@ -43,6 +43,7 @@ interface Version {
   coverError?: boolean;
   filePathError?: boolean;
   isExternallyCompleted?: boolean;
+  isUploading?: boolean;
 }
 
 interface FormData {
@@ -315,6 +316,11 @@ export default function PublishWorkflowDialog({
         i === index ? { ...version, [field]: value, [`${field}Error`]: false } : version
       ),
     }));
+  };
+
+  // 检查是否有任何版本正在上传
+  const isAnyVersionUploading = () => {
+    return formData.versions.some(version => version.isUploading === true);
   };
   // 验证表单
   const validateForm = () => {
@@ -636,8 +642,16 @@ export default function PublishWorkflowDialog({
                           <VUploadImage
                             modelValue={version.cover_urls && version.cover_urls[0]}
                             onChange={value => {
+                              // 如果是blob URL（临时预览），说明正在上传
+                              if (value && value.startsWith('blob:')) {
+                                updateVersion(index, 'isUploading', true);
+                              }
                               updateVersion(index, 'cover_urls', [value]);
                               updateVersion(index, 'coverError', false);
+                            }}
+                            onDone={() => {
+                              // 上传完成
+                              updateVersion(index, 'isUploading', false);
                             }}
                             uploadType="both"
                             className={`mt-2 ${version.coverError ? 'border-red-500 border-2 rounded' : ''}`}
@@ -698,16 +712,18 @@ export default function PublishWorkflowDialog({
                 <div className="flex justify-between items-center pt-6 border-t border-gray-800">
                   <Button
                     onClick={handleSubmit}
-                    disabled={showLoading}
+                    disabled={isAnyVersionUploading() || showLoading}
                     className="flex items-center gap-2 min-w-[120px] rounded-full bg-purple-700 hover:bg-purple-600 text-white disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {showLoading
-                      ? isEdit
-                        ? '保存中...'
-                        : '发布中...'
-                      : isEdit
-                        ? '保存修改'
-                        : '发布'}
+                    {isAnyVersionUploading()
+                      ? '上传中...'
+                      : showLoading
+                        ? isEdit
+                          ? '保存中...'
+                          : '发布中...'
+                        : isEdit
+                          ? '保存修改'
+                          : '发布'}
                   </Button>
                 </div>
               </div>
