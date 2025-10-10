@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Copy } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
@@ -7,6 +8,8 @@ import { McpDetailData } from '@/types/mcp';
 import { Highlight, themes } from 'prism-react-renderer';
 import McpQueueSelector from './McpQueueSelector';
 import { useQueueStore } from '@/store/queueStore';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import ExclusiveInstanceModal from '@/components/pc/models/userProfileModals/ExclusiveInstanceModal';
 
 interface McpCodeExampleProps {
   data: McpDetailData;
@@ -16,9 +19,14 @@ export default function McpCodeExample({ data }: McpCodeExampleProps) {
   const { toast } = useToast();
   const HIGHLIGHT_TARGET = 'YOUR-API-KEY';
   const type = 'MCP_OPENAPI';
+  const [exclusiveInstanceOpen, setExclusiveInstanceOpen] = useState(false);
+
   // 获取当前选择的队列（订阅整个 selections 对象）
   const selections = useQueueStore(state => state.selections);
   const selection = selections[type] || { queueType: 'share' as const, autoMode: true };
+
+  // 判断是否使用了专属队列
+  const isUsingOnDemandQueue = selection.queueType === 'on_demand';
 
   const generateConfigExample = () => {
     // 基础 headers
@@ -28,22 +36,17 @@ export default function McpCodeExample({ data }: McpCodeExampleProps) {
     // 如果选择了专属队列，添加 X-Bizyair-Backend-Id
     if (selection.queueType === 'on_demand') {
       if (selection.autoMode) {
-        // Auto 模式，值为 -1
-        headers['X-Bizyair-Backend-Id'] = -1;
+        // Auto 模式，值为 "-1"
+        headers['X-Bizyair-Backend-Id'] = '-1';
       } else if (selection.queueId) {
-        // 选择了具体的专属队列，使用队列 ID
-        headers['X-Bizyair-Backend-Id'] = selection.queueId;
+        // 选择了具体的专属队列，使用队列 ID（转为字符串）
+        headers['X-Bizyair-Backend-Id'] = String(selection.queueId);
       }
     }
 
-    // 格式化 headers 为 JSON 字符串
+    // 格式化 headers 为 JSON 字符串（所有值都是字符串）
     const headersStr = Object.entries(headers)
-      .map(([key, value]) => {
-        if (typeof value === 'string') {
-          return `        "${key}": "${value}"`;
-        }
-        return `        "${key}": ${value}`;
-      })
+      .map(([key, value]) => `        "${key}": "${value}"`)
       .join(',\n');
 
     return `{
@@ -167,12 +170,40 @@ ${headersStr}
         </div>
       </div>
 
+      {/* 专属队列提示 */}
+      {isUsingOnDemandQueue && (
+        <div className="text-xs text-slate-400 flex flex-col gap-2">
+          <div className="flex items-start gap-1 rounded-lg p-2 border bg-[#8B5CF61A] border-[#8B5CF6]">
+            <span>💡</span>
+            <span>
+              上述配置使用了专属实例，请您注意
+              <span
+                className="font-bold text-white cursor-pointer hover:text-purple-400 transition-colors mx-1"
+                onClick={() => setExclusiveInstanceOpen(true)}
+              >
+                实例过期时间
+              </span>
+            </span>
+          </div>
+        </div>
+      )}
+
       <div className="text-xs text-slate-400 flex flex-col gap-2">
         <div className="flex items-start gap-1 rounded-lg p-2 border bg-[#6E29F61A] border-[#6E29F6]">
           <span>💡</span>
           <span>若未显示绿色状态，请尝试重启客户端</span>
         </div>
       </div>
+
+      {/* 专属实例弹窗 */}
+      <Dialog open={exclusiveInstanceOpen} onOpenChange={setExclusiveInstanceOpen}>
+        <DialogContent className="w-[900px] max-w-[900px] bg-[#0a0e1c] p-0 overflow-hidden">
+          <DialogHeader>
+            <DialogTitle className="sr-only">专属实例</DialogTitle>
+          </DialogHeader>
+          <ExclusiveInstanceModal onBack={() => setExclusiveInstanceOpen(false)} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
