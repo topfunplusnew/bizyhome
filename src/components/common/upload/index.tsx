@@ -30,6 +30,7 @@ const UploadModule = (props: EnhancedUploadProps) => {
     fileName?: string;
     speed?: string;
     status?: string;
+    type?: string;
   }>({});
   const [currentFilePath, setCurrentFilePath] = useState('');
 
@@ -182,15 +183,8 @@ const UploadModule = (props: EnhancedUploadProps) => {
             </div>
           )}
 
-          {/* 状态信息 */}
-          {(uploadInfo.status || props.isExternallyCompleted) && (
-            <div className="mb-3 text-sm text-gray-600">
-              状态: {props.isExternallyCompleted ? '文件已上传完成' : uploadInfo.status}
-            </div>
-          )}
-
-          {/* 控制按钮 */}
-          <div className="flex gap-2">
+          {/* 控制区：按钮 + 状态信息并排显示 */}
+          <div className="flex items-center justify-between gap-3">
             {!isActuallyCompleted ? (
               <Button
                 variant="outline"
@@ -209,6 +203,16 @@ const UploadModule = (props: EnhancedUploadProps) => {
                   取消
                 </Button>
               )
+            )}
+
+            {(uploadInfo.status || props.isExternallyCompleted) && (
+              <div
+                className={`text-sm whitespace-pre-wrap break-all ${
+                  uploadInfo.type === 'destructive' ? 'text-red-500' : 'text-white'
+                }`}
+              >
+                {props.isExternallyCompleted ? '文件已上传完成' : uploadInfo.status}
+              </div>
             )}
           </div>
         </div>

@@ -1,5 +1,4 @@
 import { useState, useCallback } from 'react';
-import { useToast } from '@/components/ui/use-toast';
 import OSS from 'ali-oss';
 import { MULTIPART_UPLOAD_CONFIG } from './constants';
 import { UploadData, UploadState } from './types';
@@ -16,8 +15,6 @@ import { creatClient } from './ossClient';
 import { clientFetch } from '@/utils/clientFetch';
 
 export function useUpload(modelType: string, emitFn: (event: string, payload?: any) => void) {
-  const { toast } = useToast();
-
   const [uploadState, setUploadState] = useState<UploadState>({});
   const [client, setClient] = useState<any>(null);
   const [progress, setProgress] = useState(0);
@@ -257,9 +254,9 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
   const resumeUpload = useCallback(
     async (file: File, state: UploadState) => {
       if (!file || !state.sha256sum || !state.checkpoint) {
-        toast({
-          description: '没有可恢复的上传数据',
-          variant: 'destructive',
+        emitFn('uploadInfo', {
+          status: '没有可恢复的上传数据',
+          type: 'destructive',
         });
         setDisableUpload(false);
         return;
@@ -328,9 +325,9 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
         setClient(ossClient);
 
         if (!currentObjectKey) {
-          toast({
-            description: '无效的对象键',
-            variant: 'destructive',
+          emitFn('uploadInfo', {
+            status: '无效的对象键',
+            type: 'destructive',
           });
           setDisableUpload(false);
           return;
@@ -390,9 +387,9 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
           // 检查重试次数
           if (retryCount >= maxRetryCount) {
             console.error(`凭证过期重试次数已达上限 (${retryCount}/${maxRetryCount})，停止重试`);
-            toast({
-              description: '重试次数过多，请稍后再试',
-              variant: 'destructive',
+            emitFn('uploadInfo', {
+              status: '重试次数过多，请稍后再试',
+              type: 'destructive',
             });
             setDisableUpload(false);
             return;
@@ -400,12 +397,9 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
 
           // 根据错误类型显示不同的提示
           const errorMessage = `认证已过期，正在重新开始上传 (${retryCount + 1}/${maxRetryCount})`;
-
-          toast({
-            description: errorMessage,
-            variant: 'default',
-            duration: 3000,
-            className: 'bg-orange-500/50 border border-orange-500',
+          emitFn('uploadInfo', {
+            status: errorMessage,
+            type: 'default',
           });
           setDisableUpload(false);
 
@@ -470,9 +464,9 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
               }
             } catch (error) {
               console.error('重新上传失败:', error);
-              toast({
-                description: '重新上传失败',
-                variant: 'destructive',
+              emitFn('uploadInfo', {
+                status: '重新上传失败',
+                type: 'destructive',
               });
               setDisableUpload(false);
             }
@@ -480,10 +474,9 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
         } else {
           // 根据错误类型显示不同的提示
           const generalErrorMessage = '上传失败';
-
-          toast({
-            description: generalErrorMessage,
-            variant: 'destructive',
+          emitFn('uploadInfo', {
+            status: generalErrorMessage,
+            type: 'destructive',
           });
           setDisableUpload(false);
         }
@@ -497,7 +490,6 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
       handleUploadSuccess,
       modelType,
       retry,
-      toast,
       retryCount,
     ]
   );
@@ -505,9 +497,9 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
   const uploadFile = useCallback(
     async (file: File) => {
       if (!file) {
-        toast({
-          description: '请选择文件',
-          variant: 'destructive',
+        emitFn('uploadInfo', {
+          status: '请选择文件',
+          type: 'destructive',
         });
         return;
       }
@@ -536,11 +528,9 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
         // 检查是否有未完成的上传
         const existingState = getUploadState(file, sha256sum);
         if (existingState && existingState.checkpoint) {
-          toast({
-            description: '检测到未完成的上传，自动恢复上传',
-            variant: 'default',
-            duration: 3000,
-            className: 'bg-green-500/50 border border-green-500',
+          emitFn('uploadInfo', {
+            status: '检测到未完成的上传，自动恢复上传',
+            type: 'default',
           });
 
           // 自动恢复上传
@@ -609,9 +599,9 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
             sha256sum: uploadState.sha256sum,
           });
         } else {
-          toast({
-            description: '上传失败',
-            variant: 'destructive',
+          emitFn('uploadInfo', {
+            status: '上传失败',
+            type: 'destructive',
           });
           setDisableUpload(false);
         }
@@ -627,7 +617,6 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
       modelType,
       resumeUpload,
       retry,
-      toast,
       uploadState.md5Hash,
       uploadState.objectKey,
       uploadState.sha256sum,
