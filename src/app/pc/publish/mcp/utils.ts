@@ -84,3 +84,26 @@ export const generateComboDescription = (fieldLabel: string, fieldOptions: strin
   }
   return '';
 };
+
+// 处理icon图片URL，统一添加或修改图片处理参数
+export const processIconUrl = (url: string): string => {
+  if (!url || url === 'bizyair') {
+    return url;
+  }
+  // 目标参数
+  const targetParams =
+    'image_process=format,webp&x-oss-process=image/resize,w_40,m_lfit/format,webp';
+  // 检查URL是否已经包含参数
+  if (url.includes('image_process=') || url.includes('x-oss-process=')) {
+    // 如果已有参数，需要替换width值
+    const [baseUrl, paramsStr] = url.split('?');
+    if (paramsStr) {
+      const newParamsStr = paramsStr.replace(/w_\d+/g, 'w_40');
+      return `${baseUrl}?${newParamsStr}`;
+    }
+    return url;
+  } else {
+    // 如果没有参数，直接拼接
+    return `${url}?${targetParams}`;
+  }
+};

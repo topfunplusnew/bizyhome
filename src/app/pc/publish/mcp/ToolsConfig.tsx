@@ -105,8 +105,10 @@ export default function ToolsConfig({ formData, setFormData }: ToolsConfigProps)
                   value={property.variable_desc}
                   onChange={e => updateProperty(index, 'variable_desc', e.target.value)}
                   placeholder="请输入参数描述"
+                  maxLength={1000}
                   className="mt-2 bg-[#101729] border-slate-500 text-white placeholder:text-slate-400 focus:border-purple-500 focus:ring-purple-500"
                 />
+                <p className="text-xs text-slate-400 mt-1">{property.variable_desc.length}/1000</p>
               </div>
             </div>
           ))}

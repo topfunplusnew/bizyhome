@@ -36,7 +36,7 @@ export default function BasicInfo({ formData, setFormData }: BasicInfoProps) {
         <VUploadImage
           modelValue={formData.icon}
           onChange={value => setFormData({ ...formData, icon: value })}
-          uploadType="both"
+          uploadType="image"
           className="mt-2"
         />
       </div>

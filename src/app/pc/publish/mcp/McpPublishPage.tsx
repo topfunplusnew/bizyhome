@@ -8,7 +8,7 @@ import { clientFetch } from '@/utils/clientFetch';
 import Sidebar from '@/components/pc/models/Sidebar';
 import HomeHeader from '@/components/pc/models/homeHead';
 import { McpFormData, InputNode, McpSubmitData } from './types';
-import { validateForm, getVariableType, generateComboDescription } from './utils';
+import { validateForm, getVariableType, generateComboDescription, processIconUrl } from './utils';
 import BasicInfo from './BasicInfo';
 import ToolsConfig from './ToolsConfig';
 import ApiConfig from './ApiConfig';
@@ -136,7 +136,7 @@ export default function McpPublishPage() {
         config_name: formData.config_name.trim() + '-mcp',
         description: formData.description.trim(),
         intro: formData.intro.trim(),
-        icon: formData.icon,
+        icon: processIconUrl(formData.icon),
         tool: {
           name: formData.tool.name.trim(),
           intro: formData.tool.intro.trim(),
@@ -199,9 +199,7 @@ export default function McpPublishPage() {
         <div className="w-full max-w-4xl mx-auto">
           {/* 头部 */}
           <div className="flex items-center gap-4 mb-8">
-            <h1 className="text-2xl font-bold text-white">
-              {isEditMode ? '修改MCP' : '发布为MCP'}
-            </h1>
+            <h1 className="text-2xl font-bold text-white">{isEditMode ? '修改MCP' : '发布MCP'}</h1>
           </div>
 
           <div className="grid gap-6">
