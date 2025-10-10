@@ -86,24 +86,42 @@ export const generateComboDescription = (fieldLabel: string, fieldOptions: strin
 };
 
 // 处理icon图片URL，统一添加或修改图片处理参数
+// 判断是否为视频文件
+const isVideoFile = (url: string): boolean => {
+  const videoExtensions = ['mp4', 'mov', 'avi', 'mkv', 'webm', 'flv', 'wmv', 'm4v'];
+  const urlWithoutParams = url.split('?')[0].toLowerCase();
+  return videoExtensions.some(ext => urlWithoutParams.endsWith(`.${ext}`));
+};
+
 export const processIconUrl = (url: string): string => {
   if (!url || url === 'bizyair') {
     return url;
   }
-  // 目标参数
-  const targetParams =
+
+  const [baseUrl, existingParams] = url.split('?');
+  const isVideo = isVideoFile(baseUrl);
+  // 视频处理参数
+  const videoParams = 'x-oss-process=video/snapshot,t_000,w_40,f_jpg';
+  // 图片处理参数
+  const imageParams =
     'image_process=format,webp&x-oss-process=image/resize,w_40,m_lfit/format,webp';
-  // 检查URL是否已经包含参数
-  if (url.includes('image_process=') || url.includes('x-oss-process=')) {
-    // 如果已有参数，需要替换width值
-    const [baseUrl, paramsStr] = url.split('?');
-    if (paramsStr) {
-      const newParamsStr = paramsStr.replace(/w_\d+/g, 'w_40');
-      return `${baseUrl}?${newParamsStr}`;
+  if (isVideo) {
+    // 视频文件处理
+    if (existingParams && existingParams.includes('x-oss-process=video')) {
+      const newParams = existingParams.replace(/w_\d+/g, 'w_40');
+      return `${baseUrl}?${newParams}`;
     }
-    return url;
+    return `${baseUrl}?${videoParams}`;
   } else {
-    // 如果没有参数，直接拼接
-    return `${url}?${targetParams}`;
+    if (
+      existingParams &&
+      (existingParams.includes('image_process=') || existingParams.includes('x-oss-process=image'))
+    ) {
+      // 已有图片处理参数，替换宽度值
+      const newParams = existingParams.replace(/w_\d+/g, 'w_40');
+      return `${baseUrl}?${newParams}`;
+    }
+    //兜底
+    return `${baseUrl}?${imageParams}`;
   }
 };

@@ -158,7 +158,7 @@ export default function McpPublishPage() {
       });
 
       if (res.code === 20000) {
-        const newMcpId = isEditMode ? mcpId : res.data?.id;
+        const newMcpId = isEditMode ? mcpId : res.data?.mcp_id;
         toast({
           title: isEditMode ? '修改成功' : '创建成功',
           description: isEditMode ? 'MCP Server修改成功' : 'MCP Server创建成功',
@@ -169,7 +169,10 @@ export default function McpPublishPage() {
           confirmText: '前往查看',
           isClickMode: false,
         });
-        if (newMcpId) {
+        const isPublic = appData?.public || false;
+        if (isPublic) {
+          router.push('/community?path=mcp');
+        } else if (newMcpId) {
           router.push(`/community/mcp/${newMcpId}`);
         } else {
           router.push('/community?path=mcp');

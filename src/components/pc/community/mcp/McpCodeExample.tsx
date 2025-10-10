@@ -5,6 +5,8 @@ import { Copy } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { McpDetailData } from '@/types/mcp';
 import { Highlight, themes } from 'prism-react-renderer';
+import McpQueueSelector from './McpQueueSelector';
+import { useQueueStore } from '@/store/queueStore';
 
 interface McpCodeExampleProps {
   data: McpDetailData;
@@ -13,14 +15,43 @@ interface McpCodeExampleProps {
 export default function McpCodeExample({ data }: McpCodeExampleProps) {
   const { toast } = useToast();
   const HIGHLIGHT_TARGET = 'YOUR-API-KEY';
+  const type = 'MCP_OPENAPI';
+  // 获取当前选择的队列（订阅整个 selections 对象）
+  const selections = useQueueStore(state => state.selections);
+  const selection = selections[type] || { queueType: 'share' as const, autoMode: true };
 
   const generateConfigExample = () => {
+    // 基础 headers
+    const headers: any = {
+      Authorization: 'Bearer YOUR-API-KEY',
+    };
+    // 如果选择了专属队列，添加 X-Bizyair-Backend-Id
+    if (selection.queueType === 'on_demand') {
+      if (selection.autoMode) {
+        // Auto 模式，值为 -1
+        headers['X-Bizyair-Backend-Id'] = -1;
+      } else if (selection.queueId) {
+        // 选择了具体的专属队列，使用队列 ID
+        headers['X-Bizyair-Backend-Id'] = selection.queueId;
+      }
+    }
+
+    // 格式化 headers 为 JSON 字符串
+    const headersStr = Object.entries(headers)
+      .map(([key, value]) => {
+        if (typeof value === 'string') {
+          return `        "${key}": "${value}"`;
+        }
+        return `        "${key}": ${value}`;
+      })
+      .join(',\n');
+
     return `{
   "mcpServers": {
     "${data.config_name}": {
       "url": "${data.url}",
       "headers": {
-        "Authorization": "Bearer YOUR-API-KEY"
+${headersStr}
       }
     }
   }
@@ -42,9 +73,12 @@ export default function McpCodeExample({ data }: McpCodeExampleProps) {
         <h3 className="text-2xl font-semibold">安装</h3>
       </div>
 
-      <div>
-        <h4 className="text-sm font-medium text-slate-300 mb-2">📋 JSON Configuration</h4>
-        <p className="text-xs text-slate-400 mb-2">MCP服务器配置（所有客户端通用）</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h4 className="text-sm font-medium text-slate-300 mb-2">📋 JSON Configuration</h4>
+          <p className="text-xs text-slate-400 mb-2">MCP服务器配置（所有客户端通用）</p>
+        </div>
+        <McpQueueSelector />
       </div>
 
       <div className="rounded-md overflow-hidden bg-slate-800">

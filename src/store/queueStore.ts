@@ -150,8 +150,14 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
     // 如果是专属队列，需要验证队列列表
     if (selection.queueType === 'on_demand') {
       try {
-        const apiUrl =
-          type === 'ONLINE_COMFYUI' ? '/w/v1/comfy/draft/backends' : '/w/v1/webapp/backends';
+        // 根据类型选择不同的API接口
+        let apiUrl = '/w/v1/webapp/backends';
+        if (type === 'ONLINE_COMFYUI') {
+          apiUrl = '/w/v1/comfy/draft/backends';
+        } else if (type === 'MCP_OPENAPI') {
+          apiUrl = '/w/v1/webapp/task/openapi/backends';
+        }
+
         const response = await clientFetch(apiUrl);
         const data = response?.data || response;
 
@@ -191,8 +197,14 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
 
   // 获取队列数据
   fetchQueueData: async (type: string) => {
-    const apiUrl =
-      type === 'ONLINE_COMFYUI' ? '/w/v1/comfy/draft/backends' : '/w/v1/webapp/backends';
+    // 根据类型选择不同的API接口
+    let apiUrl = '/w/v1/webapp/backends';
+    if (type === 'ONLINE_COMFYUI') {
+      apiUrl = '/w/v1/comfy/draft/backends';
+    } else if (type === 'MCP_OPENAPI') {
+      apiUrl = '/w/v1/webapp/task/openapi/backends';
+    }
+
     const res: any = await clientFetch(apiUrl);
     const payload = (res && res.data) || res;
 

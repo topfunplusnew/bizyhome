@@ -28,22 +28,25 @@ export default function ToolsConfig({ formData, setFormData }: ToolsConfigProps)
         <Label htmlFor="tool_name" className="text-sm font-medium text-slate-200">
           方法名称<span className="text-red-500 ml-1">*</span>
         </Label>
-        <Input
-          id="tool_name"
-          value={formData.tool.name}
-          onChange={e =>
-            setFormData({
-              ...formData,
-              tool: { ...formData.tool, name: e.target.value },
-            })
-          }
-          placeholder="generate_image"
-          maxLength={100}
-          className="mt-2 bg-[#0a0a0a] border-slate-600 text-white placeholder:text-slate-400 focus:border-purple-500 focus:ring-purple-500"
-        />
-        <p className="text-xs text-slate-400 mt-1">
-          只能包含小写字母和下划线，{formData.tool.name.length}/100
-        </p>
+        <div className="relative mt-2">
+          <Input
+            id="tool_name"
+            value={formData.tool.name}
+            onChange={e =>
+              setFormData({
+                ...formData,
+                tool: { ...formData.tool, name: e.target.value },
+              })
+            }
+            placeholder="generate_image"
+            maxLength={100}
+            className="bg-[#0a0a0a] border-slate-600 text-white placeholder:text-slate-400 focus:border-purple-500 focus:ring-purple-500 pr-20"
+          />
+          <span className="absolute right-3 bottom-2 text-xs text-slate-400 pointer-events-none">
+            {formData.tool.name.length}/100
+          </span>
+        </div>
+        <p className="text-xs text-slate-400 mt-1">只能包含小写字母和下划线</p>
       </div>
 
       <div>
@@ -56,20 +59,24 @@ export default function ToolsConfig({ formData, setFormData }: ToolsConfigProps)
             <HelpCircle className="w-3 h-3 text-slate-400 hover:text-slate-200 cursor-help" />
           </VTooltip>
         </Label>
-        <Textarea
-          id="tool_intro"
-          value={formData.tool.intro}
-          onChange={e =>
-            setFormData({
-              ...formData,
-              tool: { ...formData.tool, intro: e.target.value },
-            })
-          }
-          placeholder="请输入方法描述，支持Markdown格式"
-          maxLength={300}
-          className="mt-2 bg-[#0a0a0a] border-slate-600 text-white placeholder:text-slate-400 focus:border-purple-500 focus:ring-purple-500"
-        />
-        <p className="text-xs text-slate-400 mt-1">{formData.tool.intro.length}/300</p>
+        <div className="relative mt-2">
+          <Textarea
+            id="tool_intro"
+            value={formData.tool.intro}
+            onChange={e =>
+              setFormData({
+                ...formData,
+                tool: { ...formData.tool, intro: e.target.value },
+              })
+            }
+            placeholder="请输入方法描述"
+            maxLength={300}
+            className="bg-[#0a0a0a] border-slate-600 text-white placeholder:text-slate-400 focus:border-purple-500 focus:ring-purple-500 pr-16 pb-6"
+          />
+          <span className="absolute right-3 bottom-2 text-xs text-slate-400 pointer-events-none">
+            {formData.tool.intro.length}/300
+          </span>
+        </div>
       </div>
 
       <div>
@@ -101,14 +108,18 @@ export default function ToolsConfig({ formData, setFormData }: ToolsConfigProps)
                     <HelpCircle className="w-3 h-3 text-slate-400 hover:text-slate-200 cursor-help" />
                   </VTooltip>
                 </Label>
-                <Textarea
-                  value={property.variable_desc}
-                  onChange={e => updateProperty(index, 'variable_desc', e.target.value)}
-                  placeholder="请输入参数描述"
-                  maxLength={1000}
-                  className="mt-2 bg-[#101729] border-slate-500 text-white placeholder:text-slate-400 focus:border-purple-500 focus:ring-purple-500"
-                />
-                <p className="text-xs text-slate-400 mt-1">{property.variable_desc.length}/1000</p>
+                <div className="relative mt-2">
+                  <Textarea
+                    value={property.variable_desc}
+                    onChange={e => updateProperty(index, 'variable_desc', e.target.value)}
+                    placeholder="请输入参数描述"
+                    maxLength={1000}
+                    className="bg-[#101729] border-slate-500 text-white placeholder:text-slate-400 focus:border-purple-500 focus:ring-purple-500 pr-20 pb-6"
+                  />
+                  <span className="absolute right-3 bottom-2 text-xs text-slate-400 pointer-events-none">
+                    {property.variable_desc.length}/1000
+                  </span>
+                </div>
               </div>
             </div>
           ))}
