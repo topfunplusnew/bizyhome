@@ -192,7 +192,15 @@ const UploadModule = (props: EnhancedUploadProps) => {
           {/* 控制按钮 */}
           <div className="flex gap-2">
             {!isActuallyCompleted ? (
-              <Button variant="outline" onClick={interrupt}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  // 先调用中断逻辑
+                  interrupt();
+                  // 通知外部：上传已被中断，让父级可以恢复按钮等状态
+                  props.onError?.({ code: 'interrupted' });
+                }}
+              >
                 中断上传
               </Button>
             ) : (

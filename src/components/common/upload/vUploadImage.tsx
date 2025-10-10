@@ -298,7 +298,7 @@ const VUploadImage = ({
           <div className="absolute left-0 top-0 w-full h-full bg-black/40 z-20 flex flex-col items-center justify-center">
             {isUploading ? (
               <div className="flex flex-col items-center">
-                <div className="w-20 h-20 mb-3 relative">
+                <div className="w-20 h-20 relative">
                   {/* 简化的圆形进度条 */}
                   <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
                     {/* 背景圆 */}
@@ -330,7 +330,7 @@ const VUploadImage = ({
                     </text>
                   </svg>
                 </div>
-                <div className="text-white text-sm text-center">上传中...</div>
+                {/* <div className="text-white text-sm text-center">上传中...</div> */}
               </div>
             ) : null}
           </div>

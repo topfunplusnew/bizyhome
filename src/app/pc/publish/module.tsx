@@ -598,9 +598,9 @@ export default function PublishModule({
                                       updateVersion(index, 'isUploading', true);
                                     }}
                                     onProgress={p => {
-                                      // 保护性处理：进度未达100视为上传中
+                                      // 仅在 0 < 进度 < 100 时视为上传中，避免中断(0)时误判
                                       if (typeof p === 'number') {
-                                        updateVersion(index, 'isUploading', p < 100);
+                                        updateVersion(index, 'isUploading', p > 0 && p < 100);
                                       }
                                     }}
                                     onExternalCancel={() => {
