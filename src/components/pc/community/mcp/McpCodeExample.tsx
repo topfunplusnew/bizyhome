@@ -170,7 +170,12 @@ ${headersStr}
         </div>
       </div>
 
-      {/* 专属队列提示 */}
+      <div className="text-xs text-slate-400 flex flex-col gap-2">
+        <div className="flex items-start gap-1 rounded-lg p-2 border bg-[#EAB3081A] border-[#EAB308]">
+          <span>💡</span>
+          <span>如MCP客户端需配置类型，请选择Streamable HTTP</span>
+        </div>
+      </div>
       {isUsingOnDemandQueue && (
         <div className="text-xs text-slate-400 flex flex-col gap-2">
           <div className="flex items-start gap-1 rounded-lg p-2 border bg-[#8B5CF61A] border-[#8B5CF6]">
