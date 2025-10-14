@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { clientFetch } from '@/utils/clientFetch';
 import {
   NotificationItem,
@@ -27,7 +27,7 @@ export default function NotifyPage() {
   const [activeTab, setActiveTab] = useState<TabType>('all');
   const [readStatus, setReadStatus] = useState<ReadStatusType>('all');
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [hasMore, setHasMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(true);
   const [lastPmId, setLastPmId] = useState(0);
   const [lastBroadcastId, setLastBroadcastId] = useState(0);
@@ -35,6 +35,9 @@ export default function NotifyPage() {
   const [totalUnreadCount, setTotalUnreadCount] = useState(0);
   const [selectedNotification, setSelectedNotification] = useState<NotificationItem | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const loadingRef = useRef(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   // 获取未读消息数量
   const fetchUnreadCountDetail = async () => {
@@ -67,108 +70,95 @@ export default function NotifyPage() {
     tabType: TabType = activeTab,
     status: ReadStatusType = readStatus
   ) => {
-    try {
-      setLoading(true);
-      const params: any = { page_size: 20 };
+    if (loadingRef.current) return;
+
+    loadingRef.current = true;
+    setLoading(true);
+
+    const params: any = { page_size: 20 };
+
+    if (isLoadMore) {
+      params.last_pm_id = lastPmId;
+      params.last_broadcast_id = lastBroadcastId;
+    }
+
+    // 根据不同的Tab设置不同的类型参数
+    switch (tabType) {
+      case 'system':
+        params.types = [
+          NotificationType.SYSTEM,
+          NotificationType.PAYMENT,
+          NotificationType.REVIEW,
+          NotificationType.SYSTEM_PAYMENT,
+        ];
+        break;
+      case 'favorite':
+        params.types = [NotificationType.USER_FORK];
+        break;
+      case 'like':
+        params.types = [NotificationType.USER_LIKE];
+        break;
+      default:
+        break;
+    }
+
+    // 已读/未读筛选
+    if (status !== 'all') {
+      params.read_status = status === 'read' ? 'true' : 'false';
+    }
+
+    const response = await clientFetch('/x/v1/notifications', { param: params });
+
+    if (response && response.data) {
+      const data = response.data;
+      const newNotifications = data.notifications || [];
 
       if (isLoadMore) {
-        params.last_pm_id = lastPmId;
-        params.last_broadcast_id = lastBroadcastId;
+        setNotifications(prev => [...prev, ...newNotifications]);
+      } else {
+        setNotifications(newNotifications);
       }
-
-      // 根据不同的Tab设置不同的类型参数
-      switch (tabType) {
-        case 'system':
-          params.types = [
-            NotificationType.SYSTEM,
-            NotificationType.PAYMENT,
-            NotificationType.REVIEW,
-            NotificationType.SYSTEM_PAYMENT,
-          ]; // 系统通知、账单通知和审核结果
-          break;
-        case 'favorite':
-          params.types = [NotificationType.USER_FORK]; // 用户收藏
-          break;
-        case 'like':
-          params.types = [NotificationType.USER_LIKE]; // 收到的点赞
-          break;
-        default:
-          break;
-      }
-
-      // 已读/未读筛选
-      if (status !== 'all') {
-        params.read_status = status === 'read' ? 'true' : 'false';
-      }
-
-      const response = await clientFetch('/x/v1/notifications', { param: params });
-
-      if (response && response.data) {
-        const data = response.data;
-        if (isLoadMore) {
-          setNotifications([...notifications, ...data.notifications]);
-        } else {
-          setNotifications(data.notifications);
-        }
-        setHasMore(data.has_more);
-        setLastPmId(data.last_pm_id);
-        setLastBroadcastId(data.last_broadcast_id);
-      }
-    } catch (error) {
-      console.error('获取通知列表失败', error);
-    } finally {
-      setLoading(false);
+      setHasMore(newNotifications.length >= params.page_size);
+      setLastPmId(data.last_pm_id);
+      setLastBroadcastId(data.last_broadcast_id);
     }
+
+    setLoading(false);
+    loadingRef.current = false;
   };
 
   // 标记消息为已读
   const markAsRead = async (ids: number[]) => {
     if (!ids.length) return;
 
-    try {
-      await clientFetch('/x/v1/notifications/read', {
-        method: 'POST',
-        body: { ids },
-      });
+    await clientFetch('/x/v1/notifications/read', {
+      method: 'POST',
+      body: { ids },
+    });
 
-      // 更新本地状态
-      setNotifications(
-        notifications.map(item => (ids.includes(item.id) ? { ...item, read: true } : item))
-      );
-
-      // 更新未读计数
-      fetchUnreadCountDetail();
-      fetchUnreadCount(); // 更新全局状态
-    } catch (error) {
-      console.error('标记已读失败', error);
-    }
+    setNotifications(prev =>
+      prev.map(item => (ids.includes(item.id) ? { ...item, read: true } : item))
+    );
+    fetchUnreadCountDetail();
+    fetchUnreadCount();
   };
 
   // 标记所有消息为已读
   const markAllAsRead = async () => {
-    try {
-      await clientFetch('/x/v1/notifications/read_all', {
-        method: 'POST',
-      });
+    await clientFetch('/x/v1/notifications/read_all', {
+      method: 'POST',
+    });
 
-      // 更新本地状态
-      setNotifications(notifications.map(item => ({ ...item, read: true })));
+    setNotifications(prev => prev.map(item => ({ ...item, read: true })));
+    fetchUnreadCountDetail();
+    fetchUnreadCount();
 
-      // 更新未读计数
-      fetchUnreadCountDetail();
-      fetchUnreadCount(); // 更新全局状态
-
-      // 触发全局通知已读事件
-      const event = new CustomEvent('notificationsReadAll');
-      document.dispatchEvent(event);
-    } catch (error) {
-      console.error('标记全部已读失败', error);
-    }
+    const event = new CustomEvent('notificationsReadAll');
+    document.dispatchEvent(event);
   };
 
   // 处理通知点击
   const handleNotificationClick = (notification: NotificationItem) => {
-    // 设置选中的通知并打开模态框
     setSelectedNotification(notification);
     setIsModalOpen(true);
   };
@@ -178,14 +168,13 @@ export default function NotifyPage() {
     setIsModalOpen(false);
   };
 
-  // 模态框中标记通知为已读
-  const handleMarkAsRead = (id: number) => {
-    markAsRead([id]);
-  };
+  // 滚动处理
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const target = e.currentTarget;
+    const { scrollTop, scrollHeight, clientHeight } = target;
 
-  // 加载更多
-  const loadMore = () => {
-    if (!loading && hasMore) {
+    // 距离底部100px时触发加载
+    if (scrollTop + clientHeight >= scrollHeight - 100 && !loadingRef.current && hasMore) {
       fetchNotifications(true);
     }
   };
@@ -196,6 +185,11 @@ export default function NotifyPage() {
     setNotifications([]);
     setLastPmId(0);
     setLastBroadcastId(0);
+    setHasMore(true);
+    loadingRef.current = false;
+    if (containerRef.current) {
+      containerRef.current.scrollTop = 0;
+    }
     fetchNotifications(false, tab, readStatus);
   };
 
@@ -205,6 +199,11 @@ export default function NotifyPage() {
     setNotifications([]);
     setLastPmId(0);
     setLastBroadcastId(0);
+    setHasMore(true);
+    loadingRef.current = false;
+    if (containerRef.current) {
+      containerRef.current.scrollTop = 0;
+    }
     fetchNotifications(false, activeTab, status);
   };
 
@@ -271,25 +270,8 @@ export default function NotifyPage() {
     }
     fetchNotifications();
     fetchUnreadCountDetail();
-    fetchUnreadCount(); // 更新全局状态
+    fetchUnreadCount();
   }, []);
-
-  // 监听滚动加载更多
-  useEffect(() => {
-    const handleScroll = () => {
-      if (
-        window.innerHeight + document.documentElement.scrollTop >=
-          document.documentElement.offsetHeight - 100 &&
-        !loading &&
-        hasMore
-      ) {
-        loadMore();
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [loading, hasMore, lastPmId, lastBroadcastId]);
 
   return (
     <div className="min-h-screen bg-slate-950">
@@ -301,7 +283,7 @@ export default function NotifyPage() {
         notification={selectedNotification}
         isOpen={isModalOpen}
         onClose={handleCloseModal}
-        onMarkAsRead={handleMarkAsRead}
+        onMarkAsRead={id => markAsRead([id])}
       />
       <div className="flex relative">
         {/* Sidebar - fixed position */}
@@ -310,7 +292,7 @@ export default function NotifyPage() {
         </div>
 
         {/* Main content - with proper margin to avoid overlapping the sidebar */}
-        <div className="w-full pl-[260px] pt-24 pr-6 mx-auto max-w-[1400px]">
+        <div className="w-full pl-[260px] pt-24 pr-6 mx-auto max-w-[1400px] h-screen flex flex-col">
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-2xl font-semibold text-white">消息通知</h1>
             <button
@@ -393,8 +375,12 @@ export default function NotifyPage() {
             </div>
           </div>
 
-          {/* 通知列表 */}
-          <div className="space-y-4 pb-10">
+          {/* 通知列表 - 可滚动区域 */}
+          <div
+            ref={containerRef}
+            className="flex-1 overflow-y-auto scrollbar-custom space-y-4 pb-4"
+            onScroll={handleScroll}
+          >
             {notifications?.length > 0 ? (
               notifications.map(notification => (
                 <div
@@ -427,15 +413,8 @@ export default function NotifyPage() {
               <div className="py-8 text-center text-slate-500">加载中...</div>
             )}
 
-            {hasMore && !loading && notifications.length > 0 && (
-              <div className="text-center py-4">
-                <button
-                  onClick={loadMore}
-                  className="px-6 py-2 text-sm text-slate-300 hover:text-white border border-slate-700 rounded-md hover:border-slate-500 transition-colors"
-                >
-                  加载更多
-                </button>
-              </div>
+            {!hasMore && notifications.length > 0 && (
+              <div className="py-8 text-center text-slate-500">没有更多消息了</div>
             )}
           </div>
         </div>

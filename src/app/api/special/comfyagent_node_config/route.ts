@@ -31,7 +31,7 @@ export async function GET(request: Request) {
   const cookieStore = await cookies();
   const cookie = cookieStore.get('abtest')?.value;
   let ossUrl = `https://storage.bizyair.cn/config/comfyagent_node_config.json?t=${t}`;
-  if (cookie && cookie !== 'bza-849c108f-3d91-4600-ae04-65e6d0bc1345') {
+  if (cookie && cookie === 'bza-849c108f-3d91-4600-ae04-65e6d0bc1345') {
     ossUrl = `https://storage.bizyair.cn/config/comfyagent_node_config_grayscale.json?t=${t}`;
   }
   const res = await fetch(ossUrl);

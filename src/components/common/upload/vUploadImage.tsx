@@ -46,9 +46,29 @@ const VUploadImage = ({
       case 'image':
         return 'image/*';
       case 'video':
-        return 'video/*';
+        // 显式列出常见视频类型，排除 webm
+        return [
+          'video/mp4',
+          'video/quicktime', // .mov
+          'video/x-msvideo', // .avi
+          'video/x-flv', // .flv
+          'video/mpeg',
+          'video/3gpp',
+          'video/3gpp2',
+          'video/x-matroska', // .mkv
+        ].join(',');
       case 'both':
-        return 'image/*,video/*';
+        return [
+          'image/*',
+          'video/mp4',
+          'video/quicktime',
+          'video/x-msvideo',
+          'video/x-flv',
+          'video/mpeg',
+          'video/3gpp',
+          'video/3gpp2',
+          'video/x-matroska',
+        ].join(',');
       default:
         return 'image/*';
     }
@@ -155,6 +175,19 @@ const VUploadImage = ({
     if (files && files[0]) {
       const file = files[0];
       const currentFileType = getFileType(file);
+
+      // 运行时过滤：禁止 webm 视频
+      if (
+        currentFileType === 'video' &&
+        (file.type === 'video/webm' || /\.webm$/i.test(file.name))
+      ) {
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
+        setFileSrc('');
+        showErrorToast('暂不支持 WebM 视频，请选择 mp4、mov 等格式。');
+        return;
+      }
 
       // 验证文件大小
       if (!validateFileSize(file)) {

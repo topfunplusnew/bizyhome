@@ -74,6 +74,7 @@ const UploadModule = (props: EnhancedUploadProps) => {
     ? props.externalFileName
     : currentFilePath || uploadInfo.fileName;
   const actualProgress = props.isExternallyCompleted ? 100 : uploadProgress;
+  const showFullScreenLoading = actuallyDisableUpload && actualProgress <= 0;
 
   const handleCancel = () => {
     if (props.isExternallyCompleted) {
@@ -117,6 +118,14 @@ const UploadModule = (props: EnhancedUploadProps) => {
 
   return (
     <div className="w-full">
+      {showFullScreenLoading && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-black/30 rounded-lg p-8 flex flex-col items-center space-y-4">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+            <p className="text-lg font-medium text-white">正在计算文件哈希...</p>
+          </div>
+        </div>
+      )}
       {/* 上传区域 */}
       <div
         className={`

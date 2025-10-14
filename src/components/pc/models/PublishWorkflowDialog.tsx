@@ -10,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Trash2, Plus, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from '@/components/ui/use-toast';
@@ -20,8 +19,7 @@ import VUploadImage from '@/components/common/upload/vUploadImage';
 import MarkdownEditor from '@/components/common/markdown/Index';
 import UploadModule from '@/components/common/upload';
 import { useTaskStore } from '@/store/taskStore';
-import { useRouter } from 'next/navigation';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { calculateHash } from '@/components/common/upload/computeHash';
 import { useWorkflowInfoStore } from '@/store/workflowInfoStore';
 
@@ -116,7 +114,7 @@ export default function PublishWorkflowDialog({
       updateVersion(0, 'cover_urls', [coverImageUrl]);
       updateVersion(0, 'coverError', false);
     }
-  }, [coverImageUrl]);
+  }, [coverImageUrl, formData.versions.length]);
   // 监听checksum变化，更新版本中的sign
   useEffect(() => {
     if (checksum && formData.versions.length > 0) {
@@ -243,14 +241,15 @@ export default function PublishWorkflowDialog({
   // 进入/退出发布模式时，使用iframeRef通信
   useEffect(() => {
     if (!iframeRef?.current?.contentWindow) return;
+    const iframe = iframeRef.current;
     const msg = {
       type: 'callMethod',
       method: 'toggleExportMode',
       params: { enable: isOpen, isworkflow: true },
     };
-    iframeRef.current.contentWindow.postMessage(msg, '*');
+    iframe.contentWindow?.postMessage(msg, '*');
     return () => {
-      iframeRef.current?.contentWindow?.postMessage(
+      iframe.contentWindow?.postMessage(
         {
           type: 'callMethod',
           method: 'toggleExportMode',
@@ -561,153 +560,163 @@ export default function PublishWorkflowDialog({
                 className={formData.nameError ? 'border-red-500 mt-2' : 'mt-2'}
               />
             </div>
-            {/* 版本管理 - 使用Tabs */}
+            {/* 版本管理 - 使用自定义按钮 */}
             {formData.versions.length > 0 && (
               <div className="space-y-4 mt-8">
-                <Tabs value={activeTabValue} onValueChange={setActiveTabValue}>
-                  <div className="flex items-center gap-2 mb-4">
-                    <TabsList className="mr-2 max-w-full overflow-x-auto overflow-y-hidden scrollbar-custom">
-                      {formData.versions.map((version, index) => (
-                        <TabsTrigger
-                          key={index}
-                          value={index.toString()}
-                          className="relative mr-1 flex items-center gap-2"
-                        >
-                          <span>{version.version || `版本 ${index + 1}`}</span>
-                          {formData.versions.length > 1 && (
-                            <Trash2
-                              onClick={() => deleteVersion(index)}
-                              className="h-4 w-4  ml-1"
-                            />
-                          )}
-                        </TabsTrigger>
-                      ))}
-                    </TabsList>
-                    <Button
-                      variant="outline"
-                      onClick={addVersion}
-                      className="flex items-center gap-2"
-                    >
-                      <Plus className="w-4 h-4" />
-                      添加版本
-                    </Button>
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="flex-1 flex flex-wrap gap-2">
+                    {formData.versions.map((version, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setActiveTabValue(index.toString())}
+                        className={`${
+                          activeTabValue === index.toString()
+                            ? 'bg-[#7C3AED] text-white'
+                            : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                        } border-none rounded-md px-3 py-2 text-sm font-medium transition-all whitespace-normal break-words relative flex items-center gap-2`}
+                      >
+                        <span>{version.version || `版本 ${index + 1}`}</span>
+                        {formData.versions.length > 1 && (
+                          <Trash2
+                            onClick={e => {
+                              e.stopPropagation();
+                              deleteVersion(index);
+                            }}
+                            className="h-4 w-4 ml-1 cursor-pointer hover:text-red-500"
+                          />
+                        )}
+                      </button>
+                    ))}
                   </div>
-                  {formData.versions.map((version, index) => (
-                    <TabsContent key={index} value={index.toString()}>
-                      <div className="p-6 space-y-6 bg-gray-900 rounded-lg border border-gray-800">
-                        {/* 版本名称 */}
-                        <div>
-                          <Label>版本名称</Label>
-                          <Input
-                            value={version.version}
-                            onChange={e => updateVersion(index, 'version', e.target.value)}
-                            placeholder="请输入版本名称，如 v1.0"
-                            className={version.versionError ? 'border-red-500 mt-2' : 'mt-2'}
-                          />
-                        </div>
-                        {/* 基础模型 */}
-                        <div>
-                          <Label>基础模型</Label>
-                          <div className="mt-2">
-                            <Select
-                              value={version.base_model}
-                              onValueChange={value => {
-                                updateVersion(index, 'base_model', value);
-                                setFormData(prev => ({
-                                  ...prev,
-                                  versions: prev.versions.map((v, i) =>
-                                    i === index ? { ...v, baseModelError: false } : v
-                                  ),
-                                }));
-                              }}
+                  <Button
+                    variant="outline"
+                    onClick={addVersion}
+                    className="flex items-center gap-2 flex-shrink-0"
+                  >
+                    <Plus className="w-4 h-4" />
+                    添加版本
+                  </Button>
+                </div>
+                {formData.versions.map((version, index) => (
+                  <div
+                    key={index}
+                    style={{
+                      display: activeTabValue === index.toString() ? 'block' : 'none',
+                    }}
+                  >
+                    <div className="p-6 space-y-6 bg-gray-900 rounded-lg border border-gray-800">
+                      {/* 版本名称 */}
+                      <div>
+                        <Label>版本名称</Label>
+                        <Input
+                          value={version.version}
+                          onChange={e => updateVersion(index, 'version', e.target.value)}
+                          placeholder="请输入版本名称，如 v1.0"
+                          className={version.versionError ? 'border-red-500 mt-2' : 'mt-2'}
+                        />
+                      </div>
+                      {/* 基础模型 */}
+                      <div>
+                        <Label>基础模型</Label>
+                        <div className="mt-2">
+                          <Select
+                            value={version.base_model}
+                            onValueChange={value => {
+                              updateVersion(index, 'base_model', value);
+                              setFormData(prev => ({
+                                ...prev,
+                                versions: prev.versions.map((v, i) =>
+                                  i === index ? { ...v, baseModelError: false } : v
+                                ),
+                              }));
+                            }}
+                          >
+                            <SelectTrigger
+                              className={version.baseModelError ? 'border-red-500' : ''}
                             >
-                              <SelectTrigger
-                                className={version.baseModelError ? 'border-red-500' : ''}
-                              >
-                                <SelectValue placeholder="请选择基础模型" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {baseModelOptions.map(option => (
-                                  <SelectItem key={option.value} value={option.value}>
-                                    {option.label}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-                        </div>
-                        {/* 封面图片 */}
-                        <div>
-                          <Label>封面图片</Label>
-                          <VUploadImage
-                            modelValue={version.cover_urls && version.cover_urls[0]}
-                            onChange={value => {
-                              // 如果是blob URL（临时预览），说明正在上传
-                              if (value && value.startsWith('blob:')) {
-                                updateVersion(index, 'isUploading', true);
-                              }
-                              updateVersion(index, 'cover_urls', [value]);
-                              updateVersion(index, 'coverError', false);
-                            }}
-                            onDone={() => {
-                              // 上传完成
-                              updateVersion(index, 'isUploading', false);
-                            }}
-                            uploadType="both"
-                            className={`mt-2 ${version.coverError ? 'border-red-500 border-2 rounded' : ''}`}
-                          />
-                        </div>
-                        {/* 介绍 */}
-                        <div>
-                          <Label>工作流介绍</Label>
-                          <div className="mt-2">
-                            <MarkdownEditor
-                              value={version.intro}
-                              onChange={value => updateVersion(index, 'intro', value)}
-                            />
-                          </div>
-                        </div>
-                        {/* 公开可见 */}
-                        <Label className="flex items-center">
-                          <Switch
-                            checked={version.public}
-                            onCheckedChange={checked => updateVersion(index, 'public', checked)}
-                          />
-                          <span className="ml-2">公开可见</span>
-                        </Label>
-                        {/* 工作流文件上传 */}
-                        <div>
-                          <Label>
-                            工作流文件
-                            {workflowUpdated && latestWorkflow && (
-                              <span className="text-green-400 ml-2">工作流已更新</span>
-                            )}
-                          </Label>
-                          <div className="mt-2">
-                            <UploadModule
-                              accept={'.json'}
-                              modelType={'Workflow'}
-                              isNoEdit={true}
-                              isExternallyCompleted={version.isExternallyCompleted}
-                              externalFileName={'workflow.json'}
-                              onExternalCancel={() => {
-                                updateVersion(index, 'isExternallyCompleted', false);
-                                updateVersion(index, 'sign', '');
-                                updateVersion(index, 'path', '');
-                              }}
-                              onSuccess={payload => {
-                                updateVersion(index, 'sign', payload.sha256sum);
-                                updateVersion(index, 'path', 'workflow.json');
-                                updateVersion(index, 'isExternallyCompleted', true);
-                                setHasDraftId(false);
-                              }}
-                            />
-                          </div>
+                              <SelectValue placeholder="请选择基础模型" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {baseModelOptions.map(option => (
+                                <SelectItem key={option.value} value={option.value}>
+                                  {option.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         </div>
                       </div>
-                    </TabsContent>
-                  ))}
-                </Tabs>
+                      {/* 封面图片 */}
+                      <div>
+                        <Label>封面图片</Label>
+                        <VUploadImage
+                          modelValue={version.cover_urls && version.cover_urls[0]}
+                          onChange={value => {
+                            // 如果是blob URL（临时预览），说明正在上传
+                            if (value && value.startsWith('blob:')) {
+                              updateVersion(index, 'isUploading', true);
+                            }
+                            updateVersion(index, 'cover_urls', [value]);
+                            updateVersion(index, 'coverError', false);
+                          }}
+                          onDone={() => {
+                            // 上传完成
+                            updateVersion(index, 'isUploading', false);
+                          }}
+                          uploadType="both"
+                          className={`mt-2 ${version.coverError ? 'border-red-500 border-2 rounded' : ''}`}
+                        />
+                      </div>
+                      {/* 介绍 */}
+                      <div>
+                        <Label>工作流介绍</Label>
+                        <div className="mt-2">
+                          <MarkdownEditor
+                            value={version.intro}
+                            onChange={value => updateVersion(index, 'intro', value)}
+                          />
+                        </div>
+                      </div>
+                      {/* 公开可见 */}
+                      <Label className="flex items-center">
+                        <Switch
+                          checked={version.public}
+                          onCheckedChange={checked => updateVersion(index, 'public', checked)}
+                        />
+                        <span className="ml-2">公开可见</span>
+                      </Label>
+                      {/* 工作流文件上传 */}
+                      <div>
+                        <Label>
+                          工作流文件
+                          {workflowUpdated && latestWorkflow && (
+                            <span className="text-green-400 ml-2">工作流已更新</span>
+                          )}
+                        </Label>
+                        <div className="mt-2">
+                          <UploadModule
+                            accept={'.json'}
+                            modelType={'Workflow'}
+                            isNoEdit={true}
+                            isExternallyCompleted={version.isExternallyCompleted}
+                            externalFileName={'workflow.json'}
+                            onExternalCancel={() => {
+                              updateVersion(index, 'isExternallyCompleted', false);
+                              updateVersion(index, 'sign', '');
+                              updateVersion(index, 'path', '');
+                            }}
+                            onSuccess={payload => {
+                              updateVersion(index, 'sign', payload.sha256sum);
+                              updateVersion(index, 'path', 'workflow.json');
+                              updateVersion(index, 'isExternallyCompleted', true);
+                              setHasDraftId(false);
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
                 {/* 底部操作按钮 */}
                 <div className="flex justify-between items-center pt-6 border-t border-gray-800">
                   <Button

@@ -129,13 +129,13 @@ const VideoComponent = ({
         src={thumbnailUrl}
         alt={alt}
         fill
-        className={`absolute left-0 top-0 object-cover object-center w-full h-full transition-opacity ${thumbCanLoad ? 'opacity-100' : 'opacity-0'} ${isHovered ? 'opacity-0' : 'opacity-100'}`}
+        className={`absolute left-0 top-0 object-cover object-center w-full h-full bg-[#101728] transition-opacity ${thumbCanLoad ? 'opacity-100' : 'opacity-0'} ${isHovered ? 'opacity-0' : 'opacity-100'}`}
         priority
         unoptimized
       />
       <video
         src={videoUrl}
-        className={`absolute left-0 top-0 object-cover object-center w-full h-full ${isHovered ? 'opacity-100' : 'opacity-0'}`}
+        className={`absolute left-0 top-0 object-cover object-center w-full h-full bg-[#101728] ${isHovered ? 'opacity-100' : 'opacity-0'}`}
         ref={videoRef}
         preload="metadata"
         muted
@@ -207,7 +207,7 @@ const CustomImage: React.FC<ImageProps> = ({
             src={fullUrl}
             alt={alt}
             fill
-            className={`object-cover object-center w-full h-full transition-opacity ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+            className={`object-cover object-center w-full h-full bg-[#101728] transition-opacity ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
             priority
             unoptimized
             onLoad={() => {
@@ -249,7 +249,7 @@ const CustomImage: React.FC<ImageProps> = ({
             src={fullUrl}
             alt={alt}
             fill
-            className={`object-cover object-center w-full h-full transition-opacity ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+            className={`object-cover object-center w-full h-full bg-[#101728] transition-opacity ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
             onLoad={() => {
               setImgLoaded(true);
             }}

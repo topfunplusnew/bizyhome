@@ -512,6 +512,11 @@ export function useUpload(modelType: string, emitFn: (event: string, payload?: a
       setRetryCount(0); // 开始新上传时重置重试次数
       emitFn('path', file.name);
       emitFn('start');
+      // 在耗时的哈希计算与鉴权阶段给出明确提示
+      emitFn('uploadInfo', {
+        status: '正在计算文件哈希...',
+        type: 'default',
+      });
 
       try {
         const { oss, objectKey, md5Hash, sha256sum, fileId, credentials } = await creatClient(
