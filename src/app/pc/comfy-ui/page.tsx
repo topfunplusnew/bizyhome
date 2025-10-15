@@ -675,7 +675,9 @@ export default function ComfyUiPage() {
         }
       };
     });
-
+    setTimeout(() => {
+      setIframeLoadedOver(true);
+    }, 30000);
     return () => {
       if (socket && socket.close) {
         socket.close();
