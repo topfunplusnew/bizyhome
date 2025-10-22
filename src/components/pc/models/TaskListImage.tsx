@@ -47,6 +47,11 @@ export default function TaskListImage({
     .filter((item: any) => !['.mp4', '.webm', '.glb'].includes(item.output_ext))
     .map((item: any) => item.object_url);
 
+  // 获取图片对应的output_ids
+  const imageOutputIds = localUrlArray
+    .filter((item: any) => !['.mp4', '.webm', '.glb'].includes(item.output_ext))
+    .map((item: any) => item.id);
+
   const handleImageClick = (index: number) => {
     const item = localUrlArray[index];
     setSelectedImageIndex(index);
@@ -216,6 +221,7 @@ export default function TaskListImage({
           webAppId={webAppId}
           initialIndex={selectedImageIndex}
           ouput_id={localUrlArray[selectedImageIndex]?.id}
+          outputIds={imageOutputIds}
           taskId={taskId}
           onImageDeleted={handleImageDeleted}
           isExportMode={isExportMode}

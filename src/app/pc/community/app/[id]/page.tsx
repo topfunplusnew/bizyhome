@@ -849,17 +849,14 @@ export default function AppPage() {
             </div>
           )}
           {previewResult === 'loading' && (
-            <div className="md:w-[95%] mx-auto mt-40 pt-6 min-h-[400px] relative">
-              {/* <p className="text-slate-300 text-center">正在生成图片...</p> */}
-              <video
-                src="/createImageLoading.mp4"
-                className=" animate-pulse absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[70%] h-[70%] "
-                autoPlay
-                loop
-                muted
-                preload="metadata"
-              />
-            </div>
+            <video
+              src="/createImageLoading.mp4"
+              className=" animate-pulse absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[30%] h-[30%] "
+              autoPlay
+              loop
+              muted
+              preload="metadata"
+            />
           )}
           {previewResult && previewResult.type == 'error' && (
             <div className="md:w-[95%] mx-auto mt-40 pt-6 ">

@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 
-const ALLOWED_ORIGINS = new Set<string>(['https://comfy.bizyair.cn', 'http://localhost:3000']);
+const ALLOWED_ORIGINS = new Set<string>([
+  'https://comfy.bizyair.cn',
+  'http://localhost:8188',
+  'https://uat87-comfy.bizyair.cn',
+]);
 
 function buildCorsHeaders(request: Request) {
   const origin = request.headers.get('origin') || '';

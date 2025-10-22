@@ -24,6 +24,7 @@ interface ImageViewerProps {
   imageUrls?: string[];
   initialIndex?: number;
   ouput_id: number;
+  outputIds?: number[]; // 添加输出ID数组
   onImageDeleted?: (deletedOutputId?: number) => void;
   webAppId?: string;
   isExportMode?: boolean;
@@ -39,6 +40,7 @@ export default function ImageViewer({
   imageUrls,
   initialIndex = 0,
   ouput_id,
+  outputIds,
   onImageDeleted,
   webAppId,
   taskId,
@@ -107,8 +109,10 @@ export default function ImageViewer({
   };
 
   const downloadImage = async () => {
+    // 使用当前图片对应的output_id
+    const currentOutputId = outputIds?.[currentIndex] || ouput_id;
     window.open(
-      `${process.env.NEXT_PUBLIC_API_URL}/x/v1/resolve/ComfyTaskOutput/${ouput_id}?token=${Cookies.get('auth_token')}`,
+      `${process.env.NEXT_PUBLIC_API_URL}/x/v1/resolve/ComfyTaskOutput/${currentOutputId}?token=${Cookies.get('auth_token')}`,
       '_blank'
     );
   };
@@ -121,7 +125,10 @@ export default function ImageViewer({
     });
     if (!isConfirm) return;
 
-    const res = await clientFetch(`/w/v1/comfy/task/output/${ouput_id}`, {
+    // 使用当前图片对应的output_id
+    const currentOutputId = outputIds?.[currentIndex] || ouput_id;
+
+    const res = await clientFetch(`/w/v1/comfy/task/output/${currentOutputId}`, {
       method: 'DELETE',
     }).catch(error => {
       console.error('删除图片失败:', error);
@@ -145,12 +152,12 @@ export default function ImageViewer({
     // 使用回调通知而不是修改全局状态
     if (isSuccess) {
       if (onImageDeleted) {
-        onImageDeleted(ouput_id);
+        onImageDeleted(currentOutputId);
       }
     } else {
       // 即使删除失败，也调用回调来刷新任务列表，让用户看到最新状态
       if (onImageDeleted) {
-        onImageDeleted(ouput_id);
+        onImageDeleted(currentOutputId);
       }
     }
   };
@@ -165,7 +172,9 @@ export default function ImageViewer({
         window.open(`/community/app/${res.data.bizy_model_id}?taskId=${taskId}`, '_blank');
         return;
       }
-      const res = await clientFetch(`/w/v1/comfy/task/output/${ouput_id}/workflow`, {
+      // 使用当前图片对应的output_id
+      const currentOutputId = outputIds?.[currentIndex] || ouput_id;
+      const res = await clientFetch(`/w/v1/comfy/task/output/${currentOutputId}/workflow`, {
         method: 'GET',
       }).catch(error => {
         console.error('做同款失败:', error);
@@ -232,7 +241,7 @@ export default function ImageViewer({
           body: {
             name: res.data.name,
             create_mode: 'TASK_OUTPUT',
-            comfy_task_output_id: ouput_id,
+            comfy_task_output_id: currentOutputId,
           },
         });
         // router.push(`/comfy-ui?id=${resDraft.data.id}&load=local`);

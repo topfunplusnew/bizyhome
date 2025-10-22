@@ -60,7 +60,7 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
   const countSetIsShowCurser = () => {
     const newCount = clickCount + 1;
     setClickCount(newCount);
-    if (newCount % 5 === 0) {
+    if (newCount % 15 === 0) {
       setIsShowCurser(true);
     } else {
       setIsShowCurser(false);
@@ -161,9 +161,11 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
               <TopRightBanner banners={topRightBanners} className="banner-responsive" />
             </div>
           )}
-          <Link href="/gift" target="_blank">
-            <Image src={iconGift} alt="" width={20} height={20} />
-          </Link>
+          {isAuthenticated && (
+            <Link href="/gift" target="_blank">
+              <Image src={iconGift} alt="" width={20} height={20} />
+            </Link>
+          )}
           {isAuthenticated && <NotificationIcon className="text-slate-300 hover:text-white mr-1" />}
           {isAuthenticated ? (
             <div

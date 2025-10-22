@@ -70,7 +70,7 @@ export default function CodeDisplay({ web_app_id, inputValues, className }: Code
       input_values: requestBody,
     };
     if (backendId !== 0) {
-      requestBodyObj.backend_id = -1;
+      requestBodyObj.backend_id = backendId;
     }
 
     const bodyString = JSON.stringify(requestBodyObj, null, 2);

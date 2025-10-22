@@ -219,6 +219,10 @@ export default function ComfyUiPage() {
               const process_transform: any[] = [];
               const possibleWidgetNamesVal = await possibleWidgetNames();
               filter_process_transform.forEach(([, item]: [string, any]) => {
+                // 添加保险措施：检查 item.inputs 是否存在
+                if (!item.inputs) {
+                  return; // 如果没有 inputs，跳过这个 item
+                }
                 const otherFieldKeys = Object.keys(item.inputs).filter(inputKey => {
                   return possibleWidgetNamesVal.includes(inputKey);
                 });
