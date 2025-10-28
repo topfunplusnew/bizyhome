@@ -45,6 +45,8 @@ interface TaskState {
   getWorkflow: () => void;
   toPublish: () => void;
 }
+// 用于跟踪最新的 updateTaskById 请求，避免竞态条件
+let lastUpdateRequestId = 0;
 
 export const useTaskStore = create<TaskState>((set, get) => ({
   tasksList: [],
@@ -182,6 +184,10 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   updateTaskById: async (taskId, type = get().type) => {
     const { tasksList, pageSize, selectedStatuses } = get();
 
+    // 生成当前请求的唯一ID，用于避免竞态条件
+    const currentRequestId = ++lastUpdateRequestId;
+    console.log(`[updateTaskById] 开始更新任务 ${taskId}，请求ID: ${currentRequestId}`);
+
     // 查找任务在当前列表中的索引
     const taskIndex = tasksList.findIndex(task => task.id === taskId || task.taskId === taskId);
 
@@ -198,6 +204,14 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         type: type,
       },
     });
+
+    // 检查这个请求是否已经过期（有更新的请求已经发出）
+    if (currentRequestId !== lastUpdateRequestId) {
+      console.log(
+        `[updateTaskById] 请求ID ${currentRequestId} 已过期（最新: ${lastUpdateRequestId}），忽略结果`
+      );
+      return;
+    }
 
     const newPageData = res.data?.list || [];
 

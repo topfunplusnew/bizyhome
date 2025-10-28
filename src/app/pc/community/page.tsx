@@ -9,20 +9,32 @@ import { useSearchParams } from 'next/navigation';
 import { lazy, Suspense } from 'react';
 
 // 懒加载组件
-const QuickStartContent = lazy(() => import('./QuickStartContent'));
-const WorkflowsContent = lazy(() => import('./WorkflowsContent'));
+// const QuickStartContent = lazy(() => import('./QuickStartContent'));
+const WorkflowsContent = lazy(() => import('./Workflows'));
 const Mine = lazy(() => import('./Mine'));
 const AiApp = lazy(() => import('./AiApp'));
 const McpContent = lazy(() => import('./McpContent'));
 
 export default function CommunityPage() {
   const searchParams = useSearchParams();
-  const currentPath = searchParams?.get('path') || 'official';
+  const currentPath = searchParams?.get('path') || 'app';
 
   // 根据currentPath选择要显示的组件
   const renderContent = () => {
     switch (currentPath) {
-      case 'official':
+      // case 'official':
+      //   return (
+      //     <Suspense
+      //       fallback={
+      //         <div className="flex justify-center items-center h-full overflow-hidden">
+      //           加载中...
+      //         </div>
+      //       }
+      //     >
+      //       <QuickStartContent />
+      //     </Suspense>
+      //   );
+      case 'app':
         return (
           <Suspense
             fallback={
@@ -31,7 +43,7 @@ export default function CommunityPage() {
               </div>
             }
           >
-            <QuickStartContent />
+            <AiApp />
           </Suspense>
         );
       case 'publicity':
@@ -48,18 +60,6 @@ export default function CommunityPage() {
         );
       case 'models':
         return <MainContent />;
-      case 'app':
-        return (
-          <Suspense
-            fallback={
-              <div className="flex justify-center items-center h-full overflow-hidden">
-                加载中...
-              </div>
-            }
-          >
-            <AiApp />
-          </Suspense>
-        );
       case 'my':
         return (
           <Suspense

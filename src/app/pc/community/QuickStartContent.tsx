@@ -7,7 +7,7 @@ import ModelList from './components/ModelList';
 import { PageCacheData } from './types';
 import { clientFetch } from '@/utils/clientFetch';
 
-export default function QuickStartContent() {
+export default function QuickStartContent({ title }: { title: string | React.ReactNode }) {
   const pathname = usePathname();
   const [modelTypes, setModelTypes] = useState<string[]>([]);
   const [isLoadingTypes, setIsLoadingTypes] = useState(true);
@@ -52,7 +52,7 @@ export default function QuickStartContent() {
   return (
     <ModelList
       pageName="official"
-      title="快速开始"
+      title={title}
       mode="official"
       pageState={pageStates}
       updatePageState={updatePageState}

@@ -28,7 +28,7 @@ import ModelItem from './ModelItem';
 
 interface ModelListProps {
   pageName: string;
-  title: string;
+  title: string | React.ReactNode;
   mode: string;
   pageState: any;
   updatePageState: (pageName: string, state: any) => void;
@@ -897,9 +897,7 @@ export default function ModelList({
   };
 
   const tagname = (tagId: string) => {
-    console.log(dictData?.tags);
     const tag = dictData?.tags?.find((tag: any) => tag.id === tagId);
-    console.log(tag);
     if (tag && tag.position) {
       return '';
     }

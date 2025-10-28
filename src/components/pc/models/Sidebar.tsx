@@ -39,15 +39,15 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   // 获取当前URL中的path参数，如果没有则使用传入的currentPath
-  const effectivePath = `${pathname}?path=${searchParams?.get('path') || (pathname === '/community' ? 'official' : '')}`;
+  const effectivePath = `${pathname}?path=${searchParams?.get('path') || (pathname === '/community' ? 'app' : '')}`;
   const menuItems = [
     { router: '', path: '', label: '首页', icon: sidebar1Icon, className: 'sidebar1' },
     {
       router: 'community',
-      path: 'official',
-      label: '快速开始',
-      icon: sidebar2Icon,
-      className: 'sidebar2',
+      path: 'app',
+      label: 'AI应用',
+      icon: sidebar6Icon,
+      className: 'sidebar6',
     },
     // { router: 'community', path: 'images', label: '作品广场', icon: sidebar3Icon },
     {
@@ -63,14 +63,6 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
       label: '工作流',
       icon: sidebar5Icon,
       className: 'sidebar5',
-    },
-
-    {
-      router: 'community',
-      path: 'app',
-      label: 'AI应用',
-      icon: sidebar6Icon,
-      className: 'sidebar6',
     },
     {
       router: 'community',

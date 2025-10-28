@@ -7,7 +7,7 @@ import ModelList from './components/ModelList';
 import { PageCacheData } from './types';
 import { clientFetch } from '@/utils/clientFetch';
 
-export default function WorkflowsContent() {
+export default function WorkflowsContent({ title }: { title: string | React.ReactNode }) {
   const pathname = usePathname();
   const [modelTypes, setModelTypes] = useState<string[]>([]);
   const [isLoadingTypes, setIsLoadingTypes] = useState(true);
@@ -54,7 +54,7 @@ export default function WorkflowsContent() {
   return (
     <ModelList
       pageName="workflows"
-      title="工作流"
+      title={title}
       mode="publicity"
       pageState={pageStates}
       updatePageState={updatePageState}

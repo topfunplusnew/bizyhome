@@ -34,7 +34,7 @@ const ActiveComponent = ({
   const Component = componentMap[type];
 
   // 使用forceKey确保路径变化时组件重新渲染
-  return <Component key={`${type}-${forceKey}`} />;
+  return <Component key={`${type}-${forceKey}`} title={undefined} />;
 };
 
 export default function ClientPage({ currentPath }: { currentPath: string }) {
