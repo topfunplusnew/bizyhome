@@ -56,7 +56,10 @@ export const possibleWidgetNames = async (): Promise<string[]> => {
   if (res.data && res.data.weight_load_nodes) {
     const w = res.data.weight_load_nodes;
     const keys = Object.keys(w);
-    const values = keys.map(e => w[e].inputs).map(e => Object.keys(e));
+    const values = keys
+      .map(e => w[e].inputs)
+      .filter(e => e)
+      .map(e => Object.keys(e));
     const valuesFlat = values.flat();
     const wholeVals: any = [...valuesFlat, ...supplement];
     wholeVals.original = () => {

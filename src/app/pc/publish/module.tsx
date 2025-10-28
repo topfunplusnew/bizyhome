@@ -604,7 +604,7 @@ export default function PublishModule({
                                   key={`upload-${index}`}
                                   accept={
                                     isModel
-                                      ? '.safetensors, .pth, .bin, .pt, .ckpt, .gguf, .sft'
+                                      ? '.safetensors, .pth, .bin, .pt, .ckpt, .gguf, .sft, .onnx'
                                       : '.json'
                                   }
                                   modelType={isModel ? formData.type : 'Workflow'}

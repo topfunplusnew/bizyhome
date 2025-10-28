@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search, Plus, Clock3, Sparkles, FolderUp, Trash2 } from 'lucide-react';
 import { clientFetch } from '@/utils/clientFetch';
-import { imageToOss } from '@/components/common/upload/imageToOss';
+import { imageToOss, sanitizeFilename } from '@/components/common/upload/imageToOss';
 import { cn, debounce } from '@/utils/utils';
 import VTooltip from '@/components/pc/models/vTooltip';
 
@@ -24,6 +24,7 @@ import { vConfirm } from '@/components/vConfirm';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { showErrorToast } from '@/utils/toast';
+import { downloadJson } from '@/utils/downloadJson';
 
 // 定义安全异步函数，用于处理请求错误
 const safeAwait = async <T,>(promise: Promise<T>): Promise<[Error | null, T | null]> => {
@@ -418,7 +419,7 @@ export default function WorkbenchPage() {
           clientFetch('/x/v1/comfy/draft', {
             method: 'POST',
             body: {
-              name: file.name,
+              name: sanitizeFilename(file.name),
               create_mode: 'LOCAL',
               content_key: uploadResult.ossTokenFile.object_key,
             },
@@ -546,9 +547,11 @@ export default function WorkbenchPage() {
     [safeSetState]
   );
 
-  const downloadWorkflow = useCallback(({ content_url }: { content_url: string }) => {
+  const downloadWorkflow = useCallback(async ({ content_url }: { content_url: string }) => {
     if (content_url && isComponentMounted.current) {
-      window.open(content_url, '_blank');
+      const res = await fetch(content_url);
+      const data = await res.json();
+      downloadJson(data);
     }
   }, []);
 

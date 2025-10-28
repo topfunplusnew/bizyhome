@@ -475,7 +475,7 @@ class APIClient {
 
   // 获取上传凭证
   async getUploadToken(filename: string, fileType: string): Promise<ApiResponse<{ data: any }>> {
-    const url = `${BIZYAIR_SERVER_ADDRESS}/upload/token?file_name=${filename}&file_type=${fileType}`;
+    const url = `${BIZYAIR_SERVER_ADDRESS}/upload/token?file_name=${encodeURIComponent(filename)}&file_type=${fileType}`;
     return this.doGet(url);
   }
 

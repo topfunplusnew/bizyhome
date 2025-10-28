@@ -33,7 +33,7 @@ const TaskList = forwardRef<
 
   const observer = useRef<IntersectionObserver | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [runningTimes, setRunningTimes] = useState<{ [key: string]: number }>({});
+  const [currentTime, setCurrentTime] = useState<Date>(new Date());
 
   const preparingStatusMap = {
     load_start: ({ node_name }: { node_name: string }) => {
@@ -78,6 +78,15 @@ const TaskList = forwardRef<
     [loading, hasMore, loadMoreTasks, type]
   );
 
+  const calculateRunningTime = (runningAt: string): number => {
+    if (!runningAt) {
+      return 0;
+    }
+    const runningTime = new Date(runningAt.replace(' ', 'T'));
+    const diffMs = currentTime.getTime() - runningTime.getTime();
+    const diffSeconds = Math.floor(diffMs / 1000);
+    return diffSeconds > 0 ? diffSeconds : 0;
+  };
   const formatSeconds = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = Math.floor(seconds % 60);
@@ -141,26 +150,16 @@ const TaskList = forwardRef<
     };
   }, []);
 
-  // 添加读秒效果
   useEffect(() => {
     const runningTasks = tasksList.filter(task => task.status === 'Running');
 
+    // 只有存在运行中的任务时才启动定时器
     if (runningTasks.length === 0) {
-      setRunningTimes({});
       return;
     }
 
     const interval = setInterval(() => {
-      setRunningTimes(prev => {
-        const newTimes = { ...prev };
-        runningTasks.forEach(task => {
-          if (!newTimes[task.id]) {
-            newTimes[task.id] = 0;
-          }
-          newTimes[task.id] += 1;
-        });
-        return newTimes;
-      });
+      setCurrentTime(new Date());
     }, 1000);
 
     return () => clearInterval(interval);
@@ -298,7 +297,7 @@ const TaskList = forwardRef<
               <div className="text-xs text-gray-400">{task.created_at}</div>
             ) : (
               <div className="text-xs text-green-500">
-                运行中: {formatSeconds(runningTimes[task.id] || 0)}
+                运行中: {formatSeconds(calculateRunningTime(task.running_at))}
               </div>
             )}
 
