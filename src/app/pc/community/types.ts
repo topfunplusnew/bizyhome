@@ -6,6 +6,17 @@ export interface Model {
     id: string;
     cover_urls: string;
     draft_id?: string;
+    base_model?: string;
+    version?: string;
+    sign?: string;
+    public?: boolean;
+    available?: boolean;
+    file_name?: string;
+    bizy_model_id?: number;
+    counter?: any;
+    review_state?: number;
+    review_result?: string;
+    review_at?: string;
   }>;
   downloads: number;
   likes: number;

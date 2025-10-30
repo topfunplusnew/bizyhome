@@ -166,7 +166,7 @@ export default function NotifyPage() {
         <Sidebar showLogo={false} currentPath={pathname || ''} />
         <div className="flex-1 pt-8 h-full overflow-auto scrollbar-custom">
           <div className="max-w-[900px] mx-auto px-6 pb-10">
-            <div className="w-full border rounded-md border-gray-500 py-4">
+            <div className="w-full border rounded-md border-slate-700 py-4">
               <h3 className="flex justify-center text-xl font-bold items-center">
                 <Gift className="w-5 h-5" />
                 兑换奖励
@@ -183,7 +183,7 @@ export default function NotifyPage() {
                 <Button
                   disabled={loading}
                   onClick={() => redeem(code)}
-                  className="bg-purple-700 text-white hover:bg-purple-600"
+                  className="bg-[#6E29F6] text-white hover:bg-[#5a21cc]"
                 >
                   {loading ? '兑换中...' : '立即兑换'}
                 </Button>
@@ -194,7 +194,7 @@ export default function NotifyPage() {
             </div>
 
             {/* 兑换记录列表 */}
-            <div className="w-full border rounded-md border-gray-500 p-4 mt-6">
+            <div className="w-full border rounded-md border-slate-700 p-4 mt-6">
               <h3 className="text-white font-bold text-lg mb-4 flex items-center gap-2">
                 <Gift className="w-5 h-5" />
                 兑换记录
@@ -212,7 +212,7 @@ export default function NotifyPage() {
                       return (
                         <div
                           key={`${record.redeemed_at}-${index}`}
-                          className="w-full border rounded-md border-gray-600 p-4 flex justify-between items-center"
+                          className="w-full border rounded-md border-slate-700 p-4 flex justify-between items-center"
                         >
                           <div className="flex gap-3 items-center">
                             <Gift className="w-5 h-5 text-purple-400" />
@@ -315,7 +315,7 @@ export default function NotifyPage() {
               {/* {resultMsg && <p className="text-slate-300 text-sm mt-1">{resultMsg}</p>} */}
               <div className="mt-4">
                 <Button
-                  className="bg-purple-700 hover:bg-purple-600 text-white"
+                  className="bg-[#6E29F6] hover:bg-[#5a21cc] text-white"
                   onClick={() => {
                     setShowSuccess(false);
                     setSuccessReward(null);

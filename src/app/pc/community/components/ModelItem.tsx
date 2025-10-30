@@ -180,8 +180,17 @@ const ModelItem = memo(function ModelItem({
           />
         )}
 
-        <div className="absolute left-2 top-3 h-[34px] flex items-center justify-start z-10 text-white font-inter text-base font-bold bg-[#25252566] backdrop-blur-sm px-2 rounded-[6px]">
-          {model.type}
+        <div className="absolute left-2 top-3 flex items-center justify-start z-10 text-white font-inter text-sm font-normal bg-[#25252566] backdrop-blur-sm px-[10px] py-1 rounded-[20px]">
+          <span>{model.type}</span>
+          {model.versions?.[0]?.base_model && (
+            <>
+              <span
+                className="w-[1px] h-[22px] opacity-25 bg-white mx-[6px]"
+                style={{ boxShadow: 'inset -0.6px 0 0 0 #000' }}
+              />
+              <span className="text-xs">{model.versions[0].base_model}</span>
+            </>
+          )}
         </div>
         <div className="p-4 absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent">
           <h3 className="text-white mb-2 w-full flex items-center">

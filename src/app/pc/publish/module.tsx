@@ -23,7 +23,7 @@ import HomeHeader from '@/components/pc/models/homeHead';
 import UploadModule from '@/components/common/upload';
 import VUploadImage from '@/components/common/upload/vUploadImage';
 import MarkdownEditor from '@/components/common/markdown/Index';
-import { vAlert } from '@/components/vAlert';
+// import { vAlert } from '@/components/vAlert';
 import ThrottleButton from '@/components/common/throttleButton';
 
 interface Version {
@@ -366,20 +366,21 @@ export default function PublishModule({
         if (modelId) {
           const res = await vConfirm(`${isModel ? '模型' : '工作流'}已发布成功!`, {
             confirmText: '前往查看',
-            cancelText: '回到上一页',
+            cancelText: '关闭',
             isClickMode: false,
           });
           if (res) {
             router.push(`/community/models/my/${modelId}`);
-          } else {
-            router.back();
           }
         } else {
-          await vAlert(`${isModel ? '模型' : '工作流'}已发布成功!`, {
+          const vConfirmRes = await vConfirm(`${isModel ? '模型' : '工作流'}已发布成功!`, {
             isClickMode: false,
             confirmText: '前往查看',
+            cancelText: '关闭',
           });
-          router.push(`/community/models/my/${res.data.id}`);
+          if (vConfirmRes) {
+            router.push(`/community/models/my/${res.data.id}`);
+          }
         }
       }, 2000);
     } catch (error) {

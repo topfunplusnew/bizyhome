@@ -162,6 +162,15 @@
   background: rgba(148, 163, 184, 0.6);
 }
 
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hidden {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 .markdown-content {
   color: #f9fafb;
   padding: 16px;

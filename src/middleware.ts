@@ -298,6 +298,21 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // 维护模式检查（通过环境变量控制）
+  const MAINTENANCE_MODE = process.env.NEXT_PUBLIC_MAINTENANCE_MODE === 'true';
+  // 如果启用了维护模式，且不是访问维护页面本身或静态资源，则重定向到维护页面
+  if (
+    MAINTENANCE_MODE &&
+    pathname !== '/maintenance.html' &&
+    !pathname.startsWith('/_next') &&
+    !pathname.startsWith('/api') &&
+    !pathname.match(/\.(ico|png|jpg|jpeg|svg|gif|webp|css|js|json|txt|html)$/i)
+  ) {
+    const maintenanceUrl = request.nextUrl.clone();
+    maintenanceUrl.pathname = '/maintenance.html';
+    return NextResponse.rewrite(maintenanceUrl);
+  }
+
   // 处理常规路径访问
   if (!pathname.startsWith('/_next') && !pathname.startsWith('/api') && !pathname.includes('.')) {
     // 移动端访问且为PC独有路径：重写到移动端提示页

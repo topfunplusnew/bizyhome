@@ -378,7 +378,7 @@ export default function NotifyPage() {
           {/* 通知列表 - 可滚动区域 */}
           <div
             ref={containerRef}
-            className="flex-1 overflow-y-auto scrollbar-custom space-y-4 pb-4"
+            className="flex-1 overflow-y-auto scrollbar-hidden space-y-4 pb-4"
             onScroll={handleScroll}
           >
             {notifications?.length > 0 ? (

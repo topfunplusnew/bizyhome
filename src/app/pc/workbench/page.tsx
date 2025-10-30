@@ -776,13 +776,13 @@ export default function WorkbenchPage() {
               </div>
               <Button
                 onClick={() => safeSetState(() => setShowBatch(!showBatch))}
-                className="rounded-full text-white bg-purple-700 hover:bg-purple-600 px-6"
+                className="rounded-full text-white bg-[#6E29F6] hover:bg-[#5a21cc] px-6 "
               >
                 {showBatch ? '取消' : '管理'}
               </Button>
               <Button
                 onClick={() => safeSetState(() => setShowCreateWorkflowDialog(true))}
-                className="rounded-full text-white bg-purple-700 hover:bg-purple-600 px-6"
+                className="rounded-full text-white bg-[#6E29F6] hover:bg-[#5a21cc] px-6"
               >
                 <Plus className="w-4 h-4 mr-2" />
                 新建工作流

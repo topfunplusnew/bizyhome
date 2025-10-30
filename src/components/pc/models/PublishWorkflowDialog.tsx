@@ -14,7 +14,7 @@ import { Trash2, Plus, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from '@/components/ui/use-toast';
 import { vConfirm } from '@/components/vConfirm';
-import { vAlert } from '@/components/vAlert';
+// import { vAlert } from '@/components/vAlert';
 import VUploadImage from '@/components/common/upload/vUploadImage';
 import MarkdownEditor from '@/components/common/markdown/Index';
 import UploadModule from '@/components/common/upload';
@@ -474,19 +474,25 @@ export default function PublishWorkflowDialog({
         // 2秒后弹出确认并跳转
         setTimeout(async () => {
           if (modelId) {
-            await vAlert('工作流已发布成功!', {
+            const vConfirmRes = await vConfirm('工作流已发布成功!', {
               confirmText: '前往查看',
               isClickMode: false,
+              cancelText: '关闭',
             });
-            router.push(`/community/models/my/${modelId}?type=my`);
+            if (vConfirmRes) {
+              router.push(`/community/models/my/${modelId}?type=my`);
+            }
           } else {
-            await vAlert('工作流已发布成功!', {
+            const vConfirmRes = await vConfirm('工作流已发布成功!', {
               isClickMode: false,
               confirmText: '前往查看',
+              cancelText: '关闭',
             });
-            const newId = (res as any)?.data?.id ?? (res as any)?.data?.data?.id;
-            if (newId) {
-              router.push(`/community/models/my/${newId}?type=my`);
+            if (vConfirmRes) {
+              const newId = (res as any)?.data?.id ?? (res as any)?.data?.data?.id;
+              if (newId) {
+                router.push(`/community/models/my/${newId}?type=my`);
+              }
             }
           }
         }, 1500);

@@ -290,7 +290,7 @@ const RunWithQueueButton: React.FC<RunWithQueueButtonProps> = ({
           {dataLoading ? (
             <div className="px-3 py-4 text-xs text-slate-400 text-center">加载中...</div>
           ) : (
-            <div className="max-h-60 overflow-y-auto">
+            <div className="max-h-60 overflow-y-auto scrollbar-custom">
               {/* 共享队列 */}
               <div className="p-3">
                 <div className="text-xs text-slate-400 mb-2">共享</div>

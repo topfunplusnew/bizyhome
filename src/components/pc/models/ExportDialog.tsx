@@ -28,7 +28,8 @@ import MarkdownEditor from '@/components/common/markdown/Index';
 import { useTaskStore } from '@/store/taskStore';
 import { useWorkflowInfoStore } from '@/store/workflowInfoStore';
 import { useWorkflowColorStore } from '@/store/workflowColorStore';
-import { vAlert } from '@/components/vAlert';
+// import { vAlert } from '@/components/vAlert';
+import { vConfirm } from '@/components/vConfirm';
 import { possibleWidgetNames } from '@/utils/maps';
 import { calculateHash } from '@/components/common/upload/computeHash';
 
@@ -1147,11 +1148,14 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
         // 仅在拿到 id 时弹出通知并跳转
         if (webappId) {
           setTimeout(async () => {
-            await vAlert('AI应用已发布成功!', {
+            const vConfirmRes = await vConfirm('AI应用已发布成功!', {
               confirmText: '前往查看',
               isClickMode: false,
+              cancelText: '关闭',
             });
-            router.push(`/community/app/${webappId}`);
+            if (vConfirmRes) {
+              router.push(`/community/app/${webappId}`);
+            }
           }, 1000);
         }
       } else {

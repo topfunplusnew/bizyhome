@@ -137,7 +137,7 @@ export default function TopUpPage() {
     <>
       <HomeHead />
       <div className="flex  w-full">
-        <div className="w-64">
+        <div className="w-[10rem]">
           <Sidebar currentPath={''} showLogo={true} />
         </div>
         <div className="pt-[64px] flex-1 h-[100vh] box-border">

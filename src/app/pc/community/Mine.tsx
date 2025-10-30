@@ -327,31 +327,21 @@ export default function Mine() {
   return (
     <>
       <div className="flex justify-between pr-4 mt-2">
-        <div className="flex flex-row mt-2">
-          <Button
-            variant="secondary"
-            className={`
-              rounded-r-none
-              rounded-l-md
-              rounded-t-md
-              ${activeTab === 'my' ? 'bg-slate-200/30 hover:bg-slate-200/40' : ''}
-            `}
+        <div className="flex border-b border-gray-700/50">
+          <button
             onClick={() => setActiveTab('my')}
+            className={`px-0 py-3 mr-8 text-base font-medium relative transition-colors duration-200 ${activeTab === 'my' ? 'text-white border-b-2' : 'text-gray-400 hover:text-gray-300'}`}
+            style={activeTab === 'my' ? { borderBottomColor: '#6E29F6' } : {}}
           >
             我发布的
-          </Button>
-          <Button
-            variant="secondary"
-            className={`
-              rounded-r-md
-              rounded-l-none
-              rounded-t-md
-              ${activeTab === 'my_fork' ? 'bg-slate-200/30 hover:bg-slate-200/40' : ''}
-            `}
+          </button>
+          <button
             onClick={() => setActiveTab('my_fork')}
+            className={`px-0 py-3 mr-8 text-base font-medium relative transition-colors duration-200 ${activeTab === 'my_fork' ? 'text-white border-b-2' : 'text-gray-400 hover:text-gray-300'}`}
+            style={activeTab === 'my_fork' ? { borderBottomColor: '#6E29F6' } : {}}
           >
             我收藏的
-          </Button>
+          </button>
         </div>
 
         <div className="flex items-center gap-2">
@@ -403,7 +393,7 @@ export default function Mine() {
               </div>
               <Button
                 onClick={() => setShowBatch(!showBatch)}
-                className="rounded-full text-white bg-purple-700 hover:bg-purple-600 px-6"
+                className="rounded-full text-white bg-[#6E29F6] hover:bg-[#5a21cc] px-6"
               >
                 {showBatch ? '取消' : '管理'}
               </Button>
@@ -412,7 +402,7 @@ export default function Mine() {
 
           <Button
             onClick={() => router.push('/publish/model')}
-            className="rounded-full text-white bg-purple-700 hover:bg-purple-600 px-6"
+            className="rounded-full text-white bg-[#6E29F6] hover:bg-[#5a21cc] px-6"
           >
             <Plus className="w-4 h-4 mr-2" />
             发布模型

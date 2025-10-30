@@ -124,10 +124,10 @@ export default function SearchAndFilter({
                       {modelTypes.map((modelType, i) => (
                         <div
                           key={i}
-                          className={`px-2 py-1 cursor-pointer ${
+                          className={`px-2 py-1 cursor-pointer rounded-md ${
                             selectedModelTypes.includes(modelType)
-                              ? 'bg-[#6D28D9]'
-                              : 'hover:bg-[#3A3A3A]'
+                              ? 'bg-[#6E29F6]'
+                              : 'hover:bg-slate-700'
                           }`}
                           onClick={() => onModelTypeClick(modelType)}
                         >
@@ -142,10 +142,10 @@ export default function SearchAndFilter({
                   {baseModels.map((baseModel, i) => (
                     <div
                       key={i}
-                      className={`px-2 py-1 cursor-pointer ${
+                      className={`px-2 py-1 cursor-pointer rounded-md ${
                         selectedBaseModels.includes(baseModel.value)
-                          ? 'bg-[#6D28D9]'
-                          : 'hover:bg-[#3A3A3A]'
+                          ? 'bg-[#6E29F6]'
+                          : 'hover:bg-slate-700'
                       }`}
                       onClick={() => onBaseModelChange(baseModel.value)}
                     >
@@ -158,16 +158,16 @@ export default function SearchAndFilter({
                     <div className="text-sm font-bold my-4">可在线运行</div>
                     <div className="flex gap-1 flex-wrap">
                       <div
-                        className={`px-2 py-1 cursor-pointer ${
-                          hasDraft === true ? 'bg-[#6D28D9]' : 'hover:bg-[#3A3A3A]'
+                        className={`px-2 py-1 cursor-pointer rounded-md ${
+                          hasDraft === true ? 'bg-[#6E29F6]' : 'hover:bg-slate-700'
                         }`}
                         onClick={() => onHasDraftChange(true)}
                       >
                         已验证
                       </div>
                       <div
-                        className={`px-2 py-1 cursor-pointer ${
-                          hasDraft === false ? 'bg-[#6D28D9]' : 'hover:bg-[#3A3A3A]'
+                        className={`px-2 py-1 cursor-pointer rounded-md ${
+                          hasDraft === false ? 'bg-[#6E29F6]' : 'hover:bg-slate-700'
                         }`}
                         onClick={() => onHasDraftChange(false)}
                       >
