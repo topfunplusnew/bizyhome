@@ -450,6 +450,7 @@ export default function WorkbenchPage() {
 
     const input = document.createElement('input');
     input.type = 'file';
+    input.accept = 'application/json';
     input.onchange = createWorkflow;
     input.click();
   }, [createWorkflow]);

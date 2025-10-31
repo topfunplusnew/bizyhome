@@ -15,17 +15,16 @@ export async function validateWorkflowNodes(
   enhancedNodes: any[]
 ): Promise<boolean> {
   // 使用内部API接口获取远程JSON文件
-  const response = await clientFetch(`/special/comfy/ossjson?url=${contentUrl}`);
-  console.log('response文件', response);
-  if (!response.data) {
-    console.error('下载工作流JSON文件失败:', response);
+  const resJson = await fetch(contentUrl);
+  const workflowJsonData = await resJson.json();
+  if (!workflowJsonData) {
+    console.error('下载工作流JSON文件失败:', workflowJsonData);
     return false;
   }
-  const workflowData = response.data;
   const remoteNodeTypes = new Set<string>();
 
-  if (workflowData.nodes && Array.isArray(workflowData.nodes)) {
-    workflowData.nodes.forEach((node: any) => {
+  if (workflowJsonData.nodes && Array.isArray(workflowJsonData.nodes)) {
+    workflowJsonData.nodes.forEach((node: any) => {
       if (node.type) {
         remoteNodeTypes.add(node.type);
       }

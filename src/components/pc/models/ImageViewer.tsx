@@ -206,21 +206,20 @@ export default function ImageViewer({
           },
         });
 
-        const workflowJsonData = await clientFetch(
-          `/special/comfy/ossjson?url=${res.data.content_url}`
-        );
-        loadWorkflow(workflowJsonData.data);
+        const resJson = await fetch(res.data.content_url);
+        const workflowJsonData = await resJson.json();
+        loadWorkflow(workflowJsonData);
 
-        const file = new File([JSON.stringify(workflowJsonData.data)], 'workflow.json', {
+        const file = new File([JSON.stringify(workflowJsonData)], 'workflow.json', {
           type: 'application/json',
         });
         const ossRes = await imageToOss(file, 'drafts');
         let node_num = 0;
-        if (workflowJsonData.data.nodes && workflowJsonData.data.nodes.length) {
-          node_num = workflowJsonData.data.nodes.length;
+        if (workflowJsonData.nodes && workflowJsonData.nodes.length) {
+          node_num = workflowJsonData.nodes.length;
         }
         const hashObj = await calculateHash(
-          new File([JSON.stringify(workflowJsonData.data)], 'workflow.json', {
+          new File([JSON.stringify(workflowJsonData)], 'workflow.json', {
             type: 'application/json',
           })
         );

@@ -789,20 +789,17 @@ export default function ComfyUiPage() {
           setWorkflowJsonName(res.data.name);
           // setDetail(res.data);
 
-          const workflowJsonData = await clientFetch(
-            `/special/comfy/ossjson?url=${res.data.content_url}`
-          ).catch(err => {
-            console.error('[handleIframeLoad] 获取工作流数据失败:', err);
-          });
+          const resJson = await fetch(res.data.content_url);
+          const workflowJsonData = await resJson.json();
 
           if (workflowJsonData) {
             // 等待iframe准备好再发送消息
             const waitForIframeReady = async () => {
               if (iframeReady) {
-                loadWorkflow(workflowJsonData.data);
+                loadWorkflow(workflowJsonData);
               } else {
                 await postMessageSafely('clearCanvas', {}, true);
-                setPendingWorkflow(workflowJsonData.data);
+                setPendingWorkflow(workflowJsonData);
               }
             };
 
