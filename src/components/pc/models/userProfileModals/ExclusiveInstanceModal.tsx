@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { clientFetch } from '@/utils/clientFetch';
 import { useUserStore } from '@/store/userStore';
 import { ChevronLeft, ChevronRight, HelpCircle } from 'lucide-react';
@@ -29,11 +29,7 @@ const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = () => {
   const { metadata: userMetadata } = useUserStore();
   const pageSize = 20;
 
-  useEffect(() => {
-    fetchInstances();
-  }, [currentPage]);
-
-  const fetchInstances = async () => {
+  const fetchInstances = useCallback(async () => {
     if (!userMetadata?.id) return;
 
     setLoading(true);
@@ -41,7 +37,7 @@ const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = () => {
 
     try {
       const response = await clientFetch(
-        `/w/v1/on_demand_group/${userMetadata.id}/list?current=${currentPage}&page_size=${pageSize}`
+        `/w/v1/comfy_backend_group/${userMetadata.id}/list?current=${currentPage}&page_size=${pageSize}`
       );
 
       const data = response?.data || response;
@@ -54,7 +50,11 @@ const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [userMetadata?.id, currentPage, pageSize]);
+
+  useEffect(() => {
+    fetchInstances();
+  }, [fetchInstances]);
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('zh-CN', {
@@ -207,7 +207,7 @@ const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = () => {
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-300 w-12">
                         ID
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-300 w-40">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-300 w-54">
                         类型
                       </th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-300 w-20">
@@ -239,11 +239,11 @@ const ExclusiveInstanceModal: React.FC<ExclusiveInstanceModalProps> = () => {
                           </td>
                           <td className="px-4 py-3 text-sm text-gray-400">{instance.id}</td>
                           <td className="px-4 py-3 text-sm text-gray-400">
-                            <div className="flex flex-wrap gap-1">
+                            <div className="flex flex-nowrap gap-1">
                               {typeLabels.map((label, index) => (
                                 <span
                                   key={index}
-                                  className="px-2 py-1 text-xs bg-blue-600/20 text-blue-400 rounded border border-blue-600/30"
+                                  className="px-2 py-1 text-xs bg-blue-600/20 text-blue-400 rounded border border-blue-600/30 whitespace-nowrap"
                                 >
                                   {label}
                                 </span>
