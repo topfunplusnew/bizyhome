@@ -19,9 +19,7 @@ import iconGift from '@/assets/images/icon-gift.svg';
 import { usePathname } from 'next/navigation';
 // import { useUser } from '@/hooks/useUser';
 
-import { SplashCursor } from './splash-cursor';
 import UserInfoDialog from './userInfo';
-import { useState } from 'react';
 import { NotificationIcon } from './notification';
 import Link from 'next/link';
 
@@ -46,8 +44,6 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
         isHoverFetchingRef.current = false;
       });
   };
-  const [isShowCurser, setIsShowCurser] = useState(false);
-  const [clickCount, setClickCount] = useState(0);
 
   // const toCommunity = () => {
   //   if (isAuthenticated) {
@@ -56,16 +52,6 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
   //     router.push('/login');
   //   }
   // };
-
-  const countSetIsShowCurser = () => {
-    const newCount = clickCount + 1;
-    setClickCount(newCount);
-    if (newCount % 15 === 0) {
-      setIsShowCurser(true);
-    } else {
-      setIsShowCurser(false);
-    }
-  };
 
   const toLogin = () => {
     if (sessionStorage.getItem('beforeChangePreviousPage')) {
@@ -103,9 +89,6 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
 
   return (
     <>
-      {isShowCurser ? <SplashCursor /> : null}
-      {/* TopRightBanner - 固定在右上角 */}
-
       <div
         className={cn(
           'z-50 h-16 flex justify-between items-center',
@@ -180,7 +163,6 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
                   alt=""
                   width={32}
                   height={32}
-                  onClick={() => countSetIsShowCurser()}
                 />
               ) : (
                 <div className="cursor-pointer rounded-full w-8 h-8 overflow-hidden">

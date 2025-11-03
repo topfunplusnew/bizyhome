@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Search, Plus, Clock3, Sparkles, FolderUp, Trash2 } from 'lucide-react';
 import { clientFetch } from '@/utils/clientFetch';
 import { imageToOss, sanitizeFilename } from '@/components/common/upload/imageToOss';
-import { cn, debounce } from '@/utils/utils';
+import { cn, debounce, isWorkflowValid } from '@/utils/utils';
 import VTooltip from '@/components/pc/models/vTooltip';
 
 // 假设这些是工作流卡片上的图标
@@ -290,10 +290,10 @@ export default function WorkbenchPage() {
     loadingRef.current = true;
 
     // 创建新的AbortController
-    if (abortControllerRef.current && !(abortControllerRef.current.signal as any).aborted) {
-      abortControllerRef.current?.abort();
-    }
-    abortControllerRef.current = new AbortController();
+    // if (abortControllerRef.current && !(abortControllerRef.current.signal as any).aborted) {
+    //   abortControllerRef.current?.abort();
+    // }
+    // abortControllerRef.current = new AbortController();
 
     // 设置加载状态
     if (page === 1) {
@@ -379,23 +379,57 @@ export default function WorkbenchPage() {
     async (e: any) => {
       const file = e.target.files[0];
       if (!file || !isComponentMounted.current) return;
-
+      if (file.size > 10 * 1024 * 1024) {
+        showErrorToast('文件大小不能超过10MB');
+        return;
+      }
       const reader = new FileReader();
       let isReaderCancelled = false;
 
       // 设置读取完成回调
       reader.onload = async event => {
         if (isReaderCancelled || !isComponentMounted.current) return;
-
+        if (!isWorkflowValid(event.target?.result as string)) {
+          showErrorToast('请选择工作流文件（JSON格式）');
+          return;
+        }
         try {
           const jsonContent = JSON.parse(event.target?.result as string);
+
+          // 通过校验后再上传并创建草稿
+          const [uploadError, uploadResult] = await safeAwait(imageToOss(file, 'drafts'));
+          if (uploadError || !uploadResult || !isComponentMounted.current) {
+            console.error('上传文件失败:', uploadError);
+            isReaderCancelled = true;
+            return;
+          }
+
+          const [draftError, draftResult] = await safeAwait(
+            clientFetch('/x/v1/comfy/draft', {
+              method: 'POST',
+              body: {
+                name: sanitizeFilename(file.name),
+                create_mode: 'LOCAL',
+                content_key: uploadResult.ossTokenFile.object_key,
+              },
+            })
+          );
+
+          if (draftError || !draftResult || !isComponentMounted.current) {
+            console.error('创建草稿失败:', draftError);
+            isReaderCancelled = true;
+            return;
+          }
+
+          // 保存草稿ID并跳转
+          (window as any).draftId = draftResult.data.id;
           if (isComponentMounted.current) {
             setWorkflowJson(jsonContent);
             setWorkflowJsonName(file.name);
-            router.push(`/comfy-ui?load=local&id=${(window as any).draftId}`);
+            router.push(`/comfy-ui?load=local&id=${draftResult.data.id}`);
           }
         } catch (error) {
-          console.error('JSON解析错误:', error);
+          console.error('JSON解析错误或创建流程失败:', error);
         }
       };
 
@@ -405,41 +439,12 @@ export default function WorkbenchPage() {
         }
       };
 
+      // 校验在前：设置好回调后再读取文件，完成校验再上传/创建草稿
       try {
-        // 使用safeAwait处理上传请求
-        const [uploadError, uploadResult] = await safeAwait(imageToOss(file, 'drafts'));
-        if (uploadError || !uploadResult || !isComponentMounted.current) {
-          console.error('上传文件失败:', uploadError);
-          isReaderCancelled = true;
-          return;
-        }
-
-        // 创建草稿
-        const [draftError, draftResult] = await safeAwait(
-          clientFetch('/x/v1/comfy/draft', {
-            method: 'POST',
-            body: {
-              name: sanitizeFilename(file.name),
-              create_mode: 'LOCAL',
-              content_key: uploadResult.ossTokenFile.object_key,
-            },
-          })
-        );
-
-        if (draftError || !draftResult || !isComponentMounted.current) {
-          console.error('创建草稿失败:', draftError);
-          isReaderCancelled = true;
-          return;
-        }
-
-        // 保存草稿ID供后续使用
-        (window as any).draftId = draftResult.data.id;
-
-        // 开始读取文件
         reader.readAsText(file);
       } catch (error) {
         isReaderCancelled = true;
-        console.error('创建工作流失败:', error);
+        console.error('读取文件失败:', error);
       }
     },
     [router, setWorkflowJson, setWorkflowJsonName]

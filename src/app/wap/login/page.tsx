@@ -10,7 +10,7 @@ import { useToast } from '@/components/ui/use-toast';
 // import iconDiscord from '@/assets/images/btn-icon-discord.svg'
 // import iconGithub from '@/assets/images/btn-icon-github.svg'
 // import iconGoogle from '@/assets/images/btn-icon-google.svg'
-import iconSiliconflow from '@/assets/images/btn-icon-siliconflow.svg';
+import iconSiliconflow from '@/assets/images/siliconflow_logo.svg';
 import iconWechat from '@/assets/images/btn-icon-wechat.svg';
 import { IconChevronLeft } from '@tabler/icons-react';
 import logo from '@/assets/images/logo.png';
@@ -169,13 +169,9 @@ export default function LoginPage() {
             className="w-full h-12 bg-[#6D28D9] hover:bg-[#6D28D9]/80 text-white rounded-lg"
             onClick={handleSiliconflowLogin}
           >
-            <Image
-              src={iconSiliconflow}
-              alt="SiliconCloud"
-              width={20}
-              height={20}
-              className="mr-2"
-            />
+            <div className="bg-white rounded  mr-1">
+              <Image src={iconSiliconflow} alt="SiliconCloud" width={20} height={20} />
+            </div>
             硅基流动登录
           </Button>
 

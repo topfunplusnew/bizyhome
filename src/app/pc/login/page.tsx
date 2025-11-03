@@ -12,7 +12,7 @@ import { vConfirm } from '@/components/vConfirm';
 // import iconDiscord from '@/assets/images/btn-icon-discord.svg'
 // import iconGithub from '@/assets/images/btn-icon-github.svg'
 // import iconGoogle from '@/assets/images/btn-icon-google.svg'
-import iconSiliconflow from '@/assets/images/btn-icon-siliconflow.svg';
+import iconSiliconflow from '@/assets/images/siliconflow_logo.svg';
 import iconWechat from '@/assets/images/hugeicons--wechat.svg';
 
 export default function LoginPage() {
@@ -133,7 +133,9 @@ export default function LoginPage() {
             className="mx-2 bg-[#6D28D9] hover:bg-[#6D28D9]/80 text-white rounded-full h-10"
             onClick={() => handleSiliconflowLogin()}
           >
-            <Image src={iconSiliconflow} alt="siliconflow" className="w-4 h-4" />
+            <div className="bg-white rounded  mr-1">
+              <Image src={iconSiliconflow} alt="siliconflow" className="w-5 h-5" />
+            </div>
             硅基流动登录
           </Button>
           <Button

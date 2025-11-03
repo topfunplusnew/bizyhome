@@ -15,7 +15,6 @@ export default [
   {
     ignores: [
       'src/components/ui/**',
-      'src/components/ui/splash-cursor.tsx',
       'src/app/api/community/models/[modelId]/route.ts',
       'node_modules/**',
       '.next/**',

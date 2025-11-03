@@ -184,7 +184,9 @@ const ModelItem = memo(function ModelItem({
           <span>{model.type}</span>
           {model.versions?.[0]?.base_model &&
             model.type !== 'Application' &&
-            model.type !== 'Workflow' && (
+            model.type !== 'Workflow' &&
+            model.type !== 'Other' &&
+            model.versions[0].base_model !== 'Other' && (
               <>
                 <span
                   className="w-[1px] h-[22px] opacity-25 bg-white mx-[6px]"

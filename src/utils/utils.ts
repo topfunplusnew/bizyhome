@@ -114,3 +114,51 @@ export function uuid25() {
 
   return result;
 }
+
+export function isJsonValid(json: string) {
+  try {
+    JSON.parse(json);
+    return true;
+  } catch (e) {
+    console.log('isJsonValid error', e);
+    return false;
+  }
+}
+
+export function isWorkflowValid(workflow: any) {
+  try {
+    // 解析 JSON
+    let workflowJson: any;
+    if (typeof workflow === 'string') {
+      if (!isJsonValid(workflow)) return false;
+      workflowJson = JSON.parse(workflow);
+    } else if (typeof workflow === 'object' && workflow !== null) {
+      workflowJson = workflow;
+    } else {
+      return false;
+    }
+
+    // 格式1: 检查是否有 id、version、nodes
+    if (
+      workflowJson.id !== undefined &&
+      workflowJson.version !== undefined &&
+      workflowJson.nodes !== undefined
+    ) {
+      return true;
+    }
+
+    // 格式2: 检查顶层属性 - 键是数字字符串，值有 class_type 和 inputs
+    const keys = Object.keys(workflowJson);
+    if (keys.length === 0) return false;
+
+    return keys.every(
+      key =>
+        /^\d+$/.test(key) &&
+        workflowJson[key]?.class_type !== undefined &&
+        workflowJson[key]?.inputs !== undefined
+    );
+  } catch (e) {
+    console.log('isWorkflowValid error', e);
+    return false;
+  }
+}

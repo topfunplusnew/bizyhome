@@ -38,7 +38,7 @@ import { calculateHash } from '@/components/common/upload/computeHash';
 import { vConfirm } from '@/components/vConfirm';
 import { useUserStore } from '@/store/userStore';
 import { useQueueStore } from '@/store/queueStore';
-import { uuid25 } from '@/utils/utils';
+import { isWorkflowValid, uuid25 } from '@/utils/utils';
 import ExportDialog, { ExportDialogRef } from '@/components/pc/models/ExportDialog';
 import PublishWorkflowDialog from '@/components/pc/models/PublishWorkflowDialog';
 import PublishChoiceDialog from '@/components/pc/models/PublishChoiceDialog';
@@ -730,20 +730,34 @@ export default function ComfyUiPage() {
     input.onchange = (e: any) => {
       if (e.target?.files?.[0]) {
         const file = e.target.files[0];
+        if (file.size > 10 * 1024 * 1024) {
+          toast({
+            title: '文件大小超过10MB',
+            description: '请检查文件大小',
+            className: 'bg-red-500/60 text-white border-red-600',
+            duration: 3000,
+          });
+          return;
+        }
         const reader = new FileReader();
         reader.onload = e => {
-          const json = JSON.parse(e.target?.result as string);
-          loadWorkflow(json);
+          if (isWorkflowValid(e.target?.result as string)) {
+            const json = JSON.parse(e.target?.result as string);
+            loadWorkflow(json);
+          } else {
+            toast({
+              title: '工作流格式错误',
+              description: '请检查工作流格式',
+              className: 'bg-red-500/60 text-white border-red-600',
+              duration: 3000,
+            });
+          }
         };
         reader.readAsText(file);
       }
     };
     input.click();
   };
-
-  // const saveAmendWorkflow = async () => {
-  //   getWorkflow();
-  // };
   const saveWorkflowWithoutToast = async () => {
     getWorkflow();
     toast({

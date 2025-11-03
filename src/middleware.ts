@@ -4,8 +4,6 @@ import type { NextRequest } from 'next/server';
 import { decrypt } from '@/lib/decode';
 import { isPcOnlyRoute } from '@/lib/routeMaps';
 
-const RATE_LIMIT = new Map<string, number>();
-
 // 常量定义
 const CLIENT_VERSION = process.env.NEXT_PUBLIC_CLIENT_VERSION || '1.0.0';
 const BIZYAIR_PRODUCTION_TEST = process.env.NEXT_PUBLIC_BIZYAIR_PRODUCTION_TEST;
@@ -31,15 +29,6 @@ function isInWhiteList(url: string): boolean {
 }
 
 export async function middleware(request: NextRequest) {
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0] || '127.0.0.1';
-
-  if (RATE_LIMIT.has(ip)) {
-    const count = RATE_LIMIT.get(ip)!;
-    RATE_LIMIT.set(ip, count + 1);
-  } else {
-    RATE_LIMIT.set(ip, 1);
-  }
-
   const url = request.nextUrl.clone();
   const pathname = url.pathname;
 
@@ -333,11 +322,6 @@ export async function middleware(request: NextRequest) {
   }
   return NextResponse.next();
 }
-
-// 定时清理计数器
-setInterval(() => {
-  RATE_LIMIT.clear();
-}, 60 * 1000);
 
 export const config = {
   matcher: [

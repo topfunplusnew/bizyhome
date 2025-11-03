@@ -5,7 +5,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { Loader2, AlertCircle } from 'lucide-react';
 import Image from 'next/image';
-import iconSiliconflow from '@/assets/images/btn-icon-siliconflow.svg';
+import iconSiliconflow from '@/assets/images/siliconflow_logo.svg';
 import iconWechat from '@/assets/images/hugeicons--wechat.svg';
 import iconGithub from '@/assets/images/btn-icon-github.svg';
 // import iconGoogle from '@/assets/images/btn-icon-google.svg';
@@ -135,7 +135,7 @@ const ThirdPartyAuthModal: React.FC<ThirdPartyAuthModalProps> = ({ onSuccess }) 
       <div className="flex items-center justify-between p-4 rounded-lg bg-slate-800/50 mb-3">
         <div className="flex items-center">
           <div className="w-10 h-10 rounded-full flex items-center justify-center bg-slate-700">
-            <Image src={icon} alt={name} className="w-5 h-5" />
+            <Image src={icon} alt={name} className={isSiliconflow ? 'w-7 h-7' : 'w-5 h-5'} />
           </div>
           <div className="ml-3">
             <h3 className="text-base font-medium">{name}</h3>
