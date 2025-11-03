@@ -153,9 +153,10 @@ export function isWorkflowValid(workflow: any) {
 
     return keys.every(
       key =>
-        /^\d+$/.test(key) &&
-        workflowJson[key]?.class_type !== undefined &&
-        workflowJson[key]?.inputs !== undefined
+        key === 'bizyair_magic_node' ||
+        (/^\d+$/.test(key) &&
+          workflowJson[key]?.class_type !== undefined &&
+          workflowJson[key]?.inputs !== undefined)
     );
   } catch (e) {
     console.log('isWorkflowValid error', e);
