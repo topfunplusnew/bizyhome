@@ -73,10 +73,10 @@ export default function CliDownload({
   // 格式化平台名称
   const formatPlatformName = (platform: string): string => {
     const platformMap: { [key: string]: string } = {
-      'linux-amd64': 'Linux x64',
+      'linux-amd64': 'Linux AMD64',
       'linux-arm64': 'Linux ARM64',
-      'macos-amd64': 'macOS Intel',
-      'macos-arm64': 'macOS Apple Silicon',
+      'macos-amd64': 'MacOS Intel',
+      'macos-arm64': 'MacOS Apple Silicon',
       'windows-amd64': 'Windows x64',
     };
     return platformMap[platform] || platform;
@@ -144,12 +144,22 @@ export default function CliDownload({
               <div className="p-2 bg-purple-600/20 rounded-lg">
                 <Terminal className="w-4 h-4 text-purple-400" />
               </div>
-              <div>
+              <div className="flex-1">
                 {/* <h4 className="font-semibold text-sm text-white">CLI 工具下载</h4> */}
                 {cliManifest && (
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    最新版本: {cliManifest.latest_version}
-                  </p>
+                  <div className="flex items-center justify-between w-full">
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      最新版本: {cliManifest.latest_version}
+                    </p>
+                    <a
+                      className="text-xs text-blue-400 mt-0.5 pr-2 hover:text-white transition-colors"
+                      href="https://docs.bizyair.cn/tools/CLI.html"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      如何使用?
+                    </a>
+                  </div>
                 )}
               </div>
             </div>
