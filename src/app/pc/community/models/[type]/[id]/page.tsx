@@ -168,6 +168,8 @@ export default function ModelDetailPage({ params }: PageProps) {
       // 在普通界面下，依赖 currentVersion.forked
       setIsForked(currentVersion?.forked === true);
     }
+
+    console.log(document.referrer);
   }, [currentVersion]);
 
   // 通用错误提示
@@ -499,9 +501,14 @@ export default function ModelDetailPage({ params }: PageProps) {
         },
         '*'
       );
+      if (!window.opener) {
+        router.push('/community?path=my');
+        return;
+      }
+      window.close();
       setTimeout(() => {
-        window.close();
-      }, 1);
+        router.push('/community?path=my');
+      }, 500);
     }, 2500);
   };
   const loadModel = async () => {

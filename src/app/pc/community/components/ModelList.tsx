@@ -16,15 +16,11 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useUserStore } from '@/store/userStore';
 import iconamoonSearchLight from '@/assets/images/iconamoon--search-light.svg';
-// import iconPlay from '@/assets/images/solar--play-outline.svg';
-
 import { Model } from '../types';
 import { Filter } from 'lucide-react';
 import { useVirtualModelGrid } from '../hooks/useVirtualModelGrid';
-// import { usePerformanceOptimization } from '../hooks/usePerformanceOptimization';
 import { useSimpleVirtualList } from '../hooks/useSimpleVirtualList';
 import ModelItem from './ModelItem';
-// import { useRouter } from 'next/navigation';
 
 interface ModelListProps {
   pageName: string;
@@ -1133,8 +1129,6 @@ export default function ModelList({
 
       // 使用新的值直接更新状态和发送请求
       setCurrentPage(1);
-      // setModels([]);
-      // setHasMore(true); // This is now passed as a prop
       if (containerRef.current) {
         containerRef.current.scrollTop = 0;
       }
@@ -1150,12 +1144,6 @@ export default function ModelList({
     [pageName, keyword, baseModel, selectedModelTypes, selectedBaseModels]
   );
 
-  // // 简化调试信息
-  // useEffect(() => {
-  // }, [loading, models.length]);
-
-  // const shouldShowLoading = loading && models.length === 0 && !layoutReady;
-
   useEffect(() => {
     // if(!(loading && models.length === 0 && !layoutReady)) {
     // setTimeout(() => {
@@ -1164,42 +1152,12 @@ export default function ModelList({
     // }
   }, [layoutReady, loading, models.length]);
 
-  // if (shouldShowLoading) {
-  //   return (
-  //     <div className="flex justify-center items-center h-full">
-  //       <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
-  //     </div>
-  //   );
-  // }
-
   if (error) {
     return <div className="p-4 text-red-500">{error}</div>;
   }
 
-  // useEffect(() => {
-  //   postMessage({
-  //     type: 'reload'
-  //   })
-  // }, [models])
-
   return (
     <div className="py-4 h-[calc(100vh-40px)] box-border flex flex-col overflow-hidden relative">
-      {/* {pageLoading && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="flex flex-col items-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
-            <p className="text-white mt-4">加载中...</p>
-          </div>
-        </div>
-      )} */}
-      {/* {
-        shouldShowLoading && (
-          <div className="flex justify-center items-center w-full h-full absolute left-0 top-0">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
-          </div>
-        )
-      } */}
-
       <div className="mb-2 space-y-4">
         <div className="flex flex-wrap items-center gap-4 pr-6 w-full box-border">
           <div className="flex items-center flex-1">

@@ -1,0 +1,224 @@
+'use client';
+
+import React, { useRef, useEffect, useCallback } from 'react';
+import { MessageBroker } from './managers/MessageBroker';
+import { CanvasHistory } from './CanvasHistory';
+import { UIManager } from './managers/UIManager';
+import { ToolManager } from './managers/ToolManager';
+import { PanAndZoomManager } from './managers/PanAndZoomManager';
+import { KeyboardManager } from './managers/KeyboardManager';
+import { BrushTool } from './tools/BrushTool';
+import { PaintBucketTool } from './tools/PaintBucketTool';
+import { ColorSelectTool } from './tools/ColorSelectTool';
+import { CropTool } from './tools/CropTool';
+import { FlipTool } from './tools/FlipTool';
+import { Tools, EditorState } from './types';
+import { combineImageAndMaskViaBackend } from './utils/uploadUtils';
+import { showErrorToast } from '@/utils/toast';
+import './styles'; // 注入样式
+
+interface MaskEditorProps {
+  open: boolean;
+  imageUrl: string;
+  onClose: () => void;
+  onSave: (dataUrl: string) => void;
+  initialState?: EditorState;
+}
+
+export const MaskEditor: React.FC<MaskEditorProps> = ({
+  open,
+  imageUrl,
+  onClose,
+  onSave,
+  initialState,
+}) => {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const managersRef = useRef<any>(null);
+  const isInitializedRef = useRef(false);
+
+  const cleanup = useCallback(() => {
+    if (!managersRef.current) return;
+
+    try {
+      const { uiManager, keyboardManager, canvasHistory } = managersRef.current;
+      keyboardManager.removeListeners();
+      canvasHistory.clearStates();
+
+      // Call uiManager's destroy method for precise cleanup
+      if (uiManager) {
+        uiManager.destroy();
+      }
+
+      managersRef.current = null;
+      isInitializedRef.current = false;
+    } catch (error) {
+      console.error('Error during cleanup:', error);
+    }
+  }, []);
+
+  const handleSave = useCallback(async () => {
+    if (!managersRef.current) return;
+
+    try {
+      const { uiManager } = managersRef.current;
+      const maskCanvas = uiManager.getMaskCanvas();
+      const rgbCanvas = uiManager.getRgbCanvas();
+      const imgCanvas = uiManager.getImgCanvas();
+
+      // 通过后端合并图像和遮罩
+      const finalUrl = await combineImageAndMaskViaBackend(imgCanvas, maskCanvas, rgbCanvas);
+
+      // 先清理，再调用回调
+      cleanup();
+      onSave(finalUrl);
+      onClose();
+    } catch (error) {
+      console.error('Error saving mask editor:', error);
+      const errorMessage = error instanceof Error ? error.message : '保存失败';
+      showErrorToast(errorMessage);
+
+      // 文件过大时不关闭编辑器，让用户继续编辑
+      if (!errorMessage.includes('文件过大') && !errorMessage.includes('超过')) {
+        cleanup();
+        onClose();
+      }
+    }
+  }, [onSave, onClose, cleanup]);
+
+  const handleDestroy = useCallback(() => {
+    cleanup();
+    onClose();
+  }, [cleanup, onClose]);
+
+  useEffect(() => {
+    if (!open || !rootRef.current || isInitializedRef.current) return;
+
+    // 阻止背景页面滚动
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const initializeEditor = async () => {
+      // 先创建 MessageBroker
+      const messageBroker = new MessageBroker();
+
+      // 创建必要的主题
+      messageBroker.createPushTopic('historyStateChanged');
+
+      // 创建适配器对象
+      const maskEditorAdapter = {
+        getMessageBroker: () => messageBroker,
+        save: handleSave,
+        destroy: handleDestroy,
+      };
+
+      // 初始化所有管理器
+      const canvasHistory = new CanvasHistory(maskEditorAdapter as any, 20);
+      const brushTool = new BrushTool(maskEditorAdapter as any);
+      const paintBucketTool = new PaintBucketTool(maskEditorAdapter as any);
+      const colorSelectTool = new ColorSelectTool(maskEditorAdapter as any);
+      const cropTool = new CropTool(maskEditorAdapter as any);
+      const flipTool = new FlipTool(maskEditorAdapter as any);
+      const panAndZoomManager = new PanAndZoomManager(maskEditorAdapter as any);
+      const toolManager = new ToolManager(maskEditorAdapter as any);
+      const keyboardManager = new KeyboardManager(maskEditorAdapter as any);
+      const uiManager = new UIManager(rootRef.current!, maskEditorAdapter as any);
+
+      managersRef.current = {
+        messageBroker,
+        canvasHistory,
+        uiManager,
+        toolManager,
+        panAndZoomManager,
+        keyboardManager,
+        brushTool,
+        paintBucketTool,
+        colorSelectTool,
+        cropTool,
+        flipTool,
+      };
+
+      try {
+        // 1. 先创建布局
+        await uiManager.setlayout();
+
+        // 2. 初始化 UI 和加载图片
+        await uiManager.initUI(imageUrl);
+
+        // 2.5. 设置侧边栏图片
+        uiManager.setSidebarImage();
+
+        // 3. 等待工具初始化完成（需要 canvas 准备好）
+        await Promise.all([
+          paintBucketTool.initPaintBucketTool(),
+          colorSelectTool.initColorSelectTool(),
+          cropTool.initCropTool(),
+          flipTool.initFlipTool(),
+        ]);
+
+        // 4. 保存初始状态或导入状态
+        if (initialState && initialState.historyStates.length > 0) {
+          // 如果提供了初始状态，导入它
+          await canvasHistory.importStates(
+            initialState.historyStates,
+            initialState.currentStateIndex
+          );
+
+          // 恢复工具设置
+          if (initialState.currentTool) {
+            uiManager.setToolTo(initialState.currentTool);
+          }
+          if (initialState.brushSize) {
+            messageBroker.publish('setBrushSize', initialState.brushSize);
+          }
+          if (initialState.paintColor) {
+            messageBroker.publish('setRGBColor', initialState.paintColor);
+          }
+        } else {
+          // 否则保存初始状态
+          await canvasHistory.saveInitialState();
+        }
+
+        // 5. 添加键盘监听
+        keyboardManager.addListeners();
+
+        // 6. 确保默认工具被激活（如果没有从初始状态恢复工具）
+        if (!initialState || !initialState.currentTool) {
+          uiManager.setToolTo(Tools.MaskPen);
+        }
+
+        isInitializedRef.current = true;
+      } catch (error) {
+        console.error('Failed to initialize mask editor:', error);
+        if (error instanceof Error) {
+          console.error('Error message:', error.message);
+          console.error('Error stack:', error.stack);
+        }
+        cleanup();
+        onClose?.();
+      }
+    };
+
+    initializeEditor();
+
+    return () => {
+      // 恢复页面滚动
+      document.body.style.overflow = originalOverflow;
+
+      cleanup();
+    };
+  }, [open, imageUrl, handleSave, handleDestroy, cleanup, onClose, initialState]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      ref={rootRef}
+      id="maskEditor"
+      style={{
+        display: 'flex',
+      }}
+    />
+  );
+};
+
+export default MaskEditor;

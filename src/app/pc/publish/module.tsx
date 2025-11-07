@@ -25,6 +25,7 @@ import VUploadImage from '@/components/common/upload/vUploadImage';
 import MarkdownEditor from '@/components/common/markdown/Index';
 // import { vAlert } from '@/components/vAlert';
 import ThrottleButton from '@/components/common/throttleButton';
+import CliDownload from '@/components/common/CliDownload';
 
 interface Version {
   version: string;
@@ -402,7 +403,10 @@ export default function PublishModule({
           <div className="w-full max-w-4xl mx-auto">
             <Card>
               <CardHeader>
-                <CardTitle>{isModel ? (isEdit ? '编辑模型' : '发布模型') : '发布工作流'}</CardTitle>
+                <CardTitle className="flex items-center justify-between">
+                  {isModel ? (isEdit ? '编辑模型' : '发布模型') : '发布工作流'}
+                  {isModel && <CliDownload variant="outline" size="sm" className="flex-shrink-0" />}
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">

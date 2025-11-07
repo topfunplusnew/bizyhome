@@ -9,7 +9,6 @@ import { useSearchParams } from 'next/navigation';
 import { lazy, Suspense } from 'react';
 
 // 懒加载组件
-// const QuickStartContent = lazy(() => import('./QuickStartContent'));
 const WorkflowsContent = lazy(() => import('./Workflows'));
 const Mine = lazy(() => import('./Mine'));
 const AiApp = lazy(() => import('./AiApp'));
@@ -22,18 +21,6 @@ export default function CommunityPage() {
   // 根据currentPath选择要显示的组件
   const renderContent = () => {
     switch (currentPath) {
-      // case 'official':
-      //   return (
-      //     <Suspense
-      //       fallback={
-      //         <div className="flex justify-center items-center h-full overflow-hidden">
-      //           加载中...
-      //         </div>
-      //       }
-      //     >
-      //       <QuickStartContent />
-      //     </Suspense>
-      //   );
       case 'app':
         return (
           <Suspense

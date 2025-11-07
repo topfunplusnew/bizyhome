@@ -1,8 +1,12 @@
 import { useRef, useState, useEffect } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2, Edit3 } from 'lucide-react';
 import { formatToWebp, imageToOss } from './imageToOss';
 import { cn } from '@/lib/utils';
 import { showErrorToast } from '@/utils/toast';
+import MaskEditor from '../MaskEditor/MaskEditor';
+import QuickImageEditor from '../MaskEditor/QuickImageEditor';
+import type { EditorState } from '../MaskEditor/types';
+import VTooltip from '@/components/pc/models/vTooltip';
 
 type UploadType = 'image' | 'video' | 'both';
 
@@ -16,6 +20,7 @@ interface VUploadImageProps {
   onChangeFiles?: (files: FileList | null) => void;
   fileTypeSite?: string;
   disabled?: boolean;
+  showEditButton?: boolean;
 }
 
 const VUploadImage = ({
@@ -28,6 +33,7 @@ const VUploadImage = ({
   onChangeFiles,
   fileTypeSite,
   disabled,
+  showEditButton = false,
 }: VUploadImageProps) => {
   const [fileSrc, setFileSrc] = useState('');
   const [fileType, setFileType] = useState<'image' | 'video'>('image');
@@ -35,11 +41,9 @@ const VUploadImage = ({
   const [showLoading, setShowLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
-
-  // 调试信息
-  useEffect(() => {
-    console.log('状态更新:', { showLoading, isUploading, uploadProgress, fileType, fileSrc });
-  }, [showLoading, isUploading, uploadProgress, fileType, fileSrc]);
+  const [openQuickEditor, setOpenQuickEditor] = useState(false);
+  const [openFullEditor, setOpenFullEditor] = useState(false);
+  const [editorState, setEditorState] = useState<EditorState | undefined>(undefined);
 
   const getAcceptType = () => {
     switch (uploadType) {
@@ -287,6 +291,39 @@ const VUploadImage = ({
     onChange?.('');
   };
 
+  const handleOpenEditor = () => {
+    if (!disabled && fileSrc && fileType === 'image') {
+      setEditorState(undefined); // 重置状态
+      setOpenQuickEditor(true);
+    }
+  };
+
+  const handleSaveEdited = async (imageUrl: string) => {
+    setShowLoading(true);
+
+    try {
+      // 后端已经返回了完整的 URL，直接使用
+      setFileSrc(imageUrl);
+      onChange?.(imageUrl);
+
+      setOpenQuickEditor(false);
+      setOpenFullEditor(false);
+      setEditorState(undefined); // 清除状态
+      setShowLoading(false);
+      onDone?.();
+    } catch (error) {
+      console.error('保存编辑后的图片失败:', error);
+      showErrorToast('保存失败，请重试');
+      setShowLoading(false);
+    }
+  };
+
+  const handleSwitchToFullscreen = (state: EditorState) => {
+    setEditorState(state);
+    setOpenQuickEditor(false);
+    setOpenFullEditor(true);
+  };
+
   useEffect(() => {
     const src = previewPrc || modelValue;
     if (src) {
@@ -327,7 +364,7 @@ const VUploadImage = ({
   };
 
   return (
-    <div>
+    <div className="relative">
       <div
         className={cn(
           'w-32 h-32 border border-dashed border-slate-300 rounded-lg relative overflow-hidden',
@@ -388,7 +425,7 @@ const VUploadImage = ({
           (fileType === 'video' ? (
             <video
               src={fileSrc}
-              className="block object-cover w-full h-full rounded-lg absolute left-0 top-0 z-10"
+              className="block object-cover w-full h-full rounded-lg absolute left-0 top-0 z-10 bg-black"
               controls={false}
               muted
               playsInline
@@ -397,7 +434,7 @@ const VUploadImage = ({
             <img
               src={fileSrc}
               alt="上传预览"
-              className="block object-cover w-full h-full rounded-lg absolute left-0 top-0 z-10"
+              className="block object-cover w-full h-full rounded-lg absolute left-0 top-0 z-10 bg-black"
             />
           ))}
         <div className="w-[64%] h-1 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-slate-400 rounded-md"></div>
@@ -410,6 +447,37 @@ const VUploadImage = ({
           />
         )}
       </div>
+      {fileSrc && !disabled && fileType === 'image' && showEditButton && (
+        <VTooltip content="编辑图片" side="top">
+          <div
+            className="absolute bottom-0 -right-0 w-10 h-10 bg-[#6E29F6] hover:bg-[#5a1fd9] rounded-full shadow-lg cursor-pointer transition-all z-30 flex items-center justify-center"
+            onClick={handleOpenEditor}
+          >
+            <Edit3 className="text-white" size={20} />
+          </div>
+        </VTooltip>
+      )}
+      {openQuickEditor && (
+        <QuickImageEditor
+          open={openQuickEditor}
+          imageUrl={fileSrc}
+          onClose={() => setOpenQuickEditor(false)}
+          onSave={handleSaveEdited}
+          onFullscreen={handleSwitchToFullscreen}
+        />
+      )}
+      {openFullEditor && (
+        <MaskEditor
+          open={openFullEditor}
+          imageUrl={fileSrc}
+          onClose={() => {
+            setOpenFullEditor(false);
+            setEditorState(undefined); // 清除状态
+          }}
+          onSave={handleSaveEdited}
+          initialState={editorState}
+        />
+      )}
     </div>
   );
 };

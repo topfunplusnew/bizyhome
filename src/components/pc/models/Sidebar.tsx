@@ -73,6 +73,7 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
     },
   ];
   const menuItems2 = [
+    { router: 'workbench', path: '', label: '工作台', icon: sidebar9Icon, className: 'sidebar9' },
     {
       router: 'community',
       path: 'my',
@@ -80,7 +81,6 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
       icon: sidebar8Icon,
       className: 'sidebar8',
     },
-    { router: 'workbench', path: '', label: '工作台', icon: sidebar9Icon, className: 'sidebar9' },
     // { router: 'teamspace', path: '', label: '团队空间', icon: sidebar10Icon },
   ];
 
@@ -90,7 +90,8 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
     }
     const params = new URLSearchParams(searchParams?.toString());
     params.set('path', path);
-    return params.toString();
+    const query = params.toString();
+    return query ? `?${query}` : '';
   };
 
   return (
@@ -126,7 +127,7 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
       {menuItems.map(item => (
         <Link
           key={item.router + item.path}
-          href={`/${item.router}?${createQueryString(item.path)}`}
+          href={`/${item.router}${createQueryString(item.path)}`}
           className={`block mb-2 cursor-pointer overflow-hidden px-4 py-2 rounded-full transition-all ${
             effectivePath === `/${item.router}?path=${item.path}` ? 'bg-[#6E29F680]/50 ' : ''
           }${!isShowAll ? 'w-40' : ''}`}
@@ -151,7 +152,7 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
       {menuItems2.map(item => (
         <Link
           key={item.router + item.path}
-          href={`/${item.router}?${createQueryString(item.path)}`}
+          href={`/${item.router}${createQueryString(item.path)}`}
           className={`block mb-2 cursor-pointer overflow-hidden px-4 py-2 rounded-full transition-all ${
             effectivePath === `/${item.router}?path=${item.path}` ? 'bg-[#6E29F680]/50 ' : ''
           }${!isShowAll ? 'w-40' : ''}`}

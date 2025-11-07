@@ -606,7 +606,9 @@ export default function ComfyUiPage() {
 
   useEffect(() => {
     sessionStorage.setItem('LCLink', uuid25());
-    setIframeSrc(`${process.env.NEXT_PUBLIC_COMFY_URL}?t=${new Date().getTime()}`);
+    setIframeSrc(
+      `${process.env.NEXT_PUBLIC_COMFY_URL}?t=${Math.floor(Date.now() / (1000 * 60 * 60 * 24))}`
+    );
     let socket: any;
     clientFetch('/x/v1/user/metadata').then(metadataResponse => {
       const userId = metadataResponse.data.id;

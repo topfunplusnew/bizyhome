@@ -165,6 +165,7 @@ const ImageWidget = ({ widget, disabled, onChange }: any) => {
         onChange={onChange}
         fileTypeSite={'inputs'}
         disabled={disabled}
+        showEditButton={true}
       />
     );
   }
