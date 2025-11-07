@@ -34,6 +34,11 @@ export class UIManager {
   private brushOpacitySlider!: HTMLInputElement;
   private sidebarImage!: HTMLImageElement;
   private saveButton!: HTMLButtonElement;
+  private undoButton!: HTMLDivElement;
+  private redoButton!: HTMLDivElement;
+  private invertButton!: HTMLButtonElement;
+  private clearButton!: HTMLButtonElement;
+  private cancelButton!: HTMLButtonElement;
   private toolPanel!: HTMLDivElement;
   private sidePanel!: HTMLDivElement;
   private pointerZone!: HTMLDivElement;
@@ -139,6 +144,10 @@ export class UIManager {
     this.messageBroker.subscribe('setCursor', (cursor: string) => {
       this.pointerZone.style.cursor = cursor;
     });
+
+    this.messageBroker.subscribe('setSavingState', (isSaving: boolean) =>
+      this.handleSavingStateChange(isSaving)
+    );
   }
 
   addPullTopics() {
@@ -1269,6 +1278,7 @@ export class UIManager {
     top_bar_undo_button.classList.add(iconButtonAccentColor);
     top_bar_undo_button.innerHTML =
       '<svg viewBox="0 0 15 15"><path d="M8.77,12.18c-.25,0-.46-.2-.46-.46s.2-.46.46-.46c1.47,0,2.67-1.2,2.67-2.67,0-1.57-1.34-2.67-3.26-2.67h-3.98l1.43,1.43c.18.18.18.47,0,.64-.18.18-.47.18-.64,0l-2.21-2.21c-.18-.18-.18-.47,0-.64l2.21-2.21c.18-.18.47-.18.64,0,.18.18.18.47,0,.64l-1.43,1.43h3.98c2.45,0,4.17,1.47,4.17,3.58,0,1.97-1.61,3.58-3.58,3.58Z"></path> </svg>';
+    this.undoButton = top_bar_undo_button;
 
     top_bar_undo_button.addEventListener('click', () => {
       this.messageBroker.publish('undo');
@@ -1279,6 +1289,7 @@ export class UIManager {
     top_bar_redo_button.classList.add(iconButtonAccentColor);
     top_bar_redo_button.innerHTML =
       '<svg viewBox="0 0 15 15"> <path class="cls-1" d="M6.23,12.18c-1.97,0-3.58-1.61-3.58-3.58,0-2.11,1.71-3.58,4.17-3.58h3.98l-1.43-1.43c-.18-.18-.18-.47,0-.64.18-.18.46-.18.64,0l2.21,2.21c.09.09.13.2.13.32s-.05.24-.13.32l-2.21,2.21c-.18.18-.47.18-.64,0-.18-.18-.18-.47,0-.64l1.43-1.43h-3.98c-1.92,0-3.26,1.1-3.26,2.67,0,1.47,1.2,2.67,2.67,2.67.25,0,.46.2.46.46s-.2.46-.46.46Z"/></svg>';
+    this.redoButton = top_bar_redo_button;
 
     top_bar_redo_button.addEventListener('click', () => {
       this.messageBroker.publish('redo');
@@ -1288,6 +1299,7 @@ export class UIManager {
     top_bar_invert_button.id = 'maskEditor_topBarInvertButton';
     top_bar_invert_button.classList.add(buttonAccentColor);
     top_bar_invert_button.innerText = this.translations.invert;
+    this.invertButton = top_bar_invert_button;
     top_bar_invert_button.addEventListener('click', () => {
       this.messageBroker.publish('invert');
     });
@@ -1296,6 +1308,7 @@ export class UIManager {
     top_bar_clear_button.id = 'maskEditor_topBarClearButton';
     top_bar_clear_button.classList.add(buttonAccentColor);
     top_bar_clear_button.innerText = this.translations.clear;
+    this.clearButton = top_bar_clear_button;
 
     top_bar_clear_button.addEventListener('click', () => {
       this.maskCtx.clearRect(0, 0, this.maskCanvas.width, this.maskCanvas.height);
@@ -1317,6 +1330,7 @@ export class UIManager {
     top_bar_cancel_button.id = 'maskEditor_topBarCancelButton';
     top_bar_cancel_button.classList.add(buttonAccentColor);
     top_bar_cancel_button.innerText = this.translations.cancel;
+    this.cancelButton = top_bar_cancel_button;
 
     top_bar_cancel_button.addEventListener('click', () => {
       this.maskEditor.destroy();
@@ -1973,6 +1987,54 @@ export class UIManager {
 
   setBrushPreviewGradientVisibility(visible: boolean) {
     this.brushPreviewGradient.style.display = visible ? 'block' : 'none';
+  }
+
+  handleSavingStateChange(isSaving: boolean) {
+    if (isSaving) {
+      // 禁用并更新保存按钮
+      this.saveButton.disabled = true;
+      this.saveButton.innerText = this.translations.saving + '...';
+      this.saveButton.style.opacity = '0.6';
+      this.saveButton.style.cursor = 'not-allowed';
+
+      // 禁用其他操作按钮
+      this.undoButton.style.pointerEvents = 'none';
+      this.undoButton.style.opacity = '0.4';
+      this.redoButton.style.pointerEvents = 'none';
+      this.redoButton.style.opacity = '0.4';
+      this.invertButton.disabled = true;
+      this.invertButton.style.opacity = '0.4';
+      this.clearButton.disabled = true;
+      this.clearButton.style.opacity = '0.4';
+      this.cancelButton.disabled = true;
+      this.cancelButton.style.opacity = '0.4';
+
+      // 禁用工具面板
+      this.toolPanel.style.pointerEvents = 'none';
+      this.toolPanel.style.opacity = '0.5';
+    } else {
+      // 恢复保存按钮
+      this.saveButton.disabled = false;
+      this.saveButton.innerText = this.translations.save;
+      this.saveButton.style.opacity = '';
+      this.saveButton.style.cursor = '';
+
+      // 恢复其他操作按钮
+      this.undoButton.style.pointerEvents = '';
+      this.undoButton.style.opacity = '';
+      this.redoButton.style.pointerEvents = '';
+      this.redoButton.style.opacity = '';
+      this.invertButton.disabled = false;
+      this.invertButton.style.opacity = '';
+      this.clearButton.disabled = false;
+      this.clearButton.style.opacity = '';
+      this.cancelButton.disabled = false;
+      this.cancelButton.style.opacity = '';
+
+      // 恢复工具面板
+      this.toolPanel.style.pointerEvents = '';
+      this.toolPanel.style.opacity = '';
+    }
   }
 
   async updateCursor() {

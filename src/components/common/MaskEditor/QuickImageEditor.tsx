@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect, useCallback, useState } from 'react';
-import { Trash2, Undo, Redo, Maximize2, Save, X as CloseIcon, Scan } from 'lucide-react';
+import { Trash2, Undo, Redo, Maximize2, Save, X as CloseIcon, Scan, Loader2 } from 'lucide-react';
 import {
   PanIcon,
   MaskPenIcon,
@@ -130,6 +130,8 @@ export const QuickImageEditor: React.FC<QuickImageEditorProps> = ({
   const [showPaintSettings, setShowPaintSettings] = useState(false);
   const [showFlipSettings, setShowFlipSettings] = useState(false);
   const [showEraserSettings, setShowEraserSettings] = useState(false);
+  const [isLoadingImage, setIsLoadingImage] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
   const toolButtons: ToolButton[] = [
     { tool: Tools.Pan, icon: <PanIcon size={36} />, label: '抓手' },
@@ -352,8 +354,9 @@ export const QuickImageEditor: React.FC<QuickImageEditorProps> = ({
   }, []);
 
   const handleSave = useCallback(async () => {
-    if (!managersRef.current) return;
+    if (!managersRef.current || isSaving) return;
 
+    setIsSaving(true);
     try {
       const { uiManager } = managersRef.current;
       const maskCanvas = uiManager.getMaskCanvas();
@@ -368,8 +371,10 @@ export const QuickImageEditor: React.FC<QuickImageEditorProps> = ({
       console.error('Error saving quick editor:', error);
       const errorMessage = error instanceof Error ? error.message : '保存失败';
       showErrorToast(errorMessage);
+    } finally {
+      setIsSaving(false);
     }
-  }, [onSave]);
+  }, [onSave, isSaving]);
 
   const handleFullscreen = useCallback(async () => {
     if (!onFullscreen || !managersRef.current) return;
@@ -440,6 +445,9 @@ export const QuickImageEditor: React.FC<QuickImageEditorProps> = ({
     if (isInitializedRef.current || !canvasContainerRef.current) {
       return;
     }
+
+    // 设置加载状态
+    setIsLoadingImage(true);
 
     // 创建 MessageBroker
     const messageBroker = new MessageBroker();
@@ -525,8 +533,12 @@ export const QuickImageEditor: React.FC<QuickImageEditorProps> = ({
       messageBroker.publish('updateBrushPreview');
 
       isInitializedRef.current = true;
+
+      // 图片加载完成，隐藏加载状态
+      setIsLoadingImage(false);
     } catch (error) {
       console.error('Failed to initialize quick editor:', error);
+      setIsLoadingImage(false);
       cleanup();
       onClose();
     }
@@ -608,8 +620,10 @@ export const QuickImageEditor: React.FC<QuickImageEditorProps> = ({
                           ? 'bg-slate-600 text-white'
                           : 'text-slate-200 hover:bg-slate-700 hover:text-white'
                       }
+                      ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}
                     `}
                     onClick={() => handleToolClick(tool)}
+                    disabled={isSaving}
                   >
                     {icon}
                   </button>
@@ -697,8 +711,9 @@ export const QuickImageEditor: React.FC<QuickImageEditorProps> = ({
           {/* 清空按钮 */}
           <QuickTooltip content="清空所有编辑">
             <button
-              className="h-9 w-9 rounded-md flex items-center justify-center text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200"
+              className={`h-9 w-9 rounded-md flex items-center justify-center text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200 ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}`}
               onClick={handleClearAll}
+              disabled={isSaving}
             >
               <Trash2 size={20} />
             </button>
@@ -709,7 +724,7 @@ export const QuickImageEditor: React.FC<QuickImageEditorProps> = ({
             <button
               className="h-9 w-9 rounded-md flex items-center justify-center text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200 disabled:opacity-30 disabled:text-slate-400 disabled:cursor-not-allowed"
               onClick={handleUndo}
-              disabled={!canUndo}
+              disabled={!canUndo || isSaving}
             >
               <Undo size={20} />
             </button>
@@ -718,7 +733,7 @@ export const QuickImageEditor: React.FC<QuickImageEditorProps> = ({
             <button
               className="h-9 w-9 rounded-md flex items-center justify-center text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200 disabled:opacity-30 disabled:text-slate-400 disabled:cursor-not-allowed"
               onClick={handleRedo}
-              disabled={!canRedo}
+              disabled={!canRedo || isSaving}
             >
               <Redo size={20} />
             </button>
@@ -727,8 +742,9 @@ export const QuickImageEditor: React.FC<QuickImageEditorProps> = ({
           {/* 重置缩放 */}
           <QuickTooltip content="重置缩放">
             <button
-              className="h-9 w-9 rounded-md flex items-center justify-center text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200"
+              className={`h-9 w-9 rounded-md flex items-center justify-center text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200 ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}`}
               onClick={handleResetZoom}
+              disabled={isSaving}
             >
               <Scan size={20} />
             </button>
@@ -741,8 +757,9 @@ export const QuickImageEditor: React.FC<QuickImageEditorProps> = ({
           {onFullscreen && (
             <QuickTooltip content="全屏编辑">
               <button
-                className="h-9 w-9 rounded-md flex items-center justify-center text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200"
+                className={`h-9 w-9 rounded-md flex items-center justify-center text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200 ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}`}
                 onClick={handleFullscreen}
+                disabled={isSaving}
               >
                 <Maximize2 size={20} />
               </button>
@@ -755,6 +772,15 @@ export const QuickImageEditor: React.FC<QuickImageEditorProps> = ({
           ref={quickEditorCanvasWrapperRef}
           className="flex-1 overflow-hidden bg-slate-900 relative min-h-[400px]"
         >
+          {/* 加载指示器 */}
+          {isLoadingImage && (
+            <div className="absolute inset-0 flex items-center justify-center bg-slate-900 z-20">
+              <div className="flex flex-col items-center gap-3">
+                <div className="w-12 h-12 border-4 border-slate-600 border-t-blue-500 rounded-full animate-spin"></div>
+                <p className="text-slate-300 text-sm">加载图片中...</p>
+              </div>
+            </div>
+          )}
           <div
             ref={setCanvasContainerRef}
             id="quickImageEditor"
@@ -766,17 +792,28 @@ export const QuickImageEditor: React.FC<QuickImageEditorProps> = ({
         <div className="flex justify-end gap-3 p-4">
           <button
             onClick={onClose}
-            className="px-4 py-2 bg-slate-700 text-slate-200 rounded-md hover:bg-slate-600 transition-colors flex items-center gap-2"
+            disabled={isSaving}
+            className={`px-4 py-2 bg-slate-700 text-slate-200 rounded-md hover:bg-slate-600 transition-colors flex items-center gap-2 ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             <CloseIcon size={16} />
             取消
           </button>
           <button
             onClick={handleSave}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-500 transition-colors flex items-center gap-2"
+            disabled={isSaving}
+            className={`px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-500 transition-colors flex items-center gap-2 ${isSaving ? 'cursor-not-allowed' : ''}`}
           >
-            <Save size={16} />
-            保存
+            {isSaving ? (
+              <>
+                <Loader2 size={16} className="animate-spin" />
+                保存中...
+              </>
+            ) : (
+              <>
+                <Save size={16} />
+                保存
+              </>
+            )}
           </button>
         </div>
       </div>

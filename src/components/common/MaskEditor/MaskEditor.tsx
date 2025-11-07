@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useEffect, useCallback } from 'react';
+import React, { useRef, useEffect, useCallback, useState } from 'react';
 import { MessageBroker } from './managers/MessageBroker';
 import { CanvasHistory } from './CanvasHistory';
 import { UIManager } from './managers/UIManager';
@@ -35,6 +35,8 @@ export const MaskEditor: React.FC<MaskEditorProps> = ({
   const rootRef = useRef<HTMLDivElement>(null);
   const managersRef = useRef<any>(null);
   const isInitializedRef = useRef(false);
+  const [isLoadingImage, setIsLoadingImage] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
   const cleanup = useCallback(() => {
     if (!managersRef.current) return;
@@ -57,10 +59,15 @@ export const MaskEditor: React.FC<MaskEditorProps> = ({
   }, []);
 
   const handleSave = useCallback(async () => {
-    if (!managersRef.current) return;
+    if (!managersRef.current || isSaving) return;
+
+    const { uiManager, messageBroker } = managersRef.current;
+
+    // 设置保存状态
+    setIsSaving(true);
+    messageBroker.publish('setSavingState', true);
 
     try {
-      const { uiManager } = managersRef.current;
       const maskCanvas = uiManager.getMaskCanvas();
       const rgbCanvas = uiManager.getRgbCanvas();
       const imgCanvas = uiManager.getImgCanvas();
@@ -77,13 +84,14 @@ export const MaskEditor: React.FC<MaskEditorProps> = ({
       const errorMessage = error instanceof Error ? error.message : '保存失败';
       showErrorToast(errorMessage);
 
+      // 重置保存状态
+      setIsSaving(false);
+      messageBroker.publish('setSavingState', false);
+
       // 文件过大时不关闭编辑器，让用户继续编辑
-      if (!errorMessage.includes('文件过大') && !errorMessage.includes('超过')) {
-        cleanup();
-        onClose();
-      }
+      // 其他错误也保持打开，根据计划要求
     }
-  }, [onSave, onClose, cleanup]);
+  }, [onSave, onClose, cleanup, isSaving]);
 
   const handleDestroy = useCallback(() => {
     cleanup();
@@ -98,11 +106,15 @@ export const MaskEditor: React.FC<MaskEditorProps> = ({
     document.body.style.overflow = 'hidden';
 
     const initializeEditor = async () => {
+      // 设置加载状态
+      setIsLoadingImage(true);
+
       // 先创建 MessageBroker
       const messageBroker = new MessageBroker();
 
       // 创建必要的主题
       messageBroker.createPushTopic('historyStateChanged');
+      messageBroker.createPushTopic('setSavingState');
 
       // 创建适配器对象
       const maskEditorAdapter = {
@@ -187,12 +199,16 @@ export const MaskEditor: React.FC<MaskEditorProps> = ({
         }
 
         isInitializedRef.current = true;
+
+        // 图片加载完成，隐藏加载状态
+        setIsLoadingImage(false);
       } catch (error) {
         console.error('Failed to initialize mask editor:', error);
         if (error instanceof Error) {
           console.error('Error message:', error.message);
           console.error('Error stack:', error.stack);
         }
+        setIsLoadingImage(false);
         cleanup();
         onClose?.();
       }
@@ -217,7 +233,53 @@ export const MaskEditor: React.FC<MaskEditorProps> = ({
       style={{
         display: 'flex',
       }}
-    />
+    >
+      {/* 加载/保存指示器 */}
+      {(isLoadingImage || isSaving) && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: 'rgba(0, 0, 0, 256)',
+            zIndex: 100000,
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '12px',
+            }}
+          >
+            <div
+              style={{
+                width: '48px',
+                height: '48px',
+                border: '4px solid #475569',
+                borderTopColor: '#3b82f6',
+                borderRadius: '50%',
+                animation: 'spin 1s linear infinite',
+              }}
+            />
+            <p style={{ color: '#cbd5e1', fontSize: '14px' }}>
+              {isSaving ? '保存图片中...' : '加载图片中...'}
+            </p>
+          </div>
+        </div>
+      )}
+      <style>{`
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+      `}</style>
+    </div>
   );
 };
 
