@@ -172,25 +172,26 @@ export const combineImageAndMaskViaBackend = async (
       paintedImageCanvas = imgCanvas;
     }
 
-    // 步骤 2: 上传合并后的 RGB 图像
+    // 步骤 2: 上传合并后的 RGB 图像，并获取完整 OSS URL
     const timestamp = Date.now();
     const paintedImageFilename = `clipspace-painted-${timestamp}.png`;
     const paintedImageBlob = dataURLToBlob(paintedImageCanvas.toDataURL('image/png'));
     const paintedImageFormData = createFormData(paintedImageBlob, paintedImageFilename);
 
-    await uploadImageToBackend(paintedImageFormData);
+    // 保存返回的完整 OSS URL，用于后续 mask 上传
+    const paintedImageOssUrl = await uploadImageToBackend(paintedImageFormData);
 
     // 步骤 3: 处理 maskCanvas（反转 alpha、清除 RGB）
     const processedMaskCanvas = processMaskCanvas(maskCanvas);
 
-    // 步骤 4: 上传 mask，使用 clipspace 缓存机制
-    // 关键：使用原始的 clipspace filename 和 'clipspace' subfolder
-    // bizydraft 会从 CLIPSPACE_TO_OSS_MAPPING 缓存中查找对应的 OSS URL
+    // 步骤 4: 上传 mask，直接使用完整 OSS URL
+    // 后端会识别 filename 是完整 URL 并直接使用，不再依赖 CLIPSPACE_TO_OSS_MAPPING 缓存
+    // 这样可以避免分布式系统中的缓存不一致问题
     const maskFilename = `clipspace-painted-masked-${timestamp}.png`;
     const maskBlob = dataURLToBlob(processedMaskCanvas.toDataURL('image/png'));
     const maskFormData = createFormData(maskBlob, maskFilename, {
-      filename: paintedImageFilename, // 使用前端生成的原始 filename
-      subfolder: 'clipspace', // 使用 'clipspace' 让后端查找缓存
+      filename: paintedImageOssUrl, // 使用完整 OSS URL，后端可直接下载
+      subfolder: '', // 清空 subfolder，不再使用 clipspace 缓存机制
       type: 'input',
     });
 
