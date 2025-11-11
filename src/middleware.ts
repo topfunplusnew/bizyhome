@@ -46,7 +46,7 @@ export async function middleware(request: NextRequest) {
       const headers: HeadersInit = {
         'content-type': 'application/json',
         'x-bizyair-client-version': CLIENT_VERSION,
-        'x-Header-From': 'website',
+        'X-Client-Type': 'website',
         lang: 'zh',
       };
 
