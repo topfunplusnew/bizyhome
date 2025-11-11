@@ -143,6 +143,11 @@ export async function middleware(request: NextRequest) {
           responseHeaders[header] = value;
         }
       });
+      const containerHostname = process.env.HOSTNAME;
+      // 检查是否是 Docker 容器 ID 格式（12位十六进制）
+      if (containerHostname && /^[a-f0-9]{12}$/.test(containerHostname)) {
+        responseHeaders['Set-Cookie'] = `BACKEND_SERVER=${containerHostname}`;
+      }
 
       // 流式转发上游响应，避免将大文件加载进内存
       return new NextResponse(response.body, {
