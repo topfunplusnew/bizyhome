@@ -95,14 +95,25 @@ export default function TopUpPage() {
     const fetchProducts = async () => {
       try {
         setLoading(true);
+        // 指定充值商品类型为币类（type=coin）
         const response = await clientFetch('/y/v1/products', {
           method: 'GET',
+          param: { type: 'coin' },
         });
 
         if (!mounted) return;
 
         if (response?.data) {
-          const productList = response?.data?.products || [];
+          // 适配币产品数据至旧UI结构：补充benefits并将price转为分
+          const rawList = response?.data?.products || [];
+          const productList = rawList.map((p: any) => ({
+            ...p,
+            benefits: Array.isArray(p.benefits)
+              ? p.benefits
+              : [{ amount: p.value ?? 0, type: 'coin' }],
+            // 价格单位为分，直接使用p.price，渲染时 /100 显示为元
+            price: p.price,
+          }));
           setProducts(productList);
           if (productList.length > 0) {
             // 内部直接处理选中的产品，避免依赖 handleAmount

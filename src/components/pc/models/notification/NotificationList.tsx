@@ -69,8 +69,6 @@ export default function NotificationList({ onNotificationRead }: NotificationLis
       );
       // 通知父组件更新未读数
       onNotificationRead();
-      const event = new CustomEvent('notificationsReadAll');
-      document.dispatchEvent(event);
     } catch (error) {
       console.error('标记已读失败', error);
     }

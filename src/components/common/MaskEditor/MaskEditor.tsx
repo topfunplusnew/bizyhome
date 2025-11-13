@@ -15,6 +15,7 @@ import { FlipTool } from './tools/FlipTool';
 import { Tools, EditorState } from './types';
 import { combineImageAndMaskViaBackend } from './utils/uploadUtils';
 import { showErrorToast } from '@/utils/toast';
+import { EditorConfirmDialog } from './EditorConfirmDialog';
 import './styles'; // 注入样式
 
 interface MaskEditorProps {
@@ -37,6 +38,7 @@ export const MaskEditor: React.FC<MaskEditorProps> = ({
   const isInitializedRef = useRef(false);
   const [isLoadingImage, setIsLoadingImage] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [showCloseConfirm, setShowCloseConfirm] = useState(false);
 
   const cleanup = useCallback(() => {
     if (!managersRef.current) return;
@@ -94,9 +96,35 @@ export const MaskEditor: React.FC<MaskEditorProps> = ({
   }, [onSave, onClose, cleanup, isSaving]);
 
   const handleDestroy = useCallback(() => {
+    if (!managersRef.current || !managersRef.current.canvasHistory) {
+      cleanup();
+      onClose();
+      return;
+    }
+
+    // 检查是否有编辑内容
+    const currentIndex = managersRef.current.canvasHistory.getCurrentStateIndex();
+    const hasEdits = currentIndex > 0;
+
+    if (hasEdits) {
+      setShowCloseConfirm(true);
+    } else {
+      cleanup();
+      onClose();
+    }
+  }, [cleanup, onClose]);
+
+  // 确认关闭
+  const handleConfirmClose = useCallback(() => {
+    setShowCloseConfirm(false);
     cleanup();
     onClose();
   }, [cleanup, onClose]);
+
+  // 取消关闭
+  const handleCancelClose = useCallback(() => {
+    setShowCloseConfirm(false);
+  }, []);
 
   useEffect(() => {
     if (!open || !rootRef.current || isInitializedRef.current) return;
@@ -279,6 +307,15 @@ export const MaskEditor: React.FC<MaskEditorProps> = ({
           to { transform: rotate(360deg); }
         }
       `}</style>
+
+      {/* 关闭确认对话框 */}
+      <EditorConfirmDialog
+        open={showCloseConfirm}
+        message="关闭弹窗不会保存当前已编辑内容，是否关闭？"
+        onConfirm={handleConfirmClose}
+        onCancel={handleCancelClose}
+        zIndex={100001}
+      />
     </div>
   );
 };

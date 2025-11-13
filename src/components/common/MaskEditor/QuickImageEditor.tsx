@@ -26,6 +26,7 @@ import { FlipTool } from './tools/FlipTool';
 import { Tools, EditorState } from './types';
 import { combineImageAndMaskViaBackend } from './utils/uploadUtils';
 import { showErrorToast } from '@/utils/toast';
+import { EditorConfirmDialog } from './EditorConfirmDialog';
 import './styles'; // 注入MaskEditor样式
 
 interface QuickImageEditorProps {
@@ -132,6 +133,7 @@ export const QuickImageEditor: React.FC<QuickImageEditorProps> = ({
   const [showEraserSettings, setShowEraserSettings] = useState(false);
   const [isLoadingImage, setIsLoadingImage] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [showCloseConfirm, setShowCloseConfirm] = useState(false);
 
   const toolButtons: ToolButton[] = [
     { tool: Tools.Pan, icon: <PanIcon size={36} />, label: '抓手' },
@@ -430,14 +432,46 @@ export const QuickImageEditor: React.FC<QuickImageEditorProps> = ({
     }
   }, []);
 
+  // 处理关闭请求（带确认）
+  const handleClose = useCallback(() => {
+    if (!managersRef.current || !managersRef.current.canvasHistory) {
+      cleanup();
+      onClose();
+      return;
+    }
+
+    // 检查是否有编辑内容
+    const currentIndex = managersRef.current.canvasHistory.getCurrentStateIndex();
+    const hasEdits = currentIndex > 0;
+
+    if (hasEdits) {
+      setShowCloseConfirm(true);
+    } else {
+      cleanup();
+      onClose();
+    }
+  }, [cleanup, onClose]);
+
+  // 确认关闭
+  const handleConfirmClose = useCallback(() => {
+    setShowCloseConfirm(false);
+    cleanup();
+    onClose();
+  }, [cleanup, onClose]);
+
+  // 取消关闭
+  const handleCancelClose = useCallback(() => {
+    setShowCloseConfirm(false);
+  }, []);
+
   // 处理点击背景关闭
   const handleBackdropClick = useCallback(
     (e: React.MouseEvent) => {
       if (e.target === e.currentTarget) {
-        onClose();
+        handleClose();
       }
     },
-    [onClose]
+    [handleClose]
   );
 
   // 初始化编辑器的函数
@@ -575,44 +609,45 @@ export const QuickImageEditor: React.FC<QuickImageEditorProps> = ({
   if (!open) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50"
-      onClick={handleBackdropClick}
-    >
+    <>
       <div
-        className="max-w-[800px] max-h-[105vh] w-full bg-slate-900 rounded-xl flex flex-col"
-        onClick={e => e.stopPropagation()}
+        className="fixed inset-0 z-[99] flex items-center justify-center bg-black/50"
+        onClick={handleBackdropClick}
       >
-        {/* 顶部标题栏 */}
-        <div className="flex items-center justify-between p-4">
-          <h2 className="text-lg font-semibold text-slate-200">快速图片编辑</h2>
-          <button
-            onClick={onClose}
-            className="text-slate-400 hover:text-slate-200 transition-colors"
-          >
-            <CloseIcon size={20} />
-          </button>
-        </div>
+        <div
+          className="max-w-[800px] max-h-[105vh] w-full bg-slate-900 rounded-xl flex flex-col"
+          onClick={e => e.stopPropagation()}
+        >
+          {/* 顶部标题栏 */}
+          <div className="flex items-center justify-between p-4">
+            <h2 className="text-lg font-semibold text-slate-200">快速图片编辑</h2>
+            <button
+              onClick={handleClose}
+              className="text-slate-400 hover:text-slate-200 transition-colors"
+            >
+              <CloseIcon size={20} />
+            </button>
+          </div>
 
-        {/* 工具栏 */}
-        <div className="flex items-center gap-2 px-4 pb-4">
-          {/* 工具按钮 */}
-          {toolButtons.map(({ tool, icon, label, hasSettings }) => {
-            const isActive = currentTool === tool;
-            const showSettings =
-              (tool === Tools.MaskPen && showMaskSettings) ||
-              (tool === Tools.PaintPen && showPaintSettings) ||
-              (tool === Tools.Eraser && showEraserSettings) ||
-              (tool === Tools.Flip && showFlipSettings);
+          {/* 工具栏 */}
+          <div className="flex items-center gap-2 px-4 pb-4">
+            {/* 工具按钮 */}
+            {toolButtons.map(({ tool, icon, label, hasSettings }) => {
+              const isActive = currentTool === tool;
+              const showSettings =
+                (tool === Tools.MaskPen && showMaskSettings) ||
+                (tool === Tools.PaintPen && showPaintSettings) ||
+                (tool === Tools.Eraser && showEraserSettings) ||
+                (tool === Tools.Flip && showFlipSettings);
 
-            return (
-              <div
-                key={tool}
-                className="relative tool-button-container flex items-center justify-center h-9"
-              >
-                <QuickTooltip content={label}>
-                  <button
-                    className={`
+              return (
+                <div
+                  key={tool}
+                  className="relative tool-button-container flex items-center justify-center h-9"
+                >
+                  <QuickTooltip content={label}>
+                    <button
+                      className={`
                       h-9 w-9 rounded-md flex items-center justify-center
                       transition-all duration-200
                       ${
@@ -622,202 +657,214 @@ export const QuickImageEditor: React.FC<QuickImageEditorProps> = ({
                       }
                       ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}
                     `}
-                    onClick={() => handleToolClick(tool)}
-                    disabled={isSaving}
-                  >
-                    {icon}
-                  </button>
-                </QuickTooltip>
-
-                {/* 设置面板 */}
-                {hasSettings && showSettings && (
-                  <div className="absolute top-full left-0 mt-2 z-[100000] quick-settings-panel">
-                    <div
-                      className="bg-slate-800 rounded-lg shadow-xl p-4 w-64"
-                      onClick={e => e.stopPropagation()}
+                      onClick={() => handleToolClick(tool)}
+                      disabled={isSaving}
                     >
-                      {/* 翻转工具面板 */}
-                      {tool === Tools.Flip && (
-                        <div className="space-y-3">
-                          <h3 className="text-sm font-medium text-slate-200 mb-3">选择翻转方向</h3>
-                          <button
-                            onClick={handleFlipHorizontal}
-                            className="w-full px-4 py-3 bg-slate-700 text-slate-200 rounded-lg hover:bg-slate-600 transition-colors flex items-center gap-3"
-                          >
-                            <FlipHorizontalIcon size={20} />
-                            <span>水平翻转</span>
-                          </button>
-                          <button
-                            onClick={handleFlipVertical}
-                            className="w-full px-4 py-3 bg-slate-700 text-slate-200 rounded-lg hover:bg-slate-600 transition-colors flex items-center gap-3"
-                          >
-                            <FlipVerticalIcon size={20} />
-                            <span>垂直翻转</span>
-                          </button>
-                        </div>
-                      )}
+                      {icon}
+                    </button>
+                  </QuickTooltip>
 
-                      {/* 画笔、涂抹和橡皮擦工具面板 */}
-                      {(tool === Tools.MaskPen ||
-                        tool === Tools.PaintPen ||
-                        tool === Tools.Eraser) && (
-                        <div className="space-y-4">
-                          <div>
-                            <label className="text-sm font-medium text-slate-200">
-                              {tool === Tools.Eraser ? '橡皮擦大小' : '画笔大小'}
-                            </label>
-                            <div className="mt-2">
-                              <input
-                                type="range"
-                                min="1"
-                                max="100"
-                                value={brushSize}
-                                onChange={e => handleBrushSizeChange([parseInt(e.target.value)])}
-                                className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer"
-                              />
-                              <div className="text-xs text-slate-400 mt-1 text-center">
-                                {brushSize}px
-                              </div>
-                            </div>
+                  {/* 设置面板 */}
+                  {hasSettings && showSettings && (
+                    <div className="absolute top-full left-0 mt-2 z-[100] quick-settings-panel">
+                      <div
+                        className="bg-slate-800 rounded-lg shadow-xl p-4 w-64"
+                        onClick={e => e.stopPropagation()}
+                      >
+                        {/* 翻转工具面板 */}
+                        {tool === Tools.Flip && (
+                          <div className="space-y-3">
+                            <h3 className="text-sm font-medium text-slate-200 mb-3">
+                              选择翻转方向
+                            </h3>
+                            <button
+                              onClick={handleFlipHorizontal}
+                              className="w-full px-4 py-3 bg-slate-700 text-slate-200 rounded-lg hover:bg-slate-600 transition-colors flex items-center gap-3"
+                            >
+                              <FlipHorizontalIcon size={20} />
+                              <span>水平翻转</span>
+                            </button>
+                            <button
+                              onClick={handleFlipVertical}
+                              className="w-full px-4 py-3 bg-slate-700 text-slate-200 rounded-lg hover:bg-slate-600 transition-colors flex items-center gap-3"
+                            >
+                              <FlipVerticalIcon size={20} />
+                              <span>垂直翻转</span>
+                            </button>
                           </div>
-                          {tool === Tools.PaintPen && (
+                        )}
+
+                        {/* 画笔、涂抹和橡皮擦工具面板 */}
+                        {(tool === Tools.MaskPen ||
+                          tool === Tools.PaintPen ||
+                          tool === Tools.Eraser) && (
+                          <div className="space-y-4">
                             <div>
-                              <label className="text-sm font-medium text-slate-200">颜色</label>
-                              <div className="flex items-center gap-2 mt-2">
+                              <label className="text-sm font-medium text-slate-200">
+                                {tool === Tools.Eraser ? '橡皮擦大小' : '画笔大小'}
+                              </label>
+                              <div className="mt-2">
                                 <input
-                                  type="color"
-                                  value={paintColor}
-                                  onChange={handleColorChange}
-                                  className="w-12 h-8 rounded cursor-pointer bg-slate-700 border border-slate-600"
+                                  type="range"
+                                  min="1"
+                                  max="100"
+                                  value={brushSize}
+                                  onChange={e => handleBrushSizeChange([parseInt(e.target.value)])}
+                                  className="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer"
                                 />
-                                <span className="text-xs text-slate-400 font-mono">
-                                  {paintColor}
-                                </span>
+                                <div className="text-xs text-slate-400 mt-1 text-center">
+                                  {brushSize}px
+                                </div>
                               </div>
                             </div>
-                          )}
-                        </div>
-                      )}
+                            {tool === Tools.PaintPen && (
+                              <div>
+                                <label className="text-sm font-medium text-slate-200">颜色</label>
+                                <div className="flex items-center gap-2 mt-2">
+                                  <input
+                                    type="color"
+                                    value={paintColor}
+                                    onChange={handleColorChange}
+                                    className="w-12 h-8 rounded cursor-pointer bg-slate-700 border border-slate-600"
+                                  />
+                                  <span className="text-xs text-slate-400 font-mono">
+                                    {paintColor}
+                                  </span>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                  )}
+                </div>
+              );
+            })}
 
-          {/* 分隔线 */}
-          <div className="w-px h-6 bg-slate-600 mx-2" />
+            {/* 分隔线 */}
+            <div className="w-px h-6 bg-slate-600 mx-2" />
 
-          {/* 清空按钮 */}
-          <QuickTooltip content="清空所有编辑">
-            <button
-              className={`h-9 w-9 rounded-md flex items-center justify-center text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200 ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}`}
-              onClick={handleClearAll}
-              disabled={isSaving}
-            >
-              <Trash2 size={20} />
-            </button>
-          </QuickTooltip>
-
-          {/* 撤销/重做 */}
-          <QuickTooltip content="撤销">
-            <button
-              className="h-9 w-9 rounded-md flex items-center justify-center text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200 disabled:opacity-30 disabled:text-slate-400 disabled:cursor-not-allowed"
-              onClick={handleUndo}
-              disabled={!canUndo || isSaving}
-            >
-              <Undo size={20} />
-            </button>
-          </QuickTooltip>
-          <QuickTooltip content="重做">
-            <button
-              className="h-9 w-9 rounded-md flex items-center justify-center text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200 disabled:opacity-30 disabled:text-slate-400 disabled:cursor-not-allowed"
-              onClick={handleRedo}
-              disabled={!canRedo || isSaving}
-            >
-              <Redo size={20} />
-            </button>
-          </QuickTooltip>
-
-          {/* 重置缩放 */}
-          <QuickTooltip content="重置缩放">
-            <button
-              className={`h-9 w-9 rounded-md flex items-center justify-center text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200 ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}`}
-              onClick={handleResetZoom}
-              disabled={isSaving}
-            >
-              <Scan size={20} />
-            </button>
-          </QuickTooltip>
-
-          {/* 分隔线 */}
-          <div className="w-px h-6 bg-slate-600 mx-2" />
-
-          {/* 全屏按钮 */}
-          {onFullscreen && (
-            <QuickTooltip content="全屏编辑">
+            {/* 清空按钮 */}
+            <QuickTooltip content="清空所有编辑">
               <button
                 className={`h-9 w-9 rounded-md flex items-center justify-center text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200 ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}`}
-                onClick={handleFullscreen}
+                onClick={handleClearAll}
                 disabled={isSaving}
               >
-                <Maximize2 size={20} />
+                <Trash2 size={20} />
               </button>
             </QuickTooltip>
-          )}
-        </div>
 
-        {/* Canvas 区域 */}
-        <div
-          ref={quickEditorCanvasWrapperRef}
-          className="flex-1 overflow-hidden bg-slate-900 relative min-h-[400px]"
-        >
-          {/* 加载指示器 */}
-          {isLoadingImage && (
-            <div className="absolute inset-0 flex items-center justify-center bg-slate-900 z-20">
-              <div className="flex flex-col items-center gap-3">
-                <div className="w-12 h-12 border-4 border-slate-600 border-t-blue-500 rounded-full animate-spin"></div>
-                <p className="text-slate-300 text-sm">加载图片中...</p>
-              </div>
-            </div>
-          )}
-          <div
-            ref={setCanvasContainerRef}
-            id="quickImageEditor"
-            className="w-full h-full min-h-[400px]"
-          />
-        </div>
+            {/* 撤销/重做 */}
+            <QuickTooltip content="撤销">
+              <button
+                className="h-9 w-9 rounded-md flex items-center justify-center text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200 disabled:opacity-30 disabled:text-slate-400 disabled:cursor-not-allowed"
+                onClick={handleUndo}
+                disabled={!canUndo || isSaving}
+              >
+                <Undo size={20} />
+              </button>
+            </QuickTooltip>
+            <QuickTooltip content="重做">
+              <button
+                className="h-9 w-9 rounded-md flex items-center justify-center text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200 disabled:opacity-30 disabled:text-slate-400 disabled:cursor-not-allowed"
+                onClick={handleRedo}
+                disabled={!canRedo || isSaving}
+              >
+                <Redo size={20} />
+              </button>
+            </QuickTooltip>
 
-        {/* 底部按钮 */}
-        <div className="flex justify-end gap-3 p-4">
-          <button
-            onClick={onClose}
-            disabled={isSaving}
-            className={`px-4 py-2 bg-slate-700 text-slate-200 rounded-md hover:bg-slate-600 transition-colors flex items-center gap-2 ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}`}
-          >
-            <CloseIcon size={16} />
-            取消
-          </button>
-          <button
-            onClick={handleSave}
-            disabled={isSaving}
-            className={`px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-500 transition-colors flex items-center gap-2 ${isSaving ? 'cursor-not-allowed' : ''}`}
-          >
-            {isSaving ? (
-              <>
-                <Loader2 size={16} className="animate-spin" />
-                保存中...
-              </>
-            ) : (
-              <>
-                <Save size={16} />
-                保存
-              </>
+            {/* 重置缩放 */}
+            <QuickTooltip content="重置缩放">
+              <button
+                className={`h-9 w-9 rounded-md flex items-center justify-center text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200 ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}`}
+                onClick={handleResetZoom}
+                disabled={isSaving}
+              >
+                <Scan size={20} />
+              </button>
+            </QuickTooltip>
+
+            {/* 分隔线 */}
+            <div className="w-px h-6 bg-slate-600 mx-2" />
+
+            {/* 全屏按钮 */}
+            {onFullscreen && (
+              <QuickTooltip content="全屏编辑">
+                <button
+                  className={`h-9 w-9 rounded-md flex items-center justify-center text-slate-200 hover:bg-slate-700 hover:text-white transition-all duration-200 ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  onClick={handleFullscreen}
+                  disabled={isSaving}
+                >
+                  <Maximize2 size={20} />
+                </button>
+              </QuickTooltip>
             )}
-          </button>
+          </div>
+
+          {/* Canvas 区域 */}
+          <div
+            ref={quickEditorCanvasWrapperRef}
+            className="flex-1 overflow-hidden bg-slate-900 relative min-h-[400px]"
+          >
+            {/* 加载指示器 */}
+            {isLoadingImage && (
+              <div className="absolute inset-0 flex items-center justify-center bg-slate-900 z-20">
+                <div className="flex flex-col items-center gap-3">
+                  <div className="w-12 h-12 border-4 border-slate-600 border-t-blue-500 rounded-full animate-spin"></div>
+                  <p className="text-slate-300 text-sm">加载图片中...</p>
+                </div>
+              </div>
+            )}
+            <div
+              ref={setCanvasContainerRef}
+              id="quickImageEditor"
+              className="w-full h-full min-h-[400px]"
+            />
+          </div>
+
+          {/* 底部按钮 */}
+          <div className="flex justify-end gap-3 p-4">
+            <button
+              onClick={handleClose}
+              disabled={isSaving}
+              className={`px-4 py-2 bg-slate-700 text-slate-200 rounded-md hover:bg-slate-600 transition-colors flex items-center gap-2 ${isSaving ? 'opacity-50 cursor-not-allowed' : ''}`}
+            >
+              <CloseIcon size={16} />
+              取消
+            </button>
+            <button
+              onClick={handleSave}
+              disabled={isSaving}
+              className={`px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-500 transition-colors flex items-center gap-2 ${isSaving ? 'cursor-not-allowed' : ''}`}
+            >
+              {isSaving ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" />
+                  保存中...
+                </>
+              ) : (
+                <>
+                  <Save size={16} />
+                  保存
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* 关闭确认对话框 */}
+      <EditorConfirmDialog
+        open={showCloseConfirm}
+        message="关闭弹窗不会保存当前已编辑内容，是否关闭？"
+        onConfirm={handleConfirmClose}
+        onCancel={handleCancelClose}
+        zIndex={100}
+      />
+    </>
   );
 };
 

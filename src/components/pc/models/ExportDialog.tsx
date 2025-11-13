@@ -512,20 +512,11 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
           const inputs = event.data.data.data.inputs;
           const params: any[] = [];
 
-          // 在编辑模式下，只显示当前画布和原始工作流的交集节点
+          // 在编辑模式下，显示当前工作流中的所有节点参数（而不是只显示原始工作流中存在的节点）
           if (isEditAppMode && appInfo && appInfo.input_nodes) {
-            // 创建原始工作流中存在的节点ID集合（同时支持字符串和数字类型）
-            const originalNodeIds = new Set();
-            appInfo.input_nodes.forEach((inputNode: any) => {
-              // 同时存储数字和字符串版本
-              originalNodeIds.add(inputNode.node_id);
-              originalNodeIds.add(String(inputNode.node_id));
-              originalNodeIds.add(Number(inputNode.node_id));
-            });
-
+            // 收集当前工作流中的所有节点参数
             inputs.forEach((node: any) => {
-              // 只处理在原始工作流中存在的节点
-              if (originalNodeIds.has(node.nodeId) && Array.isArray(node.params)) {
+              if (Array.isArray(node.params)) {
                 node.params.forEach((param: any) => {
                   params.push({
                     nodeId: node.nodeId,
