@@ -308,7 +308,7 @@ export default function ImageViewer({
 
         <div className="relative w-[95vw] h-[95vh] flex items-center justify-center">
           {/* 关闭遮罩 */}
-          <div className='w-full h-full -z-1 absolute' onClick={handleClose}></div>
+          <div className="w-full h-full -z-1 absolute" onClick={handleClose}></div>
           {/* 图片 */}
           <div className="relative max-w-full max-h-[90vh] overflow-hidden z-10">
             <img
