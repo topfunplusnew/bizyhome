@@ -27,8 +27,8 @@ const expireDaysOptions = [
   { label: '1天内', value: '1' },
   { label: '7天内', value: '7' },
   { label: '15天内', value: '15' },
-  { label: '30天内', value: '30' },
-  { label: '1年内', value: '365' },
+  { label: '1月内', value: '31' },
+  { label: '1年内', value: '372' },
 ];
 
 const WalletModal: React.FC<WalletModalProps> = ({
@@ -37,7 +37,7 @@ const WalletModal: React.FC<WalletModalProps> = ({
 }) => {
   // 状态
   const [activeTab, setActiveTab] = useState<'all' | '1' | '2'>('all');
-  const [expireDays, setExpireDays] = useState<string>('365');
+  const [expireDays, setExpireDays] = useState<string>('372');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [loading, setLoading] = useState<boolean>(true);
   const [coinsData, setCoinsData] = useState<CoinsData>({ total: 0, list: [] });
@@ -227,9 +227,9 @@ const WalletModal: React.FC<WalletModalProps> = ({
               value={expireDays}
               onChange={e => setExpireDays(e.target.value)}
             >
-              <option value="365">1年内</option>
+              <option value="372">1年内</option>
               {expireDaysOptions
-                .filter(o => o.value !== '365')
+                .filter(o => o.value !== '372')
                 .map(option => (
                   <option key={option.value} value={option.value}>
                     {option.label}

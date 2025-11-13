@@ -37,8 +37,8 @@ const expireDaysOptions = [
   { label: '1天内', value: '1' },
   { label: '7天内', value: '7' },
   { label: '15天内', value: '15' },
-  { label: '30天内', value: '30' },
-  { label: '1年内', value: '365' },
+  { label: '1月内', value: '31' },
+  { label: '1年内', value: '372' },
 ];
 
 export default function WalletPage() {
@@ -50,7 +50,7 @@ export default function WalletPage() {
 
   // 币种列表状态
   const [activeTab, setActiveTab] = useState<'all' | '1' | '2'>('all');
-  const [expireDays, setExpireDays] = useState<string>('365');
+  const [expireDays, setExpireDays] = useState<string>('372');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [coinsLoading, setCoinsLoading] = useState<boolean>(true);
   const [coinsData, setCoinsData] = useState<CoinsData>({ total: 0, list: [] });
