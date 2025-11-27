@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { NotificationItem, NotificationType } from './types';
 import { createPortal } from 'react-dom';
 import ReactMarkdown from 'react-markdown';
@@ -20,6 +20,7 @@ export default function NotificationDetailModal({
   onMarkAsRead,
 }: NotificationDetailModalProps) {
   const [mounted, setMounted] = useState(false);
+  const markRef = useRef(onMarkAsRead);
 
   // 客户端挂载检测
   useEffect(() => {
@@ -36,12 +37,17 @@ export default function NotificationDetailModal({
     };
   }, [isOpen]);
 
-  // 标记为已读
   useEffect(() => {
-    if (notification && isOpen && !notification.read) {
-      onMarkAsRead(notification.id);
+    markRef.current = onMarkAsRead;
+  }, [onMarkAsRead]);
+
+  useEffect(() => {
+    const id = notification?.id;
+    const alreadyRead = !!notification?.read;
+    if (id && isOpen && !alreadyRead) {
+      markRef.current(id);
     }
-  }, [notification, isOpen, onMarkAsRead]);
+  }, [notification?.id, isOpen, notification?.read]);
 
   if (!isOpen || !notification || !mounted) {
     return null;

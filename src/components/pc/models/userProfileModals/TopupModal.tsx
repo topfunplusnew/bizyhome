@@ -90,11 +90,8 @@ const TopupModal = ({ onBack, onSuccess }: TopupModalProps): JSX.Element => {
     const fetchProducts = async () => {
       try {
         setLoading(true);
-        // 指定充值商品类型为币类（type=coin）
-        const response = await clientFetch('/y/v1/products', {
-          method: 'GET',
-          param: { type: 'coin' },
-        });
+        // 只获取金币产品
+        const response = await clientFetch('/y/v1/products?type=coin');
 
         if (!mounted) return;
 
@@ -240,7 +237,14 @@ const TopupModal = ({ onBack, onSuccess }: TopupModalProps): JSX.Element => {
               onCheckedChange={value => setChecked(value as boolean)}
             />
             <Label htmlFor="terms">确认支付即代表同意本平台</Label>
-            <span className="text-slate-400 cursor-pointer hover:text-slate-300">「充值协议」</span>
+            <a
+              href="https://price.bizyair.cn/recharge.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-400 cursor-pointer hover:text-slate-300"
+            >
+              「充值协议」
+            </a>
           </div>
           <span className="text-xs text-slate-400">注：金币有效期为 1 年</span>
         </div>

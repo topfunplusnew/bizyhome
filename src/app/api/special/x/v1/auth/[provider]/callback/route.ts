@@ -11,12 +11,91 @@ export async function GET(request: NextRequest, context: any) {
   const code = searchParams.get('code');
   const isBind = searchParams.get('bind') === 'true';
   const userId = searchParams.get('userId') || searchParams.get('user_id');
-  console.log(isBind, 'isBind---------------');
-  console.log(userId, 'userId---------------');
 
   if (isBind) {
     // 三方绑定流程
-    console.log('其他平台的三方绑定');
+    if (provider === 'siliconflow' || provider === 'siliconcloud') {
+      if (!code) return Response.json({ status: false, message: 'code invalid' }, { status: 403 });
+
+      const redirect_uri = searchParams.get('redirect_uri');
+      const bodyData = {
+        clientId: 'SFtNABXGEb5rZxogl8p3cM',
+        secret: '4nM8rGQO5HYNaRgJbNkfvz1D81zKd4BBGWfTKpcp',
+        code,
+      };
+      if (redirect_uri && redirect_uri == 'http://localhost:3000') {
+        bodyData.clientId = 'SF1RAE3KAmVBGTTHRkAL87';
+        bodyData.secret = 'tjBCvLTwX9Frt1rZoK9Dgwl5uwyQK5pEwDCLBryW';
+      }
+      if (redirect_uri && redirect_uri == 'https://uat87.bizyair.cn') {
+        bodyData.clientId = 'SFa3AZe1W4bGz1HjM4xMt5';
+        bodyData.secret = 'ElJGfepvvN58zpJseJvt5XnVal7SHyowtvnAQviE';
+      }
+      if (redirect_uri && redirect_uri == 'http://192.168.20.39:3000') {
+        bodyData.clientId = 'SFxCEfF3igUkbZcL4ZV1qp';
+        bodyData.secret = 'qJLLuhWXszy5GsWoMAklovKi1rJCtLA3OXJrcDAx';
+      }
+
+      const tokenFetch = await fetch('https://account.siliconflow.cn/api/open/oauth', {
+        method: 'POST',
+        body: JSON.stringify(bodyData),
+        headers: { lang: 'zh' },
+      });
+
+      if (!tokenFetch.ok)
+        return Response.json({ status: false, message: 'fetch error' }, { status: 500 });
+      const tokenJson = await tokenFetch.json();
+      const access_token = tokenJson.status ? tokenJson.data?.access_token : null;
+
+      const apiKey = await fetch('https://cloud.siliconflow.cn/api/oauth/apikeys', {
+        method: 'POST',
+        headers: { Authorization: `token ${access_token}`, lang: 'zh' },
+      });
+
+      if (!apiKey.ok)
+        return Response.json({ status: false, message: 'fetch api key error' }, { status: 500 });
+      const apiKeysData = await apiKey.json();
+      const secretKey = apiKeysData.data[0].secretKey;
+
+      let bindUrlSearch = url.search;
+      if (!bindUrlSearch.includes('user_id=')) {
+        bindUrlSearch = bindUrlSearch.includes('?')
+          ? `${bindUrlSearch}&user_id=${userId}&bind=true`
+          : `?user_id=${userId}&bind=true`;
+      }
+      const bindUrlParams = new URLSearchParams(bindUrlSearch);
+      bindUrlParams.set('code', secretKey);
+
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL?.replace('/x/v1', '')}${request.nextUrl.pathname.replace('/api/special', '').replace(/siliconflow|siliconcloud/, 'siliconcloud')}?${bindUrlParams.toString()}`,
+        {
+          headers: {
+            Cookie: decodeURIComponent(request.headers.get('cookie') || '') || '',
+            'Content-Type': 'application/json',
+            lang: 'zh',
+          },
+        }
+      );
+
+      if (res.status !== 200) {
+        const errorData = await res.json();
+        return NextResponse.json(
+          { status: false, message: errorData.message || res.statusText, statusCode: res.status },
+          { status: res.status }
+        );
+      }
+      return NextResponse.json({
+        data: {
+          code: 20000,
+          message: '绑定成功',
+          is_bind: true,
+          bind_success: true,
+          pre_auth_url: true,
+        },
+      });
+    }
+
+    // 其他三方绑定流程
     let bindUrlSearch = url.search;
     if (!bindUrlSearch.includes('user_id=')) {
       bindUrlSearch = bindUrlSearch.includes('?')
@@ -27,21 +106,20 @@ export async function GET(request: NextRequest, context: any) {
       `${process.env.NEXT_PUBLIC_API_URL?.replace(
         '/x/v1',
         ''
-      )}${request.nextUrl.pathname.replace('/api/special', '')}${bindUrlSearch}`,
+      )}${request.nextUrl.pathname.replace('/api/special', '').replace(/siliconflow|siliconcloud/, 'siliconcloud')}${bindUrlSearch}`,
       {
         headers: {
           Cookie: decodeURIComponent(request.headers.get('cookie') || '') || '',
           'Content-Type': 'application/json',
+          lang: 'zh',
         },
       }
     );
-    console.log(res, 'res---------------');
 
     if (res.status !== 200) {
       let errorMessage = '';
       const errorData = await res.json();
       errorMessage = errorData.message || errorData.error || res.statusText || '';
-      console.log('绑定失败详情:', errorData);
       return NextResponse.json(
         {
           status: false,
@@ -62,8 +140,7 @@ export async function GET(request: NextRequest, context: any) {
       },
     });
   }
-  if (provider === 'siliconflow') {
-    console.log('[OAUTH] siliconflow callback start');
+  if (provider === 'siliconflow' || provider === 'siliconcloud') {
     if (!code) {
       return Response.json({ status: false, message: 'code invalid' }, { status: 403 });
     }
@@ -90,7 +167,11 @@ export async function GET(request: NextRequest, context: any) {
       const tokenFetch = await fetch('https://account.siliconflow.cn/api/open/oauth', {
         method: 'POST',
         body: JSON.stringify(bodyData),
+        headers: {
+          lang: 'zh',
+        },
       });
+
       // 只在错误时记录日志
       if (!tokenFetch.ok) {
         console.error('[OAUTH] token fetch failed', {
@@ -113,6 +194,7 @@ export async function GET(request: NextRequest, context: any) {
         method: 'POST',
         headers: {
           Authorization: `token ${access_token}`,
+          lang: 'zh',
         },
       });
       // 只在错误时记录日志
@@ -129,12 +211,23 @@ export async function GET(request: NextRequest, context: any) {
       const secretKey = apiKeysData.data[0].secretKey;
       const encryptedSecretKey = encrypt(secretKey);
       apiClient.setApiKey(encryptedSecretKey);
-
+      const callbackRes = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL?.replace(
+          '/x/v1',
+          ''
+        )}${request.nextUrl.pathname.replace('/api/special', '').replace(/siliconflow|siliconcloud/, 'siliconcloud')}?code=${secretKey}`,
+        {
+          headers: {
+            lang: 'zh',
+          },
+        }
+      );
+      const callbackResJson = await callbackRes.json();
       return Response.json({
         data: {
           code: 20000,
           message: 'Ok',
-          data: [{ secretKey: secretKey }],
+          data: [{ secretKey: callbackResJson.data.token }],
         },
       });
     } catch (error: any) {
@@ -147,10 +240,8 @@ export async function GET(request: NextRequest, context: any) {
       return Response.json({ status: false, message: 'fetch error' }, { status: 500 });
     }
   } else {
-    console.log('所有的登录操作处理');
     // 获取原始响应
     const urlSearch = url.search;
-    console.log(urlSearch, 'urlSearch---------------');
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL?.replace(
         '/x/v1',
@@ -159,6 +250,7 @@ export async function GET(request: NextRequest, context: any) {
       {
         headers: {
           Cookie: decodeURIComponent(request.headers.get('cookie') || '') || '',
+          lang: 'zh',
         },
       }
     );
@@ -167,7 +259,6 @@ export async function GET(request: NextRequest, context: any) {
     const contentType = res.headers.get('content-type') || '';
 
     let responseData;
-    console.log(res, '原始----');
     // 获取set-cookie头
     const setCookieHeader = decodeURIComponent(res.headers.get('set-cookie') || '') || '';
 
@@ -184,8 +275,6 @@ export async function GET(request: NextRequest, context: any) {
         htmlContent: text.substring(0, 500) + '...', // 只返回HTML的前500个字符作为示例
       };
     }
-
-    console.log(responseData, 'responseData----');
     const secretKey = responseData.data?.secret_key;
     const encryptedSecretKey = encrypt(secretKey);
     apiClient.setApiKey(encryptedSecretKey);

@@ -181,11 +181,11 @@ export default function UserPage() {
       Cookies.remove('auth_token');
     }
     router.push('/');
-    toast({
-      title: '登出成功',
-      description: '您已成功退出账号',
-      className: 'bg-[#6D28D9]',
-    });
+    // toast({
+    //   title: '登出成功',
+    //   description: '您已成功退出账号',
+    //   className: 'bg-[#6D28D9]',
+    // });
   };
 
   // 格式化余额
@@ -248,37 +248,39 @@ export default function UserPage() {
                     priority
                     unoptimized
                   />
-                  {userMetadata?.level === 2 && (
-                    <svg
-                      className="crown-icon absolute -bottom-2 left-1/2 transform -translate-x-1/2"
-                      viewBox="0 0 1024 1024"
-                      version="1.1"
-                      xmlns="http://www.w3.org/2000/svg"
-                      p-id="4359"
-                      width="24"
-                      height="24"
-                    >
-                      <path
-                        d="M510.955102 831.738776c-23.510204 0-45.453061-9.926531-61.64898-27.167347L138.971429 468.114286c-28.734694-31.346939-29.779592-79.412245-1.567347-111.804082l117.55102-135.314286c15.673469-18.285714 38.661224-28.734694 63.216327-28.734694H705.306122c24.032653 0 47.020408 10.44898 62.693878 28.734694l118.073469 135.314286c28.212245 32.391837 27.689796 80.457143-1.567347 111.804082L572.081633 804.571429c-15.673469 17.240816-38.138776 27.167347-61.126531 27.167347z"
-                        fill="#F2CB51"
-                        p-id="4360"
-                      ></path>
-                      <path
-                        d="M506.77551 642.612245c-5.22449 0-10.971429-2.089796-15.15102-6.269388l-203.755102-208.979592c-7.836735-8.359184-7.836735-21.420408 0.522449-29.779592 8.359184-7.836735 21.420408-7.836735 29.779592 0.522449l189.12653 193.828572 199.053061-194.351021c8.359184-7.836735 21.420408-7.836735 29.779592 0.522449 7.836735 8.359184 7.836735 21.420408-0.522449 29.779592l-214.204081 208.979592c-4.179592 3.657143-9.404082 5.746939-14.628572 5.746939z"
-                        fill="#FFF7E1"
-                        p-id="4361"
-                      ></path>
-                    </svg>
-                  )}
+                  {userMetadata?.level &&
+                    (userMetadata.level === 10 || userMetadata.level === 20) && (
+                      <svg
+                        className="crown-icon absolute -bottom-2 left-1/2 transform -translate-x-1/2"
+                        viewBox="0 0 1024 1024"
+                        version="1.1"
+                        xmlns="http://www.w3.org/2000/svg"
+                        p-id="4359"
+                        width="24"
+                        height="24"
+                      >
+                        <path
+                          d="M510.955102 831.738776c-23.510204 0-45.453061-9.926531-61.64898-27.167347L138.971429 468.114286c-28.734694-31.346939-29.779592-79.412245-1.567347-111.804082l117.55102-135.314286c15.673469-18.285714 38.661224-28.734694 63.216327-28.734694H705.306122c24.032653 0 47.020408 10.44898 62.693878 28.734694l118.073469 135.314286c28.212245 32.391837 27.689796 80.457143-1.567347 111.804082L572.081633 804.571429c-15.673469 17.240816-38.138776 27.167347-61.126531 27.167347z"
+                          fill="#F2CB51"
+                          p-id="4360"
+                        ></path>
+                        <path
+                          d="M506.77551 642.612245c-5.22449 0-10.971429-2.089796-15.15102-6.269388l-203.755102-208.979592c-7.836735-8.359184-7.836735-21.420408 0.522449-29.779592 8.359184-7.836735 21.420408-7.836735 29.779592 0.522449l189.12653 193.828572 199.053061-194.351021c8.359184-7.836735 21.420408-7.836735 29.779592 0.522449 7.836735 8.359184 7.836735 21.420408-0.522449 29.779592l-214.204081 208.979592c-4.179592 3.657143-9.404082 5.746939-14.628572 5.746939z"
+                          fill="#FFF7E1"
+                          p-id="4361"
+                        ></path>
+                      </svg>
+                    )}
                 </div>
                 <div className="flex-1">
                   <p className="text-lg font-semibold leading-6 truncate max-w-[200px] flex items-center">
                     {userMetadata?.name || '用户名'}
-                    {userMetadata?.level === 2 && (
-                      <span className="ml-2 text-xs px-2 py-0.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-black rounded-sm font-medium">
-                        VIP
-                      </span>
-                    )}
+                    {userMetadata?.level &&
+                      (userMetadata.level === 10 || userMetadata.level === 20) && (
+                        <span className="ml-2 text-xs px-2 py-0.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-black rounded-sm font-medium">
+                          VIP
+                        </span>
+                      )}
                   </p>
                   <p className="text-sm mt-1 leading-[22px] text-[#94A3B8]">
                     {userMetadata?.introduction || 'BizyAir用户'}
@@ -377,7 +379,7 @@ export default function UserPage() {
                 className="flex items-center justify-center h-12 rounded-lg bg-[#1e293b] hover:bg-slate-800 transition-colors"
               >
                 <IconHistory size={16} className="mr-2" />
-                <span className="text-sm">充值记录</span>
+                <span className="text-sm">订单明细</span>
               </button>
 
               <button

@@ -25,6 +25,7 @@ interface ModelItemProps {
   onModelSelect?: (model: any, checked: boolean) => void;
   onModelClick?: (modelId: string) => void;
   tagname?: (tagId: string) => string;
+  root?: React.RefObject<HTMLDivElement | null> | null;
 }
 
 const ModelItem = memo(function ModelItem({
@@ -35,6 +36,7 @@ const ModelItem = memo(function ModelItem({
   onModelSelect,
   onModelClick,
   tagname,
+  root = null,
 }: ModelItemProps) {
   const itemRef = useRef<HTMLDivElement>(null);
   const [hasBeenVisible, setHasBeenVisible] = useState(false);
@@ -61,14 +63,23 @@ const ModelItem = memo(function ModelItem({
     const observer = new IntersectionObserver(
       entries => {
         entries.forEach(entry => {
+          // // test
+          // console.log('元素:', entry.target ,
+          //   model.name,'\n相交:',
+          //    entry.isIntersecting,'\n相交比例:',
+          //     entry.intersectionRatio,'\n元素边界:',
+          //      entry.boundingClientRect,'\n根边界:',
+          //       entry.rootBounds);
           // 只在进入视窗时设置为可见，避免频繁切换
           if (entry.isIntersecting && !hasBeenVisible) {
+            // console.log('start' ,entry.target,'1') // test
             setHasBeenVisible(true);
           }
         });
       },
       {
-        rootMargin: '100px', // 提前100px开始加载
+        root: root?.current,
+        rootMargin: `${((gridConfig.itemHeight || 400) + 16) * 2}px 0px`, // 提前 2 行开始加载
         threshold: 0.1, // 10%可见即触发
       }
     );
@@ -126,7 +137,6 @@ const ModelItem = memo(function ModelItem({
       </div>
     );
   }
-
   return (
     <div
       ref={itemRef}
@@ -158,17 +168,17 @@ const ModelItem = memo(function ModelItem({
         }}
       >
         {/* 一旦可见过就始终显示图片，避免闪烁 */}
-        {hasBeenVisible ? (
-          <CustomImage
-            picUrl={model.versions[0].cover_urls}
-            alt={model.name}
-            width={gridConfig.itemWidth}
-            height={gridConfig.itemHeight}
-            className="object-cover w-full h-full"
-          />
-        ) : (
-          <div className="w-full h-full bg-slate-800 animate-pulse" />
-        )}
+        {/* {hasBeenVisible ? ( */}
+        <CustomImage
+          picUrl={model.versions[0].cover_urls}
+          alt={model.name}
+          width={gridConfig.itemWidth}
+          height={gridConfig.itemHeight}
+          className="object-cover w-full h-full"
+        />
+        {/* ) : ( */}
+        {/* <div className="w-full h-full bg-slate-800 animate-pulse" /> */}
+        {/* )} */}
         {hasRightTopTag() && (
           <Image
             src={morethreads}

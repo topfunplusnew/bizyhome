@@ -142,7 +142,15 @@ const ComboWidget = ({ widget, disabled, className, onChange }: any) => {
     />
   );
 };
-const loadNodeList = ['LoadImage', 'LoadImageMask', 'LoadAudio', 'LoadVideo', 'Load3D', '图像'];
+const loadNodeList = [
+  'LoadImage',
+  'LoadImageMask',
+  'LoadAudio',
+  'LoadVideo',
+  'Load3D',
+  '图像',
+  'VHS_LoadVideo',
+];
 
 const ImageWidget = ({ widget, disabled, onChange }: any) => {
   const nodeType = widget.node_type || widget.displayName;

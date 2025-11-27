@@ -4,9 +4,10 @@ import type { NextRequest } from 'next/server';
 import { decrypt } from '@/lib/decode';
 import { isPcOnlyRoute } from '@/lib/routeMaps';
 
-// 常量定义
 const CLIENT_VERSION = process.env.NEXT_PUBLIC_CLIENT_VERSION || '1.0.0';
 const BIZYAIR_PRODUCTION_TEST = process.env.NEXT_PUBLIC_BIZYAIR_PRODUCTION_TEST;
+
+const setCookieCache = new Set<string>();
 
 // 白名单 URLs - 参考 whiteList.ts
 const whiteUrls = [
@@ -15,6 +16,11 @@ const whiteUrls = [
   'bizy_models/{id}/detail',
   '/x/v1/dict',
   '/x/v1/banner_display',
+  '/x/v1/auth/sms',
+  '/x/v1/auth/token',
+  '/api/x/v1/webapp/{id}',
+  '/api/x/v1/mcp_servers/publicity',
+  '/api/x/v1/mcp_server/{id}/detail',
 ];
 
 // 检查URL是否在白名单中
@@ -39,10 +45,8 @@ export async function middleware(request: NextRequest) {
     !pathname.includes('health')
   ) {
     try {
-      // 构建目标 URL
       const targetUrl = `${process.env.NEXT_PUBLIC_API_URL}${pathname.replace('/api', '')}${url.search}`;
 
-      // 基础 headers
       const headers: HeadersInit = {
         'content-type': 'application/json',
         'x-bizyair-client-version': CLIENT_VERSION,
@@ -50,7 +54,6 @@ export async function middleware(request: NextRequest) {
         lang: 'zh',
       };
 
-      // 复制一些重要的原始请求头
       const importantHeaders = [
         'accept',
         'accept-language',
@@ -68,7 +71,6 @@ export async function middleware(request: NextRequest) {
         }
       });
 
-      // 复制 Cookie（如果存在）
       const cookieValue = request.headers.get('cookie');
       if (cookieValue) {
         headers['cookie'] = cookieValue;
@@ -77,28 +79,32 @@ export async function middleware(request: NextRequest) {
       // 处理认证 token
       const authorization = request.headers.get('Authorization');
       if (authorization) {
-        try {
-          const decryptedToken = decrypt(authorization.replace('Bearer ', ''));
-          if (!isInWhiteList(pathname)) {
-            if (decryptedToken instanceof Error) {
-              return new NextResponse(
-                JSON.stringify({
-                  error: 'UNAUTHORIZED',
-                  code: '401',
-                  message: '无效token',
-                })
-              );
+        if (authorization.includes('v4.public')) {
+          headers['authorization'] = authorization;
+        } else {
+          try {
+            const decryptedToken = decrypt(authorization.replace('Bearer ', ''));
+            if (!isInWhiteList(pathname)) {
+              if (decryptedToken instanceof Error) {
+                return new NextResponse(
+                  JSON.stringify({
+                    error: 'UNAUTHORIZED',
+                    code: '401',
+                    message: '无效token',
+                  })
+                );
+              }
             }
-          }
-          headers['authorization'] = `Bearer ${decryptedToken as string}`;
+            headers['authorization'] = `Bearer ${decryptedToken as string}`;
 
-          // 生产测试环境标记
-          if (BIZYAIR_PRODUCTION_TEST) {
-            headers['x-bizyair-production-test'] = BIZYAIR_PRODUCTION_TEST;
+            // 生产测试环境标记
+            if (BIZYAIR_PRODUCTION_TEST) {
+              headers['x-bizyair-production-test'] = BIZYAIR_PRODUCTION_TEST;
+            }
+          } catch (error) {
+            console.error('Token decryption failed:', error);
+            // 如果解密失败且不在白名单中，返回 401
           }
-        } catch (error) {
-          console.error('Token decryption failed:', error);
-          // 如果解密失败且不在白名单中，返回 401
         }
       } else {
         // 没有 token，检查是否在白名单中
@@ -117,37 +123,27 @@ export async function middleware(request: NextRequest) {
         }
       }
 
-      // 准备请求体
-      let body: string | undefined = undefined;
-      if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(request.method.toUpperCase())) {
-        body = await request.text();
+      const init: RequestInit = { method: request.method, headers };
+      if (request.method.toUpperCase() !== 'GET' && request.method.toUpperCase() !== 'HEAD') {
+        init.body = request.body as any;
       }
-      // 发送请求
-      const response = await fetch(targetUrl, {
-        method: request.method,
-        headers,
-        body,
-      });
+      const response = await fetch(targetUrl, init);
 
-      // 准备响应头（保持原始编码与类型，避免重新编码导致的 CPU 开销）
-      const responseHeaders: Record<string, string> = {
-        'content-type': response.headers.get('content-type') || 'application/octet-stream',
-        'content-encoding': response.headers.get('content-encoding') || '',
-      };
-
-      // 复制一些重要的响应头
-      const importantResponseHeaders = ['cache-control', 'expires', 'last-modified', 'etag'];
-      importantResponseHeaders.forEach(header => {
-        const value = response.headers.get(header);
-        if (value) {
-          responseHeaders[header] = value;
-        }
+      const responseHeaders: Record<string, string> = {};
+      response.headers.forEach((value, key) => {
+        responseHeaders[key] = value;
       });
       const containerHostname = process.env.HOSTNAME;
-      // 检查是否是 Docker 容器 ID 格式（12位十六进制）
       if (containerHostname && /^[a-f0-9]{12}$/.test(containerHostname)) {
-        responseHeaders['Set-Cookie'] = `BACKEND_SERVER=${containerHostname}`;
+        if (!setCookieCache.has('BACKEND_SERVER')) {
+          responseHeaders['Set-Cookie'] = `BACKEND_SERVER=${containerHostname}; Path=/`;
+          setCookieCache.add('BACKEND_SERVER');
+        }
       }
+
+      responseHeaders['content-type'] =
+        response.headers.get('content-type') || 'application/octet-stream';
+      responseHeaders['content-encoding'] = response.headers.get('content-encoding') || '';
 
       // 流式转发上游响应，避免将大文件加载进内存
       return new NextResponse(response.body, {
@@ -220,32 +216,23 @@ export async function middleware(request: NextRequest) {
         headers['authorization'] = authorization.replace('Bearer ', '');
       }
 
-      // 准备请求体
-      let body: string | undefined = undefined;
-      if (['POST', 'PUT', 'PATCH'].includes(request.method.toUpperCase())) {
-        body = await request.text();
+      const init: RequestInit = { method: request.method, headers };
+      if (request.method.toUpperCase() !== 'GET' && request.method.toUpperCase() !== 'HEAD') {
+        init.body = request.body as any;
       }
-      // 发送请求
-      const response = await fetch(targetUrl, {
-        method: request.method,
-        headers,
-        body,
-      });
+      const response = await fetch(targetUrl, init);
 
       // 准备响应头（保持原始编码与类型，避免重新编码导致的 CPU 开销）
-      const responseHeaders: Record<string, string> = {
-        'content-type': response.headers.get('content-type') || 'application/octet-stream',
-        'content-encoding': response.headers.get('content-encoding') || '',
-      };
-
-      // 复制一些重要的响应头
-      const importantResponseHeaders = ['cache-control', 'expires', 'last-modified', 'etag'];
-      importantResponseHeaders.forEach(header => {
-        const value = response.headers.get(header);
-        if (value) {
-          responseHeaders[header] = value;
-        }
+      // 先复制所有原始响应头
+      const responseHeaders: Record<string, string> = {};
+      response.headers.forEach((value, key) => {
+        responseHeaders[key] = value;
       });
+
+      // 然后设置/覆盖 content-type 和 content-encoding
+      responseHeaders['content-type'] =
+        response.headers.get('content-type') || 'application/octet-stream';
+      responseHeaders['content-encoding'] = response.headers.get('content-encoding') || '';
 
       // 流式转发上游响应，避免将大文件加载进内存
       return new NextResponse(response.body, {
@@ -275,11 +262,9 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // 检测移动设备
   const userAgent = request.headers.get('user-agent') || '';
   const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent);
 
-  // 移除路径中的/pc或/wap，如果是直接访问这些路径
   if (
     (pathname.startsWith('/pc/') && pathname !== '/pc/' && pathname !== '/pc') ||
     (pathname.startsWith('/wap/') && pathname !== '/wap/' && pathname !== '/wap')
@@ -292,9 +277,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // 维护模式检查（通过环境变量控制）
   const MAINTENANCE_MODE = process.env.NEXT_PUBLIC_MAINTENANCE_MODE === 'true';
-  // 如果启用了维护模式，且不是访问维护页面本身或静态资源，则重定向到维护页面
   if (
     MAINTENANCE_MODE &&
     pathname !== '/maintenance.html' &&
@@ -308,7 +291,13 @@ export async function middleware(request: NextRequest) {
   }
 
   // 处理常规路径访问
-  if (!pathname.startsWith('/_next') && !pathname.startsWith('/api') && !pathname.includes('.')) {
+  // 排除 /connect 路径，让它直接作为 API 路由处理
+  if (
+    !pathname.startsWith('/_next') &&
+    !pathname.startsWith('/api') &&
+    !pathname.startsWith('/connect') &&
+    !pathname.includes('.')
+  ) {
     // 移动端访问且为PC独有路径：重写到移动端提示页
     if (isMobile && isPcOnlyRoute(pathname === '' ? '/' : pathname)) {
       const tipUrl = request.nextUrl.clone();

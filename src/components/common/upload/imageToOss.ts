@@ -1,5 +1,6 @@
 import OSS from 'ali-oss';
 import { clientFetch } from '@/utils/clientFetch';
+import { createMD5 } from 'hash-wasm';
 
 /**
  * 清理文件名，移除或替换可能导致OSS上传问题的特殊字符
@@ -80,9 +81,19 @@ export async function imageToOss(
     },
   });
 
+  const md5Hasher = await createMD5();
+  md5Hasher.init();
+  const buffer = await file.arrayBuffer();
+  md5Hasher.update(new Uint8Array(buffer));
+  const md5 = md5Hasher.digest();
+
+  const md5Hash = btoa(
+    String.fromCharCode(...new Uint8Array(md5.match(/.{2}/g)!.map(byte => parseInt(byte, 16))))
+  );
   return {
     url: (res.res as any).requestUrls[0].split('?')[0], // 获取不带参数的URL
     ossTokenFile: data.data.file,
     ossTokenStorage: data.data.storage,
+    md5Hash,
   };
 }

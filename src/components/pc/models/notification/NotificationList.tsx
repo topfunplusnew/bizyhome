@@ -1,10 +1,9 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { clientFetch } from '@/utils/clientFetch';
 import { NotificationItem, NotificationType, NotificationsResponse } from './types';
 import { formatDistanceToNow } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
-import { useRouter } from 'next/navigation';
 import NotificationDetailModal from './NotificationDetailModal';
 
 interface NotificationListProps {
@@ -12,7 +11,6 @@ interface NotificationListProps {
 }
 
 export default function NotificationList({ onNotificationRead }: NotificationListProps) {
-  const router = useRouter();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -106,10 +104,14 @@ export default function NotificationList({ onNotificationRead }: NotificationLis
     setIsModalOpen(false);
   };
 
-  // 模态框中标记通知为已读
-  const handleMarkAsRead = (id: number) => {
-    markAsRead([id]);
-  };
+  // 模态框中标记通知为已读（同步选中项状态，防止重复触发）
+  const handleMarkAsRead = useCallback(
+    (id: number) => {
+      markAsRead([id]);
+      setSelectedNotification(prev => (prev && prev.id === id ? { ...prev, read: true } : prev));
+    },
+    [markAsRead]
+  );
 
   // 加载更多
   const loadMore = () => {
@@ -162,7 +164,7 @@ export default function NotificationList({ onNotificationRead }: NotificationLis
 
   // 跳转到通知页面
   const goToNotificationPage = () => {
-    router.push('/pc/notify');
+    window.open('/pc/notify', '_blank');
   };
 
   // 初始加载

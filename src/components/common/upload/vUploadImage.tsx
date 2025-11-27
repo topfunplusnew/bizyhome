@@ -259,7 +259,7 @@ const VUploadImage = ({
             onChange?.(url);
           }
         } else if (currentFileType === 'video') {
-          const { url } = await imageToOss(file, fileTypeSite || 'Video', progress => {
+          const { url } = await imageToOss(file, fileTypeSite || 'img', progress => {
             console.log('视频上传进度:', progress);
             setUploadProgress(progress * 100);
           });

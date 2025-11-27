@@ -3,7 +3,7 @@ export const PC_ONLY_ROUTES: readonly string[] = [
   '/gift',
   '/notify',
   '/price',
-  '/privacy-policy',
+  // '/privacy-policy',
   '/publish',
   '/publish/model',
   '/publish/workflow',

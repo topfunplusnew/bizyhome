@@ -45,6 +45,7 @@ interface PublishParams {
   workflow_id: number;
   content_key: string;
   checksum: string;
+  md5_hash?: string;
   web_app_prompt_content: any;
   nodes: Node[];
   paramOrder: ParamOrder[];
@@ -158,6 +159,7 @@ export async function publishAIApp(params: PublishParams) {
           : JSON.stringify(params.web_app_prompt_content), // 确保是字符串
       input_nodes,
       process_transforms: params.process_transforms || [],
+      ...(params.md5_hash ? { md5_hash: params.md5_hash } : {}),
     };
 
     // 只有在创建应用时才添加path和sign参数

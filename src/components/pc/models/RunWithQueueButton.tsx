@@ -10,6 +10,8 @@ import VTooltip from '@/components/pc/models/vTooltip';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import ExclusiveInstanceModal from '@/components/pc/models/userProfileModals/ExclusiveInstanceModal';
+import { isLoginPermit } from '@/utils/utils';
+// import { isLoginPermit } from '@/utils/utils';
 
 type LineType = 'WEBAPP' | 'ONLINE_COMFYUI';
 
@@ -104,19 +106,21 @@ const RunWithQueueButton: React.FC<RunWithQueueButtonProps> = ({
 
   // 处理运行按钮点击
   const handleRunClick = async () => {
-    if (isLoading || disabled) return;
+    isLoginPermit(async () => {
+      if (isLoading || disabled) return;
 
-    setIsLoading(true);
-    setIsDropdownOpen(false); // 运行时关闭下拉菜单
-    try {
-      await onRun();
-    } catch (error) {
-      console.error('Run button click error:', error);
-    } finally {
-      setTimeout(() => {
-        setIsLoading(false);
-      }, loadingTime);
-    }
+      setIsLoading(true);
+      setIsDropdownOpen(false); // 运行时关闭下拉菜单
+      try {
+        await onRun();
+      } catch (error) {
+        console.error('Run button click error:', error);
+      } finally {
+        setTimeout(() => {
+          setIsLoading(false);
+        }, loadingTime);
+      }
+    });
   };
 
   // 处理下拉按钮点击

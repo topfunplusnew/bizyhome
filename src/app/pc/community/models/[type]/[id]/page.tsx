@@ -308,19 +308,12 @@ export default function ModelDetailPage({ params }: PageProps) {
     const endpoint = `/bizy_models/versions/${currentVersion.id}/fork`;
     const method = isForked ? 'DELETE' : 'POST';
 
-    const result = await safeApiCall(
-      () =>
-        clientFetch(`/x/v1${endpoint}`, {
-          method,
-          body: { model_version_id: currentVersion.id },
-        }),
-      error => {
-        console.error('Fork操作失败:', error);
-        // showErrorToast(error.message || 'Fork操作出现错误，请稍后再试');
-      }
-    );
+    const result = await clientFetch(`/x/v1${endpoint}`, {
+      method,
+      body: { model_version_id: currentVersion.id },
+    });
 
-    if (result) {
+    if (result && result.code === 20000) {
       // 更新当前版本状态
       setCurrentVersion(prev =>
         prev
@@ -438,12 +431,15 @@ export default function ModelDetailPage({ params }: PageProps) {
 
   const handleLike = async () => {
     if (!currentVersion) return;
-    await clientFetch(`/x/v1/bizy_models/versions/${currentVersion.id}/like`, {
+    const res = await clientFetch(`/x/v1/bizy_models/versions/${currentVersion.id}/like`, {
       method: 'POST',
       body: {
         model_version_id: currentVersion.id,
       },
     });
+    if (!res || res.code !== 20000) {
+      return;
+    }
     // await like_model(currentVersion.id)
     const delta = currentVersion.liked ? -1 : 1;
 

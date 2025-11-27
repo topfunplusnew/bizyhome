@@ -82,7 +82,7 @@ export default function PublishWorkflowDialog({
   const [activeTabValue, setActiveTabValue] = useState('0');
   const [showLoading, setShowLoading] = useState(false);
   const [hasDraftId, setHasDraftId] = useState<boolean>(false);
-  const { checksum } = useWorkflowInfoStore();
+  const { checksum, md5Hash } = useWorkflowInfoStore();
   const [formData, setFormData] = useState<FormData>({
     name: '',
     versions: [
@@ -424,10 +424,12 @@ export default function PublishWorkflowDialog({
         ...formData,
         type: formData.type || 'Workflow',
         sign: checksum,
+        md5_hash: md5Hash,
         versions: formData.versions.map(version => ({
           ...version,
           draft_id: hasDraftId ? Number(workflowId) : null,
           cover_urls: version.cover_urls.length ? version.cover_urls : undefined,
+          md5_hash: md5Hash,
         })),
       };
       let res: any;
@@ -480,7 +482,7 @@ export default function PublishWorkflowDialog({
               cancelText: '关闭',
             });
             if (vConfirmRes) {
-              router.push(`/community/models/my/${modelId}?type=my`);
+              router.replace(`/community/models/my/${modelId}?type=my`);
             }
           } else {
             const vConfirmRes = await vConfirm('工作流已发布成功!', {
@@ -491,7 +493,7 @@ export default function PublishWorkflowDialog({
             if (vConfirmRes) {
               const newId = (res as any)?.data?.id ?? (res as any)?.data?.data?.id;
               if (newId) {
-                router.push(`/community/models/my/${newId}?type=my`);
+                router.replace(`/community/models/my/${newId}?type=my`);
               }
             }
           }

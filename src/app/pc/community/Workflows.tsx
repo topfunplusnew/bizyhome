@@ -47,13 +47,13 @@ export default function Workflows() {
     );
   };
   return (
-    <>
-      <div className={showTitle === 1 ? 'block' : 'hidden'}>
+    <div className="h-full">
+      <div className={showTitle === 1 ? 'block h-full' : 'hidden'}>
         <QuickStartContent title={titleNav()} />
       </div>
-      <div className={showTitle === 2 ? 'block' : 'hidden'}>
+      <div className={showTitle === 2 ? 'block h-full' : 'hidden'}>
         <WorkflowsContent title={titleNav()} />
       </div>
-    </>
+    </div>
   );
 }

@@ -96,18 +96,9 @@ export default function TopupHistoryPage() {
         setPayList({ total: total || 0, list: list || [] });
       } else {
         console.error('获取充值记录失败:', response);
-        toast({
-          title: '获取充值记录失败',
-          variant: 'destructive',
-        });
       }
     } catch (error) {
       console.error('获取充值记录出错:', error);
-      toast({
-        title: '获取充值记录出错',
-        description: '请稍后再试',
-        variant: 'destructive',
-      });
     } finally {
       setLoading(false);
     }
@@ -238,7 +229,7 @@ export default function TopupHistoryPage() {
         <button onClick={() => router.back()} className="flex items-center justify-center">
           <IconChevronLeft size={24} />
         </button>
-        <h1 className="ml-4 text-lg font-medium">充值记录</h1>
+        <h1 className="ml-4 text-lg font-medium">订单明细</h1>
       </div>
 
       <div className="mt-16 px-4">
@@ -376,7 +367,7 @@ export default function TopupHistoryPage() {
               <rect x="2" y="5" width="20" height="14" rx="2" />
               <line x1="2" y1="10" x2="22" y2="10" />
             </svg>
-            <p className="mt-4">暂无充值记录</p>
+            <p className="mt-4">暂无订单记录</p>
           </div>
         )}
 

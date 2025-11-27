@@ -63,6 +63,7 @@ export const showSuccessToast = (message: string, description?: string) => {
     title: message,
     description,
     type: 'success',
+    className: 'bg-green-500/60 text-white border-green-600',
   });
 };
 

@@ -1,6 +1,5 @@
 'use client';
 import HomeHead from '@/components/pc/models/homeHead';
-// import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { canParseJson, formatCoinAmount } from '@/lib/utils';
 import TaskSidebar, { TaskSidebarRef } from '@/components/pc/models/TaskSidebar';
@@ -12,15 +11,13 @@ import {
   ThumbsUp,
   Workflow,
   Edit,
-  // Eye,
   ChevronsRight,
   Trash2,
   Info,
   CircleAlert,
-  // MousePointerClick,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { uuid25 } from '@/utils/utils';
+import { isLoginPermit, uuid25 } from '@/utils/utils';
 import McpIcon from '@/assets/images/MCP.svg';
 
 import CodeDisplay from '@/components/pc/models/CodeDisplay';
@@ -31,15 +28,10 @@ import { useToast } from '@/components/ui/use-toast';
 import { WebSocketClient } from '@/utils/socket';
 import { useTaskStore } from '@/store/taskStore';
 import { useQueueStore } from '@/store/queueStore';
-// import ThrottleButton from '@/components/common/throttleButton';
 import RunWithQueueButton from '@/components/pc/models/RunWithQueueButton';
 import Cookies from 'js-cookie';
-
-// import SelectModel from '@/components/common/widgets/select-model';
 import WidgetRenderer from '@/components/common/widgets/WidgetRenderer';
-// import ReactMarkdown from 'react-markdown';
-// import rehypeRaw from 'rehype-raw';
-// import remarkGfm from 'remark-gfm';
+
 import {
   Carousel,
   CarouselContent,
@@ -64,145 +56,125 @@ export default function AppPage() {
   const [isLiked, setIsLiked] = useState(false);
   const [detailData, setDetailData] = useState<WebAppDetailData | null>(null);
   const [inputValues, setInputValues] = useState<any>({});
-  // const [showAuthor, setShowAuthor] = useState(false);
   const taskSidebarRef = useRef<TaskSidebarRef>(null);
   const [loading, setLoading] = useState(true);
   const [bigMarkdownHeight, setBigMarkdownHeight] = useState(false);
   const [previewResult, setPreviewResult] = useState<any>('');
   const [isAnyUploading, setIsAnyUploading] = useState(false);
-  const [introHeight, setIntroHeight] = useState(0);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const introRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [showExpandButton, setShowExpandButton] = useState(false);
   const { fetchDictData, dictData } = useUserStore();
   const [showErrorDialog, setShowErrorDialog] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const router = useRouter();
-  // const router = useRouter();
 
-  // parent_id存在且大于0说明当前界面在我的克隆界面下
   const isFromMyFork = (detailData?.parent_id ?? 0) > 0;
 
-  // fork状态监听
   useEffect(() => {
-    // 在"我的收藏"界面下，如果 detailData.forked 明确为 false，则设置为 false
-    // 否则保持为 true（因为URL参数表明这是forked状态）
     if (isFromMyFork) {
       setIsForked(detailData?.forked !== false);
     } else {
-      // 在普通界面下，依赖 detailData.forked
       setIsForked(detailData?.forked === true);
     }
   }, [detailData]);
 
-  // like状态监听
   useEffect(() => {
     setIsLiked(detailData?.liked === true);
   }, [detailData]);
 
-  // 监听 intro 内容变化，计算高度
   useEffect(() => {
-    if (introRef.current && detailData?.intro) {
-      const resizeObserver = new ResizeObserver(entries => {
-        for (const entry of entries) {
-          // 获取实际内容高度，而不是容器高度
-          const contentHeight = entry.target.scrollHeight;
-          setIntroHeight(contentHeight);
+    if (!contentRef.current || !detailData?.intro) return;
+
+    const checkOverflow = () => {
+      if (contentRef.current) {
+        const markdownContent = contentRef.current.querySelector('.wmde-markdown');
+        const containerHeight = contentRef.current.clientHeight;
+        let contentHeight = 0;
+        if (markdownContent) {
+          const element = markdownContent as HTMLElement;
+          const computedStyle = window.getComputedStyle(element);
+          const paddingBottom = parseFloat(computedStyle.paddingBottom) || 0;
+          contentHeight = element.scrollHeight - paddingBottom;
+        } else {
+          contentHeight = contentRef.current.scrollHeight;
         }
-      });
-
-      resizeObserver.observe(introRef.current);
-
-      // 添加额外的定时器来确保在 ReactMarkdown 渲染完成后重新计算高度
-      const timer = setTimeout(() => {
-        if (introRef.current) {
-          const contentHeight = introRef.current.scrollHeight;
-          setIntroHeight(contentHeight);
+        const tolerance = 3;
+        const isOverflowing = contentHeight > containerHeight + tolerance;
+        if (bigMarkdownHeight) {
+          setShowExpandButton(true);
+        } else {
+          setShowExpandButton(isOverflowing);
         }
-      }, 100);
+      }
+    };
 
-      return () => {
-        resizeObserver.disconnect();
-        clearTimeout(timer);
-      };
-    }
+    const resizeObserver = new ResizeObserver(() => {
+      setTimeout(checkOverflow, 100);
+    });
+
+    resizeObserver.observe(contentRef.current);
+    const timer = setTimeout(checkOverflow, 300);
+
+    return () => {
+      resizeObserver.disconnect();
+      clearTimeout(timer);
+    };
   }, [detailData?.intro, bigMarkdownHeight]);
-
-  // 监听展开/收起状态变化，重新计算高度
-  useEffect(() => {
-    if (introRef.current && detailData?.intro) {
-      const timer = setTimeout(() => {
-        if (introRef.current) {
-          const contentHeight = introRef.current.scrollHeight;
-          setIntroHeight(contentHeight);
-        }
-      }, 50); // 使用更短的延迟，因为只是状态切换
-
-      return () => clearTimeout(timer);
-    }
-  }, [bigMarkdownHeight, detailData?.intro]);
-
-  const safeApiCall = async <T,>(
-    apiCall: () => Promise<T>,
-    errorHandler: (error: any) => void
-  ): Promise<T | null> => {
-    try {
-      return await apiCall();
-    } catch (error) {
-      errorHandler(error);
-      return null;
-    }
-  };
 
   const { getValidBackendId } = useQueueStore();
 
   const handleRun = async () => {
-    setPreviewResult('loading');
+    isLoginPermit(async () => {
+      setPreviewResult('loading');
 
-    const input_values: { [key: string]: any } = {};
-    inputValues.forEach((item: any) => {
-      let finalValue = item.field_value;
+      const input_values: { [key: string]: any } = {};
+      inputValues.forEach((item: any) => {
+        let finalValue = item.field_value;
 
-      // 对于 combo 类型，根据 options 中的原始类型恢复值的类型
-      if (item.field_type?.toLowerCase() === 'combo') {
-        // 解析 field_options
-        let parsedOptions = item.field_options;
-        if (typeof parsedOptions === 'string') {
-          try {
-            parsedOptions = JSON.parse(parsedOptions);
-          } catch (e) {
-            console.error('Failed to parse field_options:', e);
+        // combo 类型：根据 options 恢复值的原始类型
+        if (item.field_type?.toLowerCase() === 'combo') {
+          let parsedOptions = item.field_options;
+          if (typeof parsedOptions === 'string') {
+            try {
+              parsedOptions = JSON.parse(parsedOptions);
+            } catch (e) {
+              console.error('Failed to parse field_options:', e);
+            }
+          }
+
+          if (parsedOptions?.values && Array.isArray(parsedOptions.values)) {
+            const matchedOption = parsedOptions.values.find(
+              (opt: any) => String(opt) === String(finalValue)
+            );
+            if (matchedOption !== undefined) {
+              finalValue = matchedOption;
+            }
           }
         }
 
-        // 检查 parsedOptions 的结构并提取 values
-        if (parsedOptions?.values && Array.isArray(parsedOptions.values)) {
-          const matchedOption = parsedOptions.values.find(
-            (opt: any) => String(opt) === String(finalValue)
-          );
-          if (matchedOption !== undefined) {
-            finalValue = matchedOption;
-          }
-        }
+        input_values[item.variable_name] = finalValue;
+      });
+      const res = await clientFetch('/w/v1/webapp/task/create', {
+        method: 'POST',
+        body: {
+          web_app_id: detailData?.id,
+          backend_id: await getValidBackendId('WEBAPP'),
+          client_id: sessionStorage.getItem('LCLink'),
+          suppress_preview_output: localStorage.getItem('suppress_preview_output') === 'true',
+          input_values,
+        },
+      }).catch(() => {
+        setPreviewResult('');
+      });
+      if (!res || res.code !== 20000) {
+        return;
       }
-
-      input_values[item.variable_name] = finalValue;
+      setShowRightSidebar(true);
+      setTimeout(() => {
+        taskSidebarRef.current?.resetScroll();
+      }, 100);
     });
-    await clientFetch('/w/v1/webapp/task/create', {
-      method: 'POST',
-      body: {
-        web_app_id: detailData?.id,
-        backend_id: await getValidBackendId('WEBAPP'),
-        client_id: sessionStorage.getItem('LCLink'),
-        suppress_preview_output: localStorage.getItem('suppress_preview_output') === 'true',
-        input_values,
-      },
-    }).catch(() => {
-      setPreviewResult('');
-    });
-    setShowRightSidebar(true);
-    setTimeout(() => {
-      taskSidebarRef.current?.resetScroll();
-    }, 100);
   };
 
   const handleFork = async () => {
@@ -210,33 +182,24 @@ export default function AppPage() {
 
     const endpoint = `/bizy_models/versions/${detailData.id}/fork`;
 
-    // 使用 isForked 状态来决定操作类型
-    // isForked 已经通过 useEffect 正确监听了不同界面下的状态
     const method = isForked ? 'DELETE' : 'POST';
 
-    const result = await safeApiCall(
-      () =>
-        clientFetch(`/x/v1${endpoint}`, {
-          method,
-          body: { model_version_id: detailData.id },
-        }),
-      error => {
-        console.error('Fork操作失败:', error);
-      }
-    );
+    const result = await clientFetch(`/x/v1${endpoint}`, {
+      method,
+      body: { model_version_id: detailData.id },
+    });
 
-    if (result) {
-      // 更新当前版本状态
+    if (result && result.code === 20000) {
       setDetailData((prev: any) => {
         if (!prev) return null;
 
         const currentForkedCount = prev.counter?.forked_count || 0;
         const newForkedCount = isForked
-          ? Math.max(0, currentForkedCount - 1) // 取消收藏，计数减1
-          : currentForkedCount + 1; // 添加收藏，计数加1
+          ? Math.max(0, currentForkedCount - 1)
+          : currentForkedCount + 1;
         return {
           ...prev,
-          forked: !isForked, // 切换状态
+          forked: !isForked,
           counter: {
             ...prev.counter,
             forked_count: newForkedCount,
@@ -244,7 +207,6 @@ export default function AppPage() {
         };
       });
 
-      // 在"我的收藏"界面下取消收藏成功后，显示提示并跳转
       if (isFromMyFork && isForked) {
         toast({
           variant: 'default',
@@ -252,7 +214,6 @@ export default function AppPage() {
           className: 'bg-green-500/60 text-white border-green-600',
           duration: 3000,
         });
-        // 延迟跳转，让用户看到成功提示
         setTimeout(() => {
           router.push('/community?path=my');
         }, 1500);
@@ -263,14 +224,15 @@ export default function AppPage() {
     if (!detailData) return;
 
     try {
-      await clientFetch(`/x/v1/bizy_models/versions/${detailData.id}/like`, {
+      const res = await clientFetch(`/x/v1/bizy_models/versions/${detailData.id}/like`, {
         method: 'POST',
         body: {
           model_version_id: detailData.id,
         },
       });
-
-      // 更新状态
+      if (!res || res.code !== 20000) {
+        return;
+      }
       setDetailData((prev: any) => {
         if (!prev) return null;
 
@@ -293,7 +255,6 @@ export default function AppPage() {
     }
   };
 
-  // 删除应用
   const handleDeleteApp = async () => {
     if (!detailData) return;
 
@@ -304,7 +265,6 @@ export default function AppPage() {
 
     if (!res) return;
 
-    // try {
     await clientFetch(`/x/v1/webapp/${detailData.id}`, {
       method: 'DELETE',
     });
@@ -316,18 +276,9 @@ export default function AppPage() {
       className: 'bg-green-500/60 text-white border-green-600',
     });
 
-    // 删除成功后跳转回"我的"界面
     setTimeout(() => {
       router.push('/community?path=my');
     }, 1500);
-    // } catch (error: any) {
-    //   console.error('删除应用失败:', error);
-    //   toast({
-    //     title: '删除失败',
-    //     description: error.message || '删除应用时发生错误，请稍后重试',
-    //     variant: 'destructive',
-    //   });
-    // }
   };
 
   const tagname = (tagId: string) => {
@@ -340,14 +291,11 @@ export default function AppPage() {
     if (taskId) {
       url = `/x/v1/webapp/${id}?task_id=${taskId}`;
     }
-    const res = await safeApiCall(
-      () => clientFetch(url),
-      () => {
-        setLoading(false);
-        return null;
-      }
-    );
-    if (!res) return;
+    const res = await clientFetch(url);
+    if (!res || res.code !== 20000) {
+      setLoading(false);
+      return;
+    }
     setDetailData(res.data);
     const input_nodes = res.data.input_nodes
       ? res.data.input_nodes.map((e: any) => ({
@@ -366,25 +314,27 @@ export default function AppPage() {
       if (!canParseJson(message.data)) return;
       const data = JSON.parse(message.data);
 
-      // if (previewResult == '') {
-      //   setPreviewResult('loading');
-      // }
       const state = useTaskStore.getState();
       const stateTaskList = state.tasksList;
       const index = stateTaskList.findIndex((task: any) => task.id === data.progress_info?.task_id);
-      console.log(index);
       if (index !== -1) {
-        // 正确处理 progress_info 字段
         stateTaskList[index].progress_info = data.progress_info;
         state.setTasksList(stateTaskList);
       }
-      // 当 ws 的 type 为 load_start、load_end、prompt_id 时，更新任务的 preparingData
+      // 更新任务的 preparingData
       if (data && ['load_start', 'load_end', 'prompt_id'].includes(data.type)) {
         const taskState = useTaskStore.getState();
         const listCopy = [...taskState.tasksList];
-        if (listCopy[0]) {
-          listCopy[0] = {
-            ...listCopy[0],
+        let targetIndex = -1;
+        const taskId = data.task_id || data.progress_info?.task_id;
+        if (taskId) {
+          targetIndex = listCopy.findIndex((task: any) => task.id === taskId);
+        } else {
+          targetIndex = listCopy.findIndex((task: any) => task.status === 'Preparing');
+        }
+        if (targetIndex !== -1) {
+          listCopy[targetIndex] = {
+            ...listCopy[targetIndex],
             preparingData: data,
           };
           taskState.setTasksList(listCopy);
@@ -421,81 +371,121 @@ export default function AppPage() {
       window.open(`/pc/comfy-ui?load=local&id=${resDraft.data.id}&webapp_id=${id}`);
     }
   };
+
   useEffect(() => {
     sessionStorage.setItem('LCLink', uuid25());
     getDetail();
     fetchDictData();
     let socket: any;
+
+    // 加载任务列表并为有 ws_url 的任务建立 WebSocket 连接
+    const loadTasksAndCheckWsUrl = async () => {
+      const { getData } = useTaskStore.getState();
+      await getData(1, false, ['WEBAPP']);
+
+      const state = useTaskStore.getState();
+      const stateTaskList = state.tasksList;
+      const tasksWithWsUrl = stateTaskList.filter((item: any) => item.ws_url || item.wsUrl);
+      for (const task of tasksWithWsUrl) {
+        const wsUrl = task.ws_url || task.wsUrl;
+        runTask(`${wsUrl}&token=${Cookies.get('auth_token')}&lang=zh`);
+      }
+    };
+
+    loadTasksAndCheckWsUrl();
+
     clientFetch('/x/v1/user/metadata').then(metadataResponse => {
-      const userId = metadataResponse.data.id;
+      const userId = metadataResponse?.data?.id;
       socket = new WebSocketClient(
         `/comfy/draft/ws?userId=${userId}&type=WEBAPP&lang=zh&token=${Cookies.get('auth_token')}&client_id=${sessionStorage.getItem('LCLink')}`
       );
       socket.onMessage = async (message: any) => {
         if (!canParseJson(message.data)) return;
         const data = JSON.parse(message.data);
-        if (data.clientId != sessionStorage.getItem('LCLink')) return;
-        // 处理 progress_state 类型的消息
+
+        const currentClientId = sessionStorage.getItem('LCLink');
+        const isClientIdMatch = data.clientId == currentClientId;
+        const state = useTaskStore.getState();
+
+        const checkTaskExists = (taskId: string | number) => {
+          return state.tasksList.some((task: any) => task.id === taskId);
+        };
+
+        // 处理消息：clientId 匹配或任务在当前列表中（刷新后恢复的任务）
+        const shouldProcessMessage = (taskId?: string | number) => {
+          if (isClientIdMatch) return true;
+          if (taskId && checkTaskExists(taskId)) return true;
+          return false;
+        };
+
+        // 处理进度更新：任务在列表中则更新，不检查 clientId
         if (data.type === 'progress_state' && data.progress_info) {
-          const state = useTaskStore.getState();
-          const stateTaskList = state.tasksList;
-          const index = stateTaskList.findIndex(
-            (task: any) => task.id === data.progress_info.task_id
-          );
-          if (index !== -1) {
-            stateTaskList[index].progress_info = data.progress_info;
-            state.setTasksList(stateTaskList);
+          const taskId = data.progress_info.task_id;
+          if (checkTaskExists(taskId)) {
+            const stateTaskList = state.tasksList;
+            const index = stateTaskList.findIndex((task: any) => task.id === taskId);
+            if (index !== -1) {
+              stateTaskList[index].progress_info = data.progress_info;
+              state.setTasksList(stateTaskList);
+            }
           }
         }
 
+        // 处理状态更新
         if (data.status) {
-          // 当收到消息且有taskId时，更新对应任务
-          if (data.taskId) {
-            useTaskStore.getState().updateTaskById(data.taskId);
-          }
-        }
-        if (data.status == 'Preparing') {
-          runTask(
-            `${data.wsUrl}&token=${Cookies.get('auth_token')}&lang=zh&client_id=${sessionStorage.getItem('LCLink')}`
-          );
-        }
-        if (data.status == 'Running') {
-          console.log('Running');
-        }
-        if (data.status == 'Failed') {
-          setPreviewResult({
-            type: 'error',
-            message: data.message || '运行失败',
-          });
-        }
-        if (data.status == 'Success') {
-          const res = await clientFetch(`/w/v1/comfy/task/${data.taskId}/detail`);
+          const taskId = data.taskId;
 
-          if (res.data && res.data.outputs && res.data.outputs.length > 0) {
-            setPreviewResult(res.data.outputs);
-          } else {
+          if (!shouldProcessMessage(taskId)) {
+            return;
+          }
+
+          if (taskId) {
+            useTaskStore.getState().updateTaskById(taskId);
+          }
+          if (data.status == 'Preparing') {
+            runTask(
+              `${data.wsUrl}&token=${Cookies.get('auth_token')}&lang=zh&client_id=${sessionStorage.getItem('LCLink')}`
+            );
+          }
+          if (data.status == 'Failed') {
             setPreviewResult({
               type: 'error',
-              message: (
-                <div className="text-red-500">
-                  <p className="w-full mb-2 font-bold text-center">【没有生成结果】</p>
-                  <p className="w-full mb-2 text-sm text-center">
-                    本次运行未产生任何生成结果，通常是任务设置或参数错误导致。
-                  </p>
-                  <p className="w-full mb-2 text-sm text-center">
-                    调整参数或关闭「屏蔽Preview节点出图」后再跑一次看看吧！
-                  </p>
-                </div>
-              ),
+              message: data.message || '运行失败',
             });
           }
-          setTimeout(() => {
-            taskSidebarRef.current?.resetScroll();
-          }, 100);
+          if (data.status == 'Success') {
+            const res = await clientFetch(`/w/v1/comfy/task/${data.taskId}/detail`);
+
+            if (res.data && res.data.outputs && res.data.outputs.length > 0) {
+              setPreviewResult(res.data.outputs);
+            } else {
+              setPreviewResult({
+                type: 'error',
+                message: (
+                  <div className="text-red-500">
+                    <p className="w-full mb-2 font-bold text-center">【没有生成结果】</p>
+                    <p className="w-full mb-2 text-sm text-center">
+                      本次运行未产生任何生成结果，通常是任务设置或参数错误导致。
+                    </p>
+                    <p className="w-full mb-2 text-sm text-center">
+                      调整参数或关闭「屏蔽Preview节点出图」后再跑一次看看吧！
+                    </p>
+                  </div>
+                ),
+              });
+            }
+            setTimeout(() => {
+              taskSidebarRef.current?.resetScroll();
+            }, 100);
+          }
+        }
+
+        // 其他消息：clientId 不匹配则忽略（保持多页签隔离）
+        if (!isClientIdMatch) {
+          return;
         }
       };
     });
-
     return () => {
       if (socket && socket.close) {
         socket.close();
@@ -543,6 +533,20 @@ export default function AppPage() {
       </div>
     );
 
+  // 处理图片URL，添加OSS处理参数
+  const processImageUrl = (url: string): string => {
+    if (!url) return url;
+    const ossProcessParam = 'x-oss-process=image/resize,w_764,m_lfit/format,webp';
+    // 检查URL中是否已包含OSS处理参数
+    const hasOssProcess = /x-oss-process=image\/resize,w_764,m_lfit\/format,webp/.test(url);
+    if (hasOssProcess) {
+      return url;
+    }
+    // 判断URL中是否已有查询参数
+    const separator = url.includes('?') ? '&' : '?';
+    return `${url}${separator}${ossProcessParam}`;
+  };
+
   const previewCoverUrls = (mediaUrl: string) => {
     return (
       <>
@@ -563,7 +567,7 @@ export default function AppPage() {
             ) : (
               <div className="w-full h-[calc(100vh-300px)]">
                 <img
-                  src={mediaUrl}
+                  src={processImageUrl(mediaUrl)}
                   alt={detailData?.name || 'Preview'}
                   className="rounded-lg mx-auto  max-h-full"
                 />
@@ -573,6 +577,7 @@ export default function AppPage() {
       </>
     );
   };
+
   return (
     <>
       <HomeHead />
@@ -798,40 +803,52 @@ export default function AppPage() {
           </div>
         </div>
 
-        <div className="flex-1 relative overflow-y-auto h-full scrollbar-custom">
+        <div className="flex-1 relative h-full scrollbar-custom">
           {detailData?.intro && (
             <div
-              className={`absolute bg-slate-900 p-4 h-40 rounded-md max-w-[100%] w-full mx-auto transition-all duration-300 z-10 ${
-                bigMarkdownHeight ? 'h-[80%]' : 'h-40'
+              className={`absolute bg-slate-900 p-4 rounded-md max-w-[100%] w-full mx-auto transition-all duration-300 z-10 flex flex-col ${
+                bigMarkdownHeight ? 'h-[80%]' : 'h-[10%] min-h-[160px]'
               }`}
             >
-              <p className="mb-2 text-lg font-bold">使用指南</p>
+              <div className="h-[12%] flex items-center mb-2 min-h-[32px] flex-shrink-0">
+                <p className="text-lg font-bold">使用指南</p>
+              </div>
               <div
-                ref={introRef}
-                className={`h-[calc(100%-40px)] scrollbar-custom -mr-4 pr-4 ${
+                ref={contentRef}
+                className={`flex-1 scrollbar-custom -mr-4 pr-4 relative markdown-content-wrapper ${
                   bigMarkdownHeight ? 'overflow-y-auto' : 'overflow-hidden'
                 }`}
               >
-                {/* <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
-                  {detailData.intro}
-                </ReactMarkdown> */}
                 <MarkdownEditor
                   previewMode={true}
                   value={detailData.intro}
                   onChange={() => {}}
-                  className="h-full w-full bg-transparent"
+                  className="w-full bg-transparent"
                 />
               </div>
-              {introHeight > 100 && (
-                <VTooltip content={`${bigMarkdownHeight ? '收起' : '展开'}`}>
+              {/* 修复MarkdownEditor底部padding问题，使内容的高度为真正的元素高度 */}
+              <style
+                dangerouslySetInnerHTML={{
+                  __html: `
+                  .markdown-content-wrapper .wmde-markdown {
+                    padding-bottom: 0 !important;
+                  }
+                  .markdown-content-wrapper .wmde-markdown.wmde-markdown-color {
+                    padding: 10px 20px 0 20px !important;
+                  }
+                `,
+                }}
+              />
+              {showExpandButton && (
+                <VTooltip content={bigMarkdownHeight ? '收起' : '展开'}>
                   <ChevronsRight
-                    className={`absolute bottom-2 right-2 bg-slate-900 hover:bg-slate-900 w-6 h-6 cursor-pointer ${bigMarkdownHeight ? '-rotate-90' : 'rotate-90'}`}
+                    className={`absolute bottom-2 right-2 bg-slate-900 hover:bg-slate-900 w-6 h-6 cursor-pointer transition-transform duration-300 z-20 ${
+                      bigMarkdownHeight ? '-rotate-90' : 'rotate-90'
+                    }`}
                     onClick={() => {
-                      if (bigMarkdownHeight) {
-                        setBigMarkdownHeight(false);
-                        introRef.current?.scroll(0, 0);
-                      } else {
-                        setBigMarkdownHeight(true);
+                      setBigMarkdownHeight(!bigMarkdownHeight);
+                      if (bigMarkdownHeight && contentRef.current) {
+                        contentRef.current.scrollTo(0, 0);
                       }
                     }}
                   />

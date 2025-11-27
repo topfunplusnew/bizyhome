@@ -220,7 +220,7 @@ const WalletModal: React.FC<WalletModalProps> = ({
         </div>
 
         <div className="flex items-center">
-          <span className="mr-1 text-xs text-gray-400">过期时间:</span>
+          <span className="mr-1 text-xs text-gray-400">有效期至:</span>
           <div className="relative">
             <select
               className="appearance-none bg-[#1e293b] border border-[#334155] rounded-md pl-3 pr-8 py-1 text-xs focus:outline-none min-w-[80px]"
@@ -257,7 +257,7 @@ const WalletModal: React.FC<WalletModalProps> = ({
       {/* 表格标题 */}
       <div className="grid grid-cols-2 bg-[#1e293b] text-gray-400 text-xs px-6 py-2 mx-4 rounded-t-md">
         <div className="text-left">数额</div>
-        <div className="text-right">过期时间</div>
+        <div className="text-right">有效期至</div>
       </div>
 
       {/* 表格内容 */}

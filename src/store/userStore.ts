@@ -15,6 +15,7 @@ export interface UserMetadata {
   level?: number;
   online_tester?: boolean;
   third_party_binds?: {
+    phone?: boolean;
     siliconcloud: boolean;
     wechat: boolean;
     discord?: boolean;

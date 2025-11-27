@@ -88,3 +88,28 @@ export function canParseJson(json: string) {
     return false;
   }
 }
+
+// 将分为单位的价格格式化为“元”
+export function formatYuanNoFenFromCents(cents: number): string {
+  if (typeof cents !== 'number' || !isFinite(cents)) return '0';
+  const yuan = cents / 100;
+  return yuan.toString();
+}
+
+// 将分为单位的价格格式化为带“¥ ”符号的金额，保留两位小数并在符号后加空格
+export function formatYuanWithSymbolFromCents(cents: number, decimals = 2): string {
+  if (typeof cents !== 'number' || !isFinite(cents)) return '¥ 0.00';
+  const yuan = cents / 100;
+  return `¥ ${yuan.toFixed(decimals)}`;
+}
+
+export function formatDateYYYYMMDD(dateStr: string): string {
+  if (!dateStr) return '';
+  const part = dateStr.split(' ')[0] || '';
+  if (!part) return '';
+  const [y, m, d] = part.split('-');
+  if (!y || !m || !d) return part;
+  const mm = String(parseInt(m, 10)).padStart(2, '0');
+  const dd = String(parseInt(d, 10)).padStart(2, '0');
+  return `${y}-${mm}-${dd}`;
+}

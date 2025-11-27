@@ -230,6 +230,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onSuccess }) => {
     toast({
       title: '删除成功',
       description: 'API密钥已删除',
+      className: 'bg-green-500/60 text-white border-green-600',
     });
 
     // 检查当前页的API密钥数量

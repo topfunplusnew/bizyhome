@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { clientFetch } from '@/utils/clientFetch';
 import React from 'react';
 import { vConfirm } from '@/components/vConfirm';
+import { isLoginPermit } from '@/utils/utils';
 
 interface TaskState {
   tasksList: any[];
@@ -91,14 +92,6 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         // 合并数据并去重（基于任务ID）
         const existingIds = new Set(state.tasksList.map((task: any) => task.id));
         const uniqueNewTasks = newList.filter((task: any) => !existingIds.has(task.id));
-
-        console.log('追加数据去重:', {
-          existing: state.tasksList.length,
-          new: newList.length,
-          unique: uniqueNewTasks.length,
-          filtered: newList.length - uniqueNewTasks.length,
-        });
-
         return { tasksList: [...state.tasksList, ...uniqueNewTasks] };
       });
     } else {
@@ -368,8 +361,10 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   },
 
   clickCommunity: () => {
-    const { postMessage } = get();
-    postMessage('clickCommunity', {});
+    isLoginPermit(() => {
+      const { postMessage } = get();
+      postMessage('clickCommunity', {});
+    });
   },
 
   getWorkflow: () => {

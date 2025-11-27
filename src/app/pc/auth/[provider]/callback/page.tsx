@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { useRouter, useSearchParams, useParams } from 'next/navigation';
 import Cookies from 'js-cookie';
-import { encrypt } from '@/utils/encrypt';
+// import { encrypt } from '@/utils/encrypt';
 import { useToast } from '@/components/ui/use-toast';
 
 export default function OAuthCallbackPage() {
@@ -64,6 +64,10 @@ export default function OAuthCallbackPage() {
           description: isSwitch ? '三方账号切换成功' : '三方账号绑定成功',
           className: 'bg-green-500/60 text-white border-green-600',
         });
+        if (window.opener) {
+          window.opener.postMessage(data, '*');
+          return;
+        }
         // 返回到之前的页面
         const preAuthUrl = localStorage.getItem('pre_auth_url');
         if (preAuthUrl) {
@@ -84,17 +88,17 @@ export default function OAuthCallbackPage() {
         return;
       }
 
-      const authToken = encrypt(secretKey);
-      if (location.host.search('bizyair') != -1) {
-        Cookies.set('auth_token', authToken as string, {
-          expires: 30,
-          domain: '.bizyair.cn',
-        });
-      } else {
-        Cookies.set('auth_token', authToken as string, {
-          expires: 30,
-        });
-      }
+      // const authToken = encrypt(secretKey);
+      // if (location.host.search('bizyair') != -1) {
+      //   Cookies.set('auth_token', secretKey as string, {
+      //     expires: 30,
+      //     domain: '.bizyair.cn',
+      //   });
+      // } else {
+      Cookies.set('auth_token', secretKey as string, {
+        expires: 30,
+      });
+      // }
 
       router.push('/auth/success');
     };

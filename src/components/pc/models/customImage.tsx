@@ -210,8 +210,10 @@ const CustomImage: React.FC<ImageProps> = ({
             className={`object-cover object-center w-full h-full bg-[#101728] transition-opacity ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
             priority
             unoptimized
+            loading="eager" //
             onLoad={() => {
               setImgLoaded(true);
+              console.log(alt); //
             }}
           />
         )}

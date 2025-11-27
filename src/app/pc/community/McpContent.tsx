@@ -168,7 +168,7 @@ export default function McpContent({ mode }: McpContentProps) {
       case 'my':
         return '我的MCP';
       case 'my_fork':
-        return '我克隆的MCP';
+        return '我收藏的MCP';
       case 'publicity':
         return 'MCP服务器';
       default:

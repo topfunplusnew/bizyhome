@@ -21,35 +21,29 @@ import feedbackIcon from '@/assets/images/feedbackIcon.svg';
 import qqIcon from '@/assets/images/QQ.svg';
 import qqCode from '@/assets/images/qq-code.jpg';
 import deleteIcon from '@/assets/images/material-symbols--delete-outline-rounded.svg';
-// import componentIcon from '@/assets/images/component.svg'
-// import iconPlay from '@/assets/images/solar--play-outline.svg';
 import chevronLeft from '@/assets/images/chevron-left.svg';
 import communityIcon from '@/assets/images/community.svg';
 import VTooltip from '@/components/pc/models/vTooltip';
 
 import { useToast } from '@/components/ui/use-toast';
-// import TaskList from '@/components/pc/models/TaskList';
 import TaskSidebar, { TaskSidebarRef } from '@/components/pc/models/TaskSidebar';
 import { WebSocketClient } from '@/utils/socket';
 
 import { LoaderCircle, Plus } from 'lucide-react';
-// import { createMD5 } from 'hash-wasm'
 import { calculateHash } from '@/components/common/upload/computeHash';
 import { vConfirm } from '@/components/vConfirm';
 import { useUserStore } from '@/store/userStore';
 import { useQueueStore } from '@/store/queueStore';
-import { isWorkflowValid, uuid25 } from '@/utils/utils';
+import { isLoginPermit, isWorkflowValid, uuid25 } from '@/utils/utils';
 import ExportDialog, { ExportDialogRef } from '@/components/pc/models/ExportDialog';
 import PublishWorkflowDialog from '@/components/pc/models/PublishWorkflowDialog';
 import PublishChoiceDialog from '@/components/pc/models/PublishChoiceDialog';
 
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { saveWorkflowAndGetOssInfo } from '@/utils/workflow';
-// import ThrottleButton from '@/components/common/throttleButton';
 import RunWithQueueButton from '@/components/pc/models/RunWithQueueButton';
 import { possibleWidgetNames } from '@/utils/maps';
 import { showToast } from '@/utils/toast';
-// import { eventManager } from '@/lib/eventManager';
 
 export default function ComfyUiPage() {
   const ref = useRef<HTMLIFrameElement>(null);
@@ -60,10 +54,9 @@ export default function ComfyUiPage() {
   const modelId = searchParams?.get('modelId');
   const editType = searchParams?.get('editType');
   const [showEditWorkflowDialog, setShowEditWorkflowDialog] = useState(editType === 'workflow');
-  const [iframeReady, setIframeReady] = useState(false);
-  const [iframeLoaded, setIframeLoaded] = useState(false);
+  const iframeReady = useRef(false);
+  const iframeLoaded = useRef(false);
   const [pendingWorkflow, setPendingWorkflow] = useState<any>(null);
-  // const [workflowName, setWorkflowName] = useState('未命名工作流');
   const [isEditName, setIsEditName] = useState(false);
 
   const router = useRouter();
@@ -72,10 +65,8 @@ export default function ComfyUiPage() {
   const webappId = searchParams?.get('webapp_id');
   const [showRightSidebar, setShowRightSidebar] = useState(true);
   const [iframeLoadedOver, setIframeLoadedOver] = useState(false);
-  // const [runBtnClick, setRunBtnClick] = useState(false);
   const { fetchUserMetadata } = useUserStore();
   const { getValidBackendId } = useQueueStore();
-  // const [detail, setDetail] = useState<any>(null);
   // 添加发布选择对话框状态
   const [showPublishChoiceDialog, setShowPublishChoiceDialog] = useState(false);
   // 添加 ExportDialog 相关状态
@@ -110,11 +101,9 @@ export default function ComfyUiPage() {
     clickAssistant,
     clickCommunity,
     getWorkflow,
-    // toPublish: storeToPublish,
     workflowJsonName,
     setWorkflowJsonName,
   } = useTaskStore();
-
   // 设置 iframe ref 到 store
   useEffect(() => {
     setIframeRef(ref);
@@ -130,11 +119,22 @@ export default function ComfyUiPage() {
       if (event.data && event.data.type === 'collapseParamSelector') {
         exportDialogRef.current?.collapseParamSelector();
       }
-
+      if (event.data.type === 'iframeReady') {
+        handleIframeLoad();
+        // 查看tasklist是否有正在运行的任务，如果有，则自动运行
+        const state = useTaskStore.getState();
+        const stateTaskList = state.tasksList;
+        const tasksWithWsUrl = stateTaskList.filter((item: any) => item.ws_url || item.wsUrl);
+        for (const task of tasksWithWsUrl) {
+          const wsUrl = task.ws_url || task.wsUrl;
+          postMessage('customSocket', {
+            url: `${wsUrl}&token=${Cookies.get('auth_token')}&lang=zh`,
+          });
+        }
+      }
       // 收到消息时，标记iframe已准备好接收消息
-      if (!iframeReady) {
-        // console.log('[handleMessage] 设置 iframe 为已准备状态');
-        setIframeReady(true);
+      if (!iframeReady.current) {
+        iframeReady.current = true;
 
         // 延迟一点时间确保 iframe 完全准备好
         setTimeout(() => {
@@ -161,7 +161,6 @@ export default function ComfyUiPage() {
                 name: 'abtest',
               });
             }
-            // setIframeLoadedOver(true);
           });
         }, 100);
       }
@@ -180,13 +179,7 @@ export default function ComfyUiPage() {
           downloadJson(event.data.result);
         }
         if (event.data.method === 'getWorkflow') {
-          saveWorkflowAndGetOssInfo(event.data.result, workflowId || '').then(async ({}) => {
-            // toast({
-            //   title: '保存成功',
-            //   className: 'bg-green-500/60 text-white border-green-600',
-            //   duration: 3000,
-            // });
-          });
+          saveWorkflowAndGetOssInfo(event.data.result, workflowId || '').then(async ({}) => {});
         }
         if (event.data.method === 'runWorkflow') {
           const prompt = event.data.result.prompt;
@@ -208,7 +201,6 @@ export default function ComfyUiPage() {
               const suppress_preview_output =
                 localStorage.getItem('suppress_preview_output') === 'true' ||
                 !localStorage.getItem('suppress_preview_output');
-
               const filter_process_transform = Object.entries(jsonWorkflow).filter(
                 ([key, item]: [string, any]) =>
                   item.inputs &&
@@ -221,7 +213,7 @@ export default function ComfyUiPage() {
               filter_process_transform.forEach(([, item]: [string, any]) => {
                 // 添加保险措施：检查 item.inputs 是否存在
                 if (!item.inputs) {
-                  return; // 如果没有 inputs，跳过这个 item
+                  return;
                 }
                 const otherFieldKeys = Object.keys(item.inputs).filter(inputKey => {
                   return possibleWidgetNamesVal.includes(inputKey);
@@ -247,6 +239,16 @@ export default function ComfyUiPage() {
 
               let errorMessage = '';
               const inputs = filter_process_transform.map((item: any) => {
+                // 添加保险措施：检查 item[1] 和 item[1].inputs 是否存在
+                if (!item || !item[1] || !item[1].inputs) {
+                  console.warn('Invalid item in filter_process_transform:', item);
+                  return {
+                    node_id: item?.[0] || '',
+                    class_type: item?.[1]?.class_type || '',
+                    field_name: '',
+                  };
+                }
+
                 // 获取可能的字段名
                 const otherFieldKeys = Object.keys(item[1].inputs).filter(inputKey =>
                   possibleWidgetNamesVal.includes(inputKey)
@@ -277,8 +279,6 @@ export default function ComfyUiPage() {
                   field_name,
                 };
               });
-              console.log(inputs, 'inputs');
-              console.log((possibleWidgetNamesVal as any).original(), 'possibleWidgetNamesVal');
 
               // 获取配置数据
               const configData = (possibleWidgetNamesVal as any).original();
@@ -288,10 +288,15 @@ export default function ComfyUiPage() {
               const requiredValidationErrors: any[] = [];
 
               inputs.forEach((item: any) => {
+                // 添加保险措施：检查 item 是否存在
+                if (!item || !item.class_type) {
+                  return;
+                }
                 const nodeClassType = item.class_type;
                 const nodeConfig = weightLoadNodes[nodeClassType];
 
-                if (nodeConfig && nodeConfig.inputs) {
+                // 添加更严格的检查
+                if (nodeConfig && nodeConfig.inputs && typeof nodeConfig.inputs === 'object') {
                   // 检查每个必填字段
                   Object.entries(nodeConfig.inputs).forEach(
                     ([fieldName, fieldConfig]: [string, any]) => {
@@ -319,7 +324,6 @@ export default function ComfyUiPage() {
 
               // 原有的 model_version_id 验证
               const anIllegalList = inputs.filter((item: any) => item.model_version_id === '');
-              console.log(anIllegalList);
               anIllegalList.forEach((item: any) => {
                 nodeId.push(item.node_id);
                 errorMessage += `${item.class_type}
@@ -329,7 +333,6 @@ export default function ComfyUiPage() {
 
               // 添加必填字段验证错误
               if (requiredValidationErrors.length > 0) {
-                console.log('Required field validation errors:', requiredValidationErrors);
                 requiredValidationErrors.forEach((error: any) => {
                   nodeId.push(error.node_id);
                   errorMessage += `${error.class_type}
@@ -340,9 +343,6 @@ export default function ComfyUiPage() {
 
               if (nodeId.length > 0) {
                 postMessage('clearAllCustomStyles', {});
-                //
-                // LoadImage:
-                // - Custom validation failed for node: image - Invaalid image file: girlwithdog.png
 
                 postMessage('openCustomError', {
                   nodeId,
@@ -380,10 +380,6 @@ export default function ComfyUiPage() {
               }, 100);
             }
           );
-        }
-        if (event.data.method === 'getClientId') {
-          // console.log(event.data.result);
-          // setClientId(event.data.result);
         }
         if (event.data.method === 'progress_info_change') {
           const state = useTaskStore.getState();
@@ -457,9 +453,7 @@ export default function ComfyUiPage() {
           }
           // 从params中提取来源信息
           const fromSource = event.data.params?.from || 'unknown';
-          // const purpose = event.data.params?.purpose || 'unknown';
           const isBizyAirParam = event.data.params?.isBizyAir;
-
           // 判断是否需要执行BizyAir节点转换
           const shouldConvert =
             fromSource === 'convertButton' ||
@@ -494,7 +488,6 @@ export default function ComfyUiPage() {
           }
         }
         if (event.data.method === 'loadWorkflow') {
-          // alert('接到消息了')
           if (webappId) {
             clientFetch(`/x/v1/webapp/${webappId}?source=my`).then(res => {
               if (res.data) {
@@ -535,17 +528,29 @@ export default function ComfyUiPage() {
           }, 3000);
         }
         if (event.data.method === 'preparingStatus') {
-          // console.log(event.data.result);
           const state = useTaskStore.getState();
           const stateTaskList = [...state.tasksList]; // 创建新数组以触发更新
 
-          if (stateTaskList[0]) {
-            stateTaskList[0] = {
-              ...stateTaskList[0],
+          // 优先使用 task_id 查找任务，如果没有则更新最新的 Preparing 状态任务
+          let targetIndex = -1;
+          if (event.data.result?.task_id) {
+            // 如果消息中包含 task_id，根据 task_id 查找
+            targetIndex = stateTaskList.findIndex(
+              (task: any) => task.id === event.data.result.task_id
+            );
+          } else {
+            targetIndex = stateTaskList.findIndex((task: any) => task.status === 'Preparing');
+          }
+
+          if (targetIndex !== -1) {
+            stateTaskList[targetIndex] = {
+              ...stateTaskList[targetIndex],
               preparingData: event.data.result,
             };
             // 使用 setTasksList 方法更新状态
             state.setTasksList(stateTaskList);
+          } else {
+            console.warn('⚠️ [ComfyUI] 未找到对应的任务进行更新');
           }
         }
         if (event.data.method === 'balanceNotEnough') {
@@ -555,7 +560,6 @@ export default function ComfyUiPage() {
             duration: 1500,
           });
           // 通知用户信息组件打开充值弹窗
-          // eventManager.emit('balanceNotEnough');
         }
       }
     };
@@ -566,19 +570,18 @@ export default function ComfyUiPage() {
       window.removeEventListener('message', handleMessage);
     };
   }, []);
+
   // 当iframe加载完成且准备好接收消息时，处理待加载的工作流
   useEffect(() => {
-    if (iframeReady && iframeLoaded && pendingWorkflow) {
+    if (iframeReady.current && iframeLoaded.current && pendingWorkflow) {
       loadWorkflow(pendingWorkflow);
       setPendingWorkflow(null);
     }
-  }, [iframeReady, iframeLoaded, pendingWorkflow]);
-
-  // 获取webapp详情
+  });
 
   // 新增：在编辑模式进入页面时获取 checksum
   useEffect(() => {
-    if (isEditAppMode && iframeReady) {
+    if (isEditAppMode && iframeReady.current) {
       const handleMessage = (event: MessageEvent) => {
         if (
           event.data &&
@@ -586,7 +589,6 @@ export default function ComfyUiPage() {
           event.data.method === 'getWorkflowNotSave'
         ) {
           window.removeEventListener('message', handleMessage);
-          // console.log('开始的getWorkflow', event.data.result);
           const workflow = event.data.result;
           calculateHash(
             new File([JSON.stringify(workflow)], 'workflow.json', {
@@ -602,16 +604,16 @@ export default function ComfyUiPage() {
         window.removeEventListener('message', handleMessage);
       };
     }
-  }, [isEditAppMode, webappId, iframeReady]);
+  }, [isEditAppMode, webappId]);
 
   useEffect(() => {
     sessionStorage.setItem('LCLink', uuid25());
     setIframeSrc(
-      `${process.env.NEXT_PUBLIC_COMFY_URL}?t=${Math.floor(Date.now() / (1000 * 60 * 60 * 24))}`
+      `${process.env.NEXT_PUBLIC_COMFY_URL}?t=${new Date().getTime() / 3600 / 24 / 1000}`
     );
     let socket: any;
     clientFetch('/x/v1/user/metadata').then(metadataResponse => {
-      const userId = metadataResponse.data.id;
+      const userId = metadataResponse?.data?.id;
       socket = new WebSocketClient(
         `/comfy/draft/ws?userId=${userId}&type=ONLINE_COMFYUI&lang=zh&token=${Cookies.get('auth_token')}`
       );
@@ -631,20 +633,12 @@ export default function ComfyUiPage() {
           }
         }
         if (data.status == 'Failed') {
-          // if (data.message) {
-          //   toast({
-          //     title: data.message,
-          //     className: "bg-red-500/60 text-white border-red-600",
-          //     duration: 3000
-          //   })
-          // }
           if (data.balanceNotEnough) {
             toast({
               description: data.message,
               className: 'bg-red-500/60 text-white border-red-600',
               duration: 3000,
             });
-            // eventManager.emit('balanceNotEnough');
           }
           exportDialogRef.current?.collapseParamSelector();
         }
@@ -660,7 +654,6 @@ export default function ComfyUiPage() {
               ) {
                 window.removeEventListener('message', handleMessage);
                 const workflow = event.data.result;
-                // console.log('重新赋值的workflow的', workflow);
 
                 calculateHash(
                   new File([JSON.stringify(workflow)], 'workflow.json', {
@@ -694,12 +687,7 @@ export default function ComfyUiPage() {
   }, []);
 
   const callCustomSocket = () => {
-    // setRunBtnClick(true);
-    // setTimeout(() => {
-    //   setRunBtnClick(false);
-    // }, 2000);
     runWorkflow();
-    // postMessage('customSocket', {url: 'ws://47.116.194.87:8188/ws?clientId=18cc096d4d214a5d9812d357d59d0bf7'})
   };
 
   const convertToBizyAir = async (isBizyAir: boolean = true) => {
@@ -787,64 +775,64 @@ export default function ComfyUiPage() {
   };
   // iframe加载完成时的处理函数
   const handleIframeLoad = async () => {
-    setIframeLoaded(true);
+    if (!iframeLoaded.current) {
+      iframeLoaded.current = true;
+      // 等待iframe内部环境准备好
+      await new Promise(resolve => setTimeout(resolve, 1000));
 
-    // 等待iframe内部环境准备好
-    await new Promise(resolve => setTimeout(resolve, 1000));
+      if (searchParams) {
+        const loadParam = searchParams.get('load');
+        const idParam = searchParams.get('id');
 
-    if (searchParams) {
-      const loadParam = searchParams.get('load');
-      const idParam = searchParams.get('id');
+        postMessage('clearCanvas', {});
+        // 检查是否需要加载本地工作流
+        if (loadParam && idParam) {
+          try {
+            const res = await clientFetch(`/x/v1/comfy/draft/${idParam}/detail`);
+            sessionStorage.setItem('workflowHash', res.data.checksum);
+            setWorkflowJsonName(res.data.name);
 
-      postMessage('clearCanvas', {});
-      // 检查是否需要加载本地工作流
-      if (loadParam && idParam) {
-        try {
-          const res = await clientFetch(`/x/v1/comfy/draft/${idParam}/detail`);
-          sessionStorage.setItem('workflowHash', res.data.checksum);
-          setWorkflowJsonName(res.data.name);
-          // setDetail(res.data);
+            const resJson = await fetch(res.data.content_url);
+            const workflowJsonData = await resJson.json();
 
-          const resJson = await fetch(res.data.content_url);
-          const workflowJsonData = await resJson.json();
+            if (workflowJsonData) {
+              // 等待iframe准备好再发送消息
+              const waitForIframeReady = async () => {
+                if (iframeReady.current) {
+                  loadWorkflow(workflowJsonData);
+                } else {
+                  await postMessageSafely('clearCanvas', {}, true);
+                  setPendingWorkflow(workflowJsonData);
+                }
+              };
 
-          if (workflowJsonData) {
-            // 等待iframe准备好再发送消息
-            const waitForIframeReady = async () => {
-              if (iframeReady) {
-                loadWorkflow(workflowJsonData);
-              } else {
-                await postMessageSafely('clearCanvas', {}, true);
-                setPendingWorkflow(workflowJsonData);
-              }
-            };
+              // 给iframe一点时间来初始化消息监听器
+              setTimeout(waitForIframeReady, 200);
+            } else {
+              toast({
+                title: '工作流加载失败',
+                description: '请稍后再试',
+                className: 'bg-red-500/60 text-white border-red-600',
+                duration: 3000,
+              });
+              setTimeout(() => {
+                postMessage('clearCanvas', {});
+              }, 300);
+            }
+          } catch (error) {
+            console.error('[handleIframeLoad] 处理工作流时发生错误:', error);
+            if (
+              error instanceof Error &&
+              (error.message.includes('30037') || error.message.includes('画布不存在'))
+            ) {
+              router.push('/not-found?from=comfy');
+              return;
+            }
 
-            // 给iframe一点时间来初始化消息监听器
-            setTimeout(waitForIframeReady, 200);
-          } else {
-            toast({
-              title: '工作流加载失败',
-              description: '请稍后再试',
-              className: 'bg-red-500/60 text-white border-red-600',
-              duration: 3000,
-            });
-            setTimeout(() => {
-              postMessage('clearCanvas', {});
-            }, 300);
+            postMessage('clearCanvas', {});
           }
-        } catch (error) {
-          console.error('[handleIframeLoad] 处理工作流时发生错误:', error);
-          if (
-            error instanceof Error &&
-            (error.message.includes('30037') || error.message.includes('画布不存在'))
-          ) {
-            router.push('/not-found?from=comfy');
-            return;
-          }
-
-          postMessage('clearCanvas', {});
+          return;
         }
-        return;
       }
     }
   };
@@ -876,13 +864,14 @@ export default function ComfyUiPage() {
 
   // 发布弹窗相关逻辑
   const handlePublishBtnClick = () => {
-    setShowPublishChoiceDialog(true);
-    setIsFrozen(true);
+    isLoginPermit(() => {
+      setShowPublishChoiceDialog(true);
+      setIsFrozen(true);
+    });
   };
   // 用户选择发布工作流
   const handlePublishWorkflowSelect = async () => {
     setShowPublishChoiceDialog(false);
-    // await saveAmendWorkflow();
     const res = await clientFetch(`/x/v1/comfy/draft/${workflowId}/detail`);
     setPublishWorkflowDetail(res.data);
     setShowPublishWorkflowDialog(true);
@@ -907,7 +896,6 @@ export default function ComfyUiPage() {
     setIsFrozen(false);
     setShowPublishWorkflowDialog(false);
     refreshPublishWorkflowDetail();
-    // setDetail(publishWorkflowDetail);
   };
   // 运行后刷新detail
   const refreshPublishWorkflowDetail = async () => {
@@ -1075,6 +1063,7 @@ export default function ComfyUiPage() {
               onClick={() => clickCommunity()}
               disabled={isExportMode}
             >
+              {/* onClick={() => isLoginPermit(() => clickCommunity())} */}
               <Image
                 src={communityIcon}
                 alt="user"
@@ -1258,11 +1247,12 @@ export default function ComfyUiPage() {
           {iframeSrc && (
             <iframe
               ref={ref}
+              key={iframeSrc}
               width="100%"
               height="100%"
               src={iframeSrc}
               allow="clipboard-read; clipboard-write"
-              onLoad={handleIframeLoad}
+              sandbox="allow-scripts allow-same-origin allow-forms"
             />
           )}
         </div>

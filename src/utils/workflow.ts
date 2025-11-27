@@ -59,12 +59,14 @@ export async function saveWorkflowAndGetOssInfo(workflow: any, workflowId: strin
   console.log(res, 'res2222');
 
   const result = {
-    content_key: res.ossTokenFile.object_key || '', // 保证类型为 string
+    content_key: res.ossTokenFile.object_key || '',
     checksum,
     node_num,
     isNew: true,
+    md5_hash: res.md5Hash || null,
   };
-  useWorkflowInfoStore.getState().setWorkflowInfo(checksum, result.content_key);
-
+  useWorkflowInfoStore
+    .getState()
+    .setWorkflowInfo(checksum, result.content_key, res.md5Hash || null);
   return result;
 }

@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import svgGithub from '@/assets/images/github.svg';
 import goToIcon from '@/assets/images/go-to-icon.svg';
 import HomeExample from './homeExample';
@@ -22,10 +23,12 @@ import LoginPopupBanner from '@/components/banner/LoginPopupBanner';
 import { useBannerStore, BannerService } from '@/services/bannerService';
 import { useAuthStore } from '@/store/authStore';
 import Cookies from 'js-cookie';
+import { isLoginPermit } from '@/utils/utils';
 
 // process.env.NEXT_PUBLIC_PLATFORM
 
 export default function PCHomePage() {
+  const router = useRouter();
   const { isAuthenticated } = useAuthStore();
   const [clickCount, setClickCount] = useState(0);
   const {
@@ -103,15 +106,17 @@ export default function PCHomePage() {
           实现从设计到部署的无缝衔接。
         </p>
         <div className="flex justify-center mt-8">
-          <a
-            className="text-white text-lg px-10 py-2 bg-gradient-to-r from-[#743aed] to-[#3961ff] rounded-[120px] justify-center items-center gap-3 inline-flex"
-            href="/workbench"
-            target="_self"
-            rel="noopener noreferrer"
+          <button
+            className="text-white text-lg px-10 py-2 bg-gradient-to-r from-[#743aed] to-[#3961ff] rounded-[120px] justify-center items-center gap-3 inline-flex cursor-pointer"
+            onClick={() => {
+              isLoginPermit(() => {
+                router.push('/workbench');
+              });
+            }}
           >
             开始创作
             {/* <Image src={svgGithub} alt="" width={24} height={24} /> */}
-          </a>
+          </button>
         </div>
         <HomeBizyair />
       </div>

@@ -270,3 +270,7 @@
 html body[data-scroll-locked] {
   margin-right: 0 !important;
 }
+
+body #aliyunCaptcha-mask {
+  z-index: 10;
+}

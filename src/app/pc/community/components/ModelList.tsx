@@ -156,7 +156,6 @@ export default function ModelList({
       debouncedSaveStateToCache();
     },
   });
-
   // 性能优化Hook - 调整为更温和的策略
   // const performanceConfig = usePerformanceOptimization({
   //   containerRef,
@@ -171,9 +170,8 @@ export default function ModelList({
     containerRef,
     itemHeight: gridConfig.itemHeight + 16, // 包含gap
     cols: gridConfig.gridCols,
-    overscan: 2,
+    overscan: 2, // 缓冲 2 行
   });
-
   // 批量操作相关状态
   // const [selectedModels, setSelectedModels] = useState<Set<string>>(new Set());
   // const [isSelectAll, setIsSelectAll] = useState(false);
@@ -1295,8 +1293,19 @@ export default function ModelList({
 
           // 无限滚动检测
           const target = e.currentTarget;
-          const isNearBottom = target.scrollTop + target.clientHeight >= target.scrollHeight - 100;
 
+          const isNearBottom =
+            target.scrollTop + target.clientHeight >=
+            target.scrollHeight - ((gridConfig.itemHeight || 400) + 16) * 2 - 100; // 提前检测两行
+          // console.log(
+          //   'scroll',
+          //   target.scrollTop,
+          //   target.clientHeight,
+          //   target.scrollHeight,
+          //   gridConfig.itemHeight * 2,
+          //   isNearBottom
+          // );
+          // console.log('vc', virtualListState);
           if (
             isNearBottom &&
             !loadingRef.current &&
@@ -1309,7 +1318,7 @@ export default function ModelList({
             lastLoadedPageRef.current === currentPage
           ) {
             const nextPage = currentPage + 1;
-
+            // console.log(nextPage, '----------------------------------------------');
             // 防止重复请求
             if (lastLoadedPageRef.current === currentPage) {
               loadingRef.current = true;
@@ -1330,7 +1339,7 @@ export default function ModelList({
       >
         {models.length === 0 && !loading ? (
           <div className="flex flex-col items-center justify-center h-full">
-            <p className="text-gray-400 mb-4">没有找到相关内容</p>
+            <p className="text-gray-400 mb-4"></p>
           </div>
         ) : (
           <div
@@ -1368,6 +1377,7 @@ export default function ModelList({
                       onModelSelect={handleModelSelect}
                       onModelClick={handleModelClick}
                       tagname={tagname}
+                      root={containerRef}
                     />
                   );
                 }

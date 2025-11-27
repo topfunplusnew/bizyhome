@@ -17,7 +17,7 @@ export const useWebSocketConnection = (
     const initializeWebSocket = async () => {
       try {
         const metadataResponse = await clientFetch('/x/v1/user/metadata');
-        const userId = metadataResponse.data.id;
+        const userId = metadataResponse?.data?.id;
 
         socketRef.current = new WebSocketClient(
           `/comfy/draft/ws?userId=${userId}&type=ONLINE_COMFYUI&lang=zh&token=${Cookies.get('auth_token')}`

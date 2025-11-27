@@ -1,32 +1,33 @@
 'use client';
 import { useEffect } from 'react';
 import { useRouter, useSearchParams, useParams } from 'next/navigation';
-import Cookies from 'js-cookie';
 import { encrypt } from '@/utils/encrypt';
 import { useToast } from '@/components/ui/use-toast';
+import { useHandleLoginSuccess } from '@/hooks/wap/useHandleLoginSuccess';
 
 export default function OAuthCallbackPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const params = useParams();
   const { toast } = useToast();
-
+  const handleLoginSuccess = useHandleLoginSuccess();
   useEffect(() => {
     const handleCallback = async () => {
       // 从路由参数中获取provider
       const provider = params?.provider as string;
       const queryString = searchParams?.toString();
-
       if (!provider) {
         showErrorAndRedirect('未找到认证提供商信息');
         return;
       }
-
       // 发送请求到API获取认证信息
-      const response = await fetch(`/api/special/x/v1/auth/${provider}/callback?${queryString}`, {
-        method: 'GET',
-        credentials: 'include',
-      }).catch(() => {
+      const response = await fetch(
+        `/api/special/x/v1/auth/${provider}/callback?${queryString}&redirect_uri=${window.location.origin}`,
+        {
+          method: 'GET',
+          credentials: 'include',
+        }
+      ).catch(() => {
         showErrorAndRedirect('网络请求失败');
         return null;
       });
@@ -41,7 +42,6 @@ export default function OAuthCallbackPage() {
         showErrorAndRedirect('解析响应数据失败');
         return null;
       });
-
       if (!data) return;
 
       // 获取secretKey
@@ -50,17 +50,12 @@ export default function OAuthCallbackPage() {
         showErrorAndRedirect('未获取到认证信息');
         return;
       }
+      let authToken = secretKey;
 
-      // 加密token并设置cookie
-      const authToken = encrypt(secretKey);
-      const keepLoginDays = Cookies.get('keep_login') ? 30 : 1;
-      Cookies.set('auth_token', authToken as string, {
-        expires: keepLoginDays,
-        Secure: false,
-        domain: '.bizyair.cn',
-      });
-      // 跳转到登录成功页面
-      router.push('/wap/auth/success');
+      // 没加密 加密token
+      if (!(authToken as string).startsWith('v4.public')) authToken = encrypt(secretKey);
+      // 处理成功逻辑
+      handleLoginSuccess(authToken);
     };
 
     // 错误处理和重定向的辅助函数

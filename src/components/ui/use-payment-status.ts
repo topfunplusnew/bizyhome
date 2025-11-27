@@ -84,17 +84,14 @@ export function usePaymentStatus({
     try {
       // 使用ref而不是state来跟踪检查次数，避免触发重渲染
       checkCountRef.current += 1;
-      console.log(`检查订单状态 [${orderNo}], 第${checkCountRef.current}次查询`);
 
       const res = await clientFetch(`/y/v1/pay/orders/${orderNo}`, {
         method: 'GET',
       });
-      console.log('订单状态响应:', res.data.status);
 
       if (res.data) {
         return res.data;
       } else {
-        console.log('订单状态查询返回数据不完整或异常:', res.data);
         return null;
       }
     } catch (error) {
@@ -128,7 +125,6 @@ export function usePaymentStatus({
       fetchOrderStatus()
         .then(data => {
           if (!data) {
-            // console.log('首次检查订单状态失败，停止轮询');
             cleanup();
             return;
           }
@@ -175,13 +171,10 @@ export function usePaymentStatus({
           }
           // 其他状态继续轮询
           else {
-            console.log(`订单 ${orderNoRef.current} 支付中，继续轮询...`);
-
             // 设置定时器继续轮询
             statusTimerRef.current = window.setInterval(async () => {
               const data = await fetchOrderStatus();
               if (!data) {
-                console.log('轮询检查订单状态失败，停止轮询');
                 cleanup();
                 return;
               }

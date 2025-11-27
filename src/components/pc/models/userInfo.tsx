@@ -1,13 +1,16 @@
 'use client';
 import Cookies from 'js-cookie';
 import { useState, useEffect, useCallback } from 'react';
-// import { clientFetch } from '@/utils/clientFetch';
+import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/use-toast';
-// import { formatCoinAmount } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuthStore } from '@/store/authStore';
 import { useUserStore } from '@/store/userStore';
+import { useUiStore } from '@/store/uiStore';
 import { eventManager } from '@/lib/eventManager';
+import Image from 'next/image';
+import headerVipLogo from '@/assets/images/coupon/headerVipLogo.svg';
+import { vConfirm } from '@/components/vConfirm';
 
 // 导入独立组件
 import ProfileButtons, { ModalContentType } from './userProfileModals/ProfileButtons';
@@ -15,7 +18,6 @@ import WalletModal from './userProfileModals/WalletModal';
 import TopupHistoryModal from './userProfileModals/TopupHistoryModal';
 import BillHistoryModal from './userProfileModals/BillHistoryModal';
 import ApiKeyModal from './userProfileModals/ApiKeyModal';
-import TopupModal from './userProfileModals/TopupModal';
 import UpdateInfoModal from './userProfileModals/UpdateInfoModal';
 import ThirdPartyAuthModal from './userProfileModals/ThirdPartyAuthModal';
 import ExclusiveInstanceModal from './userProfileModals/ExclusiveInstanceModal';
@@ -25,6 +27,7 @@ interface UserInfoDialogProps {
 }
 
 const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
+  const router = useRouter();
   const { toast } = useToast();
   const { setAuthenticated } = useAuthStore();
   const {
@@ -34,6 +37,8 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
     fetchUserMetadata,
     fetchUserWallet,
   } = useUserStore();
+  const { thirdPartyAuthDialogOpen, openThirdPartyAuthDialog, closeThirdPartyAuthDialog } =
+    useUiStore();
 
   // 用户数据状态
   // const [dataLoaded, setDataLoaded] = useState(false);
@@ -43,9 +48,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
   const [topupHistoryOpen, setTopupHistoryOpen] = useState(false);
   const [billHistoryOpen, setBillHistoryOpen] = useState(false);
   const [apiKeyOpen, setApiKeyOpen] = useState(false);
-  const [topupOpen, setTopupOpen] = useState(false);
   const [updateInfoOpen, setUpdateInfoOpen] = useState(false);
-  const [thirdPartyAuthOpen, setThirdPartyAuthOpen] = useState(false);
   const [exclusiveInstanceOpen, setExclusiveInstanceOpen] = useState(false);
   // 复制按钮防抖
   const [copyDisabled, setCopyDisabled] = useState(false);
@@ -60,16 +63,10 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
     }
   }, [fetchUserMetadata, fetchUserWallet]);
 
-  // 监听余额不足事件：提示后 1.5 秒打开充值弹窗
+  // 监听余额不足事件：提示后 1.5 秒跳转到充值页面
   useEffect(() => {
     const handleBalanceNotEnough = () => {
-      // toast({
-      //   title: '余额不足',
-      //   description: '请充值',
-      //   className: 'bg-red-500/60 text-white border-red-600',
-      //   duration: 1000,
-      // });
-      setTimeout(() => setTopupOpen(true), 1500);
+      setTimeout(() => router.push('/pc/user/topup'), 1500);
     };
 
     eventManager.on('balanceNotEnough', handleBalanceNotEnough);
@@ -102,17 +99,19 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
 
   // 监听用户更新事件，支付成功后自动弹出BZ币弹框
   useEffect(() => {
-    const handleUserUpdate = () => {
+    const handleUserUpdate = (data?: any) => {
       // 重新加载用户数据
       loadUserData();
-      // 关闭其他所有子弹框，仅打开钱包弹框
+      // 关闭其他所有子弹框
       setTopupHistoryOpen(false);
-      setTopupOpen(false);
       setBillHistoryOpen(false);
       setApiKeyOpen(false);
-      setThirdPartyAuthOpen(false);
+      closeThirdPartyAuthDialog();
       setExclusiveInstanceOpen(false);
-      setWalletOpen(true);
+      // 在未指定跳过时打开钱包弹框
+      if (!data?.skipWalletDialog) {
+        setWalletOpen(true);
+      }
     };
 
     eventManager.on('user:update', handleUserUpdate);
@@ -146,13 +145,23 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
       Cookies.remove('auth_token');
     }
     setAuthenticated(false);
-    toast({
-      title: '登出成功',
-      description: '您已成功退出账号',
-      className: 'bg-[#6D28D9]',
-    });
+    // toast({
+    //   title: '登出成功',
+    //   description: '您已成功退出账号',
+    //   className: 'bg-[#6D28D9]',
+    // });
     // window.location.reload();
     window.location.href = '/';
+  };
+
+  const handleLogout = async () => {
+    const confirmed = await vConfirm('确定要退出登录吗？', {
+      confirmText: '确定',
+      cancelText: '取消',
+    });
+    if (confirmed) {
+      logout();
+    }
   };
 
   const handleButtonClick = (content: ModalContentType) => {
@@ -166,20 +175,23 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
       case 'billHistory':
         setBillHistoryOpen(true);
         break;
+      case 'couponCenter':
+        window.open('/pc/coupon-center', '_blank');
+        break;
       case 'apiKey':
         setApiKeyOpen(true);
         break;
       case 'topup':
-        setTopupOpen(true);
+        router.push('/pc/user/topup?tab=coins');
         break;
       case 'thirdPartyAuth':
-        setThirdPartyAuthOpen(true);
+        openThirdPartyAuthDialog();
         break;
       case 'exclusiveInstance':
         setExclusiveInstanceOpen(true);
         break;
       case 'logout':
-        logout();
+        handleLogout();
         break;
     }
   };
@@ -187,6 +199,19 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
   // const formatBalance = (balance: string) => {
   //   return formatCoinAmount(balance);
   // };
+
+  // 格式化会员到期时间：显示为“yyyy年M月d日”
+  const formatMembershipExpiry = (dateStr: string) => {
+    if (!dateStr) return '';
+    const datePart = dateStr.split(' ')[0] || '';
+    const [y, m, d] = datePart.split('-');
+    if (!y || !m || !d) return datePart;
+    const mm = String(parseInt(m, 10));
+    const dd = String(parseInt(d, 10));
+    return `${y}年${mm}月${dd}日`;
+  };
+
+  // 获取会员等级名称
 
   return (
     <>
@@ -227,7 +252,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
       <Dialog open={topupHistoryOpen} onOpenChange={setTopupHistoryOpen}>
         <DialogContent className=" max-w-[1200px] !w-[1200px] bg-[#0a0e1c] p-0 overflow-hidden">
           <DialogHeader>
-            <DialogTitle className="sr-only">充值记录</DialogTitle>
+            <DialogTitle className="sr-only">订单明细</DialogTitle>
           </DialogHeader>
           <TopupHistoryModal />
         </DialogContent>
@@ -251,25 +276,19 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
         </DialogContent>
       </Dialog>
 
-      {/* 新增充值模态框 */}
-      <Dialog open={topupOpen} onOpenChange={setTopupOpen}>
-        <DialogContent className="w-[720px] max-w-[720px] bg-[#0a0e1c] p-0 overflow-hidden">
-          <DialogHeader>
-            <DialogTitle className="sr-only">BZ币充值</DialogTitle>
-          </DialogHeader>
-          <TopupModal onBack={() => setTopupOpen(false)} onSuccess={loadUserData} />
-        </DialogContent>
-      </Dialog>
+      {/* 充值功能已改为页面跳转 */}
 
-      <Dialog open={thirdPartyAuthOpen} onOpenChange={setThirdPartyAuthOpen}>
+      <Dialog
+        open={thirdPartyAuthDialogOpen}
+        onOpenChange={open => {
+          if (!open) closeThirdPartyAuthDialog();
+        }}
+      >
         <DialogContent className="w-[720px] max-w-[720px] bg-[#0a0e1c] p-0 overflow-hidden">
           <DialogHeader>
             <DialogTitle className="sr-only">三方账号</DialogTitle>
           </DialogHeader>
-          <ThirdPartyAuthModal
-            onBack={() => setThirdPartyAuthOpen(false)}
-            onSuccess={loadUserData}
-          />
+          <ThirdPartyAuthModal onBack={closeThirdPartyAuthDialog} onSuccess={loadUserData} />
         </DialogContent>
       </Dialog>
 
@@ -308,6 +327,16 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
           onClick={() => setUpdateInfoOpen(true)}
         >
           <div className="relative">
+            {userMetadata?.level && (userMetadata.level === 10 || userMetadata.level === 20) && (
+              <Image
+                src={headerVipLogo}
+                width={20}
+                height={20}
+                className="absolute z-10"
+                style={{ top: 35, left: 43 }}
+                alt="VIP"
+              />
+            )}
             <img
               className="w-14 h-14 rounded-full"
               src={
@@ -316,17 +345,11 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
               }
               alt="User Avatar"
             />
-            {/* {userMetadata?.level === 2 && (
-              <svg className="crown-icon absolute -bottom-2 left-1/2 transform -translate-x-1/2" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="4359" width="24" height="24">
-                <path d="M510.955102 831.738776c-23.510204 0-45.453061-9.926531-61.64898-27.167347L138.971429 468.114286c-28.734694-31.346939-29.779592-79.412245-1.567347-111.804082l117.55102-135.314286c15.673469-18.285714 38.661224-28.734694 63.216327-28.734694H705.306122c24.032653 0 47.020408 10.44898 62.693878 28.734694l118.073469 135.314286c28.212245 32.391837 27.689796 80.457143-1.567347 111.804082L572.081633 804.571429c-15.673469 17.240816-38.138776 27.167347-61.126531 27.167347z" fill="#F2CB51" p-id="4360"></path>
-                <path d="M506.77551 642.612245c-5.22449 0-10.971429-2.089796-15.15102-6.269388l-203.755102-208.979592c-7.836735-8.359184-7.836735-21.420408 0.522449-29.779592 8.359184-7.836735 21.420408-7.836735 29.779592 0.522449l189.12653 193.828572 199.053061-194.351021c8.359184-7.836735 21.420408-7.836735 29.779592 0.522449 7.836735 8.359184 7.836735 21.420408-0.522449 29.779592l-214.204081 208.979592c-4.179592 3.657143-9.404082 5.746939-14.628572 5.746939z" fill="#FFF7E1" p-id="4361"></path>
-              </svg>
-            )} */}
           </div>
           <div className="flex-1">
             <p className="text-lg font-semibold leading-6 truncate w-[194px] flex items-center">
               {userMetadata?.name || '用户名'}
-              {userMetadata?.level === 2 && (
+              {userMetadata?.level && (userMetadata.level === 10 || userMetadata.level === 20) && (
                 <span className="ml-2 text-xs px-1.5 py-0.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-black rounded-sm font-medium">
                   VIP
                 </span>
@@ -377,55 +400,99 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
           </svg>
         </div>
 
-        <div className="flex flex-col h-40 px-4 py-2 mx-8 rounded-lg bg-gradient-to-r from-[#FFF3E2] via-[#FCEACF] to-[#FFDBA6]">
-          <div className="flex items-center gap-2 text-[#1F2937]">
-            <img
-              className="w-6 h-6"
-              src="https://storage.bizyair.cn/img/20250310/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
-              alt="Coin Icon"
-            />
-            <span className="text-sm">BZ币余额</span>
-          </div>
-          <div className="flex justify-between items-center w-full text-[#1F2937] mt-3.5">
-            <span className="text-[#B45309] text-3xl truncate overflow-hidden">
-              {userWallet?.total_balance || 0}
-              <span className="text-sm ml-1">币</span>
-            </span>
-            <span
-              onClick={() => setTopupOpen(true)}
-              className="h-8 px-2.5 rounded-full text-sm text-white text-center cursor-pointer bg-gradient-to-r from-[#FF740A] to-[#FFB200] hover:from-[#FFB200] hover:to-[#FFB200] flex items-center"
-            >
-              充值
-            </span>
-          </div>
-
-          <div className="mt-auto -mb-3 -mx-12 py-2 px-12 bg-black/20 backdrop-blur">
-            <div className="flex justify-between text-[#1F2937]">
-              <div>
-                <span className="flex items-center gap-1">
-                  <img
-                    className="w-6 h-6"
-                    src="https://storage.bizyair.cn/web/FLrDPYmbuUnXSygQF1iePicnQwbPSWXD.webp"
-                    alt="Silver Coin"
-                  />
-                  赠送银币
-                </span>
-                <span className="block text-lg text-[#B45309] text-center cursor-pointer">
-                  {userWallet?.gift_balance || '0'}
-                </span>
+        <div
+          className={`flex flex-col mx-8 rounded-lg overflow-hidden ${
+            userMetadata?.level &&
+            (userMetadata.level === 10 || userMetadata.level === 20) &&
+            (userMetadata as any)?.sub_expire_at?.[userMetadata.level.toString()]
+              ? ''
+              : 'h-40'
+          }`}
+        >
+          {/* 会员信息区域 */}
+          {userMetadata?.level &&
+            (userMetadata.level === 10 || userMetadata.level === 20) &&
+            (userMetadata as any)?.sub_expire_at?.[userMetadata.level.toString()] && (
+              <div className="bg-[#ffd18e] p-3 flex items-center justify-between">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <Image src={headerVipLogo} width={16} height={16} alt="VIP" />
+                    <span className="text-sm font-medium text-[#1F2937]">
+                      {(userMetadata as any).user_level_str || ''}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#6B7280] mt-1">
+                    有效期至
+                    {formatMembershipExpiry(
+                      (userMetadata as any).sub_expire_at[userMetadata.level.toString()]
+                    )}
+                  </p>
+                </div>
+                <button
+                  className="px-4 py-1.5 rounded-full text-sm text-white bg-gradient-to-r from-[#FF740A] to-[#FFB200] hover:from-[#FFB200] hover:to-[#FFB200] transition-colors"
+                  onClick={e => {
+                    e.stopPropagation();
+                    const level = userMetadata?.level;
+                    const url = level === 20 ? '/pc/user/topup?level=20' : '/pc/user/topup';
+                    window.open(url, '_blank');
+                  }}
+                >
+                  续费
+                </button>
               </div>
-              <div>
-                <span className="flex items-center gap-1">
-                  <img
-                    className="w-6 h-6"
-                    src="https://storage.bizyair.cn/web/AdLFMb6DyYnpsJArdSpbPz8P7SzMFw3u.webp"
-                    alt="Gold Coin"
-                  />
-                  充值金币
-                </span>
-                <span className="block text-lg text-[#B45309] text-center cursor-pointer">
-                  {userWallet?.charge_balance || '0'}
-                </span>
+            )}
+
+          {/* BZ币余额区域 */}
+          <div className="flex flex-col h-40 px-4 py-2 bg-gradient-to-r from-[#FFF3E2] via-[#FCEACF] to-[#FFDBA6]">
+            <div className="flex items-center gap-2 text-[#1F2937]">
+              <img
+                className="w-6 h-6"
+                src="https://storage.bizyair.cn/img/20250310/p3tqfe1o62WUCbFjcOWUk9n2dlCXyCB6.webp"
+                alt="Coin Icon"
+              />
+              <span className="text-sm">BZ币余额</span>
+            </div>
+            <div className="flex justify-between items-center w-full text-[#1F2937] mt-3.5">
+              <span className="text-[#B45309] text-3xl truncate overflow-hidden">
+                {userWallet?.total_balance || 0}
+                <span className="text-sm ml-1">币</span>
+              </span>
+              <span
+                onClick={() => window.open('/pc/user/topup?tab=coins', '_blank')}
+                className="h-8 px-2.5 rounded-full text-sm text-white text-center cursor-pointer bg-gradient-to-r from-[#FF740A] to-[#FFB200] hover:from-[#FFB200] hover:to-[#FFB200] flex items-center"
+              >
+                充值
+              </span>
+            </div>
+
+            <div className="mt-auto -mb-3 -mx-12 py-2 px-12 bg-black/20 backdrop-blur">
+              <div className="flex justify-between text-[#1F2937]">
+                <div>
+                  <span className="flex items-center gap-1">
+                    <img
+                      className="w-6 h-6"
+                      src="https://storage.bizyair.cn/web/FLrDPYmbuUnXSygQF1iePicnQwbPSWXD.webp"
+                      alt="Silver Coin"
+                    />
+                    赠送银币
+                  </span>
+                  <span className="block text-lg text-[#B45309] text-center cursor-pointer">
+                    {userWallet?.gift_balance || '0'}
+                  </span>
+                </div>
+                <div>
+                  <span className="flex items-center gap-1">
+                    <img
+                      className="w-6 h-6"
+                      src="https://storage.bizyair.cn/web/AdLFMb6DyYnpsJArdSpbPz8P7SzMFw3u.webp"
+                      alt="Gold Coin"
+                    />
+                    充值金币
+                  </span>
+                  <span className="block text-lg text-[#B45309] text-center cursor-pointer">
+                    {userWallet?.charge_balance || '0'}
+                  </span>
+                </div>
               </div>
             </div>
           </div>

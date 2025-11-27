@@ -40,7 +40,6 @@ export async function GET(request: NextRequest) {
   if (href) {
     // 如果找到href，直接返回重定向响应
     const response = NextResponse.redirect(href);
-    console.log(href);
     // 处理cookies
     if (cookieHeader) {
       // 解析set-cookie头并设置到响应中

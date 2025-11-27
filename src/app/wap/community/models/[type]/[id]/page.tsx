@@ -254,18 +254,10 @@ export default function ModelDetailPage({ params }: PageProps) {
     const endpoint = `/bizy_models/versions/${currentVersion.id}/fork`;
     const method = currentVersion.forked ? 'DELETE' : 'POST';
 
-    const result = await safeApiCall(
-      () =>
-        clientFetch(`/x/v1${endpoint}`, {
-          method,
-        }),
-      error => {
-        console.error('Fork操作失败:', error);
-        // showErrorToast(error.message || 'Fork操作出现错误，请稍后再试');
-      }
-    );
-
-    if (result) {
+    const result = await clientFetch(`/x/v1${endpoint}`, {
+      method,
+    });
+    if (result && result.code === 20000) {
       // 更新当前版本状态
       setCurrentVersion(prev =>
         prev

@@ -2,12 +2,12 @@
 
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import Cookies from 'js-cookie';
+import { useUiStore } from '@/store/uiStore';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
-
-// src/lib/utils.ts
 
 /**
  * 检查字符串是否有效
@@ -160,6 +160,15 @@ export function isWorkflowValid(workflow: any) {
     );
   } catch (e) {
     console.log('isWorkflowValid error', e);
+    return false;
+  }
+}
+
+export function isLoginPermit(fn: () => void) {
+  if (Cookies.get('auth_token')) {
+    fn();
+  } else {
+    useUiStore.getState().openLoginDialog();
     return false;
   }
 }

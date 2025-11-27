@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import QrCodeDisplay from '@/components/common/QrCodeDisplay';
 import { usePaymentStatus } from '@/hooks/use-payment-status';
 import { eventManager } from '@/lib/eventManager';
+import { vConfirm } from '@/components/vConfirm';
 
 interface OrderData {
   order_no: string;
@@ -26,6 +27,7 @@ interface OrderData {
   status: string;
   expire_at?: string;
   product_id?: string;
+  product_type?: 'user_level' | 'coin';
 }
 
 interface PayListData {
@@ -49,6 +51,7 @@ const TopupHistoryModal: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState('');
   const [currentOrder, setCurrentOrder] = useState<OrderData | null>(null);
+  const currentOrderRef = React.useRef<OrderData | null>(null);
   const pageSize = 10;
   const { toast } = useToast();
 
@@ -59,7 +62,7 @@ const TopupHistoryModal: React.FC = () => {
 
   // 支付相关状态
   const [paymentLoading, setPaymentLoading] = useState(false);
-  const [cancelLoading, setCancelLoading] = useState(false);
+  const [cancelLoading, setCancelLoading] = useState<string | null>(null); // 记录正在取消的订单号
 
   // 使用支付状态Hook
   const payment = usePaymentStatus({
@@ -67,7 +70,9 @@ const TopupHistoryModal: React.FC = () => {
       // 支付成功后刷新订单列表
       fetchPaymentHistory();
       // 通知用户信息更新(如果需要更新用户余额等信息)
-      eventManager.emit('user:update');
+      eventManager.emit('user:update', {
+        skipWalletDialog: currentOrderRef.current?.product_type === 'user_level',
+      });
     },
     onFailed: () => {
       toast({
@@ -144,6 +149,7 @@ const TopupHistoryModal: React.FC = () => {
   // 获取支付二维码
   const handleGetPaymentCode = async (orderNo: string) => {
     try {
+      payment.closePaymentDialog();
       setPaymentLoading(true);
       const response = await clientFetch(`/y/v1/pay/orders/${orderNo}`, {
         method: 'GET',
@@ -159,7 +165,9 @@ const TopupHistoryModal: React.FC = () => {
 
         // 启动倒计时和状态检查
         payment.startCountdown(new Date(Date.now() + 15 * 60 * 1000).toISOString());
-        payment.startStatusCheck(orderNo);
+        payment.startStatusCheck(orderNo, {
+          skipSuccessDialog: currentOrderRef.current?.product_type === 'user_level',
+        });
         payment.setShowQrCode(true);
         return response.data;
       } else {
@@ -180,8 +188,9 @@ const TopupHistoryModal: React.FC = () => {
   const handlePayButtonClick = (order: OrderData) => {
     try {
       setCurrentOrder(order);
+      currentOrderRef.current = order;
 
-      if (order.status === 'not_pay') {
+      if (order.status === 'not_pay' && !paymentLoading && cancelLoading === null) {
         handleGetPaymentCode(order.order_no);
       } else {
         toast({
@@ -199,7 +208,8 @@ const TopupHistoryModal: React.FC = () => {
   // 处理退单
   const handleCancelOrder = async (orderNo: string) => {
     try {
-      setCancelLoading(true);
+      payment.closePaymentDialog();
+      setCancelLoading(orderNo);
       const result = await clientFetch(`/y/v1/pay/orders/${orderNo}`, {
         method: 'DELETE',
       });
@@ -211,6 +221,7 @@ const TopupHistoryModal: React.FC = () => {
       });
       // 刷新订单列表
       fetchPaymentHistory();
+      eventManager.emit('coupon:refresh');
       return result;
     } catch (err) {
       console.error('退单请求失败:', err);
@@ -221,7 +232,18 @@ const TopupHistoryModal: React.FC = () => {
         duration: 3000,
       });
     } finally {
-      setCancelLoading(false);
+      setCancelLoading(null);
+    }
+  };
+
+  // 点击退单时先二次确认
+  const onCancelClick = async (orderNo: string) => {
+    const confirmed = await vConfirm('确认退单？退单将取消该订单且不可恢复', {
+      confirmText: '退单',
+      cancelText: '取消',
+    });
+    if (confirmed) {
+      await handleCancelOrder(orderNo);
     }
   };
 
@@ -247,7 +269,7 @@ const TopupHistoryModal: React.FC = () => {
     <div className="flex flex-col h-full bg-transparent">
       {/* 标题栏 */}
       <div className="flex items-center p-4 border-b border-slate-800">
-        <h2 className="text-xl font-bold">充值记录</h2>
+        <h2 className="text-xl font-bold">订单明细</h2>
       </div>
 
       {/* 主体内容 */}
@@ -405,7 +427,7 @@ const TopupHistoryModal: React.FC = () => {
                             <Button
                               variant="outline"
                               size="sm"
-                              className="text-info-500 border-info-500 hover:bg-info-500/10 min-w-[60px] flex-shrink-0"
+                              className="text-info-500 border-[#89898a] hover:bg-info-500/10 min-w-[60px] flex-shrink-0"
                               onClick={() => handlePayButtonClick(item)}
                               disabled={paymentLoading}
                             >
@@ -437,11 +459,11 @@ const TopupHistoryModal: React.FC = () => {
                             <Button
                               variant="outline"
                               size="sm"
-                              className="min-w-[60px] flex-shrink-0"
-                              onClick={() => handleCancelOrder(item.order_no)}
-                              disabled={cancelLoading}
+                              className="min-w-[60px] flex-shrink-0 text-red-500 border-red-500 hover:bg-red-500/10"
+                              onClick={() => onCancelClick(item.order_no)}
+                              disabled={cancelLoading === item.order_no}
                             >
-                              {cancelLoading ? '处理中...' : '退单'}
+                              {cancelLoading === item.order_no ? '处理中...' : '退单'}
                             </Button>
                           </div>
                         )}
@@ -452,7 +474,7 @@ const TopupHistoryModal: React.FC = () => {
               ) : (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center py-10 text-gray-500">
-                    暂无充值记录
+                    暂无订单记录
                   </TableCell>
                 </TableRow>
               )}
@@ -492,7 +514,9 @@ const TopupHistoryModal: React.FC = () => {
         }}
       >
         <DialogContent className="sm:max-w-[340px] bg-black">
-          <DialogTitle className="text-xl font-bold mb-4 text-center">微信支付</DialogTitle>
+          <DialogTitle className="text-xl font-bold mb-4 text-center">
+            {currentOrder?.product_type === 'user_level' ? currentOrder.product_name : '微信支付'}
+          </DialogTitle>
           <div className="flex flex-col items-center">
             {payment.paymentData?.codeUrl && (
               <QrCodeDisplay
@@ -559,7 +583,9 @@ const TopupHistoryModal: React.FC = () => {
               </svg>
             </div>
             <h2 className="text-xl font-bold mb-2">支付成功</h2>
-            <p className="text-slate-400">您的BZ币已充值成功</p>
+            <p className="text-slate-400">
+              {currentOrder?.product_type === 'user_level' ? '会员购买成功' : '您的BZ币已充值成功'}
+            </p>
           </div>
         </DialogContent>
       </Dialog>

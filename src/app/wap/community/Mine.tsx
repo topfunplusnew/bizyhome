@@ -67,7 +67,7 @@ export default function Mine() {
   // 显示加载状态
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-64">
+      <div className="flex justify-center items-center h-full">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
       </div>
     );
@@ -76,7 +76,7 @@ export default function Mine() {
   // 显示错误状态
   if (error) {
     return (
-      <div className="flex justify-center items-center h-64">
+      <div className="flex justify-center items-center h-full">
         <div className="text-red-500 text-center">
           <p>{error}</p>
           <button
@@ -114,8 +114,8 @@ export default function Mine() {
   }
 
   return (
-    <>
-      <div className="flex flex-col gap-4">
+    <div className="h-full flex flex-col">
+      <div className="flex flex-col gap-4 flex-shrink-0">
         <div className="flex flex-row pl-2">
           <Button
             variant="secondary"
@@ -143,8 +143,10 @@ export default function Mine() {
           </Button>
         </div>
       </div>
-      {activeTab === 'my' && MyModelList('my')}
-      {activeTab === 'my_fork' && MyModelList('my_fork')}
-    </>
+      <div className="flex-1 min-h-0">
+        {activeTab === 'my' && MyModelList('my')}
+        {activeTab === 'my_fork' && MyModelList('my_fork')}
+      </div>
+    </div>
   );
 }

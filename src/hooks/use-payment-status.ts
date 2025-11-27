@@ -23,7 +23,8 @@ export function usePaymentStatus({
   onSuccess,
   onFailed,
   checkInterval = 1500,
-}: UsePaymentStatusProps = {}) {
+  autoResume = false,
+}: UsePaymentStatusProps & { autoResume?: boolean } = {}) {
   // 状态
   const [loading, setLoading] = useState(false);
   const [paymentData, setPaymentData] = useState<PaymentData | null>(null);
@@ -37,8 +38,8 @@ export function usePaymentStatus({
   const statusTimerRef = useRef<number | null>(null);
   const countdownTimerRef = useRef<number | null>(null);
   const orderNoRef = useRef<string>('');
+  const optionsRef = useRef<{ skipSuccessDialog?: boolean }>({});
   const checkCountRef = useRef<number>(0);
-  console.log(isPolling);
   // 清理所有定时器和本地存储
   const cleanup = useCallback(() => {
     // 清理状态检查定时器
@@ -82,7 +83,6 @@ export function usePaymentStatus({
     try {
       // 使用ref而不是state来跟踪检查次数，避免触发重渲染
       checkCountRef.current += 1;
-      console.log(`检查订单状态 [${orderNo}], 第${checkCountRef.current}次查询`);
 
       const res = await clientFetch(`/y/v1/pay/orders/${orderNo}`);
       console.log('订单状态响应:', res.data.status);
@@ -101,12 +101,21 @@ export function usePaymentStatus({
 
   // 启动订单状态检查
   const handleStartStatusCheck = useCallback(
-    (orderNo: string = '') => {
+    (orderNo: string = '', options?: { skipSuccessDialog?: boolean }) => {
+      if (isPolling && (!orderNo || orderNoRef.current === orderNo)) {
+        return;
+      }
       // 重置检查次数
       checkCountRef.current = 0;
 
       if (orderNo) {
         orderNoRef.current = orderNo;
+      }
+
+      if (options) {
+        optionsRef.current = options;
+      } else {
+        optionsRef.current = {};
       }
 
       // 清理可能存在的旧定时器
@@ -124,7 +133,6 @@ export function usePaymentStatus({
       fetchOrderStatus()
         .then(data => {
           if (!data) {
-            // console.log('首次检查订单状态失败，停止轮询');
             cleanup();
             return;
           }
@@ -171,13 +179,10 @@ export function usePaymentStatus({
           }
           // 其他状态继续轮询
           else {
-            console.log(`订单 ${orderNoRef.current} 支付中，继续轮询...`);
-
             // 设置定时器继续轮询
             statusTimerRef.current = window.setInterval(async () => {
               const data = await fetchOrderStatus();
               if (!data) {
-                console.log('轮询检查订单状态失败，停止轮询');
                 cleanup();
                 return;
               }
@@ -235,7 +240,7 @@ export function usePaymentStatus({
           });
         });
     },
-    [checkInterval, fetchOrderStatus, cleanup, onSuccess, onFailed]
+    [isPolling, checkInterval, fetchOrderStatus, cleanup, onSuccess, onFailed]
   );
 
   // 停止订单状态检查
@@ -246,6 +251,24 @@ export function usePaymentStatus({
     }
     setIsPolling(false);
   }, []);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden) {
+        stopStatusCheck();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [stopStatusCheck]);
+
+  useEffect(() => {
+    if (!showQrCode) {
+      stopStatusCheck();
+    }
+  }, [showQrCode, stopStatusCheck]);
 
   // 处理倒计时
   const startCountdown = useCallback(
@@ -294,7 +317,7 @@ export function usePaymentStatus({
 
   // 处理支付请求
   const handlePayment = useCallback(
-    async (productId: string, platform = 'wechat') => {
+    async (productId: string, platform = 'wechat', couponId?: number) => {
       if (!productId) {
         toast({
           title: '请选择充值套餐',
@@ -313,6 +336,7 @@ export function usePaymentStatus({
           body: {
             product_id: productId,
             platform,
+            ...(couponId && { coupon_id: couponId }),
           },
           skipServiceDownToast: true,
         });
@@ -363,10 +387,10 @@ export function usePaymentStatus({
 
   // 刷新二维码
   const refreshQrCode = useCallback(
-    async (productId: string) => {
+    async (productId: string, platform = 'wechat', couponId?: number) => {
       try {
         setLoading(true);
-        const result = await handlePayment(productId);
+        const result = await handlePayment(productId, platform, couponId);
 
         if (result) {
           toast({
@@ -399,39 +423,30 @@ export function usePaymentStatus({
 
   // 从本地存储恢复支付状态
   useEffect(() => {
+    if (!autoResume) return;
     const storedOrderNo = localStorage.getItem('order_no');
     const storedCodeUrl = localStorage.getItem('code_url');
     const storedExpireAt = localStorage.getItem('expire_at');
-
     if (storedOrderNo && storedCodeUrl && storedExpireAt) {
       const expireDate = new Date(storedExpireAt).getTime();
       const nowDate = new Date().getTime();
-
-      // 如果二维码未过期，恢复支付状态
       if (expireDate > nowDate) {
-        console.log('从本地存储恢复支付状态');
-
         setPaymentData({
           orderNo: storedOrderNo,
           codeUrl: storedCodeUrl,
           expireAt: storedExpireAt,
         });
-
         orderNoRef.current = storedOrderNo;
         startCountdown(storedExpireAt);
-
-        // 开始轮询检查支付状态
         setTimeout(() => {
           handleStartStatusCheck(storedOrderNo);
         }, 100);
       } else {
-        // 二维码已过期，清理存储
-        console.log('存储的二维码已过期，清理本地存储');
         cleanup();
         setExpiryTimestamp(0);
       }
     }
-  }, [cleanup, handleStartStatusCheck, startCountdown]);
+  }, [autoResume, cleanup, handleStartStatusCheck, startCountdown]);
 
   return {
     loading,
@@ -441,6 +456,7 @@ export function usePaymentStatus({
     showResult,
     remainingTime,
     expiryTimestamp,
+    isPolling,
     handlePayment,
     refreshQrCode,
     closePaymentDialog,

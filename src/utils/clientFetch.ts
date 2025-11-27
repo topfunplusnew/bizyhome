@@ -1,6 +1,9 @@
 import Cookies from 'js-cookie';
-import { showErrorToast } from '@/utils/toast';
+import { showErrorToast, showToast } from '@/utils/toast';
 import { debounce } from './utils';
+import { useUiStore } from '@/store/uiStore';
+import { useUserStore } from '@/store/userStore';
+import { vConfirm } from '@/components/vConfirm';
 
 const witeList = ['/x/v1/user/metadata', '/y/v1/wallet', '/x/v1/banner_display'];
 // 获取host的函数
@@ -17,6 +20,7 @@ interface Options {
   type?: 'json' | 'stream';
   signal?: AbortSignal;
   skipServiceDownToast?: boolean;
+  skipShowErrorToast?: boolean;
 }
 
 export async function clientFetch(url: string, options?: Options): Promise<any> {
@@ -62,9 +66,21 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
     if (witeList.includes(url)) {
       return;
     }
-    setTimeout(() => {
-      window.location.href = '/login';
-    }, 100);
+    Cookies.remove('auth_token');
+    Cookies.remove('auth_token', {
+      domain: '.bizyair.cn',
+    });
+    useUiStore.getState().openLoginDialog();
+    // setTimeout(() => {
+    //   const currentPath = window.location.pathname;
+    //   // 如果当前在首页，直接打开登录框
+    //   if (currentPath === '/' || currentPath === '/home') {
+    //     useUiStore.getState().openLoginDialog();
+    //   } else {
+    //     // 否则跳转到首页并标记需要打开登录框
+    //     window.location.href = '/home?openLogin=true';
+    //   }
+    // }, 1);
   };
 
   // 使用getHost函数
@@ -78,11 +94,31 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
     credentials: options.credentials,
     signal: options.signal,
   };
-
+  // "100,200"
   const response = await fetch(`${host}${url}`, fetchOptions);
+  const xGrantCoinNum = response.headers.get('X-Grant-Coin-Num');
+  if (xGrantCoinNum && xGrantCoinNum.includes(',')) {
+    const [coinNum1, coinNum2] = xGrantCoinNum.split(',');
+    let template = '';
+    if (coinNum1 && coinNum1 != '0') {
+      template = `今日登录获得${coinNum1}银币`;
+    }
+    if (coinNum2 && coinNum2 != '0') {
+      template += `，${coinNum2}金币`;
+    }
+    showToast({
+      title: template,
+      duration: 3000,
+      className: 'bg-[#6e29f6] text-white border-[#6e29f6]',
+    });
+  }
   if (response.status === 401) {
     toLogin();
-    return;
+    return {
+      code: 401,
+      message: '请先登录',
+      data: null,
+    } as any;
   }
   if (response.status === 502 || response.status === 503) {
     let parsedBody: any = null;
@@ -124,11 +160,30 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
   }
 
   if (data.code != 20000 && data.code != 200) {
+    // 特殊处理 30039 错误码
+    if (data.code === 30039) {
+      const metadata = useUserStore.getState().metadata;
+      // 如果当前用户level为1，不使用toast提示报错，而是弹出confirm提示框
+      if (metadata && metadata.level === 1) {
+        vConfirm('您已达到排队任务数量上限，开通会员可解锁更多并行任务数', {
+          confirmText: '去开通',
+          cancelText: '取消',
+        }).then(confirmed => {
+          if (confirmed) {
+            window.location.href = '/pc/user/topup?tab=membership';
+          }
+        });
+        throw new Error(data.message || '您已达到排队任务数量上限');
+      }
+    }
+
     if (data.code == '401' && witeList.includes(url)) {
       return;
     }
     debounce(() => {
-      showErrorToast(data.message || '请求失败，请稍后重试');
+      if (!options?.skipShowErrorToast) {
+        showErrorToast(data.message || '请求失败，请稍后重试');
+      }
     }, 400)();
     throw new Error(data.message || '请求失败，请稍后重试');
   }

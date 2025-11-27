@@ -128,7 +128,7 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
     const [workflowIoProcessed, setWorkflowIoProcessed] = useState(false); // 新增：标记 workflow_io 是否已处理
     const [highlightedNodeId, setHighlightedNodeId] = useState<string | null>(null); // 新增：高亮节点ID
     // 从状态管理获取 checksum 和 content_key
-    const { checksum } = useWorkflowInfoStore();
+    const { checksum, md5Hash } = useWorkflowInfoStore();
     // 获取工作流颜色存储
     const { saveWorkflowColors, clearWorkflowColors } = useWorkflowColorStore();
     // 编辑模式下：防止重复重新计算参数值
@@ -361,7 +361,10 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
           return {
             nodeId: node.id,
             widgetIndex: index,
-            widget,
+            widget: {
+              ...widget,
+              node_type: node.type,
+            },
             order: 0, // 临时占位，会在下面更新
           };
         });
@@ -1077,6 +1080,7 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
         draft_id: Number(draftId),
         content_key: 'workflow.json',
         checksum: checksum,
+        md5_hash: md5Hash,
         web_app_prompt_content: webAppPromptContent,
         nodes: enhancedNodes,
         paramOrder: orderParams,
@@ -1145,7 +1149,7 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
               cancelText: '关闭',
             });
             if (vConfirmRes) {
-              router.push(`/community/app/${webappId}`);
+              router.replace(`/community/app/${webappId}`);
             }
           }, 1000);
         }

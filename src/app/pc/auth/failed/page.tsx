@@ -1,12 +1,12 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import iconFailed from '@/assets/images/icon-error.svg';
 
 export default function LoginFailedPage() {
-  const router = useRouter();
+  // const router = useRouter();
   const searchParams = useSearchParams();
   const [errorMessage, setErrorMessage] = useState('未知错误');
 
@@ -17,8 +17,8 @@ export default function LoginFailedPage() {
     }
   }, [searchParams]);
 
-  const handleBackToLogin = () => {
-    router.push('/login');
+  const closeWindow = () => {
+    window.close();
   };
 
   return (
@@ -37,10 +37,10 @@ export default function LoginFailedPage() {
         </div>
         <Button
           variant="outline"
-          onClick={handleBackToLogin}
+          onClick={closeWindow}
           className="px-6 py-2 border border-gray-400 text-white rounded hover:border-gray-200 transition w-full"
         >
-          返回登录页
+          关闭
         </Button>
       </div>
     </div>

@@ -34,13 +34,20 @@ export const useBannerStore = create<BannerStore>()(
             clientFetch('/x/v1/banner_display', {
               method: 'GET',
               param: {
-                display_area: 'HOMEPAGE_TOP',
+                display_area: 'HEADER',
               },
             }),
             clientFetch('/x/v1/banner_display', {
               method: 'GET',
               param: {
                 display_area: 'AFTER_LOGIN_POP',
+              },
+            }),
+            //首页中间
+            clientFetch('/x/v1/banner_display', {
+              method: 'GET',
+              param: {
+                display_area: 'HOME_TOP',
               },
             }),
           ]);

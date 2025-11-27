@@ -85,7 +85,16 @@ export default function NotifyPage() {
         const msg = (res && (res.message || res.msg)) || '';
         throw new Error(msg || '兑换失败');
       }
-
+      if (res?.data?.type != 'redeem_product') {
+        const newWindow = window.open(
+          `/community/models/publicity/${res.data.data.bizy_model_id}`,
+          '_blank'
+        );
+        if (newWindow) {
+          newWindow.focus();
+        }
+        return;
+      }
       // 提取奖励信息
       const rewardName = res?.data?.data?.product_name || '奖励';
       setSuccessReward(rewardName);

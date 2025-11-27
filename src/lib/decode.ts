@@ -31,6 +31,7 @@ ttrDcEifLC5zSdz8KOdqwuIOHFHKFgR081th4hz9o2P0/5UatnluIc8x+Ftw7GjN
 jpIg9K5YWK3nrROMWINH286CewjHXu2fhkhk1VPKo6Mz8bTqUoFZkI8cap/wfyqv
 BMb5TNmgx+tp12pH2VNc/kC5c+GKi8VnNYx8K6gRzpZIIDfSUR10RQ==
 -----END RSA PRIVATE KEY-----`;
+const privateKeyObj = forge.pki.privateKeyFromPem(privateKey);
 
 interface EncryptedData {
   data: string;
@@ -50,8 +51,6 @@ const decrypt = (encryptedMessage: string): string | null | Error | unknown => {
     if (!encryptedMessage || typeof encryptedMessage !== 'string') {
       throw new Error('无效的加密消息');
     }
-
-    const privateKeyObj = forge.pki.privateKeyFromPem(privateKey);
     const encrypted = forge.util.decode64(encryptedMessage);
     const decrypted = privateKeyObj.decrypt(encrypted, 'RSAES-PKCS1-V1_5');
 

@@ -57,7 +57,7 @@ export default function QuickStartContent() {
   // 显示加载状态
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-64">
+      <div className="flex justify-center items-center h-full">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
       </div>
     );
@@ -66,7 +66,7 @@ export default function QuickStartContent() {
   // 显示错误状态
   if (error) {
     return (
-      <div className="flex justify-center items-center h-64">
+      <div className="flex justify-center items-center h-full">
         <div className="text-red-500 text-center">
           <p>{error}</p>
           <button

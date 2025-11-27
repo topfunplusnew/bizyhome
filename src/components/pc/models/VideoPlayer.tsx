@@ -205,7 +205,7 @@ export default function VideoPlayer({
           </div>
 
           {/* 视频控制按钮 */}
-          <div className="absolute bottom-4 right-4 flex space-x-2">
+          <div className="absolute bottom-4 right-4 flex space-x-2 z-10">
             {(isExportMode || isEditWorkflowMode) &&
               setCoverImageUrl &&
               (exportCurrentStep === null || exportCurrentStep === 2) && (

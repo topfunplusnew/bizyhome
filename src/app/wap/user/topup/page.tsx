@@ -114,7 +114,6 @@ export default function TopupPage() {
       try {
         setLoading(true);
 
-        // 指定充值商品类型为币类（type=coin）
         const response = await clientFetch('/y/v1/products', {
           method: 'GET',
           param: { type: 'coin' },
@@ -257,7 +256,14 @@ export default function TopupPage() {
                 <Label htmlFor="terms" className="text-gray-300">
                   确认支付即代表同意本平台
                 </Label>
-                <span className="text-violet-400 cursor-pointer ml-1">「充值协议」</span>
+                <a
+                  href="https://price.bizyair.cn/recharge.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-violet-400 cursor-pointer ml-1"
+                >
+                  「充值协议」
+                </a>
               </div>
             </div>
 

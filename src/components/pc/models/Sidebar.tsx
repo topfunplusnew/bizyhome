@@ -1,7 +1,7 @@
 'use client';
 import Image from 'next/image';
-import Link from 'next/link';
-import { useSearchParams, usePathname } from 'next/navigation';
+import { useSearchParams, usePathname, useRouter } from 'next/navigation';
+import { isLoginPermit } from '@/utils/utils';
 // import officialIcon from '@/assets/images/official.svg';
 // import myIcon from '@/assets/images/publicity.svg';
 // import publicityIcon from '@/assets/images/workflow.svg';
@@ -14,7 +14,7 @@ import logo from '@/assets/images/logo.png';
 import smlLogo from '@/assets/images/sml-logo.png';
 // import indentLeft from '@/assets/images/icon-park-outline--indent-left.svg';
 // import doubleLeft from '@/assets/images/icon-park-outline--double-left.svg';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import indentLeft from '@/assets/images/outdent.svg';
 import doubleLeft from '@/assets/images/menu.svg';
 
@@ -36,10 +36,44 @@ interface SidebarProps {
 
 export default function Sidebar({ showLogo = false }: SidebarProps) {
   const [isShowAll, setIsShowAll] = useState(false);
+  const [iconsLoaded, setIconsLoaded] = useState(false);
   const searchParams = useSearchParams();
   const pathname = usePathname();
+  const router = useRouter();
   // 获取当前URL中的path参数，如果没有则使用传入的currentPath
   const effectivePath = `${pathname}?path=${searchParams?.get('path') || (pathname === '/community' ? 'app' : '')}`;
+
+  // 预加载所有图标
+  useEffect(() => {
+    const iconUrls = [
+      sidebar1Icon.src,
+      sidebar4Icon.src,
+      sidebar5Icon.src,
+      sidebar6Icon.src,
+      sidebar8Icon.src,
+      sidebar9Icon.src,
+      mcpIcon.src,
+      indentLeft.src,
+      doubleLeft.src,
+    ];
+
+    let loadedCount = 0;
+    const totalIcons = iconUrls.length;
+
+    const checkAllLoaded = () => {
+      loadedCount++;
+      if (loadedCount === totalIcons) {
+        setIconsLoaded(true);
+      }
+    };
+
+    iconUrls.forEach(url => {
+      const img = new window.Image();
+      img.onload = checkAllLoaded;
+      img.onerror = checkAllLoaded; // 即使加载失败也继续
+      img.src = url;
+    });
+  }, []);
   const menuItems = [
     { router: '', path: '', label: '首页', icon: sidebar1Icon, className: 'sidebar1' },
     {
@@ -94,13 +128,34 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
     return query ? `?${query}` : '';
   };
 
+  // 处理菜单项点击
+  const handleMenuItemClick = (route: string, path: string) => {
+    const targetPath = `/${route}${createQueryString(path)}`;
+
+    // 检查是否需要登录权限（工作台或个人中心）
+    const needsLogin = route === 'workbench' || (route === 'community' && path === 'my');
+
+    if (needsLogin) {
+      isLoginPermit(() => {
+        router.push(targetPath);
+      });
+    } else {
+      router.push(targetPath);
+    }
+  };
+
+  // 处理 Logo 点击
+  const handleLogoClick = () => {
+    router.push('/');
+  };
+
   return (
     <div
       className={`h-full text-white p-4 box-border relative transition-all ${isShowAll ? 'w-[84px]' : 'w-48'}`}
     >
       {showLogo && (
         <div className="pb-[30px] pl-2 mt-[-4px]">
-          <Link href="/">
+          <div onClick={handleLogoClick} className="cursor-pointer">
             {!isShowAll ? (
               <Image
                 className="w-[142px] h-[42px]"
@@ -120,25 +175,29 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
                 />
               </div>
             )}
-          </Link>
+          </div>
         </div>
       )}
 
       {menuItems.map(item => (
-        <Link
+        <div
           key={item.router + item.path}
-          href={`/${item.router}${createQueryString(item.path)}`}
+          onClick={() => handleMenuItemClick(item.router, item.path)}
           className={`block mb-2 cursor-pointer overflow-hidden px-4 py-2 rounded-full transition-all ${
             effectivePath === `/${item.router}?path=${item.path}` ? 'bg-[#6E29F680]/50 ' : ''
           }${!isShowAll ? 'w-40' : ''}`}
         >
           <span className="flex items-center gap-2 relative h-5">
             <span
-              className={`${item.className} absolute left-0 w-5 h-5 bg-slate-400 hover:bg-white ${effectivePath === `/${item.router}?path=${item.path}` ? 'bg-white' : 'bg-slate-400'}`}
+              className={`${item.className} absolute left-0 w-5 h-5 transition-opacity ${
+                iconsLoaded
+                  ? `bg-slate-400 hover:bg-white ${effectivePath === `/${item.router}?path=${item.path}` ? 'bg-white' : 'bg-slate-400'}`
+                  : 'opacity-0'
+              }`}
             ></span>
             {!isShowAll ? <span className="absolute left-10 text-sm">{item.label}</span> : null}
           </span>
-        </Link>
+        </div>
       ))}
       <div className="w-full h-1 py-4 mb-2">
         <Image
@@ -150,41 +209,31 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
         />
       </div>
       {menuItems2.map(item => (
-        <Link
+        <div
           key={item.router + item.path}
-          href={`/${item.router}${createQueryString(item.path)}`}
+          onClick={() => handleMenuItemClick(item.router, item.path)}
           className={`block mb-2 cursor-pointer overflow-hidden px-4 py-2 rounded-full transition-all ${
             effectivePath === `/${item.router}?path=${item.path}` ? 'bg-[#6E29F680]/50 ' : ''
           }${!isShowAll ? 'w-40' : ''}`}
         >
           <span className="flex items-center gap-2 relative h-5">
             <span
-              className={`${item.className} absolute left-0 w-5 h-5 bg-slate-400 hover:bg-white ${effectivePath === `/${item.router}?path=${item.path}` ? 'bg-white' : 'bg-slate-400'}`}
+              className={`${item.className} absolute left-0 w-5 h-5 transition-opacity ${
+                iconsLoaded
+                  ? `bg-slate-400 hover:bg-white ${effectivePath === `/${item.router}?path=${item.path}` ? 'bg-white' : 'bg-slate-400'}`
+                  : 'opacity-0'
+              }`}
             ></span>
             {!isShowAll ? <span className="absolute left-10 text-sm">{item.label}</span> : null}
           </span>
-        </Link>
+        </div>
       ))}
       <div
-        className={`indentLeft fixed bottom-2 left-4 w-6 h-6 cursor-pointer transition-all ${
-          !isShowAll ? 'indentLeft' : 'doubleLeft'
-        } bg-white/50 hover:bg-white`}
+        className={`${!isShowAll ? 'indentLeft' : 'doubleLeft'} fixed bottom-2 left-4 w-6 h-6 cursor-pointer transition-all ${
+          iconsLoaded ? 'bg-white/50 hover:bg-white' : 'opacity-0'
+        }`}
         onClick={() => setIsShowAll(!isShowAll)}
       ></div>
-      {/* <div
-        className={`doubleLeft fixed bottom-0 left-4 w-8 h-8 cursor-pointer transition-all ${
-          !isShowAll ? 'hidden' : 'block'
-        } bg-white/50 hover:bg-white`}
-        onClick={() => setIsShowAll(!isShowAll)}
-      ></div> */}
-      {/* <Image
-        className={`fixed bottom-0 rotate-180 left-4 w-8 h-8 cursor-pointer transition-all ${isShowAll ? 'block' : 'none'}`}
-        src={doubleLeft}
-        alt={'sidebarBorder'}
-        width={10}
-        height={6}
-        onClick={() => setIsShowAll(!isShowAll)}
-      /> */}
       <style jsx>{`
         .sidebar1 {
           mask: url(${sidebar1Icon.src}) no-repeat center center;

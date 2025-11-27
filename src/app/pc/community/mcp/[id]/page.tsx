@@ -17,6 +17,7 @@ import McpCodeExample from '@/components/pc/community/mcp/McpCodeExample';
 import Sidebar from '@/components/pc/models/Sidebar';
 import VTooltip from '@/components/pc/models/vTooltip';
 import { vConfirm } from '@/components/vConfirm';
+import { isLoginPermit } from '@/utils/utils';
 
 export default function McpDetailPage() {
   const params = useParams();
@@ -31,18 +32,6 @@ export default function McpDetailPage() {
 
   const mcpId = params?.id as string;
 
-  const safeApiCall = async <T,>(
-    apiCall: () => Promise<T>,
-    errorHandler: (error: any) => void
-  ): Promise<T | null> => {
-    try {
-      return await apiCall();
-    } catch (error) {
-      errorHandler(error);
-      return null;
-    }
-  };
-
   // 获取MCP详情数据
   const fetchMcpDetail = async () => {
     try {
@@ -52,7 +41,9 @@ export default function McpDetailPage() {
       const response = await clientFetch(`/x/v1/mcp_server/${mcpId}/detail`, {
         method: 'GET',
       });
-
+      if (response?.code === 401) {
+        setError('请先登录');
+      }
       if (response?.data) {
         setDetailData(response.data);
         setIsLiked(response.data.liked);
@@ -87,17 +78,10 @@ export default function McpDetailPage() {
     });
 
     setLiking(true);
-    const res = await safeApiCall(
-      () =>
-        clientFetch(`/x/v1/mcp_server/${mcpId}/like`, {
-          method: 'POST',
-        }),
-      (err: any) => {
-        console.error('点赞操作失败:', err);
-      }
-    );
-
-    if (!res) {
+    const res = await clientFetch(`/x/v1/mcp_server/${mcpId}/like`, {
+      method: 'POST',
+    });
+    if (!res || res.code !== 20000) {
       // 回滚
       setIsLiked(prevLiked);
       setDetailData(prev =>
@@ -126,18 +110,11 @@ export default function McpDetailPage() {
     // isForked 已经通过 useEffect 正确监听了不同界面下的状态
     const method = isForked ? 'DELETE' : 'POST';
 
-    const result = await safeApiCall(
-      () =>
-        clientFetch(`/x/v1${endpoint}`, {
-          method,
-          body: { model_version_id: detailData.bizy_model_version_id },
-        }),
-      error => {
-        console.error('Fork操作失败:', error);
-      }
-    );
-
-    if (result) {
+    const result = await clientFetch(`/x/v1${endpoint}`, {
+      method,
+      body: { model_version_id: detailData.bizy_model_version_id },
+    });
+    if (result && result.code === 20000) {
       // 更新当前版本状态
       setDetailData((prev: any) => {
         if (!prev) return null;
@@ -240,7 +217,11 @@ export default function McpDetailPage() {
                     <div className="space-y-3">
                       {/* 运行按钮单独一行 */}
                       <Button
-                        onClick={() => router.push(`/pc/community/app/${detailData.bizy_model_id}`)}
+                        onClick={() => {
+                          isLoginPermit(() => {
+                            router.push(`/pc/community/app/${detailData.bizy_model_id}`);
+                          });
+                        }}
                         className="w-full h-9 px-6 py-2 rounded-lg bg-[#6E29F6] hover:bg-[#6E29F6]/90 text-white gap-2"
                       >
                         <Play className="w-4 h-4" />
@@ -322,7 +303,11 @@ export default function McpDetailPage() {
                     // 没有修改删除按钮时
                     <div className="flex gap-3">
                       <Button
-                        onClick={() => router.push(`/pc/community/app/${detailData.bizy_model_id}`)}
+                        onClick={() => {
+                          isLoginPermit(() => {
+                            router.push(`/pc/community/app/${detailData.bizy_model_id}`);
+                          });
+                        }}
                         className="flex-1 h-9 px-6 py-2 rounded-lg bg-[#6E29F6] hover:bg-[#6E29F6]/90 text-white gap-2"
                       >
                         <Play className="w-4 h-4" />

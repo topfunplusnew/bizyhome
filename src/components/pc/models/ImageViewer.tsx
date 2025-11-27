@@ -348,7 +348,7 @@ export default function ImageViewer({
           )}
 
           {/* 图片控制按钮 */}
-          <div className="absolute bottom-4 right-4 flex space-x-2">
+          <div className="absolute bottom-4 right-4 flex space-x-2 z-10">
             <VTooltip content="再次生成">
               <Button
                 className="bg-purple-700/90 hover:bg-purple-500/80"

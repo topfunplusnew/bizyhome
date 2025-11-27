@@ -56,10 +56,13 @@ class APIClient {
       const headers: Record<string, string> = {
         'content-type': 'application/json',
         'x-bizyair-client-version': CLIENT_VERSION,
-        'x-Header-From': 'website',
+        'X-Client-Type': 'website',
         lang: 'zh',
       };
-
+      if (this.ClientApiKey.startsWith('v4.public')) {
+        headers.authorization = `Bearer ${this.ClientApiKey as string}`;
+        return { headers };
+      }
       // 先获取token
       const decryptedToken = this.ClientApiKey ? decrypt(this.ClientApiKey) : '';
 

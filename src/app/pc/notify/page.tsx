@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { clientFetch } from '@/utils/clientFetch';
 import {
   NotificationItem,
@@ -168,6 +168,14 @@ export default function NotifyPage() {
     setIsModalOpen(false);
   };
 
+  const handleMarkAsRead = useCallback(
+    (id: number) => {
+      markAsRead([id]);
+      setSelectedNotification(prev => (prev && prev.id === id ? { ...prev, read: true } : prev));
+    },
+    [markAsRead]
+  );
+
   // 滚动处理
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const target = e.currentTarget;
@@ -283,7 +291,7 @@ export default function NotifyPage() {
         notification={selectedNotification}
         isOpen={isModalOpen}
         onClose={handleCloseModal}
-        onMarkAsRead={id => markAsRead([id])}
+        onMarkAsRead={handleMarkAsRead}
       />
       <div className="flex relative">
         {/* Sidebar - fixed position */}
