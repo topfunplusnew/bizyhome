@@ -4,7 +4,6 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { clientFetch } from '@/utils/clientFetch';
-import HomeHead from '@/components/pc/models/homeHead';
 // import { ThumbsUp, Copy, ExternalLink, Download, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { Play, CopyCheck, Copy, Pencil, Trash2 } from 'lucide-react';
@@ -14,7 +13,6 @@ import McpDescription from '@/components/pc/community/mcp/McpDescription';
 import McpTools from '@/components/pc/community/mcp/McpTools';
 import McpAuthor from '@/components/pc/community/mcp/McpAuthor';
 import McpCodeExample from '@/components/pc/community/mcp/McpCodeExample';
-import Sidebar from '@/components/pc/models/Sidebar';
 import VTooltip from '@/components/pc/models/vTooltip';
 import { vConfirm } from '@/components/vConfirm';
 import { isLoginPermit } from '@/utils/utils';
@@ -156,7 +154,6 @@ export default function McpDetailPage() {
   if (loading) {
     return (
       <>
-        <HomeHead />
         <div className="flex justify-center items-center h-screen bg-slate-950">
           <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
         </div>
@@ -167,7 +164,6 @@ export default function McpDetailPage() {
   if (error || !detailData) {
     return (
       <>
-        <HomeHead />
         <div className="flex flex-col items-center justify-center h-screen bg-slate-950 text-white">
           <p className="text-red-400 mb-4">{error || 'MCP不存在'}</p>
           <Button onClick={() => router.back()} variant="outline">
@@ -180,11 +176,8 @@ export default function McpDetailPage() {
 
   return (
     <>
-      <HomeHead />
-      <div className="min-h-screen bg-slate-950 text-white ">
+      <div className="h-full bg-slate-950 text-white overflow-y-auto scrollbar-custom">
         <div className="flex">
-          {/* 左侧侧边栏 */}
-          <Sidebar currentPath="mcp" />
           {/* 右侧主要内容 */}
           <div className="max-w-7xl mx-auto p-6 flex flex-col gap-8">
             {/* 头部信息 */}

@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
-import Sidebar from '@/components/pc/models/Sidebar';
-import HomeHeader from '@/components/pc/models/homeHead';
+// import Sidebar from '@/components/pc/models/Sidebar';
+// import HomeHeader from '@/components/pc/models/homeHead';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search, Plus, Clock3, Sparkles, FolderUp, Trash2 } from 'lucide-react';
@@ -735,9 +735,7 @@ export default function WorkbenchPage() {
 
   return (
     <>
-      <HomeHeader />
       <div className="flex-1 flex h-[calc(100vh-64px)] box-border">
-        <Sidebar currentPath="models" />
         <div className="flex-1 py-4 pr-2 bg-black text-white h-full flex flex-col">
           <div className="flex justify-between items-center mb-6 pr-2">
             <h1 className="text-2xl font-bold">我的工作流</h1>

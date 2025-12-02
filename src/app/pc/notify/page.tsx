@@ -282,7 +282,7 @@ export default function NotifyPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-950">
+    <div className="h-full bg-slate-950">
       <div className="fixed top-0 left-0 z-10 w-full">
         <HomeHead />
       </div>
@@ -293,14 +293,17 @@ export default function NotifyPage() {
         onClose={handleCloseModal}
         onMarkAsRead={handleMarkAsRead}
       />
-      <div className="flex relative">
+      <div className="flex relative h-full">
         {/* Sidebar - fixed position */}
         <div className="fixed top-16 left-0 z-10">
           <Sidebar showLogo={false} currentPath={pathname || ''} />
         </div>
 
         {/* Main content - with proper margin to avoid overlapping the sidebar */}
-        <div className="w-full pl-[260px] pt-24 pr-6 mx-auto max-w-[1400px] h-screen flex flex-col">
+        <div
+          className="w-full pl-[260px] pt-6
+         pr-6 mx-auto max-w-[1400px] h-full flex flex-col"
+        >
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-2xl font-semibold text-white">消息通知</h1>
             <button

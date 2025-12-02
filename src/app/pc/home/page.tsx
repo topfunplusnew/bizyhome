@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import svgGithub from '@/assets/images/github.svg';
 import goToIcon from '@/assets/images/go-to-icon.svg';
 import HomeExample from './homeExample';
-import HomeHead from '@/components/pc/models/homeHead';
 import HomeFoot from '@/components/pc/models/homeFoot';
 import HomeBizyair from './homBizyair';
 import HomeBizyLink from './homBizyLink';
@@ -24,6 +23,7 @@ import { useBannerStore, BannerService } from '@/services/bannerService';
 import { useAuthStore } from '@/store/authStore';
 import Cookies from 'js-cookie';
 import { isLoginPermit } from '@/utils/utils';
+import HomeHeadBf from '@/components/pc/models/homeHead-bf';
 
 // process.env.NEXT_PUBLIC_PLATFORM
 
@@ -85,7 +85,7 @@ export default function PCHomePage() {
   return (
     <div className="h-screen overflow-y-auto scrollbar-custom">
       <div className="fixed top-0 left-0 z-10 w-full">
-        <HomeHead />
+        <HomeHeadBf />
       </div>
       <div className="w-full overflow-hidden mask-bg bg-cover bg-center">
         <p

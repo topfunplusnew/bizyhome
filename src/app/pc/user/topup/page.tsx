@@ -1,6 +1,4 @@
 'use client';
-import HomeHead from '@/components/pc/models/homeHead';
-import Sidebar from '@/components/pc/models/Sidebar';
 // import HomeFoot from "@/components/pc/models/homeFoot";
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
@@ -419,208 +417,202 @@ export default function TopUpPage() {
 
   return (
     <>
-      <HomeHead />
-      <div className="flex  w-full">
-        <div className="w-[10rem]">
-          <Sidebar currentPath={''} showLogo={false} />
-        </div>
-        <div className="flex-1">
-          {/* 主体内容 */}
-          <div className="flex flex-row justify-center">
-            <div className="p-2 w-[90%] max-w-6xl">
-              {/* Tab切换 - 左上角下划线样式 */}
-              <TabsHeader activeTab={activeTab} onChange={handleTabChange} />
-              {loading || (products.length === 0 && subProducts.length === 0) ? (
-                <div className="flex justify-center items-center h-60">
-                  <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-white"></div>
-                  <span className="ml-2">加载中...</span>
-                </div>
-              ) : (
-                <>
-                  {/* 会员tab内容 */}
-                  {activeTab === 'membership' && subProducts.length > 0 && (
-                    <MembershipSection
-                      products={subProducts}
-                      activeIndex={activeIndex}
-                      onSelect={handleAmount}
-                      selectedCoupon={selectedCoupon}
-                      onOpenCouponModal={() => setShowCouponModal(true)}
-                      getFinalPrice={getFinalPrice}
-                      onBuy={async () => {
-                        await handleMembershipPurchase(getCurrentProduct());
-                      }}
-                      getCurrentProduct={getCurrentProduct}
-                      isPreChecking={isPreChecking}
-                    />
-                  )}
-                </>
-              )}
+      <div className="flex-1 h-full overflow-y-auto scrollbar-custom">
+        {/* 主体内容 */}
+        <div className="flex flex-row justify-center">
+          <div className="p-2 w-[90%] max-w-6xl">
+            {/* Tab切换 - 左上角下划线样式 */}
+            <TabsHeader activeTab={activeTab} onChange={handleTabChange} />
+            {loading || (products.length === 0 && subProducts.length === 0) ? (
+              <div className="flex justify-center items-center h-60">
+                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-white"></div>
+                <span className="ml-2">加载中...</span>
+              </div>
+            ) : (
+              <>
+                {/* 会员tab内容 */}
+                {activeTab === 'membership' && subProducts.length > 0 && (
+                  <MembershipSection
+                    products={subProducts}
+                    activeIndex={activeIndex}
+                    onSelect={handleAmount}
+                    selectedCoupon={selectedCoupon}
+                    onOpenCouponModal={() => setShowCouponModal(true)}
+                    getFinalPrice={getFinalPrice}
+                    onBuy={async () => {
+                      await handleMembershipPurchase(getCurrentProduct());
+                    }}
+                    getCurrentProduct={getCurrentProduct}
+                    isPreChecking={isPreChecking}
+                  />
+                )}
+              </>
+            )}
 
-              {/* BZ币tab内容 */}
-              {activeTab === 'coins' && (
-                <CoinsSection
-                  products={products}
-                  activeIndex={activeIndex}
-                  onSelect={handleAmount}
-                  selectedCoupon={selectedCoupon}
-                  onOpenCouponModal={() => setShowCouponModal(true)}
-                  checked={checked}
-                  onCheckedChange={v => setChecked(v)}
-                  getFinalPrice={getFinalPrice}
-                  onBuy={async () => {
-                    if (!checked) {
-                      const confirmed = await vConfirm('购买前需要同意本平台充值协议，是否同意？', {
-                        confirmText: '确定',
-                        cancelText: '取消',
-                      });
-                      if (confirmed) {
-                        setChecked(true);
-                        setSelectedCoin(getCurrentProduct());
-                        setShowCoinConfirmDialog(true);
-                      }
-                    } else {
+            {/* BZ币tab内容 */}
+            {activeTab === 'coins' && (
+              <CoinsSection
+                products={products}
+                activeIndex={activeIndex}
+                onSelect={handleAmount}
+                selectedCoupon={selectedCoupon}
+                onOpenCouponModal={() => setShowCouponModal(true)}
+                checked={checked}
+                onCheckedChange={v => setChecked(v)}
+                getFinalPrice={getFinalPrice}
+                onBuy={async () => {
+                  if (!checked) {
+                    const confirmed = await vConfirm('购买前需要同意本平台充值协议，是否同意？', {
+                      confirmText: '确定',
+                      cancelText: '取消',
+                    });
+                    if (confirmed) {
+                      setChecked(true);
                       setSelectedCoin(getCurrentProduct());
                       setShowCoinConfirmDialog(true);
                     }
-                  }}
-                  getCurrentProduct={getCurrentProduct}
-                />
-              )}
+                  } else {
+                    setSelectedCoin(getCurrentProduct());
+                    setShowCoinConfirmDialog(true);
+                  }
+                }}
+                getCurrentProduct={getCurrentProduct}
+              />
+            )}
 
-              {/* 会员权益对比表格 - 只在会员tab显示 */}
-              {activeTab === 'membership' && (
-                <MembershipBenefitsTable
-                  data={benefitsCompareData}
-                  selectedUserLevel={getCurrentProduct()?.value}
-                />
-              )}
+            {/* 会员权益对比表格 - 只在会员tab显示 */}
+            {activeTab === 'membership' && (
+              <MembershipBenefitsTable
+                data={benefitsCompareData}
+                selectedUserLevel={getCurrentProduct()?.value}
+              />
+            )}
 
-              {/* 说明表格 - 根据tab显示对应内容 */}
-              {activeTab === 'membership' && <MembershipDescription />}
-              {activeTab === 'coins' && <CoinDescription />}
-            </div>
+            {/* 说明表格 - 根据tab显示对应内容 */}
+            {activeTab === 'membership' && <MembershipDescription />}
+            {activeTab === 'coins' && <CoinDescription />}
           </div>
-
-          {/* 支付结果弹窗 */}
-          <Dialog open={payment.showResult} onOpenChange={payment.setShowResult}>
-            <DialogContent className="sm:max-w-[400px] bg-black">
-              <DialogTitle className="sr-only">支付结果</DialogTitle>
-              <div className="flex flex-col items-center p-6">
-                <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mb-4">
-                  <svg
-                    width="32"
-                    height="32"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M20 6L9 17L4 12"
-                      stroke="#10B981"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </div>
-                <h2 className="text-xl font-bold mb-2">支付成功</h2>
-                <p className="text-slate-400">
-                  {lastOrderType === 'membership' ? '会员购买成功' : '您的BZ币已充值成功'}
-                </p>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          {/* 优惠券选择弹窗 */}
-          <CouponSelectModal
-            open={showCouponModal}
-            onOpenChange={setShowCouponModal}
-            selectedCoupon={selectedCoupon}
-            availableCoupons={getCurrentProduct()?.available_coupons || []}
-            onCouponSelect={handleCouponSelect}
-          />
-
-          {/* 会员购买确认弹窗 */}
-          <MembershipPurchaseDialog
-            open={showConfirmDialog}
-            onOpenChange={open => {
-              setShowConfirmDialog(open);
-              if (!open) {
-                payment.closePaymentDialog();
-                setSelectedMembership(null);
-                setPreCheckData(null);
-                refreshActiveTabProducts();
-              }
-            }}
-            membership={selectedMembership}
-            selectedCoupon={selectedCoupon}
-            preCheckData={preCheckData}
-            showQrCode={payment.showQrCode}
-            paymentData={payment.paymentData}
-            loading={payment.loading}
-            remainingTime={payment.remainingTime}
-            expiryTimestamp={payment.expiryTimestamp}
-            onPurchase={async () => {
-              if (!selectedMembership) return;
-              const couponId = selectedCoupon?.id;
-              if (preCheckData?.next_action === 'unsubscribe') {
-                const confirmed = await vConfirm(
-                  highlightNumbers(
-                    `更换套餐需要先退订当前套餐，将返还您当前套餐剩余价值 ${String(
-                      preCheckData?.refund_price ?? 0
-                    )} 元（此操作不可逆），是否更换？`
-                  ),
-                  { confirmText: '我确认', cancelText: '取消' }
-                );
-                if (!confirmed) return;
-                const unsubscribeSuccess = await handleUnsubscribe();
-                if (!unsubscribeSuccess) return;
-                const newPreCheckResult = await handlePreCheck(selectedMembership, selectedCoupon);
-                if (!newPreCheckResult) return;
-                setPreCheckData(newPreCheckResult);
-              }
-              setLastOrderType('membership');
-              await payment.handlePayment(selectedMembership.id, 'wechat', couponId);
-            }}
-            onRefreshQrCode={async () => {
-              if (selectedMembership) {
-                await payment.refreshQrCode(selectedMembership.id, 'wechat');
-              }
-            }}
-          />
-
-          {/* BZ币购买确认弹窗 */}
-          <CoinPurchaseDialog
-            open={showCoinConfirmDialog}
-            onOpenChange={open => {
-              setShowCoinConfirmDialog(open);
-              if (!open) {
-                payment.closePaymentDialog();
-                setSelectedCoin(null);
-                refreshActiveTabProducts();
-              }
-            }}
-            coin={selectedCoin}
-            selectedCoupon={selectedCoupon}
-            showQrCode={payment.showQrCode}
-            paymentData={payment.paymentData}
-            loading={payment.loading}
-            remainingTime={payment.remainingTime}
-            expiryTimestamp={payment.expiryTimestamp}
-            onPurchase={async () => {
-              if (selectedCoin) {
-                const couponId = selectedCoupon?.id;
-                setLastOrderType('coins');
-                await payment.handlePayment(selectedCoin.id, 'wechat', couponId);
-              }
-            }}
-            onRefreshQrCode={async () => {
-              if (selectedCoin) {
-                await payment.refreshQrCode(selectedCoin.id, 'wechat');
-              }
-            }}
-          />
         </div>
+
+        {/* 支付结果弹窗 */}
+        <Dialog open={payment.showResult} onOpenChange={payment.setShowResult}>
+          <DialogContent className="sm:max-w-[400px] bg-black">
+            <DialogTitle className="sr-only">支付结果</DialogTitle>
+            <div className="flex flex-col items-center p-6">
+              <div className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center mb-4">
+                <svg
+                  width="32"
+                  height="32"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M20 6L9 17L4 12"
+                    stroke="#10B981"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+              <h2 className="text-xl font-bold mb-2">支付成功</h2>
+              <p className="text-slate-400">
+                {lastOrderType === 'membership' ? '会员购买成功' : '您的BZ币已充值成功'}
+              </p>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* 优惠券选择弹窗 */}
+        <CouponSelectModal
+          open={showCouponModal}
+          onOpenChange={setShowCouponModal}
+          selectedCoupon={selectedCoupon}
+          availableCoupons={getCurrentProduct()?.available_coupons || []}
+          onCouponSelect={handleCouponSelect}
+        />
+
+        {/* 会员购买确认弹窗 */}
+        <MembershipPurchaseDialog
+          open={showConfirmDialog}
+          onOpenChange={open => {
+            setShowConfirmDialog(open);
+            if (!open) {
+              payment.closePaymentDialog();
+              setSelectedMembership(null);
+              setPreCheckData(null);
+              refreshActiveTabProducts();
+            }
+          }}
+          membership={selectedMembership}
+          selectedCoupon={selectedCoupon}
+          preCheckData={preCheckData}
+          showQrCode={payment.showQrCode}
+          paymentData={payment.paymentData}
+          loading={payment.loading}
+          remainingTime={payment.remainingTime}
+          expiryTimestamp={payment.expiryTimestamp}
+          onPurchase={async () => {
+            if (!selectedMembership) return;
+            const couponId = selectedCoupon?.id;
+            if (preCheckData?.next_action === 'unsubscribe') {
+              const confirmed = await vConfirm(
+                highlightNumbers(
+                  `更换套餐需要先退订当前套餐，将返还您当前套餐剩余价值 ${String(
+                    preCheckData?.refund_price ?? 0
+                  )} 元（此操作不可逆），是否更换？`
+                ),
+                { confirmText: '我确认', cancelText: '取消' }
+              );
+              if (!confirmed) return;
+              const unsubscribeSuccess = await handleUnsubscribe();
+              if (!unsubscribeSuccess) return;
+              const newPreCheckResult = await handlePreCheck(selectedMembership, selectedCoupon);
+              if (!newPreCheckResult) return;
+              setPreCheckData(newPreCheckResult);
+            }
+            setLastOrderType('membership');
+            await payment.handlePayment(selectedMembership.id, 'wechat', couponId);
+          }}
+          onRefreshQrCode={async () => {
+            if (selectedMembership) {
+              await payment.refreshQrCode(selectedMembership.id, 'wechat');
+            }
+          }}
+        />
+
+        {/* BZ币购买确认弹窗 */}
+        <CoinPurchaseDialog
+          open={showCoinConfirmDialog}
+          onOpenChange={open => {
+            setShowCoinConfirmDialog(open);
+            if (!open) {
+              payment.closePaymentDialog();
+              setSelectedCoin(null);
+              refreshActiveTabProducts();
+            }
+          }}
+          coin={selectedCoin}
+          selectedCoupon={selectedCoupon}
+          showQrCode={payment.showQrCode}
+          paymentData={payment.paymentData}
+          loading={payment.loading}
+          remainingTime={payment.remainingTime}
+          expiryTimestamp={payment.expiryTimestamp}
+          onPurchase={async () => {
+            if (selectedCoin) {
+              const couponId = selectedCoupon?.id;
+              setLastOrderType('coins');
+              await payment.handlePayment(selectedCoin.id, 'wechat', couponId);
+            }
+          }}
+          onRefreshQrCode={async () => {
+            if (selectedCoin) {
+              await payment.refreshQrCode(selectedCoin.id, 'wechat');
+            }
+          }}
+        />
       </div>
     </>
   );

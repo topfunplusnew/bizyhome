@@ -28,7 +28,7 @@ export default function HandlePage() {
     setAmount(mockList[index].money);
   };
   return (
-    <div className="mask-bg -mb-24 pb-20 bg-cover bg-bottom">
+    <div className="mask-bg -mb-24 pb-20 bg-cover bg-bottom ">
       <p className="mt-7 text-center font-bold text-[28px]">Bz币充值</p>
       <div className="w-[1116px] mx-auto">
         <ul className="flex mt-4 flex-wrap">

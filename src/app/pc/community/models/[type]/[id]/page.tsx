@@ -3,14 +3,12 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { clientFetch } from '@/utils/clientFetch';
 import Image from 'next/image';
-import HomeHead from '@/components/pc/models/homeHead';
 // import HomeFoot from "@/components/pc/models/homeFoot";
 import React from 'react';
 // import ReactMarkdown from 'react-markdown';
 // import rehypeRaw from 'rehype-raw';
 // import remarkGfm from 'remark-gfm';
 import { useToast } from '@/components/ui/use-toast';
-import Sidebar from '@/components/pc/models/Sidebar';
 import VTooltip from '@/components/pc/models/vTooltip';
 import { vConfirm } from '@/components/vConfirm';
 import { useRouter } from 'next/navigation';
@@ -567,10 +565,8 @@ export default function ModelDetailPage({ params }: PageProps) {
     );
 
   return (
-    <div className="w-[100vw] h-[100vh]">
-      <HomeHead />
+    <div className="w-full h-full overflow-y-auto [-ms-overflow-style:none] [scrollbar-width:none]  [-webkit-scrollbar]:hidden">
       <div className="flex w-full box-border">
-        <Sidebar currentPath={''} />
         <main className="flex-1 px-4 pr-10 py-5">
           {/* 标题和基本信息 */}
           <header className="mb-6 w-full">

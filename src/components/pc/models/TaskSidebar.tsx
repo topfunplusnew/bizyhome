@@ -40,12 +40,10 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
     ref
   ) => {
     const [suppressPreviewOutput, setSuppressPreviewOutput] = useState(true);
-    // const [showLineDrawer, setShowLineDrawer] = useState(false);
     const [settingsOpen, setSettingsOpen] = useState(false);
     const taskListRef = useRef<TaskListRef>(null);
-    const lineDrawerTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-    const { selectedStatuses, toggleStatus, getData } = useTaskStore();
+    const { selectedStatuses, toggleStatus } = useTaskStore();
 
     // 暴露重置滚动位置的方法给父组件
     useImperativeHandle(ref, () => ({
@@ -84,20 +82,6 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
         !localStorage.getItem('suppress_preview_output');
       setSuppressPreviewOutput(suppress_preview_output);
     }, []);
-
-    // 清理定时器
-    useEffect(() => {
-      return () => {
-        if (lineDrawerTimeoutRef.current) {
-          clearTimeout(lineDrawerTimeoutRef.current);
-        }
-      };
-    }, []);
-
-    // 当筛选条件改变时重新获取数据
-    useEffect(() => {
-      getData(1, false);
-    }, [selectedStatuses, getData]);
 
     // 状态选项
     const statusOptions = [

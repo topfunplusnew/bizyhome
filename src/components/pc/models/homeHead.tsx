@@ -1,25 +1,18 @@
 'use client';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import logo from '@/assets/images/logo.png';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-// import { clientFetch } from '@/utils/clientFetch';
 import { useAuthStore } from '@/store/authStore';
 import { useUserStore } from '@/store/userStore';
 import TopRightBanner from '../../banner/TopRightBanner';
 import { useBannerStore } from '@/services/bannerService';
 
 import Cookies from 'js-cookie';
-
-// import mdiLightBell from '@/assets/images/mdi-light--bell.svg';
-
 import iconGift from '@/assets/images/icon-gift.svg';
 import kaquan from '@/assets/images/coupon/kaquan.svg';
 import headerVipLogo from '@/assets/images/coupon/headerVipLogo.svg';
-// import avatar from '@/assets/images/avatar.svg';
-import { usePathname } from 'next/navigation';
-// import { useUser } from '@/hooks/useUser';
 
 import UserInfoDialog from './userInfo';
 import { NotificationIcon } from './notification';
@@ -52,27 +45,6 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
         isHoverFetchingRef.current = false;
       });
   };
-
-  // const toCommunity = () => {
-  //   if (isAuthenticated) {
-  //     router.push('/community');
-  //   } else {
-  //     router.push('/login');
-  //   }
-  // };
-
-  // const toLogin = () => {
-  //   if (sessionStorage.getItem('beforeChangePreviousPage')) {
-  //     sessionStorage.setItem(
-  //       'previousPage',
-  //       sessionStorage.getItem('beforeChangePreviousPage') as string
-  //     );
-  //     sessionStorage.removeItem('beforeChangePreviousPage');
-  //   } else {
-  //     sessionStorage.setItem('previousPage', window.location.href);
-  //   }
-  //   router.push('/login');
-  // };
 
   const getUserData = async () => {
     await fetchUserMetadata(false);
@@ -122,53 +94,17 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
       <BindPhoneDialog />
       <div
         className={cn(
-          'z-50 h-16 flex justify-between items-center',
+          'z-50 h-16 flex justify-end items-center',
           isMini ? 'w-auto h-auto relative' : 'bg-slate-950/90 px-6 w-full mx-auto'
         )}
       >
         {!isMini && (
-          <h1 className="w-[300px]">
+          <h1 className="fixed top-2 left-10">
             <Link href="/">
               <Image aria-hidden src={logo} alt="" width={142} height={42} />
             </Link>
           </h1>
         )}
-
-        {!isMini && (
-          <ul className="flex gap-8">
-            <li
-              className={cn(
-                'cursor-pointer text-slate-400 hover:text-white',
-                pathname?.includes('/home') ? 'text-white' : ''
-              )}
-              onClick={() => router.push('/home')}
-            >
-              首页
-            </li>
-            <li
-              className={cn(
-                'cursor-pointer text-slate-400 hover:text-white',
-                pathname?.includes('/community') ? 'text-white' : ''
-              )}
-              onClick={() => router.push('/community')}
-            >
-              社区
-            </li>
-            <li
-              className="cursor-pointer text-slate-400 hover:text-white"
-              onClick={() => window.open('https://price.bizyair.cn/', '_blank')}
-            >
-              价格
-            </li>
-            <li
-              className="cursor-pointer text-slate-400 hover:text-white"
-              onClick={() => window.open('https://docs.bizyair.cn/', '_blank')}
-            >
-              文档
-            </li>
-          </ul>
-        )}
-
         <div className={cn('flex items-center pl-2', isMini ? 'gap-4' : 'gap-6')}>
           {!isMini && (
             <div className="w-[120px] h-16 relative">

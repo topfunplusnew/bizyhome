@@ -28,6 +28,7 @@ const TaskList = forwardRef<
     interruptTask,
     removeTask,
     setType,
+    setTasksList,
     setCoverImageUrl,
   } = useTaskStore();
 
@@ -106,14 +107,26 @@ const TaskList = forwardRef<
   };
 
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const prevTypeRef = useRef<string | undefined>(type);
 
   useEffect(() => {
     // 如果传入了 type 参数，先设置到 store 中
     if (type) {
       setType([type]);
     }
+
+    // 如果 type 发生变化，先清空列表再加载新数据，避免显示旧数据
+    const typeChanged = prevTypeRef.current !== type;
+    if (typeChanged) {
+      prevTypeRef.current = type;
+      // 清空列表，避免显示旧数据
+      if (type) {
+        setTasksList([]);
+      }
+    }
+
     getData(1, false, type ? [type] : undefined);
-  }, [selectedStatuses, getData, type, setType]);
+  }, [selectedStatuses, getData, type, setType, setTasksList]);
 
   // 添加调试代码检查重复的任务ID
   useEffect(() => {

@@ -274,3 +274,11 @@ html body[data-scroll-locked] {
 body #aliyunCaptcha-mask {
   z-index: 10;
 }
+
+div,
+p,
+ul,
+li,
+ol {
+  outline: none;
+}

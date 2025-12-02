@@ -1,8 +1,6 @@
 'use client';
 
-import HomeHead from '@/components/pc/models/homeHead';
 import MainContent from './MainContent';
-import Sidebar from '../../../components/pc/models/Sidebar';
 import { useSearchParams } from 'next/navigation';
 
 // 导入所需组件
@@ -76,15 +74,5 @@ export default function CommunityPage() {
     }
   };
 
-  return (
-    <>
-      <HomeHead />
-      <div className="flex w-full h-[calc(100vh-64px)] overflow-hidden">
-        <div className="flex-shrink-0">
-          <Sidebar currentPath={currentPath} />
-        </div>
-        <div className="flex-1 h-full overflow-hidden">{renderContent()}</div>
-      </div>
-    </>
-  );
+  return <>{renderContent()}</>;
 }

@@ -35,6 +35,7 @@ export interface BannerComponentProps {
 export interface BannerState {
   popupBanners: Banner[];
   topRightBanners: Banner[];
+  homeTopBanners: Banner[];
   hasShownPopup: boolean; // 是否已显示过弹框
   isLoading: boolean;
   error: string | null;

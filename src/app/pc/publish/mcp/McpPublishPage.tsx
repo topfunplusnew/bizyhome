@@ -5,8 +5,6 @@ import { Button } from '@/components/ui/button';
 // import { ArrowLeft } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { clientFetch } from '@/utils/clientFetch';
-import Sidebar from '@/components/pc/models/Sidebar';
-import HomeHeader from '@/components/pc/models/homeHead';
 import { McpFormData, InputNode, McpSubmitData } from './types';
 import { validateForm, getVariableType, generateComboDescription, processIconUrl } from './utils';
 import BasicInfo from './BasicInfo';
@@ -193,60 +191,54 @@ export default function McpPublishPage() {
   };
 
   return (
-    <div className="flex h-screen box-border pt-16">
-      <div className="w-full fixed left-0 top-0">
-        <HomeHeader />
-      </div>
-      <Sidebar currentPath="mcp" />
-      <div className="flex-1 p-8 overflow-y-auto scrollbar-custom">
-        <div className="w-full max-w-4xl mx-auto">
-          {/* 头部 */}
-          <div className="flex items-center gap-4 mb-8">
-            <h1 className="text-2xl font-bold text-white">{isEditMode ? '修改MCP' : '发布MCP'}</h1>
+    <div className="p-8 overflow-y-auto scrollbar-custom h-full">
+      <div className="w-full max-w-4xl mx-auto">
+        {/* 头部 */}
+        <div className="flex items-center gap-4 mb-8">
+          <h1 className="text-2xl font-bold text-white">{isEditMode ? '修改MCP' : '发布MCP'}</h1>
+        </div>
+
+        <div className="grid gap-6">
+          {/* 基本信息 */}
+          <div className="bg-[#0a0a0a] rounded-lg border border-[#475569] p-6">
+            <h2 className="text-lg font-semibold text-white mb-6">基本信息</h2>
+            <BasicInfo formData={formData} setFormData={setFormData} />
           </div>
 
-          <div className="grid gap-6">
-            {/* 基本信息 */}
-            <div className="bg-[#0a0a0a] rounded-lg border border-[#475569] p-6">
-              <h2 className="text-lg font-semibold text-white mb-6">基本信息</h2>
-              <BasicInfo formData={formData} setFormData={setFormData} />
-            </div>
+          {/* 工具定义 */}
+          <div className="bg-[#0a0a0a] rounded-lg border border-[#475569] p-6">
+            <h2 className="text-lg font-semibold text-white mb-6">工具定义</h2>
+            <ToolsConfig formData={formData} setFormData={setFormData} />
+          </div>
 
-            {/* 工具定义 */}
-            <div className="bg-[#0a0a0a] rounded-lg border border-[#475569] p-6">
-              <h2 className="text-lg font-semibold text-white mb-6">工具定义</h2>
-              <ToolsConfig formData={formData} setFormData={setFormData} />
-            </div>
+          {/* API配置 */}
+          <div className="bg-[#0a0a0a] rounded-lg border border-[#475569] p-6">
+            <h2 className="text-lg font-semibold text-white mb-6">API配置</h2>
+            <ApiConfig formData={formData} setFormData={setFormData} />
+          </div>
 
-            {/* API配置 */}
-            <div className="bg-[#0a0a0a] rounded-lg border border-[#475569] p-6">
-              <h2 className="text-lg font-semibold text-white mb-6">API配置</h2>
-              <ApiConfig formData={formData} setFormData={setFormData} />
-            </div>
-
-            {/* 提交按钮 */}
-            <div className="flex justify-end gap-4 pt-6  border-slate-700">
-              <Button
-                variant="outline"
-                onClick={() => router.back()}
-                className="border-slate-600 text-slate-300 hover:bg-slate-800 hover:text-white"
-              >
-                取消
-              </Button>
-              <Button
-                onClick={handleSubmit}
-                disabled={loading}
-                className="bg-purple-700 hover:bg-purple-600 text-white"
-              >
-                {loading
-                  ? isEditMode
-                    ? '修改中...'
-                    : '创建中...'
-                  : isEditMode
-                    ? '修改MCP Server'
-                    : '创建MCP Server'}
-              </Button>
-            </div>
+          {/* 提交按钮 */}
+          <div className="flex justify-end gap-4 pt-6  border-slate-700">
+            <Button
+              variant="outline"
+              onClick={() => router.back()}
+              className="border-slate-600 text-slate-300 hover:bg-slate-800 hover:text-white"
+            >
+              取消
+            </Button>
+            <Button
+              onClick={handleSubmit}
+              disabled={loading}
+              className="bg-purple-700 hover:bg-purple-600 text-white"
+            >
+              {loading
+                ? isEditMode
+                  ? '修改中...'
+                  : '创建中...'
+                : isEditMode
+                  ? '修改MCP Server'
+                  : '创建MCP Server'}
+            </Button>
           </div>
         </div>
       </div>

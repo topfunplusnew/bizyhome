@@ -102,7 +102,32 @@ export function throttle<T extends (...args: any[]) => any>(
     }
   };
 }
-
+/**
+ * 节流函数Last
+ * @param func - 需要节流的函数
+ * @param wait - 等待时间（毫秒）
+ * @returns 节流后的函数
+ */
+export function throttleLast<T extends (...args: any[]) => any>(
+  func: T,
+  wait: number = 300
+): (...args: Parameters<T>) => void {
+  let lastTime = 0;
+  let timer: any = null;
+  return function (this: any, ...args: Parameters<T>) {
+    const now = Date.now();
+    const temp = now - lastTime;
+    if (timer) clearTimeout(timer);
+    if (temp >= wait) {
+      func.apply(this, args);
+      lastTime = now;
+    } else {
+      timer = setTimeout(() => {
+        func.apply(this, args);
+      }, temp);
+    }
+  };
+}
 export function uuid25() {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
   let result = '';

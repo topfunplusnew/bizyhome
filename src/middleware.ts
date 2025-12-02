@@ -128,6 +128,8 @@ export async function middleware(request: NextRequest) {
         init.body = request.body as any;
       }
       const response = await fetch(targetUrl, init);
+      // 准备响应头（保持原始编码与类型，避免重新编码导致的 CPU 开销）
+      // 先复制所有原始响应头
 
       const responseHeaders: Record<string, string> = {};
       response.headers.forEach((value, key) => {

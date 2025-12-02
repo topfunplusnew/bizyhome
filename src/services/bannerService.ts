@@ -19,6 +19,7 @@ export const useBannerStore = create<BannerStore>()(
     (set, get) => ({
       popupBanners: [],
       topRightBanners: [],
+      homeTopBanners: [],
       hasShownPopup: false,
       isLoading: false,
       error: null,
@@ -30,7 +31,7 @@ export const useBannerStore = create<BannerStore>()(
 
         try {
           // 分别请求两种类型的banner
-          const [homepageResponse, popupResponse] = await Promise.all([
+          const [homepageResponse, popupResponse, hometopResponse] = await Promise.all([
             clientFetch('/x/v1/banner_display', {
               method: 'GET',
               param: {
@@ -55,7 +56,7 @@ export const useBannerStore = create<BannerStore>()(
           // 合并两种类型的banner数据
           const homepageBanners = homepageResponse?.data?.list || [];
           const popupBanners = popupResponse?.data?.list || [];
-
+          const homeTopBanners = hometopResponse?.data?.list || [];
           // 展开所有banner项目
           const allHomepageBanners = homepageBanners.flatMap(
             (item: any) =>
@@ -74,15 +75,28 @@ export const useBannerStore = create<BannerStore>()(
                 interval: item.interval,
               })) || []
           );
+          const allHomeTopBanners = homeTopBanners.flatMap(
+            (item: any) =>
+              item.banners?.map((banner: any) => ({
+                ...banner,
+                display_area: item.display_area,
+                interval: item.interval,
+              })) || []
+          );
 
-          if (allHomepageBanners.length > 0 || allPopupBanners.length > 0) {
+          if (
+            allHomepageBanners.length > 0 ||
+            allPopupBanners.length > 0 ||
+            allHomeTopBanners.length > 0
+          ) {
             // 直接使用处理后的数据
             const topRightBanners = allHomepageBanners;
             const popupBannersData = allPopupBanners;
-
+            const homeTopBanners = allHomeTopBanners;
             set({
               popupBanners: popupBannersData,
               topRightBanners,
+              homeTopBanners,
               isLoading: false,
             });
           } else {

@@ -352,12 +352,26 @@ export default function ComfyUiPage() {
                 exportDialogRef.current?.collapseParamSelector();
                 return;
               }
+              // 处理 jsonWorkflow：移除 LoadImage 节点中 image 字段的 'clipspace/' 前缀
+              const processedJsonWorkflow = { ...jsonWorkflow };
+              Object.keys(processedJsonWorkflow).forEach(key => {
+                const node = processedJsonWorkflow[key];
+                if (node.class_type === 'LoadImage' && node.inputs?.image) {
+                  processedJsonWorkflow[key] = {
+                    ...node,
+                    inputs: {
+                      ...node.inputs,
+                      image: node.inputs.image.replace('clipspace/', ''),
+                    },
+                  };
+                }
+              });
               await clientFetch('/w/v1/comfy/task/create', {
                 method: 'POST',
                 body: {
                   client_id: sessionStorage.getItem('LCLink') as string,
                   draft_id: Number(workflowId),
-                  prompt_content: jsonWorkflow,
+                  prompt_content: processedJsonWorkflow,
                   process_transform,
                   suppress_preview_output,
                   checksum,

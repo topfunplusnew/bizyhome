@@ -1,11 +1,9 @@
-import HomeHead from '@/components/pc/models/homeHead';
 import HomeFoot from '@/components/pc/models/homeFoot';
 
 export default async function TopUpPage() {
   return (
-    <>
-      <HomeHead />
-      <div className="mt-28 w-[80vw] max-w-[1440px] mx-auto">
+    <div className="h-full overflow-y-auto scrollbar-custom">
+      <div className=" w-[80vw] max-w-[1440px] mx-auto">
         <h2 className="text-center text-2xl font-bold py-4">Bizyair平台产品用户协议</h2>
         <p className="indent-8">
           这是您与北京硅基流动科技有限公司及其关联方（“硅基流动”或“我们”）之间的协议
@@ -220,6 +218,6 @@ export default async function TopUpPage() {
         </p>
       </div>
       <HomeFoot />
-    </>
+    </div>
   );
 }

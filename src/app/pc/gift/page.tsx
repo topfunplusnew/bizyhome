@@ -1,12 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
-import HomeHead from '@/components/pc/models/homeHead';
-import Sidebar from '@/components/pc/models/Sidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Gift, CheckCircle2 } from 'lucide-react';
 import { clientFetch } from '@/utils/clientFetch';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import {
   Pagination,
   PaginationContent,
@@ -28,7 +26,6 @@ interface RedemptionRecord {
 }
 
 export default function NotifyPage() {
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
@@ -165,145 +162,137 @@ export default function NotifyPage() {
   };
 
   return (
-    <div className="bg-slate-950 w-full h-screen overflow-hidden">
-      <div className="fixed top-0 left-0 z-10 w-full">
-        <HomeHead />
-      </div>
-
-      <div className="flex relative w-full pt-16 h-full box-border">
-        {/* Sidebar - fixed position */}
-        <Sidebar showLogo={false} currentPath={pathname || ''} />
-        <div className="flex-1 pt-8 h-full overflow-auto scrollbar-custom">
-          <div className="max-w-[900px] mx-auto px-6 pb-10">
-            <div className="w-full border rounded-md border-slate-700 py-4">
-              <h3 className="flex justify-center text-xl font-bold items-center">
-                <Gift className="w-5 h-5" />
-                兑换奖励
-              </h3>
-              <p className="text-gray-300 text-sm text-center pt-2">
-                请在下方输入您的兑换码，点击兑换按钮即可获得相应奖励
-              </p>
-              <div className="px-4 flex gap-2 pt-4 w-[60%] mx-auto">
-                <Input
-                  className="bg-gray-800/60"
-                  value={code}
-                  onChange={e => setCode(e.target.value)}
-                />
-                <Button
-                  disabled={loading}
-                  onClick={() => redeem(code)}
-                  className="bg-[#6E29F6] text-white hover:bg-[#5a21cc]"
-                >
-                  {loading ? '兑换中...' : '立即兑换'}
-                </Button>
-              </div>
-              <p className="text-center pt-4 text-gray-300 text-sm">
-                兑换码通常为6-10位字母数字组合，区分大小写
-              </p>
+    <>
+      <div className="flex-1 pt-8 h-full overflow-auto scrollbar-custom">
+        <div className="max-w-[900px] mx-auto px-6 pb-10">
+          <div className="w-full border rounded-md border-slate-700 py-4">
+            <h3 className="flex justify-center text-xl font-bold items-center">
+              <Gift className="w-5 h-5" />
+              兑换奖励
+            </h3>
+            <p className="text-gray-300 text-sm text-center pt-2">
+              请在下方输入您的兑换码，点击兑换按钮即可获得相应奖励
+            </p>
+            <div className="px-4 flex gap-2 pt-4 w-[60%] mx-auto">
+              <Input
+                className="bg-gray-800/60"
+                value={code}
+                onChange={e => setCode(e.target.value)}
+              />
+              <Button
+                disabled={loading}
+                onClick={() => redeem(code)}
+                className="bg-[#6E29F6] text-white hover:bg-[#5a21cc]"
+              >
+                {loading ? '兑换中...' : '立即兑换'}
+              </Button>
             </div>
+            <p className="text-center pt-4 text-gray-300 text-sm">
+              兑换码通常为6-10位字母数字组合，区分大小写
+            </p>
+          </div>
 
-            {/* 兑换记录列表 */}
-            <div className="w-full border rounded-md border-slate-700 p-4 mt-6">
-              <h3 className="text-white font-bold text-lg mb-4 flex items-center gap-2">
-                <Gift className="w-5 h-5" />
-                兑换记录
-                {loadingRecords && <span className="text-sm text-gray-400">加载中...</span>}
-              </h3>
+          {/* 兑换记录列表 */}
+          <div className="w-full border rounded-md border-slate-700 p-4 mt-6">
+            <h3 className="text-white font-bold text-lg mb-4 flex items-center gap-2">
+              <Gift className="w-5 h-5" />
+              兑换记录
+              {loadingRecords && <span className="text-sm text-gray-400">加载中...</span>}
+            </h3>
 
-              {(!Array.isArray(redemptionRecords) || redemptionRecords.length === 0) &&
-              !loadingRecords ? (
-                <div className="text-center py-8 text-gray-400">暂无兑换记录</div>
-              ) : (
-                <div className="space-y-3">
-                  {Array.isArray(redemptionRecords) &&
-                    redemptionRecords.map((record, index) => {
-                      const statusInfo = getStatusDisplay(record.status || 'redeemed');
-                      return (
-                        <div
-                          key={`${record.redeemed_at}-${index}`}
-                          className="w-full border rounded-md border-slate-700 p-4 flex justify-between items-center"
-                        >
-                          <div className="flex gap-3 items-center">
-                            <Gift className="w-5 h-5 text-purple-400" />
-                            <div>
-                              <h4 className="text-white font-semibold">{record.biz_item_name}</h4>
-                              <p className="text-gray-300 text-sm">
-                                {record.code
-                                  ? `兑换码: ${record.code}`
-                                  : `类型: ${record.biz_item_type}`}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex flex-col items-end gap-1">
-                            <span
-                              className={`${statusInfo.className} rounded-md px-2 py-1 text-sm inline-flex`}
-                            >
-                              {statusInfo.text}
-                            </span>
-                            <span className="text-gray-400 text-sm">
-                              {formatDate(record.redeemed_at || record.issued_at)}
-                            </span>
+            {(!Array.isArray(redemptionRecords) || redemptionRecords.length === 0) &&
+            !loadingRecords ? (
+              <div className="text-center py-8 text-gray-400">暂无兑换记录</div>
+            ) : (
+              <div className="space-y-3">
+                {Array.isArray(redemptionRecords) &&
+                  redemptionRecords.map((record, index) => {
+                    const statusInfo = getStatusDisplay(record.status || 'redeemed');
+                    return (
+                      <div
+                        key={`${record.redeemed_at}-${index}`}
+                        className="w-full border rounded-md border-slate-700 p-4 flex justify-between items-center"
+                      >
+                        <div className="flex gap-3 items-center">
+                          <Gift className="w-5 h-5 text-purple-400" />
+                          <div>
+                            <h4 className="text-white font-semibold">{record.biz_item_name}</h4>
+                            <p className="text-gray-300 text-sm">
+                              {record.code
+                                ? `兑换码: ${record.code}`
+                                : `类型: ${record.biz_item_type}`}
+                            </p>
                           </div>
                         </div>
-                      );
-                    })}
-                </div>
-              )}
-            </div>
-            {/* 分页 */}
-            {totalPages > 1 && (
-              <Pagination className="mt-6">
-                <PaginationContent>
-                  <PaginationItem>
-                    <PaginationPrevious
-                      onClick={() => handlePageChange(currentPage - 1)}
-                      className={
-                        currentPage <= 1
-                          ? 'pointer-events-none opacity-50 select-none'
-                          : 'cursor-pointer select-none'
-                      }
-                    />
-                  </PaginationItem>
-
-                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                    let pageNum;
-                    if (totalPages <= 5) {
-                      pageNum = i + 1;
-                    } else if (currentPage <= 3) {
-                      pageNum = i + 1;
-                    } else if (currentPage >= totalPages - 2) {
-                      pageNum = totalPages - 4 + i;
-                    } else {
-                      pageNum = currentPage - 2 + i;
-                    }
-
-                    return (
-                      <PaginationItem key={pageNum}>
-                        <PaginationLink
-                          isActive={currentPage === pageNum}
-                          onClick={() => handlePageChange(pageNum)}
-                          className="cursor-pointer select-none"
-                        >
-                          {pageNum}
-                        </PaginationLink>
-                      </PaginationItem>
+                        <div className="flex flex-col items-end gap-1">
+                          <span
+                            className={`${statusInfo.className} rounded-md px-2 py-1 text-sm inline-flex`}
+                          >
+                            {statusInfo.text}
+                          </span>
+                          <span className="text-gray-400 text-sm">
+                            {formatDate(record.redeemed_at || record.issued_at)}
+                          </span>
+                        </div>
+                      </div>
                     );
                   })}
-
-                  <PaginationItem>
-                    <PaginationNext
-                      onClick={() => handlePageChange(currentPage + 1)}
-                      className={
-                        currentPage >= totalPages
-                          ? 'pointer-events-none opacity-50 select-none'
-                          : 'cursor-pointer select-none'
-                      }
-                    />
-                  </PaginationItem>
-                </PaginationContent>
-              </Pagination>
+              </div>
             )}
           </div>
+          {/* 分页 */}
+          {totalPages > 1 && (
+            <Pagination className="mt-6">
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    className={
+                      currentPage <= 1
+                        ? 'pointer-events-none opacity-50 select-none'
+                        : 'cursor-pointer select-none'
+                    }
+                  />
+                </PaginationItem>
+
+                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                  let pageNum;
+                  if (totalPages <= 5) {
+                    pageNum = i + 1;
+                  } else if (currentPage <= 3) {
+                    pageNum = i + 1;
+                  } else if (currentPage >= totalPages - 2) {
+                    pageNum = totalPages - 4 + i;
+                  } else {
+                    pageNum = currentPage - 2 + i;
+                  }
+
+                  return (
+                    <PaginationItem key={pageNum}>
+                      <PaginationLink
+                        isActive={currentPage === pageNum}
+                        onClick={() => handlePageChange(pageNum)}
+                        className="cursor-pointer select-none"
+                      >
+                        {pageNum}
+                      </PaginationLink>
+                    </PaginationItem>
+                  );
+                })}
+
+                <PaginationItem>
+                  <PaginationNext
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    className={
+                      currentPage >= totalPages
+                        ? 'pointer-events-none opacity-50 select-none'
+                        : 'cursor-pointer select-none'
+                    }
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
+          )}
         </div>
       </div>
 
@@ -388,6 +377,6 @@ export default function NotifyPage() {
           animation: float 6s ease-in-out infinite;
         }
       `}</style>
-    </div>
+    </>
   );
 }

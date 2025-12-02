@@ -58,3 +58,25 @@ export interface PageState {
     selectedBaseModels?: string[];
   };
 }
+
+export interface McpServer {
+  id: string;
+  name: string;
+  description: string;
+  intro?: string;
+  user_name: string;
+  user_avatar: string;
+  created_at: string;
+  updated_at: string;
+  call_count: number;
+  fork_count: number;
+  like_count: number;
+  star_count: number;
+  tags: string[];
+  icon?: string;
+  counter?: {
+    forked_count: number;
+    liked_count: number;
+    used_count?: number;
+  };
+}

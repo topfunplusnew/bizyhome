@@ -1,5 +1,4 @@
 'use client';
-import HomeHead from '@/components/pc/models/homeHead';
 import Image from 'next/image';
 import { canParseJson, formatCoinAmount } from '@/lib/utils';
 import TaskSidebar, { TaskSidebarRef } from '@/components/pc/models/TaskSidebar';
@@ -83,11 +82,13 @@ export default function AppPage() {
     setIsLiked(detailData?.liked === true);
   }, [detailData]);
 
+  // 检测内容是否溢出
   useEffect(() => {
     if (!contentRef.current || !detailData?.intro) return;
 
     const checkOverflow = () => {
       if (contentRef.current) {
+        // 查找 MarkdownEditor 渲染的实际内容元素
         const markdownContent = contentRef.current.querySelector('.wmde-markdown');
         const containerHeight = contentRef.current.clientHeight;
         let contentHeight = 0;
@@ -580,7 +581,6 @@ export default function AppPage() {
 
   return (
     <>
-      <HomeHead />
       <div className="w-full h-[calc(100vh-64px)] overflow-hidden box-border p-4 flex gap-6">
         <div
           className={`w-1/4 min-w-[400px] flex flex-col gap-4 h-full ${isFromMy ? 'w-1/2' : ''}`}

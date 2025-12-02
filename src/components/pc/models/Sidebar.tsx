@@ -15,8 +15,8 @@ import smlLogo from '@/assets/images/sml-logo.png';
 // import indentLeft from '@/assets/images/icon-park-outline--indent-left.svg';
 // import doubleLeft from '@/assets/images/icon-park-outline--double-left.svg';
 import { useState, useEffect } from 'react';
-import indentLeft from '@/assets/images/outdent.svg';
-import doubleLeft from '@/assets/images/menu.svg';
+import indentLeft from '@/assets/images/indentLeft.svg';
+// import doubleLeft from '@/assets/images/menu.svg';
 
 import sidebar1Icon from '@/assets/images/sidebar-1.svg';
 import sidebar2Icon from '@/assets/images/sidebar-2.svg';
@@ -28,7 +28,8 @@ import sidebar7Icon from '@/assets/images/sidebar-7.svg';
 import sidebar8Icon from '@/assets/images/sidebar-8.svg';
 import sidebar9Icon from '@/assets/images/sidebar-9.svg';
 // import sidebar10Icon from '@/assets/images/sidebar-10.svg';
-
+import docIcon from '@/assets/images/file-text.svg';
+import arrowIcon from '@/assets/images/document_arrow.svg';
 interface SidebarProps {
   currentPath: string;
   showLogo?: boolean;
@@ -54,7 +55,6 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
       sidebar9Icon.src,
       mcpIcon.src,
       indentLeft.src,
-      doubleLeft.src,
     ];
 
     let loadedCount = 0;
@@ -229,11 +229,33 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
         </div>
       ))}
       <div
-        className={`${!isShowAll ? 'indentLeft' : 'doubleLeft'} fixed bottom-2 left-4 w-6 h-6 cursor-pointer transition-all ${
+        className={`${!isShowAll && '-scale-x-100'} indentLeft fixed top-[15px] left-4 w-6 h-6 cursor-pointer transition-all ${
           iconsLoaded ? 'bg-white/50 hover:bg-white' : 'opacity-0'
         }`}
         onClick={() => setIsShowAll(!isShowAll)}
       ></div>
+      <div
+        onClick={() => window.open('https://docs.bizyair.cn/', '_blank')}
+        className={`fixed bottom-10 block mb-2 cursor-pointer overflow-hidden px-4 py-2 rounded-full transition-all ${!isShowAll ? 'w-40' : ''}`}
+      >
+        <span className={`flex items-center gap-2 relative h-5 ${!isShowAll ? 'w-40' : 'w-5'}`}>
+          <span
+            className={`absolute left-0 w-5 h-5 transition-opacity doc ${
+              iconsLoaded ? `bg-slate-400 hover:bg-white` : 'opacity-0'
+            }`}
+          ></span>
+          {!isShowAll ? (
+            <>
+              <span className="absolute left-10 text-sm">{'文档中心'}</span>
+              <span
+                className={`absolute right-10 w-5 h-5 transition-opacity arrow ${
+                  iconsLoaded ? `bg-slate-400 hover:bg-white` : 'opacity-0'
+                }`}
+              ></span>
+            </>
+          ) : null}
+        </span>
+      </div>
       <style jsx>{`
         .sidebar1 {
           mask: url(${sidebar1Icon.src}) no-repeat center center;
@@ -267,12 +289,16 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
           mask: url(${sidebar9Icon.src}) no-repeat center center;
           mask-size: 100% 100%;
         }
-        .indentLeft {
-          mask: url(${indentLeft.src}) no-repeat center center;
+        .doc {
+          mask: url(${docIcon.src}) no-repeat center center;
           mask-size: 100% 100%;
         }
-        .doubleLeft {
-          mask: url(${doubleLeft.src}) no-repeat center center;
+        .arrow {
+          mask: url(${arrowIcon.src}) no-repeat center center;
+          mask-size: 100% 100%;
+        }
+        .indentLeft {
+          mask: url(${indentLeft.src}) no-repeat center center;
           mask-size: 100% 100%;
         }
         .mcpIcon {
