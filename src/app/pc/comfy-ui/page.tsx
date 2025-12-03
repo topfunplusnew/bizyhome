@@ -1266,7 +1266,7 @@ export default function ComfyUiPage() {
               height="100%"
               src={iframeSrc}
               allow="clipboard-read; clipboard-write"
-              sandbox="allow-scripts allow-same-origin allow-forms"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-downloads"
             />
           )}
         </div>

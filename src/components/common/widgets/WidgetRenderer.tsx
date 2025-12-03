@@ -210,7 +210,7 @@ export function WidgetRenderer({ widget, disabled = true, className = '', onChan
     case 'customtext':
       return (
         <CustomTextWidget
-          value={cleanValue}
+          value={typeof widget.value === 'string' ? widget.value : JSON.stringify(widget.value)}
           options={cleanOptions}
           disabled={disabled}
           className={className}
