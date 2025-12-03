@@ -116,7 +116,7 @@ export default function SearchAndFilter({
                   筛选
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-60 z-10">
+              <PopoverContent className="w-[17.5rem] z-10 text-xs">
                 {(pageName === 'models' || pageName === 'my' || pageName === 'my_fork') && (
                   <>
                     <div className="text-sm font-bold mb-2">模型类型</div>

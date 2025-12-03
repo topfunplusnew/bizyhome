@@ -788,7 +788,10 @@ export default function ModelList({
                 <Image src={modelFilter} alt="sortFilter" width={20} height={20} />
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-60" onPointerDownOutside={e => e.preventDefault()}>
+            <PopoverContent
+              className="w-[17.5rem] text-xs"
+              onPointerDownOutside={e => e.preventDefault()}
+            >
               {(pageName === 'models' || pageName === 'my') && (
                 <>
                   <div className="text-sm font-bold mb-2">模型类型</div>
