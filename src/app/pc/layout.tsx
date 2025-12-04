@@ -24,6 +24,7 @@ const whiteUrlsSidebar: string[] = [
   '/user/topup',
   '/gift',
   '/publish/mcp',
+  '/publish',
 ];
 const blackUrlHead: string[] = ['/comfy-ui'];
 function isInList(url: string, type: string): boolean {

@@ -393,8 +393,8 @@ export default function PublishModule({
   // );
 
   return (
-    <>
-      <div className="w-full max-w-4xl mx-auto mb-[100px]">
+    <div className="h-full overflow-y-auto scrollbar-custom">
+      <div className="w-full max-w-4xl mx-auto mb-[100px] ">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
@@ -692,6 +692,6 @@ export default function PublishModule({
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }
