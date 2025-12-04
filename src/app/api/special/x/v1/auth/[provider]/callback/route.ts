@@ -227,7 +227,12 @@ export async function GET(request: NextRequest, context: any) {
         data: {
           code: 20000,
           message: 'Ok',
-          data: [{ secretKey: callbackResJson.data.token }],
+          data: [
+            {
+              secretKey: callbackResJson.data.token,
+              secret_key_bizyair: callbackResJson.data.secret_key,
+            },
+          ],
         },
       });
     } catch (error: any) {
