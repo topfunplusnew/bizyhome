@@ -11,6 +11,7 @@ import { clientFetch } from '@/utils/clientFetch';
 import { showErrorToast, showSuccessToast } from '@/utils/toast';
 import { useHandleLoginSuccess } from './useHandleLoginSuccess';
 import { openOAuthPopup, openOAuthPopupWx } from './login';
+import Cookies from 'js-cookie';
 
 export default function LoginForm() {
   const handleLoginSuccess = useHandleLoginSuccess();
@@ -180,11 +181,15 @@ export default function LoginForm() {
   };
 
   const openOAuth = () => {
+    Cookies.remove('abtest');
+    Cookies.remove('_gothic_session');
     openOAuthPopup(async (key: string) => {
       if (key) await handleLoginSuccess(key);
     });
   };
   const handleWechatLogin = () => {
+    Cookies.remove('abtest');
+    Cookies.remove('_gothic_session');
     openOAuthPopupWx(async (key: string) => {
       if (key) await handleLoginSuccess(key);
     });
