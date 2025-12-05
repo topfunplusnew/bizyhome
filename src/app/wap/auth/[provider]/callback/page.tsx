@@ -44,8 +44,10 @@ export default function OAuthCallbackPage() {
       });
       if (!data) return;
 
-      // 获取secretKey
-      const secretKey = data.data && data.data[0] ? data.data[0].secretKey : data.data.secret_key;
+      // 优先使用新格式的 token，如果不存在则回退到旧格式的 secretKey/secret_key
+      const secretKey =
+        data.data.token ||
+        (data.data && data.data[0] ? data.data[0].secretKey : data.data.secret_key);
       if (!secretKey) {
         showErrorAndRedirect('未获取到认证信息');
         return;

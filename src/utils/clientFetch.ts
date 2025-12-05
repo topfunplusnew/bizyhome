@@ -47,7 +47,7 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
   if (options.body) {
     options.body = JSON.stringify(options.body);
   }
-  options.credentials = 'include';
+  options.credentials = options?.credentials || 'include';
   options.headers = options.headers || {};
   const authToken = Cookies.get('auth_token');
   if (authToken) {

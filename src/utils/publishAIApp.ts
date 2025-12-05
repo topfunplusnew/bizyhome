@@ -96,13 +96,6 @@ function formatNodeParams(nodes: Node[], paramOrder: ParamOrder[]) {
         }
       }
 
-      // 打印调试信息
-      console.log(`处理节点 ${node.id} 的小部件 ${widget.name}:`, {
-        原始值: widget.value,
-        处理后值: field_value,
-        类型: typeof widget.value,
-      });
-
       // 构建参数对象，符合API要求格式
       const result = {
         id: widget.id || 0, // 使用保存的id，如果没有则默认为0

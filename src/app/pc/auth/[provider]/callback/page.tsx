@@ -15,17 +15,44 @@ export default function OAuthCallbackPage() {
     const handleCallback = async () => {
       const provider = params?.provider as string;
       const queryString = searchParams?.toString();
+
       if (!provider) {
         showErrorAndRedirect('未找到认证提供商信息');
         return;
       }
-      const isBind = localStorage.getItem('oauth_is_bind');
-      const userId = localStorage.getItem('oauth_user_id');
+
+      // 优先从 window.name 读取绑定信息（跨域跳转后仍可用）
+      // 如果 window.name 没有数据，则回退到 localStorage
+      let isBind: string | null = null;
+      let userId: string | null = null;
+      let isSwitch: string | null = null;
+
+      try {
+        if (window.name && window.name.startsWith('{')) {
+          const nameData = JSON.parse(window.name);
+          isBind = nameData.oauth_is_bind || null;
+          userId = nameData.oauth_user_id || null;
+          isSwitch = nameData.oauth_is_switch || null;
+          console.log('[OAuth Callback] 从 window.name 读取绑定信息:', nameData);
+        }
+      } catch (e) {
+        console.log('[OAuth Callback] 解析 window.name 失败:', e);
+      }
+
+      // 如果 window.name 没有数据，回退到 localStorage
+      if (!isBind) {
+        isBind = localStorage.getItem('oauth_is_bind');
+        userId = localStorage.getItem('oauth_user_id');
+        isSwitch = localStorage.getItem('oauth_is_switch');
+      }
+
       //如果是绑定流程，添加bind和userId参数
       let url = `/api/special/x/v1/auth/${provider}/callback?${queryString}&redirect_uri=${window.location.origin}`;
       if (isBind && userId) {
         url += `&bind=true&user_id=${userId}`;
       }
+
+      console.log('[OAuth Callback] 请求URL:', url);
       const response = await fetch(url, {
         method: 'GET',
         credentials: 'include',
@@ -53,17 +80,19 @@ export default function OAuthCallbackPage() {
       }
 
       if (data.is_bind || data.bind_success) {
-        // 绑定成功，清除localStorage
-        const isSwitch = localStorage.getItem('oauth_is_switch') === 'true';
+        console.log(data, 'data------bindSuccess');
 
+        // 绑定成功，清除localStorage
         localStorage.removeItem('oauth_is_bind');
         localStorage.removeItem('oauth_user_id');
         localStorage.removeItem('oauth_is_switch');
+
         toast({
-          title: isSwitch ? '切换成功' : '绑定成功',
-          description: isSwitch ? '三方账号切换成功' : '三方账号绑定成功',
+          title: isSwitch === 'true' ? '切换成功' : '绑定成功',
+          description: isSwitch === 'true' ? '三方账号切换成功' : '三方账号绑定成功',
           className: 'bg-green-500/60 text-white border-green-600',
         });
+
         if (window.opener) {
           window.opener.postMessage(data, '*');
           return;
@@ -81,7 +110,9 @@ export default function OAuthCallbackPage() {
       if (window.opener) {
         window.opener.postMessage(data, '*');
       }
-      const secretKey = data.data[0] ? data.data[0].secretKey : data.data.secret_key;
+      // 优先使用新格式的 token，如果不存在则回退到旧格式的 secretKey/secret_key
+      const secretKey =
+        data.data.token || (data.data[0] ? data.data[0].refresh_token : data.data.refresh_token);
 
       if (!secretKey) {
         showErrorAndRedirect('未获取到认证信息');
@@ -95,9 +126,11 @@ export default function OAuthCallbackPage() {
       //     domain: '.bizyair.cn',
       //   });
       // } else {
-      Cookies.set('auth_token', secretKey as string, {
-        expires: 30,
-      });
+      if (!window.opener && !isBind) {
+        Cookies.set('auth_token', secretKey as string, {
+          expires: 30,
+        });
+      }
       // }
 
       router.push('/auth/success');

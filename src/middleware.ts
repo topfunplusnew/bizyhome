@@ -21,6 +21,8 @@ const whiteUrls = [
   '/api/x/v1/webapp/{id}',
   '/api/x/v1/mcp_servers/publicity',
   '/api/x/v1/mcp_server/{id}/detail',
+  '/api/x/v1/auth/plugin_tmp_token_auth',
+  '/api/x/v1/auth/userinfo',
 ];
 
 // 检查URL是否在白名单中

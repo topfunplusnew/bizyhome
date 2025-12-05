@@ -20,7 +20,8 @@ import { useSearchParams } from 'next/navigation';
 import TabsHeader from '@/components/pc/topup/TabsHeader';
 import MembershipSection from '@/components/pc/topup/MembershipSection';
 import CoinsSection from '@/components/pc/topup/CoinsSection';
-
+import Cookies from 'js-cookie';
+// import { useAuthStore } from '@/store/authStore';
 export default function TopUpPage() {
   const [products, setProducts] = useState<any[]>([]);
   const [subProducts, setSubProducts] = useState<any[]>([]);
@@ -41,7 +42,7 @@ export default function TopUpPage() {
   const { metadata: userMetadata, fetchUserMetadata } = useUserStore();
   const [lastOrderType, setLastOrderType] = useState<'membership' | 'coins' | null>(null);
   const searchParams = useSearchParams();
-
+  // const { setAuthenticated } = useAuthStore();
   // 获取产品列表（返回获取到的数据）
   const fetchProducts = useCallback(async () => {
     try {
@@ -62,6 +63,7 @@ export default function TopUpPage() {
 
       // 处理金币产品
       const productList = coinResponse?.data?.products || [];
+      console.log(productList, 'pro');
       setProducts(productList);
 
       // 处理会员产品
@@ -179,6 +181,76 @@ export default function TopUpPage() {
     const tab = params.get('tab');
     if (tab === 'coins') setActiveTab('coins');
     else if (tab === 'membership') setActiveTab('membership');
+  }, []);
+
+  // 处理来自插件的临时登录 token（tmp_auth）
+  useEffect(() => {
+    const tmpToken = searchParams.get('tmp_auth');
+    if (!tmpToken) return;
+    const handleTmpTokenLogin = async () => {
+      try {
+        const userInfoResp = await clientFetch('/x/v1/auth/userinfo', {
+          method: 'GET',
+          param: { tmp_auth: tmpToken },
+          skipShowErrorToast: true,
+          credentials: 'omit',
+        });
+        const userMetadataTmp = await fetchUserMetadata();
+        const remoteUserId = userInfoResp?.data?.user_id || null;
+        console.log(userMetadataTmp, 'token', userInfoResp);
+        if (userMetadataTmp?.id == null) {
+          const res = await clientFetch('/x/v1/auth/plugin_tmp_token_auth', {
+            method: 'POST',
+            body: { tmp_auth: tmpToken },
+            credentials: 'omit',
+          });
+          Cookies.set('auth_token', res.data.token as string, {
+            expires: 30,
+          });
+          // setAuthenticated(!!res.data.token);
+          await fetchUserMetadata(true);
+          eventManager.emit('user:update', { skipWalletDialog: true });
+          window.location.reload();
+          toast({
+            title: `已为您登录插件账号`,
+            className: 'bg-green-500/60 text-white border-green-600',
+            duration: 3000,
+          });
+          return;
+        }
+
+        if (userMetadataTmp?.id === remoteUserId) {
+          return;
+        }
+
+        const confirmed = await vConfirm('您在插件登录的账号与当前不一致，是否切换用户？', {
+          confirmText: '切换用户',
+          cancelText: '取消',
+          isClickMode: false,
+        });
+        if (!confirmed) return;
+
+        const res = await clientFetch('/x/v1/auth/plugin_tmp_token_auth', {
+          method: 'POST',
+          body: { tmp_auth: tmpToken },
+          credentials: 'omit',
+        });
+        Cookies.set('auth_token', res.data.token as string, {
+          expires: 30,
+        });
+        await fetchUserMetadata(true);
+        eventManager.emit('user:update', { skipWalletDialog: true });
+        toast({
+          title: '已为您登录插件账号',
+          className: 'bg-green-500/60 text-white border-green-600',
+          duration: 3000,
+        });
+      } catch (error) {
+        console.error('处理 tmp_auth 登录失败:', error);
+      }
+    };
+
+    handleTmpTokenLogin();
   }, []);
 
   // 订单预检查

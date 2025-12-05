@@ -122,7 +122,7 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
     if (path === '') {
       return '';
     }
-    const params = new URLSearchParams(searchParams?.toString());
+    const params = new URLSearchParams();
     params.set('path', path);
     const query = params.toString();
     return query ? `?${query}` : '';

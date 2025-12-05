@@ -64,14 +64,61 @@ const ThirdPartyAuthModal: React.FC<ThirdPartyAuthModalProps> = ({ onSuccess }) 
       if (res && res.code === 20000 && res.data) {
         const authUrl = res.data;
         const popup = window.open(authUrl, 'oauthPopup', 'width=600,height=600');
-        window.addEventListener('message', async event => {
-          console.log(event);
-          if (popup) {
-            popup.close();
+        // 使用 window.name 传递绑定信息，因为 localStorage 在弹窗跨域跳转后可能无法读取
+        if (popup) {
+          try {
+            popup.name = JSON.stringify({
+              oauth_is_bind: 'true',
+              oauth_user_id: userId,
+              oauth_is_switch: isBound ? 'true' : 'false',
+            });
+          } catch (e) {
+            console.log('[ThirdPartyAuthModal] 设置 popup.name 失败，回退到 localStorage:', e);
+          }
+        }
+
+        const handleMessage = async (event: MessageEvent) => {
+          // 检查消息是否来自我们的弹窗
+          if (!event.data || typeof event.data !== 'object') return;
+
+          const data = event.data;
+          console.log('收到OAuth回调消息:', data);
+
+          // 检查是否是绑定成功的响应
+          if (data.code === 20000 || data.is_bind || data.bind_success) {
+            // 移除事件监听
+            window.removeEventListener('message', handleMessage);
+
+            if (popup) {
+              popup.close();
+            }
+            toast({
+              title: isBound ? '切换成功' : '绑定成功',
+              description: isBound ? '已成功切换账号' : '已成功绑定账号',
+              className: 'bg-green-500/60 text-white border-green-600',
+              duration: 2000,
+            });
+
             // 刷新用户数据以更新绑定按钮状态
             await fetchUserMetadata(true);
+            if (onSuccess) onSuccess();
+          } else if (data.code && data.code !== 20000) {
+            // 绑定失败
+            window.removeEventListener('message', handleMessage);
+
+            if (popup) {
+              popup.close();
+            }
+
+            toast({
+              title: data.message,
+              variant: 'destructive',
+              duration: 2000,
+            });
           }
-        });
+        };
+
+        window.addEventListener('message', handleMessage);
       }
       // window.location.href = `${apiBase}?provider=${provider}`;
     }
@@ -80,29 +127,39 @@ const ThirdPartyAuthModal: React.FC<ThirdPartyAuthModalProps> = ({ onSuccess }) 
   // 绑定硅基流动账号
   const bindSiliconCloudAccount = async (token: string) => {
     try {
-      await clientFetch('/x/v1/user/bind_provider', {
+      const response = await fetch('/api/x/v1/user/bind_provider', {
         method: 'POST',
-        body: {
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
           provider: 'siliconcloud',
           provider_user_id: token,
-        },
+        }),
       });
-      const isBound = isProviderBound('siliconcloud');
-      toast({
-        title: isBound ? '切换成功' : '绑定成功',
-        description: isBound ? '已成功切换账号' : '已成功绑定账号',
-        className: 'bg-green-500/60 text-white border-green-600',
-      });
-      // 刷新用户数据
-      await fetchUserMetadata(true);
-      if (onSuccess) onSuccess();
+
+      const data = await response.json();
+
+      if (data.code === 20000) {
+        const isBound = isProviderBound('siliconcloud');
+        toast({
+          title: isBound ? '切换成功' : '绑定成功',
+          description: isBound ? '已成功切换账号' : '已成功绑定账号',
+          className: 'bg-green-500/60 text-white border-green-600',
+        });
+        // 刷新用户数据
+        await fetchUserMetadata(true);
+        if (onSuccess) onSuccess();
+      } else {
+        toast({
+          title: data.message,
+          variant: 'destructive',
+          duration: 2000,
+        });
+      }
     } catch (error) {
       console.error('绑定硅基流动账号失败:', error);
-      // toast({
-      //   title: '操作失败',
-      //   description: '请稍后再试',
-      //   variant: 'destructive',
-      // });
     } finally {
       // setBindingProvider(null);
     }
