@@ -726,7 +726,7 @@ export default function PublishWorkflowDialog({
                   </div>
                 ))}
                 {/* 底部操作按钮 */}
-                <div className="flex justify-between items-center pt-6 border-t border-gray-800">
+                <div className="flex justify-end items-center pt-6 border-t border-gray-800">
                   <Button
                     onClick={handleSubmit}
                     disabled={isAnyVersionUploading() || showLoading}

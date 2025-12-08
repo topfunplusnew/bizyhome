@@ -75,6 +75,7 @@ export default function WorkbenchPage() {
   const lastRequestParamsRef = useRef<string>('');
   const timeoutRefs = useRef<Set<NodeJS.Timeout>>(new Set());
   const abortControllerRef = useRef<AbortController | null>(null);
+  const initialLoadCompletedRef = useRef<boolean>(false);
 
   const [showInner, setShowInner] = useState(false);
   const [showBatch, setShowBatch] = useState(false);
@@ -210,16 +211,10 @@ export default function WorkbenchPage() {
     };
   }, [safeSetTimeout]);
 
-  // 搜索关键词变化的标志
-  const [searchInitialized, setSearchInitialized] = useState(false);
-
   // 处理搜索关键词变化
   useEffect(() => {
-    // 跳过初始化时的搜索，避免重复请求
-    if (!initialLoadRef.current || !searchInitialized) {
-      if (initialLoadRef.current && !searchInitialized) {
-        safeSetState(() => setSearchInitialized(true));
-      }
+    // 只有在初始加载完成后才响应搜索关键词变化
+    if (!initialLoadCompletedRef.current) {
       return;
     }
 
@@ -254,7 +249,7 @@ export default function WorkbenchPage() {
         timeoutRefs.current.delete(timeoutId);
       }
     };
-  }, [searchKeyword, searchInitialized, safeSetTimeout, safeSetState]);
+  }, [searchKeyword, safeSetTimeout, safeSetState]);
 
   const fetchWorkflows = async (page = 1) => {
     // 如果组件已卸载，不执行任何操作
@@ -327,6 +322,9 @@ export default function WorkbenchPage() {
         // 如果是第一页，标记初始加载完成
         if (page === 1) {
           isInitialLoadingRef.current = false;
+          if (!initialLoadCompletedRef.current) {
+            initialLoadCompletedRef.current = true;
+          }
         }
       };
 
@@ -366,6 +364,9 @@ export default function WorkbenchPage() {
       loadingRef.current = false;
       if (page === 1) {
         isInitialLoadingRef.current = false;
+        if (!initialLoadCompletedRef.current) {
+          initialLoadCompletedRef.current = true;
+        }
       }
     } finally {
       // 清理AbortController

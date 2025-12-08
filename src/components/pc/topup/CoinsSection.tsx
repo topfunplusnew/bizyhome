@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
@@ -32,6 +33,8 @@ export default function CoinsSection({
   onBuy,
   getCurrentProduct,
 }: CoinsSectionProps) {
+  const router = useRouter();
+
   return (
     <>
       <ul className="grid grid-cols-4 gap-3 w-full">
@@ -83,12 +86,29 @@ export default function CoinsSection({
                   减 ¥ {(selectedCoupon.discount / 100).toFixed(2)}
                 </span>
               ) : (
-                <span className="text-gray-400 text-sm">
-                  {getCurrentProduct()?.available_coupons &&
-                  getCurrentProduct().available_coupons.length > 0
-                    ? '选择优惠券'
-                    : '暂无可用优惠券'}
-                </span>
+                <>
+                  <span className="text-gray-400 text-sm">
+                    {getCurrentProduct()?.available_coupons &&
+                    getCurrentProduct().available_coupons.length > 0
+                      ? '选择优惠券'
+                      : '暂无可用优惠券'}
+                  </span>
+                  {(!getCurrentProduct()?.available_coupons ||
+                    getCurrentProduct().available_coupons.length === 0) && (
+                    <button
+                      className="ml-3 px-6 py-2 text-white text-sm font-medium rounded-[30px] hover:opacity-90 transition-opacity"
+                      style={{
+                        background: 'linear-gradient(90deg, #6E29F6 29.81%, #02F6F7 100%)',
+                      }}
+                      onClick={e => {
+                        e.stopPropagation();
+                        router.push('/claim-coupons');
+                      }}
+                    >
+                      去领券
+                    </button>
+                  )}
+                </>
               )}
             </div>
             <svg

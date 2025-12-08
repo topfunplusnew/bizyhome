@@ -27,6 +27,7 @@ import sidebar6Icon from '@/assets/images/sidebar-6.svg';
 import sidebar7Icon from '@/assets/images/sidebar-7.svg';
 import sidebar8Icon from '@/assets/images/sidebar-8.svg';
 import sidebar9Icon from '@/assets/images/sidebar-9.svg';
+import sidebar11Icon from '@/assets/images/sidebar-11.svg';
 // import sidebar10Icon from '@/assets/images/sidebar-10.svg';
 import docIcon from '@/assets/images/file-text.svg';
 import arrowIcon from '@/assets/images/document_arrow.svg';
@@ -114,6 +115,13 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
       label: '个人中心',
       icon: sidebar8Icon,
       className: 'sidebar8',
+    },
+    {
+      router: 'publish/model',
+      path: 'model',
+      label: '发布模型',
+      icon: sidebar2Icon,
+      className: 'sidebar11',
     },
     // { router: 'teamspace', path: '', label: '团队空间', icon: sidebar10Icon },
   ];
@@ -288,6 +296,10 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
         .sidebar9 {
           mask: url(${sidebar9Icon.src}) no-repeat center center;
           mask-size: 100% 100%;
+        }
+        .sidebar11 {
+          mask: url(${sidebar11Icon.src}) no-repeat center center;
+          mask-size: 90% 90%; /* 90% 90% 先临时解决图片大小不一致问题 */
         }
         .doc {
           mask: url(${docIcon.src}) no-repeat center center;

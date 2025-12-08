@@ -6,7 +6,7 @@ import { usePageState } from '../../../store/usePageStore';
 import ModelList from './components/ModelList';
 import { PageCacheData } from './types';
 import { Button } from '@/components/ui/button';
-import { Package, Plus, Trash2, Eye, EyeClosed } from 'lucide-react';
+import { Package, Trash2, Eye, EyeClosed } from 'lucide-react';
 import { clientFetch } from '@/utils/clientFetch';
 import { vConfirm } from '@/components/vConfirm';
 import { showErrorToast } from '@/utils/toast';
@@ -400,13 +400,13 @@ export default function Mine() {
             </>
           )}
 
-          <Button
+          {/* <Button
             onClick={() => router.push('/publish/model')}
             className="rounded-full text-white bg-[#6E29F6] hover:bg-[#5a21cc] px-6"
           >
             <Plus className="w-4 h-4 mr-2" />
             发布模型
-          </Button>
+          </Button> */}
         </div>
       </div>
 

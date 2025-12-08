@@ -181,14 +181,14 @@ export default function LoginForm() {
   };
 
   const openOAuth = () => {
-    Cookies.remove('abtest');
+    Cookies.remove('abtest', { domain: '.bizyair.cn' });
     Cookies.remove('_gothic_session');
     openOAuthPopup(async (key: string) => {
       if (key) await handleLoginSuccess(key);
     });
   };
   const handleWechatLogin = () => {
-    Cookies.remove('abtest');
+    Cookies.remove('abtest', { domain: '.bizyair.cn' });
     Cookies.remove('_gothic_session');
     openOAuthPopupWx(async (key: string) => {
       if (key) await handleLoginSuccess(key);

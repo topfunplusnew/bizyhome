@@ -3,6 +3,7 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  assetPrefix: process.env.CDN_URL || '',
   images: {
     // domains: [
     //   'bizyair-prod.oss-cn-shanghai.aliyuncs.com',

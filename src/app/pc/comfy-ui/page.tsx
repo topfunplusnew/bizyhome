@@ -155,10 +155,12 @@ export default function ComfyUiPage() {
                 name: 'abtest',
                 value: 'bza-849c108f-3d91-4600-ae04-65e6d0bc1345',
                 days: 1,
+                domain: '.bizyair.cn',
               });
             } else {
               postMessage('removeCookie', {
                 name: 'abtest',
+                domain: '.bizyair.cn',
               });
             }
           });

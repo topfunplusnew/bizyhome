@@ -98,9 +98,11 @@ export const useUserStore = create<UserState>((set, get) => ({
     if (metadataResponse && metadataResponse.data) {
       const userData = metadataResponse.data;
       if (userData.online_tester) {
-        Cookies.set('abtest', 'bza-849c108f-3d91-4600-ae04-65e6d0bc1345');
+        Cookies.set('abtest', 'bza-849c108f-3d91-4600-ae04-65e6d0bc1345', {
+          domain: '.bizyair.cn',
+        });
       } else {
-        Cookies.remove('abtest');
+        Cookies.remove('abtest', { domain: '.bizyair.cn' });
       }
       // 更新状态
       set({
