@@ -143,7 +143,12 @@ export default function ComfyUiPage() {
             value: Cookies.get('auth_token'),
             days: 30,
           });
-
+          if (Cookies.get('auth_token')) {
+            Cookies.set('bizy_token', Cookies.get('auth_token') as string, {
+              expires: 30,
+              domain: '.bizyair.cn',
+            });
+          }
           fetchUserMetadata().then(e => {
             postMessage('setCookie', {
               name: 'user_id',

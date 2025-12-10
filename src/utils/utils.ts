@@ -197,3 +197,20 @@ export function isLoginPermit(fn: () => void) {
     return false;
   }
 }
+
+export function addAuthToken(token: string) {
+  if (location.host.search('bizyair.cn') != -1) {
+    Cookies.set('auth_token', token, {
+      expires: 30,
+      domain: '.bizyair.cn',
+    });
+    Cookies.set('bizy_token', token, {
+      expires: 30,
+      domain: '.bizyair.cn',
+    });
+  } else {
+    Cookies.set('auth_token', token, {
+      expires: 30,
+    });
+  }
+}

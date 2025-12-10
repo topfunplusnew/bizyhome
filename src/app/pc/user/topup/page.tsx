@@ -20,7 +20,8 @@ import { useSearchParams } from 'next/navigation';
 import TabsHeader from '@/components/pc/topup/TabsHeader';
 import MembershipSection from '@/components/pc/topup/MembershipSection';
 import CoinsSection from '@/components/pc/topup/CoinsSection';
-import Cookies from 'js-cookie';
+// import Cookies from 'js-cookie';
+import { addAuthToken } from '@/utils/utils';
 // import { useAuthStore } from '@/store/authStore';
 export default function TopUpPage() {
   const [products, setProducts] = useState<any[]>([]);
@@ -204,9 +205,7 @@ export default function TopUpPage() {
             body: { tmp_auth: tmpToken },
             credentials: 'omit',
           });
-          Cookies.set('auth_token', res.data.token as string, {
-            expires: 30,
-          });
+          addAuthToken(res.data.token as string);
           // setAuthenticated(!!res.data.token);
           await fetchUserMetadata(true);
           eventManager.emit('user:update', { skipWalletDialog: true });
@@ -235,9 +234,8 @@ export default function TopUpPage() {
           body: { tmp_auth: tmpToken },
           credentials: 'omit',
         });
-        Cookies.set('auth_token', res.data.token as string, {
-          expires: 30,
-        });
+        addAuthToken(res.data.token as string);
+
         await fetchUserMetadata(true);
         eventManager.emit('user:update', { skipWalletDialog: true });
         toast({

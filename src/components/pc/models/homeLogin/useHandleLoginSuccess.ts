@@ -1,12 +1,13 @@
 'use client';
 
 import { useCallback } from 'react';
-import Cookies from 'js-cookie';
+// import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
 import { showErrorToast } from '@/utils/toast';
 import { useAuthStore } from '@/store/authStore';
 import { useUserStore } from '@/store/userStore';
 import { useUiStore } from '@/store/uiStore';
+import { addAuthToken } from '@/utils/utils';
 
 /**
  * 统一处理登录成功后的后续逻辑
@@ -23,11 +24,7 @@ export function useHandleLoginSuccess() {
         showErrorToast('登录失败，未获取到token');
         return;
       }
-
-      Cookies.set('auth_token', authToken, {
-        expires: 30,
-        // domain: globalThis.location.hostname.includes('bizyair') ? '.bizyair.cn' : undefined,
-      });
+      addAuthToken(authToken);
 
       setAuthenticated(true);
 
