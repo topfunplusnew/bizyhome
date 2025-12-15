@@ -113,3 +113,16 @@ export function formatDateYYYYMMDD(dateStr: string): string {
   const dd = String(parseInt(d, 10)).padStart(2, '0');
   return `${y}-${mm}-${dd}`;
 }
+
+export const getComfyTaskTypeLabel = (type: string | undefined | null) => {
+  switch (type) {
+    case 'ONLINE_COMFYUI':
+      return '在线ComfyUI';
+    case 'WEBAPP':
+      return 'AI应用';
+    case 'API':
+      return 'API';
+    default:
+      return type || '';
+  }
+};

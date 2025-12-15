@@ -44,6 +44,7 @@ export function TextWidget({
         value={textValue}
         onChange={handleInputChange}
         disabled={disabled}
+        maxLength={32768}
       />
     </div>
   );

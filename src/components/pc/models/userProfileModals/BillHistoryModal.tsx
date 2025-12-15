@@ -9,7 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatCoinAmount } from '@/lib/utils';
+import { formatCoinAmount, getComfyTaskTypeLabel } from '@/lib/utils';
 
 interface BillItem {
   time: string;
@@ -21,6 +21,10 @@ interface RecentBillItem {
   prompt_id: string;
   charge_amount: number;
   gift_amount: number;
+  time?: string;
+  comfy_task_id?: string;
+  comfy_task_name?: string;
+  comfy_task_type?: string;
 }
 
 interface BillHistoryModalProps {
@@ -670,7 +674,8 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
             <Table>
               <TableHeader className="bg-[#1c2537]">
                 <TableRow className="border-b border-[#2a3349]">
-                  <TableHead className="text-gray-400 w-[40%]">Prompt ID</TableHead>
+                  <TableHead className="text-gray-400 w-[15%]">时间</TableHead>
+                  <TableHead className="text-gray-400 w-[25%]">任务ID</TableHead>
                   <TableHead className="text-gray-400 w-[20%]">消费总额</TableHead>
                   <TableHead className="text-gray-400 w-[20%]">金币抵扣</TableHead>
                   <TableHead className="text-gray-400 w-[20%]">银币抵扣</TableHead>
@@ -679,7 +684,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
               <TableBody>
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center py-10">
+                    <TableCell colSpan={5} className="text-center py-10">
                       <div className="flex items-center justify-center">
                         <svg
                           className="animate-spin h-5 w-5 text-violet-500 mr-2"
@@ -706,7 +711,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
                   </TableRow>
                 ) : error ? (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center py-10 text-red-500">
+                    <TableCell colSpan={5} className="text-center py-10 text-red-500">
                       {error.message || '加载数据出错，请重试'}
                     </TableCell>
                   </TableRow>
@@ -716,7 +721,19 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
                       key={item.prompt_id}
                       className="border-b border-[#1c2537] hover:bg-[#131d31]"
                     >
-                      <TableCell className="py-5">{item.prompt_id}</TableCell>
+                      <TableCell className="py-5">
+                        <span className="text-white">
+                          {item.time ? item.time.split(' ')[1] : '_'}
+                        </span>
+                      </TableCell>
+                      <TableCell className="py-5">
+                        <div className="flex flex-row space-x-2">
+                          <span className="text-gray-400 text-sm">{item.comfy_task_id || '_'}</span>
+                          <span className="inline-block w-fit px-2 py-0.5 rounded text-xs bg-[#2a3349] text-gray-300 whitespace-nowrap">
+                            {getComfyTaskTypeLabel(item.comfy_task_type)}
+                          </span>
+                        </div>
+                      </TableCell>
                       <TableCell className="py-5">
                         <div className="flex items-center">
                           <div className="w-4 h-4 mr-2">
@@ -741,7 +758,7 @@ const BillHistoryModal: React.FC<BillHistoryModalProps> = () => {
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center py-10 text-gray-500">
+                    <TableCell colSpan={5} className="text-center py-10 text-gray-500">
                       暂无消费记录
                     </TableCell>
                   </TableRow>

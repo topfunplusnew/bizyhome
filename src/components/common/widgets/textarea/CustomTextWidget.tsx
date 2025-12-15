@@ -44,6 +44,7 @@ export function CustomTextWidget({
         onChange={handleChange}
         disabled={disabled}
         rows={rows}
+        maxLength={32768}
         className={`bg-gray-950 border-gray-700 text-gray-300 resize-none min-h-[80px] ${disabled ? 'opacity-60' : ''}`}
       />
     </div>

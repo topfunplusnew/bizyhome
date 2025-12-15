@@ -25,7 +25,6 @@ export default function Mbvlis({ title, data, type }: any) {
     if (containerWidth === 0) {
       return;
     }
-    console.log(availableWidth, 'availableWidth---------------');
     // 计算列数 - 参考 useVirtualModelGrid 的逻辑
     let newCols: number;
     if (availableWidth < 480) {

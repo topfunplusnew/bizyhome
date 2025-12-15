@@ -107,12 +107,14 @@ export default function ModelList({
   );
   const [baseModel] = useState(cachedData?.baseModel || '');
   const [selectedModelTypes, setSelectedModelTypes] = useState<string[]>(
-    // cachedData?.selectedModelTypes ||
-    //   (defaultSelectedModelTypes.length > 0 ? defaultSelectedModelTypes : modelTypes)
-    cachedData?.selectedModelTypes || defaultSelectedModelTypes
+    cachedData?.selectedModelTypes !== undefined
+      ? cachedData.selectedModelTypes
+      : defaultSelectedModelTypes
   );
   const [selectedBaseModels, setSelectedBaseModels] = useState<string[]>(
-    cachedData?.selectedBaseModels || defaultSelectedBaseModels
+    cachedData?.selectedBaseModels !== undefined
+      ? cachedData.selectedBaseModels
+      : defaultSelectedBaseModels
   );
   const [baseModels, setBaseModels] = useState<{ label: string; value: string }[]>([]);
   const { fetchDictData, dictData } = useUserStore();
@@ -208,6 +210,7 @@ export default function ModelList({
               baseModel,
               selectedModelTypes,
               selectedBaseModels,
+              hasDraft,
             });
           }
 
@@ -225,6 +228,7 @@ export default function ModelList({
       models,
       hasMore,
       updatePageCache,
+      hasDraft,
     ]
   );
 
@@ -465,6 +469,57 @@ export default function ModelList({
     [mode, generateCacheKey]
   );
 
+  // 统一状态更新函数
+  const updateModelsState = useCallback(
+    (
+      newModels: Model[],
+      page: number,
+      hasMoreValue: boolean,
+      filterTypes: string[],
+      filterBaseModels: string[],
+      draftValue: string | boolean | null,
+      currentKeyword: string,
+      currentSort: string,
+      currentBaseModel: string,
+      scrollPosition: number
+    ) => {
+      setModels(newModels);
+      setCurrentPage(page);
+      setHasMore(hasMoreValue);
+      lastLoadedPageRef.current = page;
+
+      // 同步更新缓存
+      updatePageCache(pageName, {
+        models: newModels,
+        hasMore: hasMoreValue,
+        currentPage: page,
+        keyword: currentKeyword !== undefined ? currentKeyword : keyword,
+        sort: currentSort !== undefined ? currentSort : sort,
+        baseModel: currentBaseModel !== undefined ? currentBaseModel : baseModel,
+        selectedModelTypes: filterTypes.length > 0 ? filterTypes : modelTypes,
+        selectedBaseModels: filterBaseModels,
+        hasDraft: draftValue,
+        scrollPosition: scrollPosition !== undefined ? scrollPosition : undefined,
+      });
+      console.log('restoreScroll1', scrollPosition);
+      if (scrollPosition !== undefined && scrollPosition >= 0 && containerRef.current) {
+        const restoreScroll = () => {
+          if (containerRef.current && isComponentMounted.current) {
+            containerRef.current.scrollTop = scrollPosition;
+            prevScrollPositionRef.current = scrollPosition;
+          }
+        };
+        console.log('restoreScroll', scrollPosition);
+        restoreScroll();
+        setTimeout(restoreScroll, 50);
+        setTimeout(restoreScroll, 150);
+        setTimeout(restoreScroll, 300);
+        setTimeout(restoreScroll, 500);
+      }
+    },
+    [pageName, keyword, sort, baseModel, modelTypes, updatePageCache]
+  );
+
   // 获取模型数据
   const fetchModels = useCallback(
     debounce(
@@ -631,8 +686,22 @@ export default function ModelList({
         try {
           // 更新模型数据
           if (page === 1) {
-            setModels(newModels);
             totalLoaded = newModels.length;
+            const newHasMore = totalLoaded < totalCount;
+
+            // 使用统一的状态更新函数即时更新所有状态
+            updateModelsState(
+              newModels,
+              page,
+              newHasMore,
+              newModelTypes.length > 0 ? newModelTypes : modelTypes,
+              baseModels,
+              hasDraft !== undefined ? hasDraft : '',
+              currentKeyword,
+              currentSort,
+              currentBaseModel,
+              0
+            );
           } else {
             // 使用函数式更新，安全地获取最新值，避免依赖 models
             setModels(prevModels => {
@@ -641,6 +710,23 @@ export default function ModelList({
               const uniqueNewModels = newModels.filter((m: any) => !existingIds.has(m.id));
               const combinedModels = [...prevModels, ...uniqueNewModels];
               totalLoaded = combinedModels.length;
+
+              setTimeout(() => {
+                if (isComponentMounted.current) {
+                  updatePageCache(pageName, {
+                    models: combinedModels,
+                    hasMore: combinedModels.length < totalCount,
+                    currentPage: page,
+                    keyword: currentKeyword,
+                    sort: currentSort,
+                    baseModel: currentBaseModel,
+                    selectedModelTypes: newModelTypes.length > 0 ? newModelTypes : modelTypes,
+                    selectedBaseModels: baseModels,
+                    hasDraft: hasDraft,
+                  });
+                }
+              }, 0);
+
               return combinedModels;
             });
           }
@@ -654,22 +740,6 @@ export default function ModelList({
               preloadNextPage(page, newModelTypes, baseModels, sort, keyword, hasDraft);
             }, 500); // 稍微延迟，避免影响当前页面渲染
           }
-
-          // 异步保存缓存，避免渲染期间更新状态
-          setTimeout(() => {
-            if (isComponentMounted.current) {
-              const updatedModels = page === 1 ? newModels : [...models, ...newModels];
-
-              updatePageCache(pageName, {
-                models: updatedModels,
-                hasMore: newHasMore,
-                currentPage: page,
-                keyword: currentKeyword,
-                sort: currentSort,
-                baseModel: currentBaseModel,
-              });
-            }
-          }, 0);
         } catch {
         } finally {
           // 重置加载状态
@@ -694,40 +764,31 @@ export default function ModelList({
     const initializeModelList = async () => {
       // 检查是否有缓存数据
       if (cachedData && cachedData.models && cachedData.models.length > 0) {
-        // 检查缓存数据的筛选条件是否与当前的默认值匹配
+        // 检查缓存数据的筛选条件是否与当前实际的筛选条件匹配
+        const cachedSelectedModelTypes =
+          cachedData.selectedModelTypes !== undefined ? cachedData.selectedModelTypes : [];
+        const cachedSelectedBaseModels =
+          cachedData.selectedBaseModels !== undefined ? cachedData.selectedBaseModels : [];
+
         const cacheFilterMatch =
-          JSON.stringify(cachedData.selectedModelTypes) ===
-            JSON.stringify(defaultSelectedModelTypes) &&
-          JSON.stringify(cachedData.selectedBaseModels) ===
-            JSON.stringify(defaultSelectedBaseModels);
+          JSON.stringify(cachedSelectedModelTypes) === JSON.stringify(selectedModelTypes) &&
+          JSON.stringify(cachedSelectedBaseModels) === JSON.stringify(selectedBaseModels) &&
+          (cachedData.hasDraft === undefined || cachedData.hasDraft === hasDraft);
 
         if (cacheFilterMatch) {
-          // 恢复hasMore状态
-          if (cachedData.hasMore !== undefined) {
-            setHasMore(cachedData.hasMore);
-          }
-
-          // 确保lastLoadedPageRef与缓存页码同步
-          lastLoadedPageRef.current = cachedData.currentPage || 1;
-
-          // 异步恢复滚动位置
-          if (cachedData.scrollPosition && containerRef.current) {
-            const scrollPosition = cachedData.scrollPosition;
-            const restoreScroll = () => {
-              if (containerRef.current && isComponentMounted.current) {
-                containerRef.current.scrollTop = scrollPosition;
-                prevScrollPositionRef.current = scrollPosition;
-              }
-            };
-
-            // 多次尝试设置滚动位置以确保成功
-            restoreScroll(); // 立即尝试
-            setTimeout(restoreScroll, 50);
-            setTimeout(restoreScroll, 150);
-            setTimeout(restoreScroll, 300);
-            setTimeout(restoreScroll, 500);
-          }
-          return; // 有缓存且筛选条件匹配，不重新加载
+          updateModelsState(
+            cachedData.models,
+            cachedData.currentPage || 1,
+            cachedData.hasMore !== undefined ? cachedData.hasMore : true,
+            cachedSelectedModelTypes,
+            cachedSelectedBaseModels,
+            cachedData.hasDraft,
+            cachedData.keyword,
+            cachedData.sort,
+            cachedData.baseModel,
+            cachedData.scrollPosition
+          );
+          return;
         } else {
           setModels([]);
           setHasMore(true);
@@ -832,7 +893,8 @@ export default function ModelList({
       // 只有在没有缓存数据，或者缓存数据中的筛选条件与新的默认值不同时才更新
       if (
         !cachedData ||
-        JSON.stringify(cachedData.selectedModelTypes) !== JSON.stringify(defaultSelectedModelTypes)
+        JSON.stringify(cachedData.selectedModelTypes || []) !==
+          JSON.stringify(defaultSelectedModelTypes)
       ) {
         setSelectedModelTypes(defaultSelectedModelTypes);
         shouldUpdate = true;
@@ -848,7 +910,8 @@ export default function ModelList({
       // 只有在没有缓存数据，或者缓存数据中的筛选条件与新的默认值不同时才更新
       if (
         !cachedData ||
-        JSON.stringify(cachedData.selectedBaseModels) !== JSON.stringify(defaultSelectedBaseModels)
+        JSON.stringify(cachedData.selectedBaseModels || []) !==
+          JSON.stringify(defaultSelectedBaseModels)
       ) {
         setSelectedBaseModels(defaultSelectedBaseModels);
         shouldUpdate = true;

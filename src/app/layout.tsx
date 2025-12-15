@@ -5,7 +5,6 @@ import '../assets/css/pc/alick.css';
 
 // import ClarityInit from '@/components/pc/models/ClarityInit';
 import { PCToaster } from '@/components/pc/models/pc-toaster';
-import GoogleAnalytics from '@/components/pc/models/GoogleAnalytics';
 import BaiduAnalytics from '@/components/pc/models/BaiduAnalytics';
 import AliyunCaptchaInit from '@/components/pc/models/AliyunCaptchaInit';
 
@@ -38,7 +37,6 @@ export default async function RootLayout({
         <AliyunCaptchaInit />
         {children}
         <PCToaster />
-        <GoogleAnalytics />
         <BaiduAnalytics />
       </body>
     </html>

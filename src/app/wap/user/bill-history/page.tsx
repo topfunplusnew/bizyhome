@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import { clientFetch } from '@/utils/clientFetch';
 import { useToast } from '@/components/ui/use-toast';
-import { formatCoinAmount } from '@/lib/utils';
+import { formatCoinAmount, getComfyTaskTypeLabel } from '@/lib/utils';
 import { IconChevronLeft, IconCalendar, IconClock, IconChevronRight } from '@tabler/icons-react';
 
 interface BillItem {
@@ -18,7 +18,10 @@ interface RecentBillItem {
   prompt_id: string;
   charge_amount: number;
   gift_amount: number;
-  created_at?: string;
+  time?: string;
+  comfy_task_id?: string;
+  comfy_task_name?: string;
+  comfy_task_type?: string;
 }
 
 // 年份选项
@@ -565,7 +568,7 @@ export default function BillHistoryPage() {
                   <div className="flex justify-between items-center mb-3">
                     <div className="flex items-center text-sm">
                       <IconClock size={16} className="mr-2 text-gray-400" />
-                      <span>{formatTime(item.created_at || '')}</span>
+                      <span>{item.time ? item.time.split(' ')[1] : '_'}</span>
                     </div>
                     <span className="text-lg font-medium text-amber-500">
                       {formatCoinAmount(calculateTotal(item))} 币
@@ -573,7 +576,18 @@ export default function BillHistoryPage() {
                   </div>
 
                   <div className="text-sm">
-                    <div className="mb-2 text-gray-400 truncate">ID: {item.prompt_id}</div>
+                    <div className="flex flex-col space-y-2 mb-3">
+                      <div>
+                        <span className="text-gray-400">Task ID:</span> &nbsp;
+                        <span className="text-gray-300">{item.comfy_task_id || '_'}</span>
+                      </div>
+                      <div>
+                        <span className="text-gray-400">类型:</span>
+                        <span className="inline-block px-2 py-0.5 rounded text-xs bg-[#2a3349] text-gray-300">
+                          {getComfyTaskTypeLabel(item.comfy_task_type)}
+                        </span>
+                      </div>
+                    </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div className="bg-[#1e293b] rounded-md p-2.5">
                         <div className="text-gray-400 mb-1">充值金币</div>

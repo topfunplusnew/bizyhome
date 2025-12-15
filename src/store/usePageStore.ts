@@ -141,7 +141,7 @@ export const usePageStore = create<PageStoreState>()((set, get) => ({
   updatePageCache: (pageName, state) => {
     // 为调试添加日志
     if (state.scrollPosition !== undefined) {
-      console.log('缓存更新:', pageName, '滚动位置:', state.scrollPosition);
+      console.log('缓存更新:', pageName, '滚动位置:', state.scrollPosition, state);
     }
 
     // 立即确保pageStates中也有相同的滚动位置

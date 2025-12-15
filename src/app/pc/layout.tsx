@@ -51,7 +51,6 @@ export default function PCLayout({
 }>) {
   const searchParams = useSearchParams();
   const pathName = usePathname();
-  console.log('pathName', pathName);
   const currentPath = searchParams?.get('path') || 'app';
   // const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
   //   // console.log(e.currentTarget.scrollTop);

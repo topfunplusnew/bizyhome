@@ -11,7 +11,7 @@ const compat = new FlatCompat({
   baseDirectory: __dirname,
 });
 
-export default [
+const config = [
   {
     ignores: [
       'src/components/ui/**',
@@ -35,3 +35,5 @@ export default [
     },
   },
 ];
+
+export default config;

@@ -30,6 +30,8 @@ const TaskList = forwardRef<
     setType,
     setTasksList,
     setCoverImageUrl,
+    setCurrentPage,
+    setHasMore,
   } = useTaskStore();
 
   const observer = useRef<IntersectionObserver | null>(null);
@@ -76,7 +78,7 @@ const TaskList = forwardRef<
       });
       if (node) observer.current.observe(node);
     },
-    [loading, hasMore, loadMoreTasks, type]
+    [loading, hasMore, loadMoreTasks, type, tasksList.length]
   );
 
   const calculateRunningTime = (runningAt: string): number => {
@@ -115,18 +117,19 @@ const TaskList = forwardRef<
       setType([type]);
     }
 
-    // 如果 type 发生变化，先清空列表再加载新数据，避免显示旧数据
     const typeChanged = prevTypeRef.current !== type;
     if (typeChanged) {
       prevTypeRef.current = type;
-      // 清空列表，避免显示旧数据
       if (type) {
         setTasksList([]);
       }
     }
 
+    setCurrentPage(1);
+    setHasMore(true);
+
     getData(1, false, type ? [type] : undefined);
-  }, [selectedStatuses, getData, type, setType, setTasksList]);
+  }, [selectedStatuses, getData, type, setType, setTasksList, setCurrentPage, setHasMore]);
 
   // 添加调试代码检查重复的任务ID
   useEffect(() => {

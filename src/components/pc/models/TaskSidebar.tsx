@@ -53,8 +53,16 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
     }));
 
     const handleToggleClick = () => {
-      setShowRightSidebar(!showRightSidebar);
-      onToggleClick?.(); // 执行额外的点击处理函数
+      const newShowState = !showRightSidebar;
+      setShowRightSidebar(newShowState);
+
+      if (newShowState) {
+        const store = useTaskStore.getState();
+        store.setCurrentPage(1);
+        store.setHasMore(true);
+      }
+
+      onToggleClick?.();
     };
 
     const ChangeSwitch = (checked: boolean) => {

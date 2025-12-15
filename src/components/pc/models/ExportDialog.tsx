@@ -631,16 +631,7 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
 
     // 参数选择弹窗勾选逻辑
     const handleParamSelectorChange = (param: any, checked: boolean) => {
-      // console.log('param:', param);
-
-      // 先更新勾选状态
-      setParamSelectorChecked(prev => {
-        const newState = {
-          ...prev,
-          [param.nodeId + '-' + param.widgetName]: checked,
-        };
-        return newState;
-      });
+      console.log('param:', param);
 
       // 再做副作用
       if (checked) {
@@ -660,6 +651,30 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
           // 尝试获取完整的widget信息
           getCompleteWidgetInfo(param.nodeId, param.widgetName)
             .then(widgetInfo => {
+              // 检查 value 是否为字符串且长度超过 32768
+              if (
+                widgetInfo &&
+                widgetInfo.value &&
+                typeof widgetInfo.value === 'string' &&
+                widgetInfo.value.length > 32768
+              ) {
+                toast({
+                  title: '参数值过长',
+                  description: `参数 "${param.widgetLabel || param.widgetName}" 的值长度超过 32768 字符，无法选择`,
+                  variant: 'destructive',
+                  duration: 3000,
+                });
+                return;
+              }
+
+              // 先更新勾选状态（只有验证通过后才更新）
+              setParamSelectorChecked(prev => {
+                const newState = {
+                  ...prev,
+                  [param.nodeId + '-' + param.widgetName]: checked,
+                };
+                return newState;
+              });
               // 优先用 widgetInfo 里的 node_title/node_type/node_comfyClass
               setSelectedNodes(prev => {
                 const nodeId =
@@ -750,7 +765,14 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
             });
         }, 0);
       } else {
-        // 如果取消勾选，从列表中移除参数
+        // 如果取消勾选，先更新勾选状态
+        setParamSelectorChecked(prev => {
+          const newState = { ...prev };
+          delete newState[param.nodeId + '-' + param.widgetName];
+          return newState;
+        });
+
+        // 从列表中移除参数
         setSelectedNodes(prev => {
           // 确保nodeId是数字
           const nodeId =

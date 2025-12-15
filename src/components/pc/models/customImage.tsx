@@ -213,7 +213,6 @@ const CustomImage: React.FC<ImageProps> = ({
             loading="eager" //
             onLoad={() => {
               setImgLoaded(true);
-              console.log(alt); //
             }}
           />
         )}

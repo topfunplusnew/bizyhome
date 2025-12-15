@@ -89,13 +89,13 @@ export const useTaskStore = create<TaskState>((set, get) => ({
 
     if (append) {
       set(state => {
-        // 合并数据并去重（基于任务ID）
         const existingIds = new Set(state.tasksList.map((task: any) => task.id));
         const uniqueNewTasks = newList.filter((task: any) => !existingIds.has(task.id));
         return { tasksList: [...state.tasksList, ...uniqueNewTasks] };
       });
     } else {
-      // 即使不是追加模式，也确保列表内部没有重复
+      set({ currentPage: page });
+
       const uniqueList = newList.filter(
         (task: any, index: number, arr: any[]) =>
           arr.findIndex((t: any) => t.id === task.id) === index
@@ -143,11 +143,17 @@ export const useTaskStore = create<TaskState>((set, get) => ({
       method: 'PUT',
     });
     console.log(res);
+
+    const { pageSize } = get();
+    const deletedPageNumber = Math.floor(index / pageSize) + 1;
+
     set(state => {
       const newList = [...state.tasksList];
       newList.splice(index, 1);
-      return { tasksList: newList };
+      return { tasksList: newList, hasMore: true };
     });
+
+    await get().getData(deletedPageNumber, false);
   },
 
   interruptTask: async (taskId, index) => {
@@ -155,11 +161,17 @@ export const useTaskStore = create<TaskState>((set, get) => ({
       method: 'PUT',
     });
     console.log(res);
+
+    const { pageSize } = get();
+    const deletedPageNumber = Math.floor(index / pageSize) + 1;
+
     set(state => {
       const newList = [...state.tasksList];
       newList.splice(index, 1);
-      return { tasksList: newList };
+      return { tasksList: newList, hasMore: true };
     });
+
+    await get().getData(deletedPageNumber, false);
   },
 
   removeTask: async (taskId, index) => {
@@ -167,27 +179,28 @@ export const useTaskStore = create<TaskState>((set, get) => ({
       method: 'DELETE',
     });
     console.log(res);
+
+    const { pageSize } = get();
+    const deletedPageNumber = Math.floor(index / pageSize) + 1;
+
     set(state => {
       const newList = [...state.tasksList];
       newList.splice(index, 1);
-      return { tasksList: newList };
+      return { tasksList: newList, hasMore: true };
     });
+
+    await get().getData(deletedPageNumber, false);
   },
 
   updateTaskById: async (taskId, type = get().type) => {
     const { tasksList, pageSize, selectedStatuses } = get();
 
-    // 生成当前请求的唯一ID，用于避免竞态条件
     const currentRequestId = ++lastUpdateRequestId;
     console.log(`[updateTaskById] 开始更新任务 ${taskId}，请求ID: ${currentRequestId}`);
 
-    // 查找任务在当前列表中的索引
     const taskIndex = tasksList.findIndex(task => task.id === taskId || task.taskId === taskId);
-
-    // 计算页数和获取请求参数
     const pageNumber = taskIndex !== -1 ? Math.floor(taskIndex / pageSize) + 1 : 1;
 
-    // 无论是否找到任务，都发送请求获取数据
     const res = await clientFetch('/w/v1/comfy/task/list', {
       method: 'POST',
       body: {
@@ -198,7 +211,6 @@ export const useTaskStore = create<TaskState>((set, get) => ({
       },
     });
 
-    // 检查这个请求是否已经过期（有更新的请求已经发出）
     if (currentRequestId !== lastUpdateRequestId) {
       console.log(
         `[updateTaskById] 请求ID ${currentRequestId} 已过期（最新: ${lastUpdateRequestId}），忽略结果`
@@ -209,13 +221,10 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     const newPageData = res.data?.list || [];
 
     if (taskIndex !== -1) {
-      // 如果找到任务，更新对应页的数据
       set(state => {
         const newList = [...state.tasksList];
-        // 计算该页在整个列表中的起始索引
         const pageStartIndex = (pageNumber - 1) * pageSize;
 
-        // 替换该页的数据，保持其他页数据不变
         for (let i = 0; i < newPageData.length; i++) {
           if (pageStartIndex + i < newList.length) {
             newList[pageStartIndex + i] = newPageData[i];
@@ -225,8 +234,11 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         return { tasksList: newList };
       });
     } else {
-      // 如果未找到任务，直接替换整个列表
-      set({ tasksList: newPageData });
+      set({
+        tasksList: newPageData,
+        currentPage: 1,
+        hasMore: true,
+      });
     }
   },
 
