@@ -257,12 +257,12 @@ export default function TopupPage() {
                   确认支付即代表同意本平台
                 </Label>
                 <a
-                  href="https://price.bizyair.cn/recharge.html"
+                  href="https://docs.bizyair.cn/terms/terms.html"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-violet-400 cursor-pointer ml-1"
                 >
-                  「充值协议」
+                  「充值服务协议 - BizyAir 文档」
                 </a>
               </div>
             </div>
