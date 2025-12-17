@@ -548,33 +548,47 @@ export default function AppPage() {
     return `${url}${separator}${ossProcessParam}`;
   };
 
+  // 检查是否为图片格式
+  const isImageFile = (url: string) => {
+    return /\.(png|jpg|jpeg|gif|webp|heic|heif)(\?.*)?$/i.test(url);
+  };
+
+  // 检查是否为视频格式
+  const isVideoFile = (url: string) => {
+    return /\.(mp4|webm|ogg|mov|avi|mkv)(\?.*)?$/i.test(url);
+  };
+
+  // 检查是否为可预览的媒体文件（图片或视频）
+  const isPreviewableMedia = (url: string) => {
+    return isImageFile(url) || isVideoFile(url);
+  };
+
   const previewCoverUrls = (mediaUrl: string) => {
+    if (!mediaUrl || !isPreviewableMedia(mediaUrl)) {
+      return null;
+    }
+
     return (
       <>
-        {mediaUrl &&
-          (() => {
-            const isVideo = /\.(mp4|webm|ogg|mov|avi|mkv)(\?.*)?$/i.test(mediaUrl);
-
-            return isVideo ? (
-              <div className="w-full h-[calc(100vh-300px)] flex items-center justify-center">
-                <video
-                  src={mediaUrl}
-                  className="rounded-lg mx-auto max-h-full max-w-full"
-                  controls
-                  preload="metadata"
-                  poster=""
-                />
-              </div>
-            ) : (
-              <div className="w-full h-[calc(100vh-300px)]">
-                <img
-                  src={processImageUrl(mediaUrl)}
-                  alt={detailData?.name || 'Preview'}
-                  className="rounded-lg mx-auto  max-h-full"
-                />
-              </div>
-            );
-          })()}
+        {isVideoFile(mediaUrl) ? (
+          <div className="w-full h-[calc(100vh-300px)] flex items-center justify-center">
+            <video
+              src={mediaUrl}
+              className="rounded-lg mx-auto max-h-full max-w-full"
+              controls
+              preload="metadata"
+              poster=""
+            />
+          </div>
+        ) : (
+          <div className="w-full h-[calc(100vh-300px)]">
+            <img
+              src={processImageUrl(mediaUrl)}
+              alt={detailData?.name || 'Preview'}
+              className="rounded-lg mx-auto  max-h-full"
+            />
+          </div>
+        )}
       </>
     );
   };
@@ -856,15 +870,17 @@ export default function AppPage() {
               )}
             </div>
           )}
-          {previewResult === '' && detailData?.cover_urls?.[0] && (
-            <div className="md:w-[95%] mx-auto mt-40 pt-6">
-              <Carousel className="w-full">
-                <CarouselContent>
-                  <CarouselItem>{previewCoverUrls(detailData.cover_urls[0])}</CarouselItem>
-                </CarouselContent>
-              </Carousel>
-            </div>
-          )}
+          {previewResult === '' &&
+            detailData?.cover_urls?.[0] &&
+            isPreviewableMedia(detailData.cover_urls[0]) && (
+              <div className="md:w-[95%] mx-auto mt-40 pt-6">
+                <Carousel className="w-full">
+                  <CarouselContent>
+                    <CarouselItem>{previewCoverUrls(detailData.cover_urls[0])}</CarouselItem>
+                  </CarouselContent>
+                </Carousel>
+              </div>
+            )}
           {previewResult === 'loading' && (
             <video
               src="/createImageLoading.mp4"
@@ -893,33 +909,39 @@ export default function AppPage() {
               </div>
             </div>
           )}
-          {Array.isArray(previewResult) && previewResult.length > 0 && (
-            <div className="md:w-[95%] mx-auto pt-48 pb-6 box-border ">
-              <div className="relative">
-                <Carousel onSlideChange={setCurrentImageIndex}>
-                  <CarouselContent>
-                    {previewResult.map(
-                      (item: any, index: number) =>
-                        item.object_url && (
+          {Array.isArray(previewResult) &&
+            previewResult.length > 0 &&
+            (() => {
+              // 过滤出只包含图片和视频的结果
+              const previewableResults = previewResult.filter(
+                (item: any) => item.object_url && isPreviewableMedia(item.object_url)
+              );
+
+              return previewableResults.length > 0 ? (
+                <div className="md:w-[95%] mx-auto pt-48 pb-6 box-border ">
+                  <div className="relative">
+                    <Carousel onSlideChange={setCurrentImageIndex}>
+                      <CarouselContent>
+                        {previewableResults.map((item: any, index: number) => (
                           <CarouselItem key={index}>
                             {previewCoverUrls(item.object_url)}
                           </CarouselItem>
-                        )
-                    )}
-                  </CarouselContent>
-                  {previewResult.length > 1 && (
-                    <>
-                      <CarouselPrevious className="-left-4" />
-                      <CarouselNext className="-right-4" />
-                      <div className="absolute left-1/2 top-[calc(100vh-300px)] -mt-10 -translate-x-1/2 -translate-y-1/2 text-white text-sm bg-black/70 px-4 py-2 rounded-md">
-                        {currentImageIndex + 1} / {previewResult.length}
-                      </div>
-                    </>
-                  )}
-                </Carousel>
-              </div>
-            </div>
-          )}
+                        ))}
+                      </CarouselContent>
+                      {previewableResults.length > 1 && (
+                        <>
+                          <CarouselPrevious className="-left-4" />
+                          <CarouselNext className="-right-4" />
+                          <div className="absolute left-1/2 top-[calc(100vh-300px)] -mt-10 -translate-x-1/2 -translate-y-1/2 text-white text-sm bg-black/70 px-4 py-2 rounded-md">
+                            {currentImageIndex + 1} / {previewableResults.length}
+                          </div>
+                        </>
+                      )}
+                    </Carousel>
+                  </div>
+                </div>
+              ) : null;
+            })()}
         </div>
         <TaskSidebar
           showRightSidebar={showRightSidebar}

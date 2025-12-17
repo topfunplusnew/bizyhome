@@ -31,6 +31,7 @@ export default function TaskListImage({
 }: TaskListImageProps) {
   const { exportCurrentStep } = useTaskStore();
   const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
+  const [selectedLocalIndex, setSelectedLocalIndex] = useState<number>(0); // 保存localUrlArray的索引
   const [isViewerOpen, setIsViewerOpen] = useState(false);
   const [isVideoPlayerOpen, setIsVideoPlayerOpen] = useState(false);
   const tempUrlArray = urlArray.filter((item: any) => item.error_type == 'NOT_ERROR');
@@ -43,32 +44,33 @@ export default function TaskListImage({
     }
   }, [urlArray]);
 
+  const isImageFile = (ext: string) =>
+    ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.heic', '.heif'].includes(ext);
+
+  const isVideoFile = (ext: string) => ['.mp4', '.webm'].includes(ext);
+
   const imageUrls = localUrlArray
-    .filter((item: any) => !['.mp4', '.webm', '.glb'].includes(item.output_ext))
+    .filter((item: any) => isImageFile(item.output_ext))
     .map((item: any) => item.object_url);
 
   // 获取图片对应的output_ids
   const imageOutputIds = localUrlArray
-    .filter((item: any) => !['.mp4', '.webm', '.glb'].includes(item.output_ext))
+    .filter((item: any) => isImageFile(item.output_ext))
     .map((item: any) => item.id);
 
   const handleImageClick = (index: number) => {
     const item = localUrlArray[index];
-    setSelectedImageIndex(index);
+    setSelectedLocalIndex(index); // 保存localUrlArray的索引，用于视频和未知文件
 
-    if (item.output_ext === '.mp4' || item.output_ext === '.webm') {
+    if (isVideoFile(item.output_ext)) {
       // 如果是视频文件，打开视频播放器
       setIsVideoPlayerOpen(true);
-    } else if (
-      item.output_ext === '.png' ||
-      item.output_ext === '.jpg' ||
-      item.output_ext === '.jpeg' ||
-      item.output_ext === '.gif' ||
-      item.output_ext === '.webp' ||
-      item.output_ext === '.heic' ||
-      item.output_ext === '.heif'
-    ) {
-      // 如果是图片，打开图片查看器
+    } else if (isImageFile(item.output_ext)) {
+      // 如果是图片，需要找到该图片在imageUrls中的索引
+      const imageOnlyIndex =
+        localUrlArray.slice(0, index + 1).filter(item => isImageFile(item.output_ext)).length - 1;
+
+      setSelectedImageIndex(imageOnlyIndex);
       setIsViewerOpen(true);
     } else {
       // 如果是未知文件，打开未知文件
@@ -104,7 +106,7 @@ export default function TaskListImage({
   };
 
   const renderFileIcon = (output: any) => {
-    if (output.output_ext === '.mp4' || output.output_ext === '.webm') {
+    if (isVideoFile(output.output_ext)) {
       return (
         <svg
           className="text-white h-8 w-8"
@@ -118,12 +120,6 @@ export default function TaskListImage({
     }
     return <ZoomIn className="text-white h-8 w-8" />;
   };
-
-  const isImageFile = (ext: string) =>
-    ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.heic', '.heif'].includes(ext);
-
-  const isVideoFile = (ext: string) => ['.mp4', '.webm'].includes(ext);
-
   const canSetAsCover = (ext: string) => isImageFile(ext) || isVideoFile(ext);
 
   function handleUnknownFileChange(open: boolean): void {
@@ -147,44 +143,22 @@ export default function TaskListImage({
                 className="relative cursor-pointer overflow-hidden group"
                 onClick={() => handleImageClick(index)}
               >
-                {output.output_ext === '.mp4' || output.output_ext === '.webm' ? (
+                {isVideoFile(output.output_ext) ? (
                   <img
                     src={`${output.object_url}?x-oss-process=video/snapshot,t_000,f_jpg,w_360,m_fast`}
                     alt=""
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
-                ) : [
-                    '.glb',
-                    '.txt',
-                    '.md',
-                    '.json',
-                    '.csv',
-                    '.pdf',
-                    '.docx',
-                    '.zip',
-                    '.rar',
-                    '.7z',
-                  ].includes(output.output_ext) ||
-                  ![
-                    '.png',
-                    '.jpg',
-                    '.jpeg',
-                    '.gif',
-                    '.webp',
-                    '.heic',
-                    '.heif',
-                    '.mp4',
-                    '.webm',
-                  ].includes(output.output_ext) ? (
-                  <div className="w-full h-full bg-gray-700/50 flex items-center justify-center">
-                    <FolderCode className="w-16 h-16 text-gray-400" />
-                  </div>
-                ) : (
+                ) : isImageFile(output.output_ext) ? (
                   <img
                     src={`${output.object_url}?&x-oss-process=image/resize,w_480,m_lfit/format,webp`}
                     alt=""
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
+                ) : (
+                  <div className="w-full h-full bg-gray-700/50 flex items-center justify-center">
+                    <FolderCode className="w-16 h-16 text-gray-400" />
+                  </div>
                 )}
                 <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
                   <div className="opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
@@ -220,7 +194,7 @@ export default function TaskListImage({
           imageUrls={imageUrls}
           webAppId={webAppId}
           initialIndex={selectedImageIndex}
-          ouput_id={localUrlArray[selectedImageIndex]?.id}
+          ouput_id={imageOutputIds[selectedImageIndex]}
           outputIds={imageOutputIds}
           taskId={taskId}
           onImageDeleted={handleImageDeleted}
@@ -231,13 +205,13 @@ export default function TaskListImage({
       )}
 
       {/* 视频播放器 */}
-      {localUrlArray[selectedImageIndex]?.object_url && (
+      {localUrlArray[selectedLocalIndex]?.object_url && (
         <VideoPlayer
           open={isVideoPlayerOpen}
           onOpenChange={handleVideoPlayerChange}
-          videoUrl={localUrlArray[selectedImageIndex].object_url}
+          videoUrl={localUrlArray[selectedLocalIndex].object_url}
           webAppId={webAppId}
-          output_id={localUrlArray[selectedImageIndex].id}
+          output_id={localUrlArray[selectedLocalIndex].id}
           taskId={taskId}
           onVideoDeleted={handleImageDeleted}
           isExportMode={isExportMode}
@@ -246,13 +220,13 @@ export default function TaskListImage({
         />
       )}
 
-      {localUrlArray[selectedImageIndex]?.object_url && (
+      {localUrlArray[selectedLocalIndex]?.object_url && (
         <div>
           <UnknownFile
             open={isUnknownFileOpen}
             onOpenChange={handleUnknownFileChange}
-            fileUrl={localUrlArray[selectedImageIndex]?.object_url}
-            output_id={localUrlArray[selectedImageIndex]?.id}
+            fileUrl={localUrlArray[selectedLocalIndex]?.object_url}
+            output_id={localUrlArray[selectedLocalIndex]?.id}
             onFileDeleted={handleImageDeleted}
           />
         </div>

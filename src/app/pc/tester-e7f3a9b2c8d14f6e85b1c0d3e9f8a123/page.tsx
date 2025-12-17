@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useUserStore } from '@/store/userStore';
 import { Input } from '@/components/ui/input';
 import Cookies from 'js-cookie';
-import { encrypt } from '@/utils/encrypt';
+import { clientFetch } from '@/utils/clientFetch';
 
 export default function TesterPage() {
   const router = useRouter();
@@ -44,14 +44,28 @@ export default function TesterPage() {
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>): void {
     if (event.key === 'Enter') {
-      console.log(event.currentTarget.value);
-      const encryptedValue = encrypt(event.currentTarget.value);
-      Cookies.set('auth_token', encryptedValue as string, {
-        expires: 30,
-      });
-      setTimeout(() => {
-        router.push('/');
-      }, 600);
+      fetch('/api/special/plugin_tmp_token', {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${event.currentTarget.value}`,
+        },
+      })
+        .then(e => {
+          return e.json();
+        })
+        .then(async e => {
+          const res = await clientFetch('/x/v1/auth/plugin_tmp_token_auth', {
+            method: 'POST',
+            body: { tmp_auth: e.data.token },
+            credentials: 'omit',
+          });
+          Cookies.set('auth_token', res.data.token as string, {
+            expires: 30,
+          });
+          setTimeout(() => {
+            router.push('/');
+          }, 600);
+        });
     }
   }
 

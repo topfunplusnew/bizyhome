@@ -141,7 +141,10 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
     const targetPath = `/${route}${createQueryString(path)}`;
 
     // 检查是否需要登录权限（工作台或个人中心）
-    const needsLogin = route === 'workbench' || (route === 'community' && path === 'my');
+    const needsLogin =
+      route === 'workbench' ||
+      (route === 'community' && path === 'my') ||
+      route === 'publish/model';
 
     if (needsLogin) {
       isLoginPermit(() => {

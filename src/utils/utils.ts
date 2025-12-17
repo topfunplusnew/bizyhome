@@ -199,10 +199,14 @@ export function isLoginPermit(fn: () => void) {
 }
 
 export function addAuthToken(token: string) {
+  // 临时方案，抽时间统一token
   if (location.host.search('bizyair.cn') != -1) {
     Cookies.set('auth_token', token, {
       expires: 30,
       domain: '.bizyair.cn',
+    });
+    Cookies.set('auth_token', token, {
+      expires: 30,
     });
     Cookies.set('bizy_token', token, {
       expires: 30,

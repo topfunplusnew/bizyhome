@@ -14,27 +14,31 @@ export const openOAuthPopup = async (setKey: (key: string) => void) => {
   const ACCOUNT_ENDPOINT = 'https://account.siliconflow.cn';
   const authUrl = `${ACCOUNT_ENDPOINT}/oauth?client_id=${clientId}`;
   const popup = window.open(authUrl, 'oauthPopup', 'width=600,height=600');
-  window.addEventListener('message', event => {
-    if (event.data.data.length > 0 && event.data.data[0]['secretKey'] !== undefined) {
+  const handleMessage = (event: MessageEvent) => {
+    if (event.data.data?.length > 0 && event.data.data[0]['secretKey'] !== undefined) {
       setKey(event.data.data[0]['secretKey']);
       if (popup) {
         popup.close();
       }
+      window.removeEventListener('message', handleMessage);
     }
-  });
+  };
+  window.addEventListener('message', handleMessage);
 };
 export const openOAuthPopupWx = async (setKey: (key: string) => void) => {
   const res = await clientFetch('/special/x/v1/auth2?provider=wechat');
   if (res && res.code === 20000 && res.data) {
     const authUrl = res.data;
     const popup = window.open(authUrl, 'oauthPopup', 'width=600,height=600');
-    window.addEventListener('message', event => {
-      if (event.data.data['token'] !== undefined) {
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data.data?.['token'] !== undefined) {
         setKey(event.data.data['token']);
         if (popup) {
           popup.close();
         }
+        window.removeEventListener('message', handleMessage);
       }
-    });
+    };
+    window.addEventListener('message', handleMessage);
   }
 };
