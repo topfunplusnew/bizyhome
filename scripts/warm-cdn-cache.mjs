@@ -53,13 +53,24 @@ function getAllFiles(dir, fileList = []) {
 /**
  * 发送 HTTP GET 请求
  */
-function fetchUrl(url) {
+function fetchUrl(url, retryCount = 0) {
   return new Promise((resolve, reject) => {
     const protocol = url.startsWith('https://') ? https : http;
     const startTime = Date.now();
 
+    const urlObj = new URL(url);
+    const options = {
+      hostname: urlObj.hostname,
+      port: urlObj.port,
+      path: urlObj.pathname + urlObj.search,
+      method: 'GET',
+      headers: {
+        Cookie: 'abtest=bza-849c108f-3d91-4600-ae04-65e6d0bc1345',
+      },
+    };
+
     protocol
-      .get(url, res => {
+      .get(options, res => {
         const duration = Date.now() - startTime;
 
         // 消费响应数据，避免内存泄漏
@@ -70,6 +81,7 @@ function fetchUrl(url) {
             statusCode: res.statusCode,
             duration,
             url,
+            retryCount,
           });
         });
       })
@@ -91,25 +103,47 @@ async function processBatch(urls, concurrency = 10) {
     notFound: 0,
     failed: 0,
     errors: [],
+    notFoundUrls: [],
   };
 
   for (let i = 0; i < urls.length; i += concurrency) {
     const batch = urls.slice(i, i + concurrency);
     const promises = batch.map(async url => {
       try {
-        const result = await fetchUrl(url);
+        let result = await fetchUrl(url);
+        const maxRetries = 3;
+
+        // 如果是 404，重试最多 3 次
+        if (result.statusCode === 404) {
+          for (let retryCount = 1; retryCount <= maxRetries; retryCount++) {
+            console.log(
+              `- [${result.statusCode}] ${result.duration}ms - ${path.basename(url)} (重试 ${retryCount}/${maxRetries})`
+            );
+            // 等待一小段时间后重试
+            await new Promise(resolve => setTimeout(resolve, 500));
+            result = await fetchUrl(url, retryCount);
+
+            // 如果重试成功，跳出循环
+            if (result.statusCode === 200) {
+              break;
+            }
+          }
+        }
 
         if (result.statusCode === 200) {
           results.success++;
+          const retryInfo = result.retryCount > 0 ? ` (重试${result.retryCount}次后成功)` : '';
           console.log(
-            `✓ [${result.statusCode}] ${result.duration}ms - ${path.basename(result.url)}`
+            `✓ [${result.statusCode}] ${result.duration}ms - ${path.basename(result.url)}${retryInfo}`
           );
         } else if (result.statusCode === 404) {
-          // 404 可能是旧构建的文件，不算失败
+          // 3 次重试后仍然是 404
           results.notFound++;
           console.log(
-            `- [${result.statusCode}] ${result.duration}ms - ${path.basename(result.url)} (旧文件)`
+            `✗ [${result.statusCode}] ${result.duration}ms - ${path.basename(result.url)} (3次重试后仍未找到)`
           );
+          console.log(`  完整地址: ${result.url}`);
+          results.notFoundUrls.push(result.url);
         } else {
           results.failed++;
           console.log(
@@ -163,6 +197,12 @@ async function main() {
   console.log(`未找到 (404): ${results.notFound}`);
   console.log(`失败: ${results.failed}`);
   console.log(`总耗时: ${totalTime}s`);
+
+  // 如果有 404 的 URL，输出完整地址列表
+  if (results.notFoundUrls.length > 0) {
+    console.log('\n3次重试后仍未找到的文件 (404):');
+    results.notFoundUrls.forEach(url => console.log(`  ${url}`));
+  }
 
   // 如果有错误，输出错误详情
   if (results.errors.length > 0) {

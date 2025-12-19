@@ -246,26 +246,37 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
         onClick={() => setIsShowAll(!isShowAll)}
       ></div>
       <div
-        onClick={() => window.open('https://docs.bizyair.cn/', '_blank')}
-        className={`fixed bottom-10 block mb-2 cursor-pointer overflow-hidden px-4 py-2 rounded-full transition-all ${!isShowAll ? 'w-40' : ''}`}
+        className={`fixed bottom-10 left-4 gap-2 transition-all ${
+          !isShowAll ? 'flex w-40' : 'hidden'
+        }`}
       >
-        <span className={`flex items-center gap-2 relative h-5 ${!isShowAll ? 'w-40' : 'w-5'}`}>
-          <span
-            className={`absolute left-0 w-5 h-5 transition-opacity doc ${
-              iconsLoaded ? `bg-slate-400 hover:bg-white` : 'opacity-0'
-            }`}
-          ></span>
-          {!isShowAll ? (
-            <>
-              <span className="absolute left-10 text-sm">{'文档中心'}</span>
-              <span
-                className={`absolute right-10 w-5 h-5 transition-opacity arrow ${
-                  iconsLoaded ? `bg-slate-400 hover:bg-white` : 'opacity-0'
-                }`}
-              ></span>
-            </>
-          ) : null}
-        </span>
+        <div
+          onClick={() => window.open('https://docs.bizyair.cn/', '_blank')}
+          className="flex-1 border border-[#FFFFFF1A]  hover:bg-[#1e293b] rounded-xl py-2 flex flex-col items-center justify-center cursor-pointer transition-all group"
+        >
+          <span className="text-[12px] text-[#94A3B8] group-hover:text-white transition-colors leading-tight text-center">
+            文档
+          </span>
+          <span className="text-[12px] text-[#94A3B8] group-hover:text-white transition-colors leading-tight text-center">
+            中心
+          </span>
+        </div>
+        <div
+          onClick={() =>
+            window.open(
+              'https://siliconflow.feishu.cn/wiki/RsoiwFqhUib1iEktf0BcjQMFnef?from=from_copylink',
+              '_blank'
+            )
+          }
+          className="flex-1 border border-[#FFFFFF1A]  hover:bg-[#1e293b] rounded-xl py-2 flex flex-col items-center justify-center cursor-pointer transition-all group"
+        >
+          <span className="text-[12px] text-[#94A3B8] group-hover:text-white transition-colors leading-tight text-center">
+            用户
+          </span>
+          <span className="text-[12px] text-[#94A3B8] group-hover:text-white transition-colors leading-tight text-center">
+            工具书
+          </span>
+        </div>
       </div>
       <style jsx>{`
         .sidebar1 {

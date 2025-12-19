@@ -150,7 +150,7 @@ export default function ModelList({ pageName, keyword }: ModelListProps) {
           keyword: keyword || '',
           model_types: types,
           current: nextPage.toString(),
-          page_size: '30',
+          page_size: '28',
           sort: 'Auto',
         };
 
@@ -270,7 +270,7 @@ export default function ModelList({ pageName, keyword }: ModelListProps) {
           keyword: keyword || '',
           model_types: currentTypes,
           current: page.toString(),
-          page_size: '30',
+          page_size: '28',
           sort: 'Auto',
         };
 
@@ -358,9 +358,6 @@ export default function ModelList({ pageName, keyword }: ModelListProps) {
     },
     [pageName, keyword, modelTypes, router]
   );
-
-  // 防抖版本的fetchModels
-  const debouncedFetchModels = useMemo(() => debounce(fetchModels, 300), [fetchModels]);
 
   // 组件挂载和卸载处理
   useEffect(() => {
@@ -476,7 +473,7 @@ export default function ModelList({ pageName, keyword }: ModelListProps) {
           restoreScroll();
           setTimeout(restoreScroll, 50);
           setTimeout(restoreScroll, 150);
-          setTimeout(restoreScroll, 300);
+          setTimeout(restoreScroll, 280);
           setTimeout(restoreScroll, 500);
         }
         return; // 有缓存，不重新加载
@@ -507,7 +504,7 @@ export default function ModelList({ pageName, keyword }: ModelListProps) {
         restoreScroll();
         setTimeout(restoreScroll, 50);
         setTimeout(restoreScroll, 150);
-        setTimeout(restoreScroll, 300);
+        setTimeout(restoreScroll, 280);
         setTimeout(restoreScroll, 500);
       }
 
@@ -516,7 +513,7 @@ export default function ModelList({ pageName, keyword }: ModelListProps) {
       // 延迟加载数据
       setTimeout(() => {
         if (isComponentMounted.current) {
-          debouncedFetchModels(pageToLoad, true);
+          fetchModels(pageToLoad, true);
         }
       }, 100);
     };
@@ -588,14 +585,14 @@ export default function ModelList({ pageName, keyword }: ModelListProps) {
   return (
     <div
       ref={containerRef}
-      className="flex-1 pl-4 overflow-y-auto overflow-x-hidden scrollbar-custom"
+      className="flex-1 pr-4 overflow-y-auto overflow-x-hidden scrollbar-custom"
       onScroll={e => {
         virtualListState.handleScroll(e);
 
         const target = e.currentTarget;
         const isNearBottom =
           target.scrollTop + target.clientHeight >=
-          target.scrollHeight - ((gridConfig.itemHeight || 400) + 16) * 2;
+          target.scrollHeight - ((gridConfig.itemHeight || 400) + 16) * 2 - 100;
         if (
           isNearBottom &&
           !loadingRef.current &&
@@ -616,7 +613,7 @@ export default function ModelList({ pageName, keyword }: ModelListProps) {
               keyword,
             });
             lastLoadedPageRef.current = nextPage;
-            debouncedFetchModels(nextPage);
+            fetchModels(nextPage);
           }
         }
 
@@ -631,11 +628,11 @@ export default function ModelList({ pageName, keyword }: ModelListProps) {
         <div
           className="relative -mx-4"
           style={{
-            height: virtualListState.isVirtualized ? virtualListState.totalHeight - 70 : 'auto',
+            height: virtualListState.isVirtualized ? virtualListState.totalHeight : 'auto',
           }}
         >
           <div
-            className="grid gap-4 p-x-4"
+            className="grid gap-4 p-4"
             style={{
               gridTemplateColumns: `repeat(${gridConfig.gridCols}, 1fr)`,
               width: '100%',

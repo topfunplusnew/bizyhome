@@ -275,7 +275,7 @@ const TaskList = forwardRef<
           <div
             key={`${task.id}-${index}-${task.created_at}`}
             ref={index === tasksList.length - 1 ? lastTaskElementRef : null}
-            className="bg-[#232734] border border-[#3a4052] rounded-lg p-3 flex flex-col gap-1 relative"
+            className="bg-[#0e172a] border border-[#3a4052] rounded-lg p-3 flex flex-col gap-1 relative"
           >
             <div className="flex items-center gap-2">
               <span className="font-semibold flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
@@ -382,7 +382,9 @@ const TaskList = forwardRef<
           <div className="py-4 text-center text-gray-400 text-sm">没有更多数据了</div>
         )}
         {tasksList.length === 0 && (
-          <div className="py-4 text-center text-gray-400 text-sm">没有数据</div>
+          <div className="h-full flex items-center justify-center">
+            <p className="text-center text-gray-400 text-sm">没有数据</p>
+          </div>
         )}
       </div>
     </div>

@@ -107,7 +107,7 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
         }`}
       >
         {/* 主侧边栏 */}
-        <div className="h-full w-72 flex flex-col bg-[#232734] text-white p-3 pr-0 box-border relative">
+        <div className="h-full w-72 flex flex-col bg-[#0e172a] text-white p-3 pr-0 box-border relative">
           <div className="h-12 p-3">
             <div className="flex items-center justify-between">
               <div className="font-bold text-base">{title}</div>
@@ -156,7 +156,8 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
                           checked={suppressPreviewOutput}
                           onCheckedChange={ChangeSwitch}
                           id="airplane-mode"
-                          className="justify-self-start"
+                          className="justify-self-start data-[state=checked]:bg-[#6E29F6] data-[state=unchecked]:bg-[#94a3b8]"
+                          thumbClassName="bg-white"
                         />
                         <Label className="text-xs" htmlFor="airplane-mode">
                           屏蔽Preview节点出图
@@ -186,7 +187,7 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
 
         {/* 收起时的窄侧边栏 */}
         <div
-          className={`absolute right-0 top-0 w-8 h-full bg-slate-800 transition-all duration-300 ${
+          className={`absolute right-0 top-0 w-8 h-full bg-[#0e172a] transition-all duration-300 ${
             showRightSidebar ? '-left-8' : 'left-0'
           }`}
         >

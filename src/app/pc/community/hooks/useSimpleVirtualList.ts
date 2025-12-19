@@ -1,3 +1,4 @@
+import { throttle } from '@/utils/utils';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 
 interface UseSimpleVirtualListProps {
@@ -96,10 +97,13 @@ export const useSimpleVirtualList = ({
   }, [items, cols, itemHeight, scrollTop, containerHeight, isVirtualized, overscan]);
 
   // 处理滚动事件
-  const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
-    const newScrollTop = e.currentTarget.scrollTop;
-    setScrollTop(newScrollTop);
-  }, []);
+  const handleScroll = useCallback(
+    throttle((e: React.UIEvent<HTMLDivElement>) => {
+      const newScrollTop = e.currentTarget.scrollTop;
+      setScrollTop(newScrollTop);
+    }, 100),
+    []
+  );
 
   return {
     ...virtualState,

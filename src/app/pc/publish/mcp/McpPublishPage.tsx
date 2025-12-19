@@ -200,19 +200,19 @@ export default function McpPublishPage() {
 
         <div className="grid gap-6">
           {/* 基本信息 */}
-          <div className="bg-[#0a0a0a] rounded-lg border border-[#475569] p-6">
+          <div className="bg-[#020617] rounded-lg border border-[#475569] p-6">
             <h2 className="text-lg font-semibold text-white mb-6">基本信息</h2>
             <BasicInfo formData={formData} setFormData={setFormData} />
           </div>
 
           {/* 工具定义 */}
-          <div className="bg-[#0a0a0a] rounded-lg border border-[#475569] p-6">
+          <div className="bg-[#020617] rounded-lg border border-[#475569] p-6">
             <h2 className="text-lg font-semibold text-white mb-6">工具定义</h2>
             <ToolsConfig formData={formData} setFormData={setFormData} />
           </div>
 
           {/* API配置 */}
-          <div className="bg-[#0a0a0a] rounded-lg border border-[#475569] p-6">
+          <div className="bg-[#020617] rounded-lg border border-[#475569] p-6">
             <h2 className="text-lg font-semibold text-white mb-6">API配置</h2>
             <ApiConfig formData={formData} setFormData={setFormData} />
           </div>

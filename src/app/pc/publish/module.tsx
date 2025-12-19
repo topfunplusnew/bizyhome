@@ -393,16 +393,16 @@ export default function PublishModule({
   // );
 
   return (
-    <div className="h-full overflow-y-auto scrollbar-custom">
+    <div className="p-4 h-full overflow-y-auto scrollbar-custom bg-[#020617] ">
       <div className="w-full max-w-4xl mx-auto mb-[100px] ">
-        <Card>
+        <Card className="bg-[#020617]">
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
               {isModel ? (isEdit ? '编辑模型' : '发布模型') : '发布工作流'}
               {isModel && <CliDownload variant="outline" size="sm" className="flex-shrink-0" />}
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="bg-[#020617]">
             <div className="space-y-4">
               <div>
                 <Label htmlFor="modelName">{isModel ? '模型名称' : '工作流名称'}</Label>
@@ -507,7 +507,7 @@ export default function PublishModule({
                       display: activeTabValue === index.toString() ? 'block' : 'none',
                     }}
                   >
-                    <Card>
+                    <Card className="bg-[#020617]">
                       <CardContent className="p-6 space-y-6">
                         {/* 版本名称 */}
                         <div>

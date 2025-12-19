@@ -341,7 +341,7 @@ export default function ImageViewer({
                 <span className="sr-only">下一张图片</span>
               </button>
 
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white bg-black/50 px-3 py-1 rounded-full">
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white bg-black/50 px-3 py-1 rounded-full z-10">
                 {currentIndex + 1} / {images.length}
               </div>
             </>

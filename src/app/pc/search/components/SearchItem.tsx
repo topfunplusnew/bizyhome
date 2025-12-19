@@ -26,6 +26,7 @@ const SearchItem = memo(function SearchItem({
 }: SearchItemProps) {
   const [hasBeenVisible, setHasBeenVisible] = useState(false);
   const itemRef = useRef<HTMLDivElement>(null);
+  const isInitialMount = useRef(true);
   // 优化的IntersectionObserver - 减少状态变化，避免闪烁
   useEffect(() => {
     // 如果已经可见过，就不再使用观察器
@@ -63,6 +64,19 @@ const SearchItem = memo(function SearchItem({
       observer.disconnect();
     };
   }, [hasBeenVisible]);
+  // 处理初始挂载时就在视窗内的情况
+  useEffect(() => {
+    if (isInitialMount.current && itemRef.current) {
+      const rect = itemRef.current.getBoundingClientRect();
+      const isInViewport = rect.top < window.innerHeight && rect.bottom > 0;
+
+      if (isInViewport) {
+        setHasBeenVisible(true);
+      }
+
+      isInitialMount.current = false;
+    }
+  }, []);
   const coverUrl = item.versions?.[0]?.cover_urls?.[0];
   if (!hasBeenVisible) {
     return (
@@ -74,7 +88,7 @@ const SearchItem = memo(function SearchItem({
           minHeight: `${gridConfig.itemHeight}px`,
         }}
       >
-        <div className="w-full aspect-[4/3] bg-slate-800 animate-pulse" />
+        <div className="w-full aspect-[3/4] bg-slate-800 animate-pulse" />
       </div>
     );
   }
@@ -84,12 +98,17 @@ const SearchItem = memo(function SearchItem({
       className="bg-slate-900 rounded-lg overflow-hidden cursor-pointer hover:bg-[#3A3A3A] transition-colors relative"
       onClick={() => onModelClick(item.id)}
     >
-      <div className="relative aspect-[3/4]">
+      <div
+        className="relative"
+        style={{
+          height: `${gridConfig.itemHeight}px`,
+        }}
+      >
         <CustomImage
           picUrl={coverUrl ? [coverUrl] : []}
           alt={item.name}
-          width={300}
-          height={400}
+          width={gridConfig.itemWidth}
+          height={gridConfig.itemHeight}
           className="object-cover w-full h-full"
         />
 

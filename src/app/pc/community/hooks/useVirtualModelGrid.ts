@@ -18,7 +18,6 @@ export interface VirtualGridConfig {
 export function useVirtualModelGrid({
   models,
   containerRef,
-  initialScrollTop = 0,
   // onScrollPositionChange,
 }: UseVirtualModelGridProps) {
   // 简化状态：只保留必要的配置
@@ -27,7 +26,6 @@ export function useVirtualModelGrid({
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
   const [layoutReady, setLayoutReady] = useState(false); // 布局是否就绪状态
   const resizeObserverRef = useRef<ResizeObserver | null>(null);
-  const scrollRestored = useRef(false);
 
   // 计算响应式布局
   const updateLayout = useCallback(() => {
@@ -208,28 +206,6 @@ export function useVirtualModelGrid({
       totalRows,
     };
   }, [models.length, gridCols, itemHeight]);
-
-  // 恢复滚动位置
-  useEffect(() => {
-    if (
-      !scrollRestored.current &&
-      containerRef.current &&
-      initialScrollTop > 0 &&
-      models.length > 0
-    ) {
-      const restoreScroll = () => {
-        if (containerRef.current) {
-          containerRef.current.scrollTop = initialScrollTop;
-          scrollRestored.current = true;
-        }
-      };
-
-      restoreScroll();
-      setTimeout(restoreScroll, 50);
-      setTimeout(restoreScroll, 150);
-      setTimeout(restoreScroll, 300);
-    }
-  }, [containerRef, initialScrollTop, models.length]);
 
   return {
     gridConfig,

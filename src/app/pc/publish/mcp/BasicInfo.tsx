@@ -18,7 +18,7 @@ export default function BasicInfo({ formData, setFormData }: BasicInfoProps) {
   return (
     <div className="space-y-6">
       <div>
-        <Label htmlFor="name" className="text-sm font-medium text-slate-200">
+        <Label htmlFor="name" className="text-sm font-medium text-slate-200 bg-[#020617]">
           MCP名称 <span className="text-red-500 ml-1">*</span>
         </Label>
         <div className="relative mt-2">
