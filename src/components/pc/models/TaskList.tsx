@@ -6,8 +6,11 @@ import TaskListImage from './TaskListImage';
 import { vConfirm } from '@/components/vConfirm';
 import { useTaskStore } from '@/store/taskStore';
 import VTooltip from './vTooltip';
+import { useErrorTour } from '@/hooks/useErrorToor';
+import { TOUR_STEP_IDS } from '@/lib/tour-constants';
 
 import { Progress } from '@/components/pc/models/progress';
+import { useErrorTourStore } from '@/store/errorToorStore';
 
 export interface TaskListRef {
   resetScroll: () => void;
@@ -37,6 +40,32 @@ const TaskList = forwardRef<
   const observer = useRef<IntersectionObserver | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
+
+  // Tour 相关状态
+  const [tourTargetTaskId, setTourTargetTaskId] = useState<string | null>(null);
+  const { triggerTour } = useErrorTour({
+    selectorId: tourTargetTaskId ? `${TOUR_STEP_IDS.TASK_FAILED_LABEL}-${tourTargetTaskId}` : '',
+    enabled: !!tourTargetTaskId,
+  });
+  const toorContent = () => {
+    return (
+      <>
+        <div>
+          <h3 className="font-semibold mb-2 text-white text-center">当前任务执行失败</h3>
+          <p className="text-sm text-gray-200">鼠标移动到此处查看该任务完整错误信息</p>
+        </div>
+      </>
+    );
+  };
+  // 是否点击了运行
+  const { isTriggeredByRun, setIsTriggeredByRun, setErrorTourContent, markAsShown } =
+    useErrorTourStore();
+
+  // 从 localStorage 读取是否已经展示过一次
+  const getHasShownOnceFromStorage = () => {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem('errorTourShownOnce') === 'true';
+  };
 
   const preparingStatusMap = {
     load_start: ({ node_name }: { node_name: string }) => {
@@ -181,6 +210,25 @@ const TaskList = forwardRef<
     return () => clearInterval(interval);
   }, [tasksList]);
 
+  // 监听任务列表变化，检测第一个任务是否失败并触发tour
+  useEffect(() => {
+    setErrorTourContent(toorContent());
+    if (!isTriggeredByRun) {
+      return;
+    }
+    const firstTask = tasksList[0];
+    if (firstTask && firstTask.status === 'Failed' && !getHasShownOnceFromStorage()) {
+      setTourTargetTaskId(String(firstTask.id));
+      setTimeout(() => {
+        triggerTour();
+        markAsShown(); // 标记已展示过一次
+        setIsTriggeredByRun(false);
+      }, 100);
+    } else {
+      setTourTargetTaskId(null);
+    }
+  }, [tasksList, triggerTour, tourTargetTaskId]);
+
   const statusMap = (task: any) => {
     const maps = {
       Running: (
@@ -200,7 +248,10 @@ const TaskList = forwardRef<
       ),
       Failed: (
         <VTooltip content={task.outputs?.find((output: any) => output?.error_msg)?.error_msg}>
-          <span className="bg-red-600 text-xs px-2 py-0.5 rounded text-white mr-1 cursor-pointer">
+          <span
+            id={`${TOUR_STEP_IDS.TASK_FAILED_LABEL}-${task.id}`}
+            className="bg-red-600 text-xs px-2 py-0.5 rounded text-white mr-1 cursor-pointer"
+          >
             失败
           </span>
         </VTooltip>
@@ -281,7 +332,7 @@ const TaskList = forwardRef<
               <span className="font-semibold flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
                 {task.draft_name}
               </span>
-              {renderActionButton(task.status, task.id, index)}
+              {renderActionButton(task.status, String(task.id), index)}
             </div>
             <div className="text-xs text-gray-500 break-all flex items-center gap-1">
               {statusMap(task)}
@@ -313,12 +364,12 @@ const TaskList = forwardRef<
               <div className="text-xs text-gray-400">{task.created_at}</div>
             ) : (
               <div className="text-xs text-green-500">
-                运行中: {formatSeconds(calculateRunningTime(task.running_at))}
+                运行中: {formatSeconds(calculateRunningTime(task.running_at || ''))}
               </div>
             )}
 
             <div className="flex items-center gap-1 justify-between">
-              {task.cost_times.inference_cost_time && (
+              {task.cost_times?.inference_cost_time && (
                 <div>
                   {task.cost_times.real_cpu_cost_time ||
                   task.cost_times.real_gpu_cost_time ||
@@ -365,7 +416,7 @@ const TaskList = forwardRef<
             {task.outputs && task.outputs.length > 0 && (
               <TaskListImage
                 urlArray={task.outputs}
-                webAppId={task.web_app_id}
+                webAppId={task.web_app_id ? String(task.web_app_id) : undefined}
                 isExportMode={isExportMode}
                 isEditWorkflowMode={isEditWorkflowMode}
                 setCoverImageUrl={setCoverImageUrl}

@@ -13,6 +13,7 @@ import VTooltip from '@/components/pc/models/vTooltip';
 import { vConfirm } from '@/components/vConfirm';
 import { useRouter } from 'next/navigation';
 import { useUserStore } from '@/store/userStore';
+import { toComfyui } from '@/utils/utils';
 
 // 导入SVG图标
 import playIcon from '@/assets/images/icon-model-play.svg';
@@ -518,7 +519,10 @@ export default function ModelDetailPage({ params }: PageProps) {
         bizy_model_version_id: currentVersion.id,
       },
     });
-    router.push(`/comfy-ui?id=${resDraft.data.id}&load=local`);
+    await toComfyui(`/comfy-ui?id=${resDraft.data.id}&load=local`, {
+      method: 'push',
+      router,
+    });
   };
 
   const handleEditWorkflow = async () => {
@@ -534,7 +538,13 @@ export default function ModelDetailPage({ params }: PageProps) {
         },
       });
       if (resDraft.data && resDraft.data.id) {
-        router.push(`/comfy-ui?id=${resDraft.data.id}&editType=workflow&modelId=${id}&load=local`);
+        await toComfyui(
+          `/comfy-ui?id=${resDraft.data.id}&editType=workflow&modelId=${id}&load=local`,
+          {
+            method: 'push',
+            router,
+          }
+        );
       }
     } else {
       router.push(`/publish?id=${id}&isModel=true&isEdit=true`);

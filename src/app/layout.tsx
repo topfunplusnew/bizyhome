@@ -7,6 +7,7 @@ import '../assets/css/pc/alick.css';
 import { PCToaster } from '@/components/pc/models/pc-toaster';
 import BaiduAnalytics from '@/components/pc/models/BaiduAnalytics';
 import AliyunCaptchaInit from '@/components/pc/models/AliyunCaptchaInit';
+import { TourProvider } from '@/components/tour';
 
 import { apiClient } from '@/lib/apiClient';
 import { cookies } from 'next/headers';
@@ -34,10 +35,12 @@ export default async function RootLayout({
   return (
     <html lang="en" className="dark bg-black overflow-x-hidden">
       <body className={`antialiased overflow-x-hidden`}>
-        <AliyunCaptchaInit />
-        {children}
-        <PCToaster />
-        <BaiduAnalytics />
+        <TourProvider>
+          <AliyunCaptchaInit />
+          {children}
+          <PCToaster />
+          <BaiduAnalytics />
+        </TourProvider>
       </body>
     </html>
   );

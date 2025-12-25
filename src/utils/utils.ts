@@ -4,6 +4,10 @@ import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import Cookies from 'js-cookie';
 import { useUiStore } from '@/store/uiStore';
+import { vConfirm } from '@/components/vConfirm';
+import React from 'react';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -216,5 +220,137 @@ export function addAuthToken(token: string) {
     Cookies.set('auth_token', token, {
       expires: 30,
     });
+  }
+}
+
+/**
+ * 检查浏览器版本是否符合要求
+ * Safari 16 及以上，Chrome/Edge（内核）100 及以上
+ * @returns 如果浏览器版本符合要求返回 true，否则返回 false
+ */
+export function isBrowserVersionSupported(): boolean {
+  if (typeof window === 'undefined') {
+    return true;
+  }
+
+  const userAgent = navigator.userAgent;
+
+  const edgeMatch = userAgent.match(/Edg\/(\d+)/);
+  if (edgeMatch) {
+    const edgeVersion = parseInt(edgeMatch[1], 10);
+    return edgeVersion >= 100;
+  }
+  const chromeMatch = userAgent.match(/Chrome\/(\d+)/);
+  if (chromeMatch) {
+    const chromeVersion = parseInt(chromeMatch[1], 10);
+    return chromeVersion >= 110;
+  }
+  const safariMatch = userAgent.match(/Version\/(\d+)/);
+  if (safariMatch && userAgent.includes('Safari') && !userAgent.includes('Chrome')) {
+    const safariVersion = parseInt(safariMatch[1], 10);
+    return safariVersion >= 16;
+  }
+
+  return false;
+}
+
+/**
+ * 检查今天是否已经提示过浏览器版本
+ * @returns 如果今天已经提示过，返回 true
+ */
+function isBrowserVersionDialogDismissedToday(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+
+  const dismissedDate = localStorage.getItem('browser_version_dialog_dismissed_date');
+  if (!dismissedDate) {
+    return false;
+  }
+
+  const today = new Date().toLocaleDateString('zh-CN');
+  return dismissedDate === today;
+}
+
+/**
+ * 统一的跳转到 ComfyUI 的函数
+ * 在跳转前会检查浏览器版本，如果不符合要求会弹窗提示，但不会阻止跳转
+ * @param url - 要跳转的 URL（可以是完整路径或相对路径，如 '/comfy-ui?id=123' 或 '/pc/comfy-ui?id=123'）
+ * @param options - 跳转选项，支持 router.push 或 window.open 的方式
+ */
+export async function toComfyui(
+  url: string,
+  options?: {
+    method?: 'push' | 'open';
+    router?: any;
+    target?: '_blank' | '_self';
+  }
+): Promise<void> {
+  if (!isBrowserVersionSupported()) {
+    if (!isBrowserVersionDialogDismissedToday()) {
+      const dontShowTodayRef = { current: false };
+
+      const messageWithCheckbox = React.createElement(
+        'div',
+        null,
+        React.createElement(
+          'div',
+          { className: 'text-white mb-4 text-sm sm:text-base' },
+          '您当前使用的浏览器版本过低，可能会有部分功能无法使用，建议您使用最新版的谷歌浏览器'
+        ),
+        React.createElement(
+          'div',
+          { className: 'flex items-center space-x-2' },
+          React.createElement(Checkbox, {
+            id: 'dont-show-today-browser',
+            onCheckedChange: (checked: boolean) => {
+              dontShowTodayRef.current = checked;
+            },
+          }),
+          React.createElement(
+            Label,
+            {
+              htmlFor: 'dont-show-today-browser',
+              className: 'text-sm text-gray-300 cursor-pointer',
+            },
+            '今日不再提示'
+          )
+        )
+      );
+
+      // 显示对话框，无论用户选择什么，都继续跳转
+      const confirmed = await vConfirm(messageWithCheckbox, {
+        confirmText: '下载谷歌浏览器',
+        cancelText: '继续',
+        isClickMode: false,
+      });
+
+      // 如果用户勾选了"今日不再提示"，记录今天已经提示过
+      if (dontShowTodayRef.current) {
+        const today = new Date().toLocaleDateString('zh-CN');
+        localStorage.setItem('browser_version_dialog_dismissed_date', today);
+      }
+
+      // 如果用户确认，打开下载页面
+      if (confirmed) {
+        window.open('https://www.google.com/chrome/', '_blank');
+      }
+    }
+  }
+
+  let targetUrl = url;
+  if (!url.startsWith('/comfy-ui') && !url.startsWith('/pc/comfy-ui')) {
+    targetUrl = url.startsWith('/') ? `/comfy-ui${url}` : `/comfy-ui?${url}`;
+  }
+
+  const method = options?.method || 'push';
+  const router = options?.router;
+
+  if (method === 'open') {
+    window.open(targetUrl, options?.target || '_blank');
+  } else if (router) {
+    router.push(targetUrl);
+  } else {
+    window.location.href = targetUrl;
   }
 }

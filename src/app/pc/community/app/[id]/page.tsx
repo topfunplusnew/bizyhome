@@ -16,7 +16,7 @@ import {
   CircleAlert,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { isLoginPermit, uuid25 } from '@/utils/utils';
+import { isLoginPermit, uuid25, toComfyui } from '@/utils/utils';
 import McpIcon from '@/assets/images/MCP.svg';
 
 import CodeDisplay from '@/components/pc/models/CodeDisplay';
@@ -25,9 +25,16 @@ import { clientFetch } from '@/utils/clientFetch';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/components/ui/use-toast';
 import { WebSocketClient } from '@/utils/socket';
-import { useTaskStore } from '@/store/taskStore';
+import { useTaskStore, TaskItem } from '@/store/taskStore';
 import { useQueueStore } from '@/store/queueStore';
 import RunWithQueueButton from '@/components/pc/models/RunWithQueueButton';
+import {
+  initTaskErrorEntry,
+  isAllTasksFinished,
+  updateTaskError,
+  updateTaskStatus,
+} from '@/utils/task';
+
 import Cookies from 'js-cookie';
 import WidgetRenderer from '@/components/common/widgets/WidgetRenderer';
 
@@ -43,6 +50,19 @@ import MarkdownEditor from '@/components/common/markdown/Index';
 import { vConfirm } from '@/components/vConfirm';
 import { WebAppDetailData } from '@/types/webapp';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+
+// 任务创建接口返回结构TS定义
+interface CreateTaskResponse {
+  code: number;
+  message: string;
+  status: boolean;
+  data: {
+    task_id: number;
+    ws_url: string;
+    task_status: string;
+    client_id: string;
+  };
+}
 
 export default function AppPage() {
   const { toast } = useToast();
@@ -65,8 +85,43 @@ export default function AppPage() {
   const [showExpandButton, setShowExpandButton] = useState(false);
   const { fetchDictData, dictData } = useUserStore();
   const [showErrorDialog, setShowErrorDialog] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState<{ msg: string; time: string }[]>([]);
   const router = useRouter();
+  const lastRunStartTimeRef = useRef<number>(0); // 记录最晚的任务启动时间戳
+
+  // 封装通用的报错追加逻辑
+  const updateErrorState = (msg: string, taskId?: string | number, taskStartTime?: number) => {
+    if (!msg) return;
+    const now = new Date();
+    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+
+    // 如果提供了任务 ID，则存入缓存维护
+    if (taskId) {
+      updateTaskError(taskId, msg, timeStr);
+    }
+
+    // 只有当此错误来自于【最晚启动的任务】（或没有指定时间时）才更新当前 UI 展示
+    if (taskStartTime && taskStartTime < lastRunStartTimeRef.current) {
+      return;
+    }
+
+    const errorObj = { msg, time: timeStr };
+    // 追加到技术日志堆栈
+    setErrorMessage(prev => [...prev, errorObj]);
+    // 追加到预览 UI 提示层
+    setPreviewResult((prev: any) => {
+      const currentMsgs =
+        prev && typeof prev === 'object' && prev.type === 'error'
+          ? Array.isArray(prev.message)
+            ? prev.message
+            : [prev.message]
+          : [];
+      return {
+        type: 'error',
+        message: [...currentMsgs, errorObj],
+      };
+    });
+  };
 
   const isFromMyFork = (detailData?.parent_id ?? 0) > 0;
 
@@ -127,8 +182,13 @@ export default function AppPage() {
 
   const handleRun = async () => {
     isLoginPermit(async () => {
-      setPreviewResult('loading');
+      // 记录当前的运行时间
+      const startTime = Date.now();
+      lastRunStartTimeRef.current = startTime;
 
+      // 设置loading
+      setPreviewResult('loading');
+      setErrorMessage([]);
       const input_values: { [key: string]: any } = {};
       inputValues.forEach((item: any) => {
         let finalValue = item.field_value;
@@ -156,7 +216,7 @@ export default function AppPage() {
 
         input_values[item.variable_name] = finalValue;
       });
-      const res = await clientFetch('/w/v1/webapp/task/create', {
+      const res = (await clientFetch('/w/v1/webapp/task/create', {
         method: 'POST',
         body: {
           web_app_id: detailData?.id,
@@ -165,12 +225,20 @@ export default function AppPage() {
           suppress_preview_output: localStorage.getItem('suppress_preview_output') === 'true',
           input_values,
         },
-      }).catch(() => {
-        setPreviewResult('');
-      });
+      }).catch(err => {
+        console.error('Task registration failed:', err);
+      })) as CreateTaskResponse;
+
       if (!res || res.code !== 20000) {
         return;
       }
+
+      // 拿到真实 taskId 后初始化报错入口，并记录启动时间用于竞争
+      if (res.data) {
+        const finalTaskId = typeof res.data === 'object' ? res.data.task_id : res.data;
+        initTaskErrorEntry(finalTaskId, startTime);
+      }
+
       setShowRightSidebar(true);
       setTimeout(() => {
         taskSidebarRef.current?.resetScroll();
@@ -343,17 +411,19 @@ export default function AppPage() {
       }
       if (data.type == 'error' || data.type == 'execution_error') {
         if (data.data.balance_not_enough) {
+          setErrorMessage([]); // 余额不足是终态，清空之前的过程错误
+          const now = new Date();
+          const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
           setPreviewResult({
             type: 'error',
-            message: '您的余额不足，请先充值 BZ 币再继续创作～',
+            message: [{ msg: '您的余额不足，请先充值 BZ 币再继续创作～', time: timeStr }],
           });
           return;
         }
-        setErrorMessage(data.data.error_message || data.data.exception_message);
-        // setPreviewResult({
-        //   type: 'error',
-        //   message: data.data.error_message || data.data.exception_message,
-        // });
+        // 设置错误信息 改为追加方式
+        const newError = data.data.error_message || data.data.exception_message;
+        const taskId = data.task_id || data.progress_info?.task_id;
+        updateErrorState(newError, taskId, lastRunStartTimeRef.current);
       }
     };
   };
@@ -369,7 +439,10 @@ export default function AppPage() {
       },
     });
     if (resDraft.data && resDraft.data.id) {
-      window.open(`/pc/comfy-ui?load=local&id=${resDraft.data.id}&webapp_id=${id}`);
+      await toComfyui(`/pc/comfy-ui?load=local&id=${resDraft.data.id}&webapp_id=${id}`, {
+        method: 'open',
+        target: '_blank',
+      });
     }
   };
 
@@ -386,7 +459,7 @@ export default function AppPage() {
 
       const state = useTaskStore.getState();
       const stateTaskList = state.tasksList;
-      const tasksWithWsUrl = stateTaskList.filter((item: any) => item.ws_url || item.wsUrl);
+      const tasksWithWsUrl = stateTaskList.filter((item: TaskItem) => item.ws_url || item.wsUrl);
       for (const task of tasksWithWsUrl) {
         const wsUrl = task.ws_url || task.wsUrl;
         runTask(`${wsUrl}&token=${Cookies.get('auth_token')}&lang=zh`);
@@ -442,39 +515,48 @@ export default function AppPage() {
 
           if (taskId) {
             useTaskStore.getState().updateTaskById(taskId);
+            // 同步任务状态至 session 供竞争管理和状态追踪
+            updateTaskStatus(taskId, data.status as any);
           }
+
           if (data.status == 'Preparing') {
+            setErrorMessage([]); // 清空旧错误
+            setPreviewResult('loading'); // 保持或恢复加载动画
             runTask(
               `${data.wsUrl}&token=${Cookies.get('auth_token')}&lang=zh&client_id=${sessionStorage.getItem('LCLink')}`
             );
           }
+
           if (data.status == 'Failed') {
-            setPreviewResult({
-              type: 'error',
-              message: data.message || '运行失败',
-            });
+            console.log(`error data => `, data);
+            updateErrorState(data.message || '运行失败', data.taskId, lastRunStartTimeRef.current);
           }
+
           if (data.status == 'Success') {
             const res = await clientFetch(`/w/v1/comfy/task/${data.taskId}/detail`);
 
-            if (res.data && res.data.outputs && res.data.outputs.length > 0) {
-              setPreviewResult(res.data.outputs);
-            } else {
-              setPreviewResult({
-                type: 'error',
-                message: (
-                  <div className="text-red-500">
-                    <p className="w-full mb-2 font-bold text-center">【没有生成结果】</p>
-                    <p className="w-full mb-2 text-sm text-center">
-                      本次运行未产生任何生成结果，通常是任务设置或参数错误导致。
-                    </p>
-                    <p className="w-full mb-2 text-sm text-center">
-                      调整参数或关闭「屏蔽Preview节点出图」后再跑一次看看吧！
-                    </p>
-                  </div>
-                ),
-              });
+            // 只有当这是最后一个运行中的任务结束时，才根据其结果关闭 Loading
+            if (isAllTasksFinished()) {
+              if (res.data && res.data.outputs && res.data.outputs.length > 0) {
+                setPreviewResult(res.data.outputs);
+              } else {
+                setPreviewResult({
+                  type: 'error',
+                  message: (
+                    <div className="text-red-500">
+                      <p className="w-full mb-2 font-bold text-center">【没有生成结果】</p>
+                      <p className="w-full mb-2 text-sm text-center">
+                        本次运行未产生任何生成结果，通常是任务设置或参数错误导致。
+                      </p>
+                      <p className="w-full mb-2 text-sm text-center">
+                        调整参数或关闭「屏蔽Preview节点出图」后再跑一次看看吧！
+                      </p>
+                    </div>
+                  ),
+                });
+              }
             }
+
             setTimeout(() => {
               taskSidebarRef.current?.resetScroll();
             }, 100);
@@ -796,8 +878,11 @@ export default function AppPage() {
             <div className="flex gap-2 h-10 w-full py-2 flex-shrink-0">
               {detailData.workflow_id && (
                 <Button
-                  onClick={() => {
-                    window.open(`/pc/comfy-ui?load=local&id=${detailData.draft_id}`);
+                  onClick={async () => {
+                    await toComfyui(`/pc/comfy-ui?load=local&id=${detailData.draft_id}`, {
+                      method: 'open',
+                      target: '_blank',
+                    });
                   }}
                   variant={'outline'}
                   className="hover:bg-slate-800/50 w-24"
@@ -893,15 +978,19 @@ export default function AppPage() {
           )}
           {previewResult && previewResult.type == 'error' && (
             <div className="md:w-[95%] mx-auto mt-40 pt-6 ">
-              <div className="text-red-500 w-full absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-                {previewResult.message}
-                {errorMessage && (
+              <div className="text-red-500 w-full absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center whitespace-pre-wrap font-mono text-sm leading-relaxed px-10">
+                {Array.isArray(previewResult.message)
+                  ? previewResult.message[previewResult.message.length - 1]?.msg
+                  : typeof previewResult.message === 'object'
+                    ? previewResult.message.msg
+                    : previewResult.message}
+                {errorMessage && errorMessage.length > 0 && (
                   <Button
                     variant="outline"
                     onClick={() => {
                       setShowErrorDialog(true);
                     }}
-                    className="mx-auto mt-4 cursor-pointer flex items-center justify-center h-12"
+                    className="mx-auto mt-4 cursor-pointer flex items-center justify-center h-12 shrink-0 border-red-500/50 hover:bg-red-500/10"
                   >
                     <CircleAlert className="w-6 h-6 " />
                   </Button>
@@ -951,11 +1040,33 @@ export default function AppPage() {
         />
       </div>
       <Dialog open={showErrorDialog} onOpenChange={setShowErrorDialog}>
-        <DialogContent className="max-w-[80vw] max-h-[90vh] bg-black">
-          <DialogTitle>错误信息</DialogTitle>
-          <pre className="bg-slate-900 p-4 rounded-md text-red-500 whitespace-pre-wrap break-all h-[calc(90vh-100px)] overflow-y-auto scrollbar-custom">
-            {errorMessage}
-          </pre>
+        <DialogContent className="max-w-[80vw] max-h-[90vh] bg-black p-0 border-slate-800">
+          <DialogTitle className="p-4 border-b border-slate-800 flex items-center gap-2">
+            <CircleAlert className="w-5 h-5 text-red-500" />
+            工作流错误日志详情
+          </DialogTitle>
+          <div className="p-6 overflow-y-auto h-[calc(90vh-120px)] scrollbar-custom bg-slate-950/50">
+            <div className="flex flex-col gap-6">
+              {errorMessage.map((item, idx) => (
+                <div key={idx} className="flex flex-col gap-4">
+                  {idx > 0 && <div className="w-full h-[1px] bg-slate-800 shrink-0" />}
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-2 opacity-50">
+                      <span className="text-xs font-mono bg-slate-800 px-1.5 py-0.5 rounded text-white">
+                        {item.time}
+                      </span>
+                      <span className="text-[10px] uppercase border border-slate-700 px-1 rounded">
+                        Log
+                      </span>
+                    </div>
+                    <pre className="text-red-400 font-mono text-sm leading-relaxed whitespace-pre-wrap break-all selection:bg-red-500/30 font-bold">
+                      {item.msg}
+                    </pre>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </>

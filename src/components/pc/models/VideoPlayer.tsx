@@ -8,6 +8,7 @@ import VTooltip from '@/components/pc/models/vTooltip';
 import { Button } from '@/components/ui/button';
 import { vConfirm } from '@/components/vConfirm';
 import { clientFetch } from '@/utils/clientFetch';
+import { toComfyui } from '@/utils/utils';
 import makeIcon from '@/assets/images/make.svg';
 import { useTaskStore } from '@/store/taskStore';
 import { imageToOss } from '@/components/common/upload/imageToOss';
@@ -168,7 +169,10 @@ export default function VideoPlayer({
             comfy_task_output_id: output_id,
           },
         });
-        window.open(`/comfy-ui?id=${resDraft.data.id}&load=local`, '_blank');
+        await toComfyui(`/comfy-ui?id=${resDraft.data.id}&load=local`, {
+          method: 'open',
+          target: '_blank',
+        });
       }
     } catch (error) {
       console.error('makeCopyVideo 执行失败:', error);

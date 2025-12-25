@@ -398,9 +398,9 @@ export default function PublishWorkflowDialog({
           });
           return;
         }
-        if (new Date(save_at) > new Date(run_succeed_at)) {
+        if (new Date(save_at) >= new Date(run_succeed_at)) {
           toast({
-            title: '检测到您在上次成功运行后修改了工作流，为保证发布质量，请重新运行一次。',
+            title: '为保证发布质量，请重新运行一次工作流。',
             variant: 'destructive',
             duration: 1000,
           });

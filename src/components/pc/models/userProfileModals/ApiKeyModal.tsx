@@ -197,7 +197,8 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ onSuccess }) => {
       // });
       toast({
         title: '创建成功',
-        description: 'API密钥已创建并复制到剪贴板',
+        description: 'API密钥已创建',
+        className: 'bg-green-500/60 text-white border-green-600',
       });
 
       // 创建成功后立即刷新列表以显示最新数据

@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import ExclusiveInstanceModal from '@/components/pc/models/userProfileModals/ExclusiveInstanceModal';
 import { isLoginPermit } from '@/utils/utils';
+import { useErrorTourStore } from '@/store/errorToorStore';
 // import { isLoginPermit } from '@/utils/utils';
 
 type LineType = 'WEBAPP' | 'ONLINE_COMFYUI';
@@ -59,6 +60,8 @@ const RunWithQueueButton: React.FC<RunWithQueueButtonProps> = ({
   const [mounted, setMounted] = useState(false);
   const [exclusiveInstanceOpen, setExclusiveInstanceOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  // 是否点击了运行
+  const { setIsTriggeredByRun } = useErrorTourStore();
 
   const {
     getSelection,
@@ -111,6 +114,8 @@ const RunWithQueueButton: React.FC<RunWithQueueButtonProps> = ({
 
       setIsLoading(true);
       setIsDropdownOpen(false); // 运行时关闭下拉菜单
+      // 设置点击了运行按钮状态
+      setIsTriggeredByRun(true);
       try {
         await onRun();
       } catch (error) {

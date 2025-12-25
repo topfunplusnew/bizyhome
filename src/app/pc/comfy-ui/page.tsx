@@ -44,6 +44,7 @@ import { saveWorkflowAndGetOssInfo } from '@/utils/workflow';
 import RunWithQueueButton from '@/components/pc/models/RunWithQueueButton';
 import { possibleWidgetNames } from '@/utils/maps';
 import { showToast } from '@/utils/toast';
+import { triggerErrorTour } from '@/hooks/useErrorToor';
 
 export default function ComfyUiPage() {
   const ref = useRef<HTMLIFrameElement>(null);
@@ -654,6 +655,8 @@ export default function ComfyUiPage() {
           }
         }
         if (data.status == 'Failed') {
+          // 这里给store添加一个toor的状态 来控制任务列表的聚焦
+          triggerErrorTour();
           if (data.balanceNotEnough) {
             toast({
               description: data.message,

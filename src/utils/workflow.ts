@@ -65,6 +65,7 @@ export async function saveWorkflowAndGetOssInfo(workflow: any, workflowId: strin
     isNew: true,
     md5_hash: res.md5Hash || null,
   };
+  // 设置工作流信息到Store中
   useWorkflowInfoStore
     .getState()
     .setWorkflowInfo(checksum, result.content_key, res.md5Hash || null);

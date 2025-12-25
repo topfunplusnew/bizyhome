@@ -1,6 +1,7 @@
 'use client';
 import HomeHead from '@/components/pc/models/homeHead';
 import Sidebar from '@/components/pc/models/Sidebar';
+import FloatingHelpButton from '@/components/pc/models/FloatingHelpButton';
 // import type { Metadata } from 'next';
 import { usePathname, useSearchParams } from 'next/navigation';
 
@@ -27,6 +28,7 @@ const whiteUrlsSidebar: string[] = [
   '/publish',
 ];
 const blackUrlHead: string[] = ['/comfy-ui'];
+// 判端是否在名单内
 function isInList(url: string, type: string): boolean {
   let res = false,
     whiteUrls: string[] = [];
@@ -81,6 +83,7 @@ export default function PCLayout({
           {children}
         </div>
       </div>
+      {!isInList(pathName, 'head') && <FloatingHelpButton />}
     </div>
   );
 }

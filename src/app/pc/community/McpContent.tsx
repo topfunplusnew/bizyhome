@@ -191,7 +191,7 @@ export default function McpContent({ mode }: McpContentProps) {
     <div className="h-full box-border flex flex-col overflow-hidden bg-black text-white">
       {/* 头部 */}
       <div className="flex-shrink-0 py-4">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 pr-6">
           <h3 className="font-bold text-xl w-32">{getModeTitle()}</h3>
           <div className="flex items-center flex-1">
             <div className="relative flex-1">
@@ -229,7 +229,10 @@ export default function McpContent({ mode }: McpContentProps) {
       </div>
 
       {/* 内容区域 */}
-      <div ref={containerRef} className="flex-1 overflow-y-auto scrollbar-custom py-6">
+      <div
+        ref={containerRef}
+        className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-custom py-6 pr-4"
+      >
         {loading && mcpServers.length === 0 ? (
           <div className="flex justify-center items-center h-full">
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>

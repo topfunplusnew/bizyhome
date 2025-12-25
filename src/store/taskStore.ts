@@ -4,8 +4,66 @@ import React from 'react';
 import { vConfirm } from '@/components/vConfirm';
 import { isLoginPermit } from '@/utils/utils';
 
+interface TaskOutput {
+  id: number;
+  cost_time: number;
+  error_type?: string;
+  error_msg?: string;
+}
+
+interface TaskProgressInfo {
+  total: number;
+  [key: string]: any;
+}
+
+interface TaskCostTimes {
+  inference_cost_time?: number;
+  running_cost_time?: number;
+  total_cost_time?: number;
+  real_total_cost_time?: number;
+  real_bizyair_cost_time?: number;
+  real_cpu_cost_time?: number;
+  real_gpu_cost_time?: number;
+}
+
+export interface TaskItem {
+  id: number;
+  status: 'Pending' | 'Preparing' | 'Queuing' | 'Running' | 'Success' | 'Failed';
+  type: string;
+  client_id: string;
+  created_at: string;
+  updated_at: string;
+  draft_id?: number;
+  draft_name?: string;
+  executed_at?: string;
+  running_at?: string;
+  first_chunk_at?: string;
+  ended_at?: string;
+  expired_at?: string;
+  outputs?: TaskOutput[];
+  progress_info?: TaskProgressInfo;
+  cost_times?: TaskCostTimes;
+  group_id?: number;
+  web_app_id?: number;
+  ws_url?: string;
+  wsUrl?: string; // 兼容不同命名
+  preparingData?: any;
+}
+
+interface TaskListResponse {
+  code: number;
+  message: string;
+  status: boolean;
+  data: {
+    total: number;
+    current: number;
+    page_size: number;
+    list: TaskItem[];
+  };
+}
+
 interface TaskState {
-  tasksList: any[];
+  tasksList: TaskItem[];
   selectedStatuses: string[];
   currentPage: number;
   hasMore: boolean;
@@ -16,7 +74,7 @@ interface TaskState {
   type: string[]; // 新增 type 字段
   coverImageUrl: string | null; // 封面图片URL
   exportCurrentStep: number | null; // 发布应用对话框的步骤，用于控制缩略图图标显示
-  setTasksList: (tasksList: any[]) => void;
+  setTasksList: (tasksList: TaskItem[]) => void;
   setSelectedStatuses: (statuses: string[]) => void;
   setCurrentPage: (page: number) => void;
   setHasMore: (hasMore: boolean) => void;
@@ -46,6 +104,7 @@ interface TaskState {
   getWorkflow: () => void;
   toPublish: () => void;
 }
+
 // 用于跟踪最新的 updateTaskById 请求，避免竞态条件
 let lastUpdateRequestId = 0;
 
@@ -71,10 +130,11 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   setType: type => set({ type }),
   setCoverImageUrl: url => set({ coverImageUrl: url }),
   setExportCurrentStep: step => set({ exportCurrentStep: step }),
+
   getData: async (page = 1, append = false, type = get().type) => {
     set({ loading: true });
 
-    const res = await clientFetch('/w/v1/comfy/task/list', {
+    const res = (await clientFetch('/w/v1/comfy/task/list', {
       method: 'POST',
       body: {
         status: get().selectedStatuses,
@@ -82,7 +142,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         current: page,
         type: type,
       },
-    });
+    })) as TaskListResponse;
 
     const newList = res.data?.list || [];
     set({ hasMore: newList.length >= get().pageSize });
@@ -198,7 +258,7 @@ export const useTaskStore = create<TaskState>((set, get) => ({
     const currentRequestId = ++lastUpdateRequestId;
     console.log(`[updateTaskById] 开始更新任务 ${taskId}，请求ID: ${currentRequestId}`);
 
-    const taskIndex = tasksList.findIndex(task => task.id === taskId || task.taskId === taskId);
+    const taskIndex = tasksList.findIndex(task => String(task.id) === String(taskId));
     const pageNumber = taskIndex !== -1 ? Math.floor(taskIndex / pageSize) + 1 : 1;
 
     const res = await clientFetch('/w/v1/comfy/task/list', {
@@ -317,6 +377,9 @@ export const useTaskStore = create<TaskState>((set, get) => ({
         const checkReady = () => {
           if (iframeRef?.current?.contentWindow) {
             sendMessage();
+            if (params.id) {
+              useTaskStore.getState().updateTaskById(params.id);
+            }
           } else {
             setTimeout(checkReady, 100);
           }

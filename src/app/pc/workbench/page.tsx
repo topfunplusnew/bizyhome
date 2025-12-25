@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Search, Plus, Clock3, Sparkles, FolderUp, Trash2 } from 'lucide-react';
 import { clientFetch } from '@/utils/clientFetch';
 import { imageToOss, sanitizeFilename } from '@/components/common/upload/imageToOss';
-import { cn, debounce, isWorkflowValid } from '@/utils/utils';
+import { cn, debounce, isWorkflowValid, toComfyui } from '@/utils/utils';
 import VTooltip from '@/components/pc/models/vTooltip';
 
 // 假设这些是工作流卡片上的图标
@@ -427,7 +427,10 @@ export default function WorkbenchPage() {
           if (isComponentMounted.current) {
             setWorkflowJson(jsonContent);
             setWorkflowJsonName(file.name);
-            router.push(`/comfy-ui?load=local&id=${draftResult.data.id}`);
+            await toComfyui(`/comfy-ui?load=local&id=${draftResult.data.id}`, {
+              method: 'push',
+              router,
+            });
           }
         } catch (error) {
           console.error('JSON解析错误或创建流程失败:', error);
@@ -481,7 +484,10 @@ export default function WorkbenchPage() {
       }
 
       setWorkflowJsonName('未命名工作流');
-      router.push(`/comfy-ui?load=blank&id=${result.data.id}`);
+      await toComfyui(`/comfy-ui?load=blank&id=${result.data.id}`, {
+        method: 'push',
+        router,
+      });
     },
     [router, setWorkflowJsonName]
   );
@@ -489,7 +495,10 @@ export default function WorkbenchPage() {
   const toComfyUI = useCallback(
     async ({ id }: { id: number; content_url: string; name: string }) => {
       if (!isComponentMounted.current) return;
-      router.push(`/comfy-ui?load=local&id=${id}`);
+      await toComfyui(`/comfy-ui?load=local&id=${id}`, {
+        method: 'push',
+        router,
+      });
     },
     [router]
   );

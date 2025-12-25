@@ -86,6 +86,13 @@ export default function PCSearchPage() {
 
         setMbvKey(['Application', 'Model', 'Workflow', 'mcp_results']);
         setTypeTotals(totals);
+        // 自动定位到个数最多的类别
+        const maxKey = (Object.keys(totals) as (keyof typeof totals)[]).reduce((a, b) =>
+          totals[a] >= totals[b] ? a : b
+        );
+        if (totals[maxKey] > 0) {
+          setCurrentKey(maxKey);
+        }
       } catch (error) {
         console.error('获取总数失败:', error);
       }
