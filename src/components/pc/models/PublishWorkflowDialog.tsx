@@ -63,6 +63,7 @@ interface PublishWorkflowDialogProps {
   iframeRef?: React.RefObject<HTMLIFrameElement>;
   detail?: any;
   isEdit?: boolean;
+  runChecksum?: string;
 }
 
 export default function PublishWorkflowDialog({
@@ -74,6 +75,7 @@ export default function PublishWorkflowDialog({
   iframeRef,
   detail,
   isEdit = false,
+  runChecksum,
 }: PublishWorkflowDialogProps) {
   const { toast } = useToast();
   const searchParams = useSearchParams();
@@ -98,7 +100,7 @@ export default function PublishWorkflowDialog({
     ],
   });
   const [baseModelOptions, setBaseModelOptions] = useState<any[]>([]);
-  const { coverImageUrl, setCoverImageUrl } = useTaskStore();
+  const { coverImageUrl, setCoverImageUrl, getWorkflow } = useTaskStore();
   const [collapsed, setCollapsed] = useState(false);
   const [latestWorkflow, setLatestWorkflow] = useState<any>(null);
   const [workflowUpdated, setWorkflowUpdated] = useState(false);
@@ -389,24 +391,108 @@ export default function PublishWorkflowDialog({
     if (workflowId) {
       try {
         const res = await clientFetch(`/x/v1/comfy/draft/${workflowId}/detail`);
-        const { run_succeed_at, save_at } = res.data || {};
-        if (!run_succeed_at) {
-          toast({
-            title: '您需要至少成功运行一次此工作流才能发布。',
-            variant: 'destructive',
-            duration: 1000,
+        const { run_succeed_at, save_at, checksum: serverChecksum } = res.data || {};
+
+        // 1. 获取当前画布内容对应的哈希
+        let currentCanvasHash = '';
+        if (iframeRef?.current?.contentWindow) {
+          const workflowData = await new Promise(resolve => {
+            const timer = setTimeout(() => {
+              resolve(null);
+            }, 5000);
+            const handleMessage = (event: MessageEvent) => {
+              if (
+                event.data &&
+                event.data.type === 'functionResult' &&
+                event.data.method === 'getWorkflowNotSave'
+              ) {
+                clearTimeout(timer);
+                window.removeEventListener('message', handleMessage);
+                resolve(event.data.result);
+              }
+            };
+            window.addEventListener('message', handleMessage);
+            iframeRef.current?.contentWindow?.postMessage(
+              {
+                type: 'callMethod',
+                method: 'getWorkflowNotSave',
+                params: {},
+              },
+              '*'
+            );
           });
-          return;
+
+          if (workflowData) {
+            const hashObj = await calculateHash(
+              new File([JSON.stringify(workflowData)], 'workflow.json', {
+                type: 'application/json',
+              })
+            );
+            currentCanvasHash = hashObj.sha256sum;
+          }
         }
-        if (new Date(save_at) >= new Date(run_succeed_at)) {
-          toast({
-            title: '为保证发布质量，请重新运行一次工作流。',
-            variant: 'destructive',
-            duration: 1000,
-          });
-          return;
+        // 2. 逻辑比对
+        // 判定逻辑：必须 [画布哈希存在] 且 [与运行哈希一致] 才算逻辑未变
+        const isLogicSynced = currentCanvasHash && runChecksum && currentCanvasHash === runChecksum;
+
+        console.log('🏁 Verification Detail:', {
+          current: currentCanvasHash,
+          targetRun: runChecksum,
+          server: serverChecksum,
+          isSynced: isLogicSynced,
+        });
+
+        if (!isLogicSynced) {
+          // 逻辑已变更，触发正式保存
+          getWorkflow();
+          // 等待异步保存完成，确保后续校验获取到最新的 save_at
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          // 重新获取最新的 draft 详情进行时间戳校验
+          const latestRes = await clientFetch(`/x/v1/comfy/draft/${workflowId}/detail`);
+          const { run_succeed_at: latestRunAt, save_at: latestSaveAt } = latestRes.data || {};
+          if (!latestRunAt) {
+            toast({
+              title: '您需要至少成功运行一次此工作流才能发布。',
+              variant: 'destructive',
+              duration: 1000,
+            });
+            return;
+          }
+          console.log('latestSaveAt', latestSaveAt);
+          console.log('latestRunAt', latestRunAt);
+
+          if (new Date(latestSaveAt) > new Date(latestRunAt)) {
+            toast({
+              title: '为保证发布质量，请重新运行一次工作流。',
+              variant: 'destructive',
+              duration: 1000,
+            });
+            return;
+          }
+        } else {
+          // 逻辑未变（可能是 seed、image 变了但 runChecksum 记录了这些变化），直接进入时间校验
+          if (!run_succeed_at) {
+            toast({
+              title: '您需要至少成功运行一次此工作流才能发布。',
+              variant: 'destructive',
+              duration: 1000,
+            });
+            return;
+          }
+          // 如果 currentCanvasHash == runChecksum，说明虽然 save_at 可能大于 run_succeed_at，
+          // 但当前的画布内容正是上一次运行成功的那个快照，所以逻辑上是同步的。
+          const isLogicSynced = currentCanvasHash === runChecksum;
+          if (!isLogicSynced && new Date(save_at) > new Date(run_succeed_at)) {
+            toast({
+              title: '为保证发布质量，请重新运行一次工作流。',
+              variant: 'destructive',
+              duration: 1000,
+            });
+            return;
+          }
         }
-      } catch {
+      } catch (e) {
+        console.error('校验运行状态失败:', e);
         toast({
           title: '校验运行状态失败',
           variant: 'destructive',
@@ -476,19 +562,18 @@ export default function PublishWorkflowDialog({
         // 2秒后弹出确认并跳转
         setTimeout(async () => {
           if (modelId) {
-            const vConfirmRes = await vConfirm('工作流已发布成功!', {
+            const vConfirmRes = await vConfirm('工作流已修改成功!', {
               confirmText: '前往查看',
               isClickMode: false,
-              cancelText: '关闭',
             });
             if (vConfirmRes) {
               router.replace(`/community/models/my/${modelId}?type=my`);
             }
           } else {
-            const vConfirmRes = await vConfirm('工作流已发布成功!', {
+            const vConfirmRes = await vConfirm('工作流发布成功!', {
               isClickMode: false,
+              showCancel: false,
               confirmText: '前往查看',
-              cancelText: '关闭',
             });
             if (vConfirmRes) {
               const newId = (res as any)?.data?.id ?? (res as any)?.data?.data?.id;

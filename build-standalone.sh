@@ -28,6 +28,37 @@ echo "Standalone build completed successfully!"
 echo "Standalone files location: .next/standalone/"
 echo "Server file: .next/standalone/server.js"
 
+# 自动复制 public 和 .next/static 文件
+echo ""
+echo "=== 复制静态资源 ==="
+
+# 复制 public 文件夹（包含 PWA 的 sw.js）
+if [ -d "public" ]; then
+    echo "复制 public 文件夹到 .next/standalone/public..."
+    mkdir -p .next/standalone/public
+    cp -r public/* .next/standalone/public/
+    echo "✅ public 文件夹复制完成"
+
+    # 验证 sw.js 是否复制成功
+    if [ -f ".next/standalone/public/sw.js" ]; then
+        echo "✅ PWA Service Worker (sw.js) 已复制"
+    else
+        echo "⚠️  警告: sw.js 未找到，PWA 可能无法工作"
+    fi
+else
+    echo "⚠️  警告: public 文件夹不存在"
+fi
+
+# 复制 .next/static 文件夹
+if [ -d ".next/static" ]; then
+    echo "复制 .next/static 文件夹到 .next/standalone/.next/static..."
+    mkdir -p .next/standalone/.next/static
+    cp -r .next/static/* .next/standalone/.next/static/
+    echo "✅ .next/static 文件夹复制完成"
+else
+    echo "⚠️  警告: .next/static 文件夹不存在"
+fi
+
 # 显示文件大小对比
 echo ""
 echo "=== 文件大小对比 ==="
@@ -40,7 +71,12 @@ du -sh .next/
 
 echo ""
 echo "=== 部署说明 ==="
-echo "1. 复制 standalone 文件夹到服务器"
-echo "2. 复制 public 文件夹到 standalone 目录"
-echo "3. 复制 .next/static 文件夹到 standalone/.next/static"
-echo "4. 运行: node server.js"
+echo "✅ standalone 构建和文件复制已完成！"
+echo ""
+echo "部署步骤："
+echo "1. 复制整个 .next/standalone 文件夹到服务器"
+echo "2. 在服务器上运行: NODE_ENV=production node server.js"
+echo ""
+echo "重要提醒："
+echo "- 确保服务器上设置了 NODE_ENV=production"
+echo "- PWA Service Worker 已包含在 .next/standalone/public/sw.js"

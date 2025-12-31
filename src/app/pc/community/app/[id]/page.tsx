@@ -226,8 +226,20 @@ export default function AppPage() {
           input_values,
         },
       }).catch(err => {
+        // 如果调用后端接口报错，页面也要显示错误信息
         console.error('Task registration failed:', err);
-      })) as CreateTaskResponse;
+        // 关闭 loading 状态并显示错误
+        const errorMsg = err?.message || '任务创建失败,请稍后重试';
+        updateErrorState(errorMsg, undefined, startTime);
+        setPreviewResult({
+          type: 'error',
+          message:
+            errorMessage.length > 0
+              ? errorMessage
+              : [{ msg: errorMsg, time: new Date().toLocaleTimeString() }],
+        });
+        return null; // 返回 null 以便后续检查
+      })) as CreateTaskResponse | null;
 
       if (!res || res.code !== 20000) {
         return;
@@ -905,12 +917,33 @@ export default function AppPage() {
         <div className="flex-1 relative h-full scrollbar-custom">
           {detailData?.intro && (
             <div
-              className={`absolute bg-slate-900 p-4 rounded-md max-w-[100%] w-full mx-auto transition-all duration-300 z-10 flex flex-col ${
-                bigMarkdownHeight ? 'h-[80%]' : 'h-[10%] min-h-[160px]'
+              className={`absolute bg-slate-900 p-4 rounded-md max-w-[100%] w-full mx-auto transition-all duration-300 ease-in-out z-10 flex flex-col overflow-hidden ${
+                bigMarkdownHeight ? 'max-h-[80%]' : 'max-h-[160px] h-[160px]'
               }`}
             >
-              <div className="h-[12%] flex items-center mb-2 min-h-[32px] flex-shrink-0">
+              <div
+                className={`flex items-center justify-between mb-2 flex-shrink-0 ${showExpandButton ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`}
+                onClick={() => {
+                  if (showExpandButton) {
+                    setBigMarkdownHeight(!bigMarkdownHeight);
+                    if (bigMarkdownHeight && contentRef.current) {
+                      contentRef.current.scrollTo(0, 0);
+                    }
+                  }
+                }}
+              >
                 <p className="text-lg font-bold">使用指南</p>
+                {showExpandButton && (
+                  <VTooltip content={bigMarkdownHeight ? '收起' : '展开'}>
+                    <div className="p-1 hover:bg-slate-800 rounded-full transition-all duration-300">
+                      <ChevronsRight
+                        className={`w-5 h-5 transition-transform duration-300 ${
+                          bigMarkdownHeight ? '-rotate-90' : 'rotate-90'
+                        }`}
+                      />
+                    </div>
+                  </VTooltip>
+                )}
               </div>
               <div
                 ref={contentRef}
@@ -938,21 +971,6 @@ export default function AppPage() {
                 `,
                 }}
               />
-              {showExpandButton && (
-                <VTooltip content={bigMarkdownHeight ? '收起' : '展开'}>
-                  <ChevronsRight
-                    className={`absolute bottom-2 right-2 bg-slate-900 hover:bg-slate-900 w-6 h-6 cursor-pointer transition-transform duration-300 z-20 ${
-                      bigMarkdownHeight ? '-rotate-90' : 'rotate-90'
-                    }`}
-                    onClick={() => {
-                      setBigMarkdownHeight(!bigMarkdownHeight);
-                      if (bigMarkdownHeight && contentRef.current) {
-                        contentRef.current.scrollTo(0, 0);
-                      }
-                    }}
-                  />
-                </VTooltip>
-              )}
             </div>
           )}
           {previewResult === '' &&

@@ -37,3 +37,6 @@ pnpm-debug.log*
 next-env.d.ts
 ### Claude Cache ###
 CLAUDE.md
+# PWA
+public/sw.js
+public/workbox-*.js

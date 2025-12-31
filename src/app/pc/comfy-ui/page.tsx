@@ -122,16 +122,19 @@ export default function ComfyUiPage() {
       }
       if (event.data.type === 'iframeReady') {
         handleIframeLoad();
+
+        // TODO : 目前先注释掉，直接掐死新画布的websocket 回显。待后续方案敲定
+
         // 查看tasklist是否有正在运行的任务，如果有，则自动运行
-        const state = useTaskStore.getState();
-        const stateTaskList = state.tasksList;
-        const tasksWithWsUrl = stateTaskList.filter((item: any) => item.ws_url || item.wsUrl);
-        for (const task of tasksWithWsUrl) {
-          const wsUrl = task.ws_url || task.wsUrl;
-          postMessage('customSocket', {
-            url: `${wsUrl}&token=${Cookies.get('auth_token')}&lang=zh`,
-          });
-        }
+        // const state = useTaskStore.getState();
+        // const stateTaskList = state.tasksList;
+        // const tasksWithWsUrl = stateTaskList.filter((item: any) => item.ws_url || item.wsUrl);
+        // for (const task of tasksWithWsUrl) {
+        //   const wsUrl = task.ws_url || task.wsUrl;
+        //   postMessage('customSocket', {
+        //     url: `${wsUrl}&token=${Cookies.get('auth_token')}&lang=zh`,
+        //   });
+        // }
       }
       // 收到消息时，标记iframe已准备好接收消息
       if (!iframeReady.current) {
@@ -599,7 +602,30 @@ export default function ComfyUiPage() {
       loadWorkflow(pendingWorkflow);
       setPendingWorkflow(null);
     }
-  });
+  }, [pendingWorkflow, loadWorkflow]);
+  // 运行成功是更新 runChecksum
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      if (
+        event.data &&
+        event.data.type === 'functionResult' &&
+        event.data.method === 'getWorkflowNotSave'
+      ) {
+        const workflow = event.data.result;
+        if (!workflow) return;
+
+        calculateHash(
+          new File([JSON.stringify(workflow)], 'workflow.json', {
+            type: 'application/json',
+          })
+        ).then(hashObj => {
+          setRunChecksum(hashObj.sha256sum);
+        });
+      }
+    };
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
 
   // 新增：在编辑模式进入页面时获取 checksum
   useEffect(() => {
@@ -667,34 +693,7 @@ export default function ComfyUiPage() {
           exportDialogRef.current?.collapseParamSelector();
         }
         if (data.status == 'Success') {
-          // 新增：运行成功后，获取工作流并计算新的 checksum
-          if (isEditAppMode && webappId) {
-            // 发送消息获取工作流数据
-            const handleMessage = (event: MessageEvent) => {
-              if (
-                event.data &&
-                event.data.type === 'functionResult' &&
-                event.data.method === 'getWorkflowNotSave'
-              ) {
-                window.removeEventListener('message', handleMessage);
-                const workflow = event.data.result;
-
-                calculateHash(
-                  new File([JSON.stringify(workflow)], 'workflow.json', {
-                    type: 'application/json',
-                  })
-                ).then(hashObj => {
-                  setRunChecksum(hashObj.sha256sum);
-                });
-              }
-            };
-            window.addEventListener('message', handleMessage);
-            postMessage('getWorkflowNotSave', {});
-            // 设置超时，避免无限等待
-            setTimeout(() => {
-              window.removeEventListener('message', handleMessage);
-            }, 5000);
-          }
+          postMessage('getWorkflowNotSave', {});
         }
       };
     });
@@ -1312,6 +1311,7 @@ export default function ComfyUiPage() {
         frozen={isFrozen}
         refreshDetail={refreshPublishWorkflowDetail}
         iframeRef={ref as React.RefObject<HTMLIFrameElement>}
+        runChecksum={runChecksum}
       />
       <PublishWorkflowDialog
         isOpen={showEditWorkflowDialog}
@@ -1319,6 +1319,8 @@ export default function ComfyUiPage() {
         modelId={modelId as string}
         isEdit={true}
         detail={publishWorkflowDetail}
+        runChecksum={runChecksum}
+        iframeRef={ref as React.RefObject<HTMLIFrameElement>}
       />
     </div>
   );

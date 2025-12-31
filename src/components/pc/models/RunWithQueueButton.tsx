@@ -8,8 +8,6 @@ import { Switch } from '@/components/ui/switch';
 import { useQueueStore } from '@/store/queueStore';
 import VTooltip from '@/components/pc/models/vTooltip';
 import { cn } from '@/lib/utils';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import ExclusiveInstanceModal from '@/components/pc/models/userProfileModals/ExclusiveInstanceModal';
 import { isLoginPermit } from '@/utils/utils';
 import { useErrorTourStore } from '@/store/errorToorStore';
 // import { isLoginPermit } from '@/utils/utils';
@@ -58,7 +56,6 @@ const RunWithQueueButton: React.FC<RunWithQueueButtonProps> = ({
   const [queueData, setQueueData] = useState<DraftLinesResponse | null>(null);
   const [dataLoading, setDataLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [exclusiveInstanceOpen, setExclusiveInstanceOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   // 是否点击了运行
   const { setIsTriggeredByRun } = useErrorTourStore();
@@ -359,7 +356,7 @@ const RunWithQueueButton: React.FC<RunWithQueueButtonProps> = ({
                       <div
                         onClick={e => {
                           e.stopPropagation();
-                          setExclusiveInstanceOpen(true);
+                          window.open('/user/instances', '_blank');
                           setIsDropdownOpen(false);
                         }}
                         className="flex items-center gap-2 px-2 py-2 text-xs text-slate-400 hover:text-white transition-colors cursor-pointer rounded"
@@ -409,16 +406,6 @@ const RunWithQueueButton: React.FC<RunWithQueueButtonProps> = ({
           )}
         </div>
       )}
-
-      {/* 专属实例弹窗 */}
-      <Dialog open={exclusiveInstanceOpen} onOpenChange={setExclusiveInstanceOpen}>
-        <DialogContent className="w-[900px] max-w-[900px] bg-[#0a0e1c] p-0 overflow-hidden">
-          <DialogHeader>
-            <DialogTitle className="sr-only">专属实例</DialogTitle>
-          </DialogHeader>
-          <ExclusiveInstanceModal onBack={() => setExclusiveInstanceOpen(false)} />
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };

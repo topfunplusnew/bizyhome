@@ -1,5 +1,6 @@
 // next.config.ts
 import type { NextConfig } from 'next';
+import withPWA from 'next-pwa';
 
 const nextConfig: NextConfig = {
   output: 'standalone',
@@ -97,4 +98,29 @@ const nextConfig: NextConfig = {
   // devServer 配置已移除，Next.js 15 不再支持此配置项
 };
 
-export default nextConfig;
+// PWA 配置 - 仅在生产环境中应用
+const pwaConfig = withPWA({
+  dest: 'public',
+  register: true,
+  skipWaiting: true,
+  disable: process.env.NODE_ENV !== 'production',
+  runtimeCaching: [
+    // 图片缓存 - 所有图片资源
+    {
+      urlPattern:
+        /^https:\/\/(.*\.aliyuncs\.com|storage.*\.bizyair\.cn|static\.bizyair\.cn)\/.+\.(png|jpg|jpeg|webp|gif|svg|avif).*$/i,
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'images',
+        expiration: {
+          maxEntries: 500,
+          maxAgeSeconds: 7 * 24 * 60 * 60, // 7天
+          purgeOnQuotaError: true,
+        },
+        cacheableResponse: { statuses: [0, 200] },
+      },
+    },
+  ],
+});
+
+export default pwaConfig(nextConfig);

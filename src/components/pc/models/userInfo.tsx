@@ -15,12 +15,8 @@ import { vConfirm } from '@/components/vConfirm';
 // 导入独立组件
 import ProfileButtons, { ModalContentType } from './userProfileModals/ProfileButtons';
 import WalletModal from './userProfileModals/WalletModal';
-import TopupHistoryModal from './userProfileModals/TopupHistoryModal';
-import BillHistoryModal from './userProfileModals/BillHistoryModal';
-import ApiKeyModal from './userProfileModals/ApiKeyModal';
 import UpdateInfoModal from './userProfileModals/UpdateInfoModal';
 import ThirdPartyAuthModal from './userProfileModals/ThirdPartyAuthModal';
-import ExclusiveInstanceModal from './userProfileModals/ExclusiveInstanceModal';
 
 interface UserInfoDialogProps {
   triggerElement?: React.ReactNode;
@@ -40,28 +36,11 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
   const { thirdPartyAuthDialogOpen, openThirdPartyAuthDialog, closeThirdPartyAuthDialog } =
     useUiStore();
 
-  // 用户数据状态
-  // const [dataLoaded, setDataLoaded] = useState(false);
-
   // 子模态框状态
   const [walletOpen, setWalletOpen] = useState(false);
-  const [topupHistoryOpen, setTopupHistoryOpen] = useState(false);
-  const [billHistoryOpen, setBillHistoryOpen] = useState(false);
-  const [apiKeyOpen, setApiKeyOpen] = useState(false);
   const [updateInfoOpen, setUpdateInfoOpen] = useState(false);
-  const [exclusiveInstanceOpen, setExclusiveInstanceOpen] = useState(false);
   // 复制按钮防抖
   const [copyDisabled, setCopyDisabled] = useState(false);
-
-  // 组件加载时预加载用户数据
-  useEffect(() => {
-    // 如果当前有认证token，则预加载用户数据
-    const authToken = Cookies.get('auth_token');
-    if (authToken) {
-      // 立即加载数据
-      loadUserData();
-    }
-  }, [fetchUserMetadata, fetchUserWallet]);
 
   // 监听余额不足事件：提示后 1.5 秒跳转到充值页面
   useEffect(() => {
@@ -103,11 +82,7 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
       // 重新加载用户数据
       loadUserData();
       // 关闭其他所有子弹框
-      setTopupHistoryOpen(false);
-      setBillHistoryOpen(false);
-      setApiKeyOpen(false);
       closeThirdPartyAuthDialog();
-      setExclusiveInstanceOpen(false);
       // 在未指定跳过时打开钱包弹框
       if (!data?.skipWalletDialog) {
         setWalletOpen(true);
@@ -170,35 +145,31 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
         setWalletOpen(true);
         break;
       case 'topupHistory':
-        setTopupHistoryOpen(true);
+        window.open('/user/orders', '_blank');
         break;
       case 'billHistory':
-        setBillHistoryOpen(true);
+        window.open('/user/bills', '_blank');
         break;
       case 'couponCenter':
         window.open('/pc/coupon-center', '_blank');
         break;
       case 'apiKey':
-        setApiKeyOpen(true);
+        window.open('/user/api-key', '_blank');
         break;
       case 'topup':
-        router.push('/pc/user/topup?tab=coins');
+        window.open('/pc/user/topup?tab=coins', '_blank');
         break;
       case 'thirdPartyAuth':
         openThirdPartyAuthDialog();
         break;
       case 'exclusiveInstance':
-        setExclusiveInstanceOpen(true);
+        window.open('/user/instances', '_blank');
         break;
       case 'logout':
         handleLogout();
         break;
     }
   };
-
-  // const formatBalance = (balance: string) => {
-  //   return formatCoinAmount(balance);
-  // };
 
   // 格式化会员到期时间：显示为“yyyy年M月d日”
   const formatMembershipExpiry = (dateStr: string) => {
@@ -210,8 +181,6 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
     const dd = String(parseInt(d, 10));
     return `${y}年${mm}月${dd}日`;
   };
-
-  // 获取会员等级名称
 
   return (
     <>
@@ -249,35 +218,6 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={topupHistoryOpen} onOpenChange={setTopupHistoryOpen}>
-        <DialogContent className="max-w-[1200px] !w-[1200px] bg-[#0a0e1c] p-0 max-h-[90vh] overflow-auto">
-          <DialogHeader>
-            <DialogTitle className="sr-only">订单明细</DialogTitle>
-          </DialogHeader>
-          <TopupHistoryModal />
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={billHistoryOpen} onOpenChange={setBillHistoryOpen}>
-        <DialogContent className="w-[800px] max-w-[800px] bg-[#0a0e1c] p-0 overflow-hidden">
-          <DialogHeader>
-            <DialogTitle className="sr-only">消费账单</DialogTitle>
-          </DialogHeader>
-          <BillHistoryModal onBack={() => setBillHistoryOpen(false)} />
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={apiKeyOpen} onOpenChange={setApiKeyOpen}>
-        <DialogContent className="w-[720px] max-w-[720px] bg-[#0a0e1c] p-0 overflow-hidden">
-          <DialogHeader>
-            <DialogTitle className="sr-only">API密钥管理</DialogTitle>
-          </DialogHeader>
-          <ApiKeyModal onBack={() => setApiKeyOpen(false)} onSuccess={loadUserData} />
-        </DialogContent>
-      </Dialog>
-
-      {/* 充值功能已改为页面跳转 */}
-
       <Dialog
         open={thirdPartyAuthDialogOpen}
         onOpenChange={open => {
@@ -289,15 +229,6 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
             <DialogTitle className="sr-only">三方账号</DialogTitle>
           </DialogHeader>
           <ThirdPartyAuthModal onBack={closeThirdPartyAuthDialog} onSuccess={loadUserData} />
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={exclusiveInstanceOpen} onOpenChange={setExclusiveInstanceOpen}>
-        <DialogContent className="w-[900px] max-w-[900px] bg-[#0a0e1c] p-0 overflow-hidden">
-          <DialogHeader>
-            <DialogTitle className="sr-only">专属实例</DialogTitle>
-          </DialogHeader>
-          <ExclusiveInstanceModal onBack={() => setExclusiveInstanceOpen(false)} />
         </DialogContent>
       </Dialog>
 

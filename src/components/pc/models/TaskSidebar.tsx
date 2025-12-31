@@ -102,7 +102,7 @@ const TaskSidebar = forwardRef<TaskSidebarRef, TaskSidebarProps>(
 
     return (
       <div
-        className={`relative h-full transition-all duration-300 overflow-hidden ${
+        className={`relative h-full transition-all duration-300 overflow-hidden flex-shrink-0 ${
           showRightSidebar ? 'w-72' : 'w-8'
         }`}
       >

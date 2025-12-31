@@ -14,6 +14,7 @@ interface ConfirmProps {
   isClickMode?: boolean;
   className?: string;
   open: boolean;
+  showCancel?: boolean;
 }
 
 const ConfirmModal = ({
@@ -26,6 +27,7 @@ const ConfirmModal = ({
   isClickMode = true,
   className,
   open,
+  showCancel = true,
 }: ConfirmProps) => {
   const handleOpenChange = (open: boolean) => {
     // 如果 isClickMode 为 false，则禁止点击背景关闭
@@ -43,13 +45,15 @@ const ConfirmModal = ({
         <DialogTitle className="sr-only">确认框</DialogTitle>
         <div className="text-white mb-6 text-sm sm:text-base">{message}</div>
         <div className="flex justify-end gap-3">
-          <Button
-            onClick={onCancel}
-            className="px-3 py-1.5 text-sm bg-gray-600 text-white rounded hover:bg-gray-700"
-            size="sm"
-          >
-            {cancelText}
-          </Button>
+          {showCancel && (
+            <Button
+              onClick={onCancel}
+              className="px-3 py-1.5 text-sm bg-gray-600 text-white rounded hover:bg-gray-700"
+              size="sm"
+            >
+              {cancelText}
+            </Button>
+          )}
           <Button
             onClick={onConfirm}
             className={`px-3 py-1.5 text-sm text-white rounded ${confirmColor} hover:${confirmColor}/80`}
@@ -69,6 +73,7 @@ interface ConfirmOptions {
   confirmColor?: string;
   isClickMode?: boolean;
   className?: string;
+  showCancel?: boolean;
 }
 
 export const vConfirm = (
@@ -107,6 +112,7 @@ export const vConfirm = (
           isClickMode={options.isClickMode}
           className={options.className}
           open={true}
+          showCancel={options.showCancel}
         />
       );
     };

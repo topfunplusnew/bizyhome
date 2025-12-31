@@ -1165,11 +1165,14 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
         // 仅在拿到 id 时弹出通知并跳转
         if (webappId) {
           setTimeout(async () => {
-            const vConfirmRes = await vConfirm('AI应用已发布成功!', {
-              confirmText: '前往查看',
-              isClickMode: false,
-              cancelText: '关闭',
-            });
+            const vConfirmRes = await vConfirm(
+              isEditMode ? 'AI应用已更新成功!' : 'AI应用已发布成功!',
+              {
+                confirmText: '前往查看',
+                isClickMode: false,
+                showCancel: !isEditMode,
+              }
+            );
             if (vConfirmRes) {
               router.replace(`/community/app/${webappId}`);
             }

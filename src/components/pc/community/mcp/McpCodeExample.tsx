@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+// import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Copy } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
@@ -8,8 +8,6 @@ import { McpDetailData } from '@/types/mcp';
 import { Highlight, themes } from 'prism-react-renderer';
 import McpQueueSelector from './McpQueueSelector';
 import { useQueueStore } from '@/store/queueStore';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import ExclusiveInstanceModal from '@/components/pc/models/userProfileModals/ExclusiveInstanceModal';
 
 interface McpCodeExampleProps {
   data: McpDetailData;
@@ -19,7 +17,6 @@ export default function McpCodeExample({ data }: McpCodeExampleProps) {
   const { toast } = useToast();
   const HIGHLIGHT_TARGET = 'YOUR-API-KEY';
   const type = 'MCP_OPENAPI';
-  const [exclusiveInstanceOpen, setExclusiveInstanceOpen] = useState(false);
 
   // 获取当前选择的队列（订阅整个 selections 对象）
   const selections = useQueueStore(state => state.selections);
@@ -184,7 +181,7 @@ ${headersStr}
               上述配置使用了专属实例，请您注意
               <span
                 className="font-bold text-white cursor-pointer hover:text-purple-400 transition-colors mx-1"
-                onClick={() => setExclusiveInstanceOpen(true)}
+                onClick={() => window.open('/user/instances', '_blank')}
               >
                 实例过期时间
               </span>
@@ -199,16 +196,6 @@ ${headersStr}
           <span>若未显示绿色状态，请尝试重启客户端</span>
         </div>
       </div>
-
-      {/* 专属实例弹窗 */}
-      <Dialog open={exclusiveInstanceOpen} onOpenChange={setExclusiveInstanceOpen}>
-        <DialogContent className="w-[900px] max-w-[900px] bg-[#0a0e1c] p-0 overflow-hidden">
-          <DialogHeader>
-            <DialogTitle className="sr-only">专属实例</DialogTitle>
-          </DialogHeader>
-          <ExclusiveInstanceModal onBack={() => setExclusiveInstanceOpen(false)} />
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

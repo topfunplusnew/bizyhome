@@ -103,6 +103,7 @@ interface TaskState {
   clickCommunity: () => void;
   getWorkflow: () => void;
   toPublish: () => void;
+  getWorkflowNotSave: () => void;
 }
 
 // 用于跟踪最新的 updateTaskById 请求，避免竞态条件
@@ -450,5 +451,10 @@ export const useTaskStore = create<TaskState>((set, get) => ({
   toPublish: () => {
     const { postMessage } = get();
     postMessage('toPublish', {});
+  },
+
+  getWorkflowNotSave: () => {
+    const { postMessage } = get();
+    postMessage('getWorkflowNotSave', {});
   },
 }));

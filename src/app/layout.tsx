@@ -7,6 +7,7 @@ import '../assets/css/pc/alick.css';
 import { PCToaster } from '@/components/pc/models/pc-toaster';
 import BaiduAnalytics from '@/components/pc/models/BaiduAnalytics';
 import AliyunCaptchaInit from '@/components/pc/models/AliyunCaptchaInit';
+import AliyunRumInit from '@/components/pc/models/AliyunRumInit';
 import { TourProvider } from '@/components/tour';
 
 import { apiClient } from '@/lib/apiClient';
@@ -20,6 +21,16 @@ export const metadata: Metadata = {
   verification: {
     google: 'S9e9oBFLSlqyWHR9Y7Op9OWzkNG4pXz0DVwXQ7EWoOI',
   },
+  themeColor: '#7c3aed',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'BizyHome',
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  manifest: '/api/special/manifest',
 };
 
 export default async function RootLayout({
@@ -34,10 +45,15 @@ export default async function RootLayout({
 
   return (
     <html lang="en" className="dark bg-black overflow-x-hidden">
+      <head>
+        <link rel="apple-touch-icon" href="/icons/icon-512.png" />
+      </head>
       <body className={`antialiased overflow-x-hidden`}>
         <TourProvider>
           <AliyunCaptchaInit />
           {children}
+          {/* 阿里云ARMS  */}
+          <AliyunRumInit />
           <PCToaster />
           <BaiduAnalytics />
         </TourProvider>
