@@ -28,9 +28,11 @@ interface RecentBillItem {
   comfy_task_type?: string;
 }
 
-// 年份选项
+// 年份选项 - 从2025年开始
 const currentYear = new Date().getFullYear();
-const yearOptions = Array.from({ length: 5 }, (_, i) => ({
+const startYear = 2025;
+const yearCount = Math.max(1, currentYear - startYear + 1);
+const yearOptions = Array.from({ length: yearCount }, (_, i) => ({
   label: `${currentYear - i}年`,
   value: currentYear - i,
 }));

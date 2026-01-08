@@ -165,7 +165,7 @@ export default function ApiKeyPage() {
   const copyApiKey = useCallback(
     async (apiKey: string) => {
       await navigator.clipboard
-        .writeText(`sk-${apiKey}`)
+        .writeText(`${apiKey}`)
         .then(() => {
           toast({
             title: '复制成功',
@@ -259,7 +259,7 @@ export default function ApiKeyPage() {
                       {showKeys[key.id] ? <IconEyeOff size={18} /> : <IconEye size={18} />}
                     </button>
                     <button
-                      onClick={() => copyApiKey(key.id)}
+                      onClick={() => copyApiKey(key.secret_key)}
                       className="p-1 rounded hover:bg-slate-700"
                       title="复制密钥"
                     >

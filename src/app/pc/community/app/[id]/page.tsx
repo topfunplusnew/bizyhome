@@ -447,7 +447,7 @@ export default function AppPage() {
         name: detailData?.name,
         create_mode: 'COMMUNITY',
         bizy_model_version_id: detailData?.id,
-        is_update: true,
+        type: 1,
       },
     });
     if (resDraft.data && resDraft.data.id) {

@@ -534,7 +534,7 @@ export default function ModelDetailPage({ params }: PageProps) {
           name: model?.name,
           create_mode: 'COMMUNITY',
           bizy_model_version_id: currentVersion.id,
-          is_update: true,
+          type: 1,
         },
       });
       if (resDraft.data && resDraft.data.id) {
