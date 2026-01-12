@@ -108,7 +108,7 @@ export default function OpenSourceCard({ item, className = 'w-[420px]' }: OpenSo
               </p>
             ) : (
               <p className="text-[14px] leading-[23px] font-medium text-slate-500/60">
-                该开源项目无简介...
+                该项目无简介...
               </p>
             )}
           </div>
