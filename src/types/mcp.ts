@@ -1,3 +1,5 @@
+import { SocialHomepage } from '@/types/userspace';
+
 // MCP详情数据接口
 export interface McpDetailData {
   id: number;
@@ -20,10 +22,14 @@ export interface McpDetailData {
   user_name: string;
   user_avatar: string;
   user_intro: string;
+  user_homepages?: SocialHomepage[];
+  user_followed?: boolean;
   original_user_id?: string;
   original_user_name?: string;
   original_user_avatar?: string;
   original_user_intro?: string;
+  original_user_homepages?: SocialHomepage[];
+  original_user_followed?: boolean;
   url: string;
   created_at: string;
   updated_at: string;

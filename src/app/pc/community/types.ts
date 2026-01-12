@@ -17,6 +17,12 @@ export interface Model {
     review_state?: number;
     review_result?: string;
     review_at?: string;
+    user_id?: string;
+    user_name?: string;
+    user_avatar?: string;
+    original_user_id?: string;
+    original_user_name?: string;
+    original_user_avatar?: string;
   }>;
   downloads: number;
   likes: number;

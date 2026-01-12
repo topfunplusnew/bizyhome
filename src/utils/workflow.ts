@@ -4,7 +4,11 @@ import { clientFetch } from '@/utils/clientFetch';
 import { useWorkflowInfoStore } from '@/store/workflowInfoStore';
 import { useWorkflowColorStore } from '@/store/workflowColorStore';
 
-export async function saveWorkflowAndGetOssInfo(workflow: any, workflowId: string) {
+export async function saveWorkflowAndGetOssInfo(
+  workflow: any,
+  workflowId: string,
+  type: number = 0
+) {
   console.log('saveWorkflowAndGetOssInfo', workflow, workflowId);
   // 获取工作流颜色存储
   const { getWorkflowColors } = useWorkflowColorStore.getState();
@@ -54,6 +58,7 @@ export async function saveWorkflowAndGetOssInfo(workflow: any, workflowId: strin
       content_key: res.ossTokenFile.object_key,
       node_num,
       checksum,
+      type,
     },
   });
   console.log(res, 'res2222');

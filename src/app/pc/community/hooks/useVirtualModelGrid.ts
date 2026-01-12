@@ -49,14 +49,12 @@ export function useVirtualModelGrid({
     if (availableWidth < 480) {
       newCols = 1;
     } else if (availableWidth < 640) {
-      newCols = 1;
-    } else if (availableWidth < 768) {
       newCols = 2;
-    } else if (availableWidth < 1024) {
+    } else if (availableWidth < 900) {
       newCols = 3;
-    } else if (availableWidth < 1280) {
+    } else if (availableWidth < 1180) {
       newCols = 4;
-    } else if (availableWidth < 1600) {
+    } else if (availableWidth < 1560) {
       newCols = 5;
     } else {
       newCols = 6;

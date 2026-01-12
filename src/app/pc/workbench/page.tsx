@@ -412,6 +412,7 @@ export default function WorkbenchPage() {
                 name: sanitizeFilename(file.name),
                 create_mode: 'LOCAL',
                 content_key: uploadResult.ossTokenFile.object_key,
+                type: 0,
               },
             })
           );
@@ -474,6 +475,7 @@ export default function WorkbenchPage() {
           body: {
             name: '未命名工作流',
             create_mode,
+            type: 0,
           },
         })
       );
@@ -745,7 +747,7 @@ export default function WorkbenchPage() {
 
   return (
     <>
-      <div className="flex-1 flex h-[calc(100vh-64px)] box-border">
+      <div className="flex-1 flex h-full box-border overflow-hidden">
         <div className="flex-1 py-4 pr-2 text-white h-full flex flex-col">
           <div className="flex justify-between items-center mb-6 pr-2">
             <h1 className="text-2xl font-bold">我的工作流</h1>
@@ -806,7 +808,7 @@ export default function WorkbenchPage() {
 
           <div
             ref={containerRef}
-            className="grid grid-flow-row auto-rows-max sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6 overflow-y-auto -mr-6 pr-6 scrollbar-custom"
+            className="flex-1 grid grid-flow-row auto-rows-max sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6 overflow-y-auto -mr-6 pr-6 scrollbar-custom"
           >
             {/* 初始加载状态 */}
             {loading && workflows.length === 0 && (
@@ -965,7 +967,7 @@ export default function WorkbenchPage() {
       {showCreateWorkflowDialog && (
         <div
           onClick={() => safeSetState(() => setShowCreateWorkflowDialog(false))}
-          className="w-screen h-screen flex justify-center items-center fixed top-0 left-0 z-50 bg-black/90"
+          className="fixed inset-0 flex justify-center items-center z-50 bg-black/90"
         >
           <div className="w-96">
             <h2 className="text-center text-2xl font-bold">创建新的工作流</h2>

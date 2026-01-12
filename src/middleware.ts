@@ -9,7 +9,7 @@ const BIZYAIR_PRODUCTION_TEST = process.env.NEXT_PUBLIC_BIZYAIR_PRODUCTION_TEST;
 
 const setCookieCache = new Set<string>();
 
-// 白名单 URLs - 参考 whiteList.ts
+// 白名单 URLs
 const whiteUrls = [
   'bizy_models/official',
   'bizy_models/community',
@@ -23,6 +23,9 @@ const whiteUrls = [
   '/api/x/v1/mcp_server/{id}/detail',
   '/api/x/v1/auth/plugin_tmp_token_auth',
   '/api/x/v1/auth/userinfo',
+  '/api/w/v1/comfy/task/list',
+  '/x/v1/userspace/{id}/detail',
+  '/x/v1/userspace/{id}/bizy_models',
 ];
 
 // 检查URL是否在白名单中
@@ -109,6 +112,9 @@ export async function middleware(request: NextRequest) {
           }
         }
       } else {
+        console.log('没有token');
+        console.log(pathname);
+
         // 没有 token，检查是否在白名单中
         if (!isInWhiteList(pathname)) {
           return new NextResponse(

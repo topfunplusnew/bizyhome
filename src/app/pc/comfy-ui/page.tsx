@@ -190,14 +190,14 @@ export default function ComfyUiPage() {
           downloadJson(event.data.result);
         }
         if (event.data.method === 'getWorkflow') {
-          saveWorkflowAndGetOssInfo(event.data.result, workflowId || '').then(async ({}) => {});
+          saveWorkflowAndGetOssInfo(event.data.result, workflowId || '', 0).then(async ({}) => {});
         }
         if (event.data.method === 'runWorkflow') {
           const prompt = event.data.result.prompt;
           if (prompt && prompt.error) {
             return;
           }
-          saveWorkflowAndGetOssInfo(event.data.result.workflow, workflowId || '').then(
+          saveWorkflowAndGetOssInfo(event.data.result.workflow, workflowId || '', 2).then(
             async ({ checksum }) => {
               const jsonWorkflow = event.data.result.jsonWorkflow;
               // 自动上传最新workflow，不区分编辑/发布
@@ -455,7 +455,7 @@ export default function ComfyUiPage() {
                 cancelText: '再想想',
               });
               if (isConfirm) {
-                await saveWorkflowAndGetOssInfo(event.data.result, workflowId || '');
+                await saveWorkflowAndGetOssInfo(event.data.result, workflowId || '', 2);
                 // 修改：不直接跳转，而是打开选择对话框
                 setShowPublishChoiceDialog(true);
               }
@@ -927,7 +927,7 @@ export default function ComfyUiPage() {
   };
 
   return (
-    <div className="w-screen h-screen flex flex-col">
+    <div className="w-full h-screen flex flex-col overflow-hidden">
       {!iframeLoadedOver && (
         <div className="w-screen h-screen flex justify-center items-center fixed top-0 left-0 z-[100] bg-black">
           <LoaderCircle className="w-20 h-20 animate-spin stroke-white/40 stroke-1" />

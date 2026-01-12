@@ -158,6 +158,7 @@ export default function VideoPlayer({
             content_key: ossRes.ossTokenFile.object_key,
             node_num,
             checksum,
+            type: 2,
           },
         });
       } else {
@@ -167,6 +168,7 @@ export default function VideoPlayer({
             name: res.data.name,
             create_mode: 'TASK_OUTPUT',
             comfy_task_output_id: output_id,
+            type: 2,
           },
         });
         await toComfyui(`/comfy-ui?id=${resDraft.data.id}&load=local`, {

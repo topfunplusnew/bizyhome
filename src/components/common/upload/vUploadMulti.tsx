@@ -291,7 +291,7 @@ const VUploadMulti = ({ isVerify, onChange, onIsUploading, onUploadDone }: VUplo
       )}
 
       {isUploading && (
-        <ul ref={uploadListRef} className="v-upload-list custom-scrollbar">
+        <ul ref={uploadListRef} className="v-upload-list scrollbar-custom">
           {fileList.map((e, i) => (
             <li key={i}>
               <div className="v-upload-list-item">

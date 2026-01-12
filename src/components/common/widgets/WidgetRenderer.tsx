@@ -9,6 +9,7 @@ import SelectModelWidget from './select-model';
 import Select from './Select-widget';
 import { clientFetch } from '@/utils/clientFetch';
 import VUploadImage from '../upload/vUploadImage';
+import VUploadAudio from '../upload/vUploadAudio';
 // import SelectWidget from './Select';
 
 // 定义 Widget 接口，与 ExportDialog 中的 NodeWidget 保持一致
@@ -142,15 +143,26 @@ const ComboWidget = ({ widget, disabled, className, onChange }: any) => {
     />
   );
 };
-const loadNodeList = [
-  'LoadImage',
-  'LoadImageMask',
-  'LoadAudio',
-  'LoadVideo',
-  'Load3D',
-  '图像',
-  'VHS_LoadVideo',
-];
+const loadNodeList = ['LoadImage', 'LoadImageMask', 'LoadVideo', 'Load3D', '图像', 'VHS_LoadVideo'];
+
+const audioNodeList = ['LoadAudio'];
+
+const AudioWidget = ({ widget, disabled, onChange }: any) => {
+  const nodeType = widget.node_type || widget.displayName;
+  if (audioNodeList.includes(nodeType)) {
+    const audioValue = parseFieldValue(widget.value);
+    return (
+      <VUploadAudio
+        modelValue={audioValue}
+        previewPrc={audioValue}
+        onChange={onChange}
+        fileTypeSite={'inputs'}
+        disabled={disabled}
+      />
+    );
+  }
+  return null;
+};
 
 const ImageWidget = ({ widget, disabled, onChange }: any) => {
   const nodeType = widget.node_type || widget.displayName;
@@ -238,6 +250,10 @@ export function WidgetRenderer({ widget, disabled = true, className = '', onChan
         />
       );
     case 'hidden':
+      const nodeType = widget.node_type || widget.displayName;
+      if (audioNodeList.includes(nodeType)) {
+        return <AudioWidget widget={widget} disabled={disabled} onChange={onChange} />;
+      }
       return <ImageWidget widget={widget} disabled={disabled} onChange={onChange} />;
 
     default:

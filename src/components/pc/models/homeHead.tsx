@@ -21,6 +21,7 @@ import HomeLogin from './homeLogin';
 import BindPhoneDialog from './homeLogin/BindPhoneDialog';
 import { useUiStore } from '@/store/uiStore';
 import VTooltip from '@/components/pc/models/vTooltip';
+import { DynamicIcon } from './dynamic';
 
 interface HomeHeadProps {
   isMini?: boolean;
@@ -160,7 +161,10 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
               </>
             )}
             {hydrated && isAuthenticated && (
-              <NotificationIcon className="text-slate-300 hover:text-white" />
+              <div className="flex items-center gap-4">
+                <DynamicIcon className="text-slate-300 hover:text-white" />
+                <NotificationIcon className="text-slate-300 hover:text-white" />
+              </div>
             )}
           </div>
           {isAuthenticated ? (
@@ -170,20 +174,19 @@ export default function HomeHead({ isMini = false }: HomeHeadProps) {
               onPointerEnter={handleAvatarEnter}
             >
               {metadata?.avatar ? (
-                <img
-                  className="cursor-pointer rounded-full"
-                  src={metadata.avatar}
-                  alt=""
-                  width={32}
-                  height={32}
-                />
+                <div className="cursor-pointer rounded-full w-8 h-8 overflow-hidden">
+                  <img
+                    className="object-cover w-full h-full"
+                    src={metadata.avatar}
+                    alt="用户头像"
+                  />
+                </div>
               ) : (
                 <div className="cursor-pointer rounded-full w-8 h-8 overflow-hidden">
                   <img
+                    className="object-cover w-full h-full"
                     src="https://storage.bizyair.cn/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp"
-                    alt=""
-                    width={32}
-                    height={32}
+                    alt="默认头像"
                   />
                 </div>
               )}

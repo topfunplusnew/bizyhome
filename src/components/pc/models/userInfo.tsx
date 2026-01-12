@@ -11,6 +11,8 @@ import { eventManager } from '@/lib/eventManager';
 import Image from 'next/image';
 import headerVipLogo from '@/assets/images/coupon/headerVipLogo.svg';
 import { vConfirm } from '@/components/vConfirm';
+import { getProcessedImageUrl } from '@/utils/utils';
+import React from 'react';
 
 // 导入独立组件
 import ProfileButtons, { ModalContentType } from './userProfileModals/ProfileButtons';
@@ -269,11 +271,12 @@ const UserInfoDialog = ({ triggerElement }: UserInfoDialogProps) => {
               />
             )}
             <img
-              className="w-14 h-14 rounded-full"
-              src={
+              className="w-14 h-14 rounded-full object-cover"
+              src={getProcessedImageUrl(
                 userMetadata?.avatar ||
-                'https://storage.bizyair.cn/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp'
-              }
+                  'https://storage.bizyair.cn/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp',
+                'avatar'
+              )}
               alt="User Avatar"
             />
           </div>

@@ -33,6 +33,7 @@ import { Pencil } from 'lucide-react';
 import Cookies from 'js-cookie';
 import MarkdownEditor from '@/components/common/markdown/Index';
 // import { useLocalFile } from '@/store/loadingWorkflow';
+import UserInfoCard from '@/components/common/UserInfoCard';
 
 // 复用的统计项组件
 const StatItem = ({ icon, count, alt }: { icon: any; count?: number; alt: string }) => (
@@ -88,11 +89,15 @@ interface ModelVersion {
   review_state?: number;
   review_result?: string;
   review_at?: string;
+  user_id?: string;
   user_name?: string;
   user_avatar?: string;
+  user_followed?: boolean;
   parent_id?: number;
+  original_user_id?: string;
   original_user_name?: string;
   original_user_avatar?: string;
+  original_user_followed?: boolean;
   public?: boolean;
   counter: {
     liked_count: number;
@@ -102,7 +107,10 @@ interface ModelVersion {
   };
   liked: boolean;
   forked: boolean;
+  ref_web_app_id?: number;
+  ref_bizy_model_id?: number;
 }
+// ... (omitted code) ...
 
 interface Model {
   id: string;
@@ -157,6 +165,27 @@ export default function ModelDetailPage({ params }: PageProps) {
   const { fetchDictData, dictData } = useUserStore();
   const isFromMyFork = (currentVersion?.parent_id ?? 0) > 0;
   const [isForked, setIsForked] = useState(false);
+
+  // 处理 hash 变化的 side effect
+  useEffect(() => {
+    const handleHashChange = () => {
+      if (!model?.versions) return;
+      const hash = window.location.hash;
+      const vIdMatch = hash.match(/vId=([^&]*)/);
+      const hashVId = vIdMatch ? vIdMatch[1] : null;
+
+      if (hashVId) {
+        const foundVersion = model.versions.find((v: any) => String(v.id) === hashVId);
+        if (foundVersion && String(foundVersion.id) !== activeTab) {
+          setCurrentVersion(foundVersion);
+          setActiveTab(String(foundVersion.id));
+        }
+      }
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, [model?.versions, activeTab]);
 
   useEffect(() => {
     // 在"我的收藏"界面下，如果 currentVersion.forked 明确为 false，则设置为 false
@@ -213,8 +242,29 @@ export default function ModelDetailPage({ params }: PageProps) {
       setModel(modelData);
 
       if (modelData.versions?.length > 0) {
-        setCurrentVersion(modelData.versions[0]);
-        setActiveTab(modelData.versions[0].id);
+        // 根据 hash 中的 vId 选择版本
+        const hash = typeof window !== 'undefined' ? window.location.hash : '';
+        const vIdMatch = hash.match(/vId=([^&]*)/);
+        const hashVId = vIdMatch ? vIdMatch[1] : null;
+
+        let selectedVersion = modelData.versions[0];
+        if (hashVId) {
+          const foundVersion = modelData.versions.find((v: any) => String(v.id) === hashVId);
+          if (foundVersion) {
+            selectedVersion = foundVersion;
+          }
+        }
+
+        setCurrentVersion(selectedVersion);
+        setActiveTab(String(selectedVersion.id));
+
+        // 如果有多个版本，同步 hash 到 URL
+        if (modelData.versions.length > 1 && typeof window !== 'undefined') {
+          const newHash = `vId=${selectedVersion.id}`;
+          if (window.location.hash.replace('#', '') !== newHash) {
+            window.location.hash = newHash;
+          }
+        }
       }
     }
 
@@ -268,10 +318,15 @@ export default function ModelDetailPage({ params }: PageProps) {
   }, [checkContainerHeight, model?.versions]);
 
   const handleTabChange = (versionId: string) => {
-    const version = model?.versions?.find(v => v.id === versionId);
+    const version = model?.versions?.find(v => String(v.id) === versionId);
     if (version) {
       setCurrentVersion(version);
       setActiveTab(versionId);
+
+      // 如果有多个版本，更新 URL hash
+      if (model && (model.versions?.length || 0) > 1) {
+        window.location.hash = `vId=${versionId}`;
+      }
     }
   };
 
@@ -404,6 +459,12 @@ export default function ModelDetailPage({ params }: PageProps) {
     setIsExpanded(!isExpanded);
   };
 
+  // const handleNavigateToUserSpace = useCallback(() => {
+  //   if (model?.user_id) {
+  //     window.open(`/user/${model.user_id}`, '_blank');
+  //   }
+  // }, [model?.user_id]);
+
   const handleShare = async () => {
     if (!navigator.clipboard) {
       showErrorToast('浏览器不支持自动复制');
@@ -517,6 +578,7 @@ export default function ModelDetailPage({ params }: PageProps) {
         name: model?.name,
         create_mode: 'COMMUNITY', // 创建模式：LOCAL 本地上传，使用前端给的content_key；BLANK 创建空的，content_key=固定空工作流；DEFAULT 创建默认的，content_key=固定默认工作流；COMMUNITY 社区，需要查bizyModelVersion
         bizy_model_version_id: currentVersion.id,
+        type: 2,
       },
     });
     await toComfyui(`/comfy-ui?id=${resDraft.data.id}&load=local`, {
@@ -662,7 +724,7 @@ export default function ModelDetailPage({ params }: PageProps) {
                           {model?.versions?.map(version => (
                             <TabsTrigger
                               key={version.id}
-                              value={version.id}
+                              value={String(version.id)}
                               className="data-[state=active]:bg-[#7C3AED] data-[state=active]:text-white data-[state=inactive]:bg-slate-800 data-[state=inactive]:text-slate-300 data-[state=inactive]:hover:bg-slate-700 border-none rounded-md px-3 py-1 text-sm font-medium transition-all whitespace-normal break-words"
                             >
                               {version.version}
@@ -738,20 +800,43 @@ export default function ModelDetailPage({ params }: PageProps) {
                 <>
                   {/* 操作按钮 */}
                   {model.type === 'Workflow' && (
-                    <Button
-                      onClick={() => loadModel()}
-                      variant="outline"
-                      className="w-full bg-[#6D28D9] hover:bg-[#6D28D9]/80 rounded-md"
-                    >
-                      <Image
-                        src={loadWorkflow}
-                        alt="Download Icon"
-                        width={20}
-                        height={20}
-                        className="mr-1"
-                      />
-                      运行工作流
-                    </Button>
+                    <div className="flex gap-2 w-full">
+                      <Button
+                        onClick={() => loadModel()}
+                        variant="outline"
+                        className="flex-1 bg-[#6D28D9] hover:bg-[#6D28D9]/80 rounded-md text-white border-[#6D28D9]"
+                      >
+                        <Image
+                          src={loadWorkflow}
+                          alt="Download Icon"
+                          width={20}
+                          height={20}
+                          className="mr-1"
+                        />
+                        运行工作流
+                      </Button>
+                      {(currentVersion?.ref_bizy_model_id || 0) > 0 && (
+                        <Button
+                          onClick={() =>
+                            window.open(
+                              `/community/app/${currentVersion.ref_bizy_model_id}`,
+                              '_blank'
+                            )
+                          }
+                          variant="outline"
+                          className="flex-1 bg-[#6D28D9] hover:bg-[#6D28D9]/80 rounded-md text-white border-[#6D28D9]"
+                        >
+                          <Image
+                            src={playIcon}
+                            alt="Play Icon"
+                            width={16}
+                            height={16}
+                            className="mr-1"
+                          />
+                          运行AI应用
+                        </Button>
+                      )}
+                    </div>
                   )}
                   <div className="flex gap-2">
                     <Button
@@ -838,34 +923,27 @@ export default function ModelDetailPage({ params }: PageProps) {
                     )} */}
                   </div>
                   {/* 用户信息 */}
-                  <div className="p-4 rounded-sm flex items-center gap-3 bg-slate-900">
-                    <div className="w-12 h-12 rounded-full bg-gray-600 overflow-hidden flex items-center justify-center">
-                      {currentVersion.original_user_avatar || currentVersion.user_avatar ? (
-                        <Image
-                          src={
-                            (currentVersion.original_user_avatar ||
-                              currentVersion.user_avatar) as string
-                          }
-                          alt={
-                            currentVersion.original_user_name ||
-                            currentVersion.user_name ||
-                            '用户头像'
-                          }
-                          width={48}
-                          height={48}
-                          className="object-cover"
-                          unoptimized
-                        />
-                      ) : (
-                        <span className="text-white text-lg">
-                          {(currentVersion.original_user_name || currentVersion.user_name)?.slice(
-                            0,
-                            2
-                          ) || '用户'}
-                        </span>
-                      )}
-                    </div>
-                    <div>{currentVersion.original_user_name || currentVersion.user_name}</div>
+                  <div className="mb-4">
+                    <UserInfoCard
+                      userId={
+                        (currentVersion.original_user_name
+                          ? currentVersion.original_user_id
+                          : currentVersion.user_id || model?.user_id) || ''
+                      }
+                      name={currentVersion.original_user_name || currentVersion.user_name || 'User'}
+                      avatar={
+                        (currentVersion.original_user_name
+                          ? currentVersion.original_user_avatar
+                          : currentVersion.user_avatar) || ''
+                      }
+                      initialFollowed={
+                        currentVersion.original_user_name
+                          ? currentVersion.original_user_followed
+                          : currentVersion.user_followed
+                      }
+                      avatarSize={48}
+                      className="bg-slate-900"
+                    />
                   </div>
                   {/* 模型属性表格 */}
                   <div className="bg-slate-900 rounded-md p-4">

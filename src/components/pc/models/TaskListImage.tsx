@@ -8,6 +8,8 @@ import UnknownFile from './UnknownFile';
 import VTooltip from '@/components/pc/models/vTooltip';
 import { Image as ImageIcon } from 'lucide-react';
 import { useTaskStore } from '@/store/taskStore';
+import VUploadAudio from '@/components/common/upload/vUploadAudio';
+import { isVideoFile, isAudioFile, isImageFile } from '@/utils/fileTypes';
 
 interface TaskListImageProps {
   urlArray: any[];
@@ -44,11 +46,6 @@ export default function TaskListImage({
     }
   }, [urlArray]);
 
-  const isImageFile = (ext: string) =>
-    ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.heic', '.heif'].includes(ext);
-
-  const isVideoFile = (ext: string) => ['.mp4', '.webm'].includes(ext);
-
   const imageUrls = localUrlArray
     .filter((item: any) => isImageFile(item.output_ext))
     .map((item: any) => item.object_url);
@@ -72,6 +69,8 @@ export default function TaskListImage({
 
       setSelectedImageIndex(imageOnlyIndex);
       setIsViewerOpen(true);
+    } else if (isAudioFile(item.output_ext)) {
+      // 音频文件不处理点击（直接在组件内播放）
     } else {
       // 如果是未知文件，打开未知文件
       setIsUnknownFileOpen(true);
@@ -140,7 +139,9 @@ export default function TaskListImage({
             output.object_url && (
               <div
                 key={output.id}
-                className="relative cursor-pointer overflow-hidden group"
+                className={`relative cursor-pointer overflow-hidden group ${
+                  isAudioFile(output.output_ext) ? 'col-span-2 h-16' : ''
+                }`}
                 onClick={() => handleImageClick(index)}
               >
                 {isVideoFile(output.output_ext) ? (
@@ -155,30 +156,40 @@ export default function TaskListImage({
                     alt=""
                     className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
+                ) : isAudioFile(output.output_ext) ? (
+                  <div className="pt-4" onClick={e => e.stopPropagation()}>
+                    <VUploadAudio
+                      previewPrc={output.object_url}
+                      disabled={true}
+                      className="w-full bg-gray-800 border-gray-600"
+                    />
+                  </div>
                 ) : (
                   <div className="w-full h-full bg-gray-700/50 flex items-center justify-center">
                     <FolderCode className="w-16 h-16 text-gray-400" />
                   </div>
                 )}
-                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
-                  <div className="opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
-                    {renderFileIcon(output)}
-                  </div>
-
-                  {showCoverIcon && (
-                    <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <VTooltip content="设为封面">
-                        <ImageIcon
-                          className="w-5 h-5 text-white cursor-pointer"
-                          onClick={e => {
-                            e.stopPropagation();
-                            setCoverImageUrl(output.object_url);
-                          }}
-                        />
-                      </VTooltip>
+                {!isAudioFile(output.output_ext) && (
+                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
+                    <div className="opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
+                      {renderFileIcon(output)}
                     </div>
-                  )}
-                </div>
+
+                    {showCoverIcon && (
+                      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <VTooltip content="设为封面">
+                          <ImageIcon
+                            className="w-5 h-5 text-white cursor-pointer"
+                            onClick={e => {
+                              e.stopPropagation();
+                              setCoverImageUrl(output.object_url);
+                            }}
+                          />
+                        </VTooltip>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )
           );
