@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react'
 import { clientFetch } from '@/utils/clientFetch';
 import Image from 'next/image';
 import { debounce } from '@/utils/utils';
+
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Select,
@@ -45,6 +46,24 @@ interface ModelListProps {
   onSelectAllModels?: (modelIds: string[]) => void;
   onModelsDataChange?: (models: any[]) => void;
   onReload?: () => void;
+  extraParams?: Record<string, any>;
+  gridConfig?: {
+    itemWidth: number;
+    itemHeight: number;
+    aspectRatio?: number;
+  };
+  useWindowScroll?: boolean;
+  // 自定义渲染和数据获取
+  renderItem?: (item: any, index: number) => React.ReactNode;
+  headerActions?: React.ReactNode;
+  fetchData?: (params: {
+    page: number;
+    pageSize: number;
+    keyword: string;
+    sort: string;
+    modelTypes: string[];
+    baseModels: string[];
+  }) => Promise<{ list: any[]; total: number }>;
 }
 
 // 通用的错误处理函数
@@ -90,12 +109,14 @@ export default function ModelList({
   onSelectAll,
   onSelectAllModels,
   onModelsDataChange,
+  gridConfig: customGridConfig,
+  useWindowScroll = false,
 }: ModelListProps) {
   // 从缓存或初始状态获取数据
   const cachedData = getCachedData(pageName);
   const initialPage = cachedData?.currentPage || pageState?.[pageName]?.currentPage || 1;
 
-  const [models, setModels] = useState<Model[]>(cachedData?.models || []);
+  const [models, setModels] = useState<any[]>(cachedData?.models || []);
   const [loading, setLoading] = useState(
     !cachedData || !cachedData?.models || cachedData.models.length === 0
   );
@@ -145,7 +166,7 @@ export default function ModelList({
 
   // 初始化虚拟网格Hook
   const {
-    gridConfig,
+    gridConfig: internalGridConfig,
     layoutReady, // 布局是否就绪
     // virtualConfig,
     // handleScroll: handleVirtualScroll,
@@ -158,13 +179,13 @@ export default function ModelList({
       debouncedSaveStateToCache();
     },
   });
-  // 性能优化Hook - 调整为更温和的策略
-  // const performanceConfig = usePerformanceOptimization({
-  //   containerRef,
-  //   itemsCount: models.length,
-  //   itemHeight: gridConfig.itemHeight,
-  //   enableVirtualization: models.length > 300, // 提高虚拟化阈值到300
-  // });
+  // 合并配置，确保 gridCols 存在且类型正确
+  const gridConfig = useMemo(() => {
+    return {
+      ...internalGridConfig,
+      ...(customGridConfig || {}),
+    };
+  }, [internalGridConfig, customGridConfig]);
 
   // 简单虚拟列表Hook
   const virtualListState = useSimpleVirtualList({
@@ -1218,7 +1239,9 @@ export default function ModelList({
   }
 
   return (
-    <div className="py-4 h-[calc(100vh-40px)] box-border flex flex-col overflow-hidden relative">
+    <div
+      className={`py-4 box-border flex flex-col relative ${!useWindowScroll ? 'overflow-hidden h-[calc(100vh-70px)]' : 'h-auto'}`}
+    >
       <div className="mb-2 space-y-4">
         <div className="flex flex-wrap items-center gap-4 pr-6 w-full box-border">
           <div className="flex items-center flex-1">
@@ -1349,56 +1372,60 @@ export default function ModelList({
 
       <div
         ref={containerRef}
-        className="flex-1 pr-4 overflow-y-auto overflow-x-hidden scrollbar-custom"
-        onScroll={e => {
-          // 虚拟列表滚动处理
-          virtualListState.handleScroll(e);
+        className={`pr-4 overflow-x-hidden scrollbar-custom ${useWindowScroll ? 'overflow-visible w-full' : 'flex-1 overflow-y-auto'}`}
+        onScroll={
+          !useWindowScroll
+            ? e => {
+                // 虚拟列表滚动处理
+                virtualListState.handleScroll(e);
 
-          // 无限滚动检测
-          const target = e.currentTarget;
+                // 无限滚动检测
+                const target = e.currentTarget;
 
-          const isNearBottom =
-            target.scrollTop + target.clientHeight >=
-            target.scrollHeight - ((gridConfig.itemHeight || 400) + 16) * 2 - 100; // 提前检测两行
-          // console.log(
-          //   'scroll',
-          //   target.scrollTop,
-          //   target.clientHeight,
-          //   target.scrollHeight,
-          //   gridConfig.itemHeight * 2,
-          //   isNearBottom
-          // );
-          // console.log('vc', virtualListState);
-          if (
-            isNearBottom &&
-            !loadingRef.current &&
-            !loading &&
-            !pageLoading &&
-            hasMore &&
-            isComponentMounted.current &&
-            models.length > 0 &&
-            // 额外检查：确保不会超过最大页数
-            lastLoadedPageRef.current === currentPage
-          ) {
-            const nextPage = currentPage + 1;
-            // console.log(nextPage, '----------------------------------------------');
-            // 防止重复请求
-            if (lastLoadedPageRef.current === currentPage) {
-              loadingRef.current = true;
-              setCurrentPage(nextPage);
-              updatePageState(pageName, {
-                currentPage: nextPage,
-                scrollPosition: target.scrollTop,
-              });
-              lastLoadedPageRef.current = nextPage;
-              fetchModels(nextPage, selectedModelTypes, selectedBaseModels, sort, keyword);
-            } else {
-            }
-          }
+                const isNearBottom =
+                  target.scrollTop + target.clientHeight >=
+                  target.scrollHeight - ((gridConfig.itemHeight || 400) + 16) * 2 - 100; // 提前检测两行
+                // console.log(
+                //   'scroll',
+                //   target.scrollTop,
+                //   target.clientHeight,
+                //   target.scrollHeight,
+                //   gridConfig.itemHeight * 2,
+                //   isNearBottom
+                // );
+                // console.log('vc', virtualListState);
+                if (
+                  isNearBottom &&
+                  !loadingRef.current &&
+                  !loading &&
+                  !pageLoading &&
+                  hasMore &&
+                  isComponentMounted.current &&
+                  models.length > 0 &&
+                  // 额外检查：确保不会超过最大页数
+                  lastLoadedPageRef.current === currentPage
+                ) {
+                  const nextPage = currentPage + 1;
+                  // console.log(nextPage, '----------------------------------------------');
+                  // 防止重复请求
+                  if (lastLoadedPageRef.current === currentPage) {
+                    loadingRef.current = true;
+                    setCurrentPage(nextPage);
+                    updatePageState(pageName, {
+                      currentPage: nextPage,
+                      scrollPosition: target.scrollTop,
+                    });
+                    lastLoadedPageRef.current = nextPage;
+                    fetchModels(nextPage, selectedModelTypes, selectedBaseModels, sort, keyword);
+                  } else {
+                  }
+                }
 
-          // 保存滚动位置
-          debouncedSaveStateToCache();
-        }}
+                // 保存滚动位置
+                debouncedSaveStateToCache();
+              }
+            : undefined
+        }
       >
         {models.length === 0 && !loading ? (
           <div className="flex flex-col items-center justify-center h-full">

@@ -32,6 +32,7 @@ interface ImageViewerProps {
   isEditWorkflowMode?: boolean;
   setCoverImageUrl?: (url: string) => void;
   taskId?: number;
+  hideActions?: boolean;
 }
 
 export default function ImageViewer({
@@ -45,6 +46,7 @@ export default function ImageViewer({
   onImageDeleted,
   webAppId,
   taskId,
+  hideActions = false,
 }: ImageViewerProps) {
   // const router = useRouter();
   // 如果提供了图片数组，使用它，否则只使用单个图片URL
@@ -233,6 +235,7 @@ export default function ImageViewer({
             content_key: ossRes.ossTokenFile.object_key,
             node_num,
             checksum,
+            type: 2,
           },
         });
       } else {
@@ -242,6 +245,7 @@ export default function ImageViewer({
             name: res.data.name,
             create_mode: 'TASK_OUTPUT',
             comfy_task_output_id: currentOutputId,
+            type: 2,
           },
         });
         // router.push(`/comfy-ui?id=${resDraft.data.id}&load=local`);
@@ -352,36 +356,38 @@ export default function ImageViewer({
           )}
 
           {/* 图片控制按钮 */}
-          <div className="absolute bottom-4 right-4 flex space-x-2 z-10">
-            <VTooltip content="再次生成">
-              <Button
-                className="bg-purple-700/90 hover:bg-purple-500/80"
-                variant={'secondary'}
-                onClick={makeCopyImage}
-                disabled={loading}
-              >
-                <NextImage src={makeIcon} alt="download" className="w-4 h-4" />
-              </Button>
-            </VTooltip>
-            <VTooltip content="下载">
-              <Button
-                className="bg-purple-700/90 hover:bg-purple-500/80"
-                variant={'secondary'}
-                onClick={downloadImage}
-              >
-                <ArrowDownToLine className="h-5 w-5" />
-              </Button>
-            </VTooltip>
-            <VTooltip content="删除">
-              <Button
-                className="bg-red-600 hover:bg-red-600/80"
-                variant={'secondary'}
-                onClick={deleteImage}
-              >
-                <Trash2 className="h-5 w-5" />
-              </Button>
-            </VTooltip>
-          </div>
+          {!hideActions && (
+            <div className="absolute bottom-4 right-4 flex space-x-2 z-10">
+              <VTooltip content="再次生成">
+                <Button
+                  className="bg-purple-700/90 hover:bg-purple-500/80"
+                  variant={'secondary'}
+                  onClick={makeCopyImage}
+                  disabled={loading}
+                >
+                  <NextImage src={makeIcon} alt="download" className="w-4 h-4" />
+                </Button>
+              </VTooltip>
+              <VTooltip content="下载">
+                <Button
+                  className="bg-purple-700/90 hover:bg-purple-500/80"
+                  variant={'secondary'}
+                  onClick={downloadImage}
+                >
+                  <ArrowDownToLine className="h-5 w-5" />
+                </Button>
+              </VTooltip>
+              <VTooltip content="删除">
+                <Button
+                  className="bg-red-600 hover:bg-red-600/80"
+                  variant={'secondary'}
+                  onClick={deleteImage}
+                >
+                  <Trash2 className="h-5 w-5" />
+                </Button>
+              </VTooltip>
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>

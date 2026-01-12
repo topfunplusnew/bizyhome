@@ -354,3 +354,92 @@ export async function toComfyui(
     window.location.href = targetUrl;
   }
 }
+
+/**
+ * 格式化时间显示
+ * 2分钟前/4小时前/昨天11:20/2天前/3天前，超过三天前就显示xxx年xx月xx日
+ * @param timeStr - 时间字符串 (YYYY-MM-DD HH:mm:ss)
+ * @returns 格式化后的时间字符串
+ */
+export function formatTime(timeStr: string | null | undefined): string {
+  if (!timeStr) return '';
+
+  // 兼容 iOS/Safari 的日期解析
+  const date = new Date(timeStr.replace(/-/g, '/'));
+  const now = new Date();
+  const diff = now.getTime() - date.getTime();
+
+  const minute = 60 * 1000;
+  const hour = 60 * minute;
+  const day = 24 * hour;
+
+  // 1小时内
+  if (diff < hour) {
+    const mins = Math.floor(diff / minute);
+    return mins <= 1 ? '刚刚' : `${mins}分钟前`;
+  }
+
+  // 24小时内
+  if (diff < day) {
+    return `${Math.floor(diff / hour)}小时前`;
+  }
+
+  // 计算天数差
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const targetDay = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const dayDiff = Math.floor((today - targetDay) / day);
+
+  if (dayDiff === 1) {
+    const hh = date.getHours().toString().padStart(2, '0');
+    const mm = date.getMinutes().toString().padStart(2, '0');
+    return `昨天 ${hh}:${mm}`;
+  }
+
+  if (dayDiff <= 3) {
+    return `${dayDiff}天前`;
+  }
+
+  // 超过3天
+  const year = date.getFullYear();
+  const month = (date.getMonth() + 1).toString().padStart(2, '0');
+  const dayOfMonth = date.getDate().toString().padStart(2, '0');
+  return `${year}年${month}月${dayOfMonth}日`;
+}
+/**
+ * 为图片添加 OSS 处理参数
+ * @param url 原始图片 URL
+ * @param type 'avatar' | 'banner' | 'common'
+ * @returns 处理后的 URL
+ */
+export function getProcessedImageUrl(
+  url?: string,
+  type: 'avatar' | 'banner' | 'common' = 'common'
+): string {
+  if (!url || typeof url !== 'string' || !url.startsWith('http')) {
+    return url || '';
+  }
+
+  // 如果已经带有处理参数，则直接返回
+  if (url.includes('?image_process') || url.includes('x-oss-process')) {
+    return url;
+  }
+
+  let processParam = '';
+  switch (type) {
+    case 'avatar':
+      processParam =
+        '?image_process=format,webp&x-oss-process=image/resize,w_300,m_lfit/format,webp';
+      break;
+    case 'banner':
+      processParam =
+        '?image_process=format,webp&x-oss-process=image/resize,w_1200,m_lfit/format,webp';
+      break;
+    case 'common':
+    default:
+      processParam =
+        '?image_process=format,webp&x-oss-process=image/resize,w_600,m_lfit/format,webp';
+      break;
+  }
+
+  return `${url}${processParam}`;
+}

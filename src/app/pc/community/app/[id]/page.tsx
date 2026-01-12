@@ -32,6 +32,7 @@ import { isAllTasksFinished, updateTaskStatus } from '@/utils/task';
 
 import Cookies from 'js-cookie';
 import WidgetRenderer from '@/components/common/widgets/WidgetRenderer';
+import UserInfoCard from '@/components/common/UserInfoCard';
 
 import {
   Carousel,
@@ -327,26 +328,31 @@ export default function AppPage() {
     return tag?.label || tagId;
   };
   const getDetail = async () => {
-    const taskId = searchParams?.get('taskId');
-    let url = `/x/v1/webapp/${id}`;
-    if (taskId) {
-      url = `/x/v1/webapp/${id}?task_id=${taskId}`;
-    }
-    const res = await clientFetch(url);
-    if (!res || res.code !== 20000) {
+    try {
+      const taskId = searchParams?.get('taskId');
+      let url = `/x/v1/webapp/${id}`;
+      if (taskId) {
+        url = `/x/v1/webapp/${id}?task_id=${taskId}`;
+      }
+      const res = await clientFetch(url);
+      if (!res || res.code !== 20000) {
+        setLoading(false);
+        return;
+      }
+      setDetailData(res.data);
+      const input_nodes = res.data.input_nodes
+        ? res.data.input_nodes.map((e: any) => ({
+            ...e,
+            field_value: e.field_value || '',
+            field_options: e.field_options || [],
+          }))
+        : [];
+      setInputValues(input_nodes);
       setLoading(false);
-      return;
+    } catch (err) {
+      console.error(' error:', err);
+      setLoading(false);
     }
-    setDetailData(res.data);
-    const input_nodes = res.data.input_nodes
-      ? res.data.input_nodes.map((e: any) => ({
-          ...e,
-          field_value: e.field_value || '',
-          field_options: e.field_options || [],
-        }))
-      : [];
-    setInputValues(input_nodes);
-    setLoading(false);
   };
 
   const runTask = (url: string) => {
@@ -742,6 +748,24 @@ export default function AppPage() {
                 />
               </div>
               <div className="flex items-center gap-2">
+                {(detailData?.ref_bizy_model_id || 0) > 0 && (
+                  <VTooltip content="查看工作流">
+                    <Button
+                      onClick={() =>
+                        window.open(
+                          `/community/models/publicity/${detailData.ref_bizy_model_id}`,
+                          '_blank'
+                        )
+                      }
+                      variant="outline"
+                      size="sm"
+                      className="bg-[#6E29F6] hover:bg-[#6E29F6]/80 text-white "
+                    >
+                      <Workflow className="w-3 h-3 mr-1" />
+                      工作流
+                    </Button>
+                  </VTooltip>
+                )}
                 <CodeDisplay
                   web_app_id={detailData.id}
                   inputValues={inputValues}
@@ -785,29 +809,23 @@ export default function AppPage() {
             </p>
           </div>
 
-          <div className="bg-slate-900 p-4 rounded-md flex">
-            <Image
-              className="rounded-full"
-              src={
-                isFromMyFork
-                  ? detailData.original_user_avatar ||
-                    'https://storage.bizyair.cn/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp'
-                  : detailData.user_avatar ||
-                    'https://storage.bizyair.cn/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp'
+          <div className="mb-4">
+            <UserInfoCard
+              userId={(isFromMyFork ? detailData.original_user_id : detailData.user_id) || ''}
+              name={(isFromMyFork ? detailData.original_user_name : detailData.user_name) || ''}
+              avatar={
+                (isFromMyFork ? detailData.original_user_avatar : detailData.user_avatar) || ''
               }
-              alt="user avatar"
-              width={40}
-              height={40}
-              unoptimized
+              subText={
+                <span className="text-slate-400 text-xs">
+                  发布时间: {detailData && detailData.created_at}
+                </span>
+              }
+              initialFollowed={
+                isFromMyFork ? detailData.original_user_followed : detailData.user_followed
+              }
+              avatarSize={40}
             />
-            <p className="flex flex-col pl-2.5">
-              <span className="text-white">
-                {isFromMyFork ? detailData.original_user_name : detailData.user_name}
-              </span>
-              <span className="text-slate-400 text-xs">
-                发布时间: {detailData && detailData.created_at}
-              </span>
-            </p>
           </div>
 
           <div className="bg-slate-900 p-4 rounded-md flex flex-col min-h-0 flex-1">

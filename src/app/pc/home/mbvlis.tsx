@@ -102,7 +102,7 @@ export default function Mbvlis({ title, data, type }: any) {
           <span>{title.hint}</span>
           <span
             onClick={() => router.push(title.router)}
-            className="cursor-pointer text-slate-400 hover:text-white"
+            className="cursor-pointer font-bold text-slate-400 hover:text-white"
           >
             探索更多 &gt;
           </span>

@@ -5,11 +5,54 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
-// import { clientFetch } from '@/utils/clientFetch';
-// import Image from "next/image";
 import SelectAvatarModal from './SelectAvatarModal';
-// import { eventManager } from "@/lib/eventManager";
 import { useUserStore } from '@/store/userStore';
+import { SocialHomepage } from '@/types/userspace';
+
+import { imageToOss } from '@/components/common/upload/imageToOss';
+import { getProcessedImageUrl } from '@/utils/utils';
+import bilibiliIcon from '@/assets/images/user_space/bilibili.svg';
+import xiaohongshuIcon from '@/assets/images/user_space/xiaohongshuIcon.svg';
+import douyinIcon from '@/assets/images/user_space/douyinIcon.svg';
+import weiboIcon from '@/assets/images/user_space/weiboIcon.svg';
+import otherIcon from '@/assets/images/user_space/otherIcon.svg';
+import Image from 'next/image';
+import { Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import AvatarCropModal from './AvatarCropModal';
+
+const SOCIAL_PLATFORMS_CONFIG = [
+  {
+    key: 'xiaohongshu',
+    label: '小红书',
+    icon: xiaohongshuIcon,
+    placeholder: '请输入您的小红书账号链接',
+    img_regex: /^https?:\/\/(www\.)?xiaohongshu\.com\//,
+    domain: 'xiaohongshu.com',
+  },
+  {
+    key: 'bilibili',
+    label: 'Bilibili',
+    icon: bilibiliIcon,
+    placeholder: '请输入您的bilibili账号链接',
+    domain: 'bilibili.com',
+  },
+  {
+    key: 'douyin',
+    label: '抖音',
+    icon: douyinIcon,
+    placeholder: '请输入您的抖音账号链接',
+    domain: 'douyin.com',
+  },
+  {
+    key: 'weibo',
+    label: '微博',
+    icon: weiboIcon,
+    placeholder: '请输入您的微博账号链接',
+    domain: 'weibo.com',
+  },
+  { key: 'other', label: '其他', icon: otherIcon, placeholder: '请输入您的其他网站账号链接' },
+] as const;
 
 interface UpdateInfoModalProps {
   open: boolean;
@@ -19,6 +62,7 @@ interface UpdateInfoModalProps {
     name: string;
     avatar?: string;
     introduction?: string;
+    homepages?: SocialHomepage[];
   };
   onSuccess: () => void;
 }
@@ -27,27 +71,112 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
   const [name, setName] = useState<string>(userMetadata.name || '');
   const [introduction, setIntroduction] = useState<string>(userMetadata.introduction || '');
   const [avatar, setAvatar] = useState<string>(userMetadata.avatar || '');
+  const [homepages, setHomepages] = useState<SocialHomepage[]>(userMetadata.homepages || []);
   const [loading, setLoading] = useState(false);
   const [showAvatarModal, setShowAvatarModal] = useState(false);
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const [cropModalOpen, setCropModalOpen] = useState(false);
+  const [tempImageSrc, setTempImageSrc] = useState<string>('');
   const { toast } = useToast();
-  const { updateUserMetadata, metadata } = useUserStore();
+  const { updateUserMetadata } = useUserStore();
 
   useEffect(() => {
     if (open) {
       setName(userMetadata.name || '');
       setIntroduction(userMetadata.introduction || '');
       setAvatar(userMetadata.avatar || '');
+      setHomepages(userMetadata.homepages || []);
     }
   }, [open]);
 
-  const handleSubmit = async () => {
-    if (!name.trim()) {
+  const handleCustomAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    const file = files[0];
+
+    // 验证文件类型
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/jpg'].includes(file.type)) {
       toast({
-        title: '错误',
-        description: '昵称不能为空',
+        title: '格式错误',
+        description: '仅支持 JPG, PNG, WebP 格式',
         variant: 'destructive',
       });
       return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      toast({ title: '文件过大', description: '头像大小不能超过 10MB', variant: 'destructive' });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.addEventListener('load', () => {
+      setTempImageSrc(reader.result as string);
+      setCropModalOpen(true);
+    });
+    reader.readAsDataURL(file);
+  };
+
+  const handleCropComplete = async (croppedBlob: Blob) => {
+    setAvatarUploading(true);
+    try {
+      // 将 Blob 转换为 File 对象以适应现有上传逻辑
+      const croppedFile = new File([croppedBlob], 'avatar.webp', { type: 'image/webp' });
+      // 上传到 OSS
+      const { url } = await imageToOss(croppedFile, `users/${userMetadata.id}`);
+      setAvatar(url);
+    } catch (error) {
+      console.error('Upload failed:', error);
+      toast({ title: '上传失败', description: '头像上传失败，请重试', variant: 'destructive' });
+    } finally {
+      setAvatarUploading(false);
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!name.trim()) {
+      toast({ title: '错误', description: '昵称不能为空', variant: 'destructive' });
+      return;
+    }
+
+    // 校验URL
+    for (const h of homepages) {
+      if (!h.social_url) continue;
+
+      if (!h.social_url.startsWith('https://')) {
+        toast({
+          title: '格式错误',
+          description: `${
+            SOCIAL_PLATFORMS_CONFIG.find(p => p.key === h.social_icon)?.label || '链接'
+          }必须以 https:// 开头`,
+          variant: 'destructive',
+        });
+        return;
+      }
+
+      const platform = SOCIAL_PLATFORMS_CONFIG.find(p => p.key === h.social_icon);
+      if (platform && 'domain' in platform) {
+        try {
+          const urlObj = new URL(h.social_url);
+          // 检查域名后缀是否匹配 (处理 subdomain.domain.com 的情况)
+          if (!urlObj.hostname.endsWith(platform.domain)) {
+            toast({
+              title: '格式错误',
+              description: `请输入正确的${platform.label}链接`,
+              variant: 'destructive',
+            });
+            return;
+          }
+        } catch {
+          toast({
+            title: '格式错误',
+            description: `请输入有效的${platform.label}链接`,
+            variant: 'destructive',
+          });
+          return;
+        }
+      }
     }
 
     setLoading(true);
@@ -56,6 +185,7 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
         name: name,
         introduction: introduction,
         avatar: avatar,
+        homepages: homepages.filter(h => h.social_url.trim() !== ''), // 过滤空链接
       });
 
       toast({
@@ -66,16 +196,8 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
       });
       onSuccess();
       onOpenChange(false);
-      if (metadata) {
-        metadata.avatar = avatar;
-      }
-      // fetchUserMetadata
     } catch (error) {
-      toast({
-        title: '更新失败',
-        description: error instanceof Error ? error.message : '请稍后重试',
-        variant: 'destructive',
-      });
+      console.log(error);
     } finally {
       setLoading(false);
     }
@@ -86,80 +208,162 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
     setShowAvatarModal(false);
   };
 
+  // 拼接 CDN 处理参数
+  const avatarCdnUrl = avatar
+    ? getProcessedImageUrl(avatar, 'avatar')
+    : 'https://storage.bizyair.cn/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp?image_process=format,webp';
+
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="w-[420px] bg-[#1E1E2F] p-6 rounded-lg">
-          <DialogHeader>
-            <DialogTitle className="sr-only">更新个人信息</DialogTitle>
+        <DialogContent className="w-[500px] bg-[#1E1E2F] p-0 rounded-lg max-h-[85vh] overflow-hidden flex flex-col">
+          <DialogHeader className="p-6 pb-0 text-left">
+            <DialogTitle className="text-white">编辑资料</DialogTitle>
           </DialogHeader>
 
-          <div className="p-4">
-            <div className="relative w-20 h-20 mx-auto mb-6 group">
-              <img
-                src={
-                  avatar ||
-                  'https://storage.bizyair.cn/img/20250309/16Jt4mOF7VFsG30OHYKVK4SHe8rRISl3.webp'
-                }
-                alt="Avatar"
-                width={80}
-                height={80}
-                className="rounded-full"
-              />
-              <div
-                className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                onClick={() => setShowAvatarModal(true)}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="white"
+          <div className="flex flex-col flex-1 overflow-hidden">
+            {/* 固定头部部分 - 头像 */}
+            <div className="p-6 pb-2 shrink-0 flex flex-col items-center gap-4">
+              <div className="relative w-24 h-24 group">
+                <img
+                  src={avatarCdnUrl}
+                  alt="Avatar"
+                  className="w-full h-full rounded-full object-cover border-2 border-gray-700"
+                />
+                <div
+                  className={cn(
+                    'absolute inset-0 bg-black/60 rounded-full flex flex-col items-center justify-center transition-opacity cursor-pointer',
+                    avatarUploading ? 'opacity-100 z-10' : 'opacity-0 group-hover:opacity-100'
+                  )}
                 >
-                  <path d="M19 6.5h-1.28l-.32-1a3 3 0 0 0-2.84-2H9.44A3 3 0 0 0 6.6 5.55l-.32 1H5a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-8a3 3 0 0 0-3-3.05m1 11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1h2a1 1 0 0 0 1-.68l.54-1.64a1 1 0 0 1 .95-.68h5.12a1 1 0 0 1 .95.68l.54 1.64a1 1 0 0 0 .9.68h2a1 1 0 0 1 1 1Zm-8-9a4 4 0 1 0 4 4a4 4 0 0 0-4-4m0 6a2 2 0 1 1 2-2a2 2 0 0 1-2 2" />
-                </svg>
+                  {avatarUploading ? (
+                    <div className="flex flex-col items-center gap-1">
+                      <Loader2 className="w-6 h-6 animate-spin text-purple-500" />
+                      <span className="text-[10px] text-white">上传中</span>
+                    </div>
+                  ) : (
+                    <>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-xs text-white h-8 hover:text-purple-400"
+                        onClick={() => setShowAvatarModal(true)}
+                      >
+                        选择头像
+                      </Button>
+                      <div className="w-12 h-px bg-gray-500 my-1"></div>
+                      <label className="cursor-pointer p-1 hover:text-purple-400 text-xs text-white hover:text-purple-400 flex items-center">
+                        上传图片
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,image/jpg"
+                          className="hidden"
+                          onChange={handleCustomAvatarUpload}
+                          disabled={avatarUploading}
+                        />
+                      </label>
+                    </>
+                  )}
+                </div>
+              </div>
+              <span className="text-xs text-gray-400">支持 JPG/PNG/WebP，建议正方形</span>
+            </div>
+
+            {/* 可滚动的中部表单 */}
+            <div className="flex-1 overflow-y-auto px-6 py-2 space-y-6 scrollbar-custom">
+              {/* 基本信息 */}
+              <div className="space-y-4">
+                <div>
+                  <label className="text-sm text-gray-400 mb-1 block">
+                    昵称 <span className="text-red-500">*</span>
+                  </label>
+                  <Input
+                    value={name}
+                    onChange={e => setName(e.target.value)}
+                    placeholder="请输入昵称"
+                    maxLength={50}
+                    className="bg-[#0e172a] border-gray-700 text-white focus:border-purple-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-sm text-gray-400 mb-1 block">
+                    个性签名 ({introduction.length}/35)
+                  </label>
+                  <Textarea
+                    value={introduction}
+                    onChange={e => setIntroduction(e.target.value)}
+                    placeholder="请输入个性签名"
+                    maxLength={35}
+                    className="bg-[#0e172a] border-gray-700 text-white h-20 resize-none focus:border-purple-500"
+                  />
+                </div>
+              </div>
+
+              {/* 社交账号 */}
+              <div className="space-y-4">
+                <label className="text-sm text-gray-400">社交账号链接 (需以 https:// 开头)</label>
+                <div className="space-y-3 pb-4">
+                  {SOCIAL_PLATFORMS_CONFIG.map(platform => {
+                    const homepage = homepages.find(h => h.social_icon === platform.key) || {
+                      social_icon: platform.key,
+                      social_url: '',
+                    };
+
+                    return (
+                      <div
+                        key={platform.key}
+                        className="flex items-center bg-[#0e172a] rounded-lg border border-gray-700 overflow-hidden"
+                      >
+                        <div className="w-[80px] flex items-center justify-center border-r border-gray-700 py-2 bg-[#1E1E2F]">
+                          <Image
+                            src={platform.icon}
+                            alt={platform.label}
+                            // className="w-8 h-8"
+                          />
+                        </div>
+                        <Input
+                          value={homepage.social_url}
+                          onChange={e => {
+                            const val = e.target.value;
+                            setHomepages(prev => {
+                              const withoutCurrent = prev.filter(
+                                p => p.social_icon !== platform.key
+                              );
+                              if (val) {
+                                return [
+                                  ...withoutCurrent,
+                                  { social_icon: platform.key as any, social_url: val },
+                                ];
+                              }
+                              return withoutCurrent;
+                            });
+                          }}
+                          placeholder={platform.placeholder}
+                          className="bg-transparent border-none text-white h-10 focus-visible:ring-0 focus-visible:ring-offset-0 placeholder:text-gray-500"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm text-gray-400 mb-1 block">昵称 *</label>
-                <Input
-                  value={name}
-                  onChange={e => setName(e.target.value)}
-                  placeholder="请输入昵称"
-                  maxLength={50}
-                  className="bg-[#000] border-[#000] text-white"
-                />
-              </div>
-
-              <div>
-                <label className="text-sm text-gray-400 mb-1 block">个性签名</label>
-                <Textarea
-                  value={introduction}
-                  onChange={e => setIntroduction(e.target.value)}
-                  placeholder="请输入个性签名"
-                  maxLength={50}
-                  className="bg-[#000] border-[#000] text-white h-20"
-                />
-              </div>
-            </div>
-
-            <div className="flex gap-3 mt-8">
+            {/* 固定底部部分 - 按钮 */}
+            <div className="p-6 pt-4 shrink-0 flex gap-3 border-t border-gray-800">
               <Button
                 variant="outline"
-                className="flex-1 border-[#334155] text-white hover:bg-[#334155]"
+                className="flex-1 border-gray-600 text-gray-300 hover:bg-gray-800 hover:text-white bg-transparent"
                 onClick={() => onOpenChange(false)}
               >
                 取消
               </Button>
               <Button
-                className="flex-1 bg-[#7c3aed] hover:bg-[#6b2fb8]"
+                className="flex-1 bg-[#6E29F6] hover:bg-[#5a21cc] text-white"
                 onClick={handleSubmit}
                 disabled={loading}
               >
-                {loading ? '更新中...' : '确认'}
+                {loading ? '保存中...' : '保存修改'}
               </Button>
             </div>
           </div>
@@ -170,6 +374,13 @@ const UpdateInfoModal = ({ open, onOpenChange, userMetadata, onSuccess }: Update
         open={showAvatarModal}
         onOpenChange={setShowAvatarModal}
         onSelect={handleAvatarSelect}
+      />
+
+      <AvatarCropModal
+        open={cropModalOpen}
+        onOpenChange={setCropModalOpen}
+        imageSrc={tempImageSrc}
+        onCropComplete={handleCropComplete}
       />
     </>
   );

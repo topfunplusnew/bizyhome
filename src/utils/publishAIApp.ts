@@ -53,6 +53,7 @@ interface PublishParams {
   path?: string;
   sign?: string;
   bizy_model_id?: string; // bizy_model_id参数，用于编辑模式
+  auto_create_workflow?: boolean;
 }
 
 /**
@@ -153,6 +154,7 @@ export async function publishAIApp(params: PublishParams) {
       input_nodes,
       process_transforms: params.process_transforms || [],
       ...(params.md5_hash ? { md5_hash: params.md5_hash } : {}),
+      auto_create_workflow: params.auto_create_workflow,
     };
 
     // 只有在创建应用时才添加path和sign参数

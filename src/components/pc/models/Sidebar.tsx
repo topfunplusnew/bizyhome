@@ -2,18 +2,11 @@
 import Image from 'next/image';
 import { useSearchParams, usePathname, useRouter } from 'next/navigation';
 import { isLoginPermit } from '@/utils/utils';
-// import officialIcon from '@/assets/images/official.svg';
-// import myIcon from '@/assets/images/publicity.svg';
-// import publicityIcon from '@/assets/images/workflow.svg';
-// import modelsIcon from '@/assets/images/models.svg';
-// import aiAplication from '@/assets/images/aiAplication.svg';
+import { useUserStore } from '@/store/userStore';
 import mcpIcon from '@/assets/images/MCP.svg';
-// import workbench from '@/assets/images/workbench.svg';
 import sidebarCutOff from '@/assets/images/sidebar-cut-off.svg';
 import logo from '@/assets/images/logo.png';
 import smlLogo from '@/assets/images/sml-logo.png';
-// import indentLeft from '@/assets/images/icon-park-outline--indent-left.svg';
-// import doubleLeft from '@/assets/images/icon-park-outline--double-left.svg';
 import { useState, useEffect } from 'react';
 import indentLeft from '@/assets/images/indentLeft.svg';
 // import doubleLeft from '@/assets/images/menu.svg';
@@ -42,6 +35,7 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
+  const { metadata: currentUser } = useUserStore();
   // 获取当前URL中的path参数，如果没有则使用传入的currentPath
   const effectivePath = `${pathname}?path=${searchParams?.get('path') || (pathname === '/community' ? 'app' : '')}`;
 
@@ -75,6 +69,23 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
       img.src = url;
     });
   }, []);
+  // 判断菜单项是否激活
+  const isActive = (itemRouter: string, itemPath: string) => {
+    if (itemRouter === 'pc/user') {
+      if (pathname === '/pc/user') {
+        return true;
+      }
+      // 如果是具体的个人空间页面 /user/[userId]，则只有是自己的空间才高亮
+      const userMatch = pathname?.match(/^\/(?:pc\/)?userspace\/([^\/]+)$/);
+      if (userMatch) {
+        const urlUserId = userMatch[1];
+        return !!currentUser?.id && urlUserId === currentUser.id;
+      }
+      return false;
+    }
+    return effectivePath === `/${itemRouter}?path=${itemPath}`;
+  };
+
   const menuItems = [
     { router: '', path: '', label: '首页', icon: sidebar1Icon, className: 'sidebar1' },
     {
@@ -110,8 +121,8 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
   const menuItems2 = [
     { router: 'workbench', path: '', label: '工作台', icon: sidebar9Icon, className: 'sidebar9' },
     {
-      router: 'community',
-      path: 'my',
+      router: 'pc/user',
+      path: '',
       label: '个人中心',
       icon: sidebar8Icon,
       className: 'sidebar8',
@@ -138,13 +149,16 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
 
   // 处理菜单项点击
   const handleMenuItemClick = (route: string, path: string) => {
-    const targetPath = `/${route}${createQueryString(path)}`;
+    let targetPath = `/${route}${createQueryString(path)}`;
+    // 点击个人中心且已登录时，直接跳转到自己的空间，避免中间重定向导致的闪烁
+    if (route === 'pc/user' && currentUser?.id) {
+      targetPath = `/userspace/${currentUser.id}`;
+    } else if (route === 'pc/user') {
+      targetPath = '/user';
+    }
 
-    // 检查是否需要登录权限（工作台或个人中心）
-    const needsLogin =
-      route === 'workbench' ||
-      (route === 'community' && path === 'my') ||
-      route === 'publish/model';
+    // 检查是否需要登录权限（工作台）
+    const needsLogin = route === 'workbench' || route === 'publish/model';
 
     if (needsLogin) {
       isLoginPermit(() => {
@@ -195,14 +209,14 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
           key={item.router + item.path}
           onClick={() => handleMenuItemClick(item.router, item.path)}
           className={`block mb-2 cursor-pointer overflow-hidden px-4 py-2 rounded-full transition-all ${
-            effectivePath === `/${item.router}?path=${item.path}` ? 'bg-[#6E29F680]/50 ' : ''
+            isActive(item.router, item.path) ? 'bg-[#6E29F680]/50 ' : ''
           }${!isShowAll ? 'w-40' : ''}`}
         >
           <span className="flex items-center gap-2 relative h-5">
             <span
               className={`${item.className} absolute left-0 w-5 h-5 transition-opacity ${
                 iconsLoaded
-                  ? `bg-slate-400 hover:bg-white ${effectivePath === `/${item.router}?path=${item.path}` ? 'bg-white' : 'bg-slate-400'}`
+                  ? `bg-slate-400 hover:bg-white ${isActive(item.router, item.path) ? 'bg-white' : 'bg-slate-400'}`
                   : 'opacity-0'
               }`}
             ></span>
@@ -224,14 +238,14 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
           key={item.router + item.path}
           onClick={() => handleMenuItemClick(item.router, item.path)}
           className={`block mb-2 cursor-pointer overflow-hidden px-4 py-2 rounded-full transition-all ${
-            effectivePath === `/${item.router}?path=${item.path}` ? 'bg-[#6E29F680]/50 ' : ''
+            isActive(item.router, item.path) ? 'bg-[#6E29F680]/50 ' : ''
           }${!isShowAll ? 'w-40' : ''}`}
         >
           <span className="flex items-center gap-2 relative h-5">
             <span
               className={`${item.className} absolute left-0 w-5 h-5 transition-opacity ${
                 iconsLoaded
-                  ? `bg-slate-400 hover:bg-white ${effectivePath === `/${item.router}?path=${item.path}` ? 'bg-white' : 'bg-slate-400'}`
+                  ? `bg-slate-400 hover:bg-white ${isActive(item.router, item.path) ? 'bg-white' : 'bg-slate-400'}`
                   : 'opacity-0'
               }`}
             ></span>
@@ -240,7 +254,7 @@ export default function Sidebar({ showLogo = false }: SidebarProps) {
         </div>
       ))}
       <div
-        className={`${!isShowAll && '-scale-x-100'} indentLeft fixed top-[15px] left-4 w-6 h-6 cursor-pointer transition-all ${
+        className={`${!isShowAll && '-scale-x-100'} z-[100] indentLeft fixed top-[15px] left-4 w-6 h-6 cursor-pointer transition-all ${
           iconsLoaded ? 'bg-white/50 hover:bg-white' : 'opacity-0'
         }`}
         onClick={() => setIsShowAll(!isShowAll)}

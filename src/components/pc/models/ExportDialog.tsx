@@ -113,6 +113,7 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
     const [dropPosition, setDropPosition] = useState<'above' | 'below' | null>(null);
     // 添加工作流相关状态
     const [workflowData, setWorkflowData] = useState<any>(null);
+    const [isAutoCreateWorkflow, setIsAutoCreateWorkflow] = useState(false);
     const [isPublishing, setIsPublishing] = useState(false);
     // 基础模型类型
     const [baseModelTypes, setBaseModelTypes] = useState<BaseModelType[]>([]);
@@ -156,6 +157,11 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
           setIsPublic(appInfo.public);
         } else {
           setIsPublic(false);
+        }
+        if (typeof appInfo.auto_create_workflow === 'boolean') {
+          setIsAutoCreateWorkflow(appInfo.auto_create_workflow);
+        } else {
+          setIsAutoCreateWorkflow(false);
         }
         // 处理input_nodes，构建完整的节点数据
         if (appInfo.input_nodes && appInfo.input_nodes.length > 0) {
@@ -1107,6 +1113,7 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
         nodes: enhancedNodes,
         paramOrder: orderParams,
         process_transforms: process_transforms, // 添加 process_transforms 字段
+        auto_create_workflow: isAutoCreateWorkflow,
       };
       if (
         workflowData &&
@@ -1229,6 +1236,7 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
       setCoverImage(undefined);
       setBaseModel('');
       setIsPublic(true);
+      setIsAutoCreateWorkflow(false);
       setIsUploading(false);
 
       // 重置步骤
@@ -1609,6 +1617,30 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
                     />
                   </div>
                 </div>
+
+                {/* 同步发布工作流开关 */}
+                {(!isEditMode || !(appInfo && appInfo.ref_workflow_id > 0)) && (
+                  <div className="flex items-center justify-between pt-3">
+                    <div>
+                      <h3 className="text-gray-300 font-medium">同步发布工作流</h3>
+                      <p className="text-sm text-gray-500 mt-1">
+                        开启后，会自动创建一个对应的工作流
+                      </p>
+                    </div>
+                    <div
+                      className={`w-12 h-6 rounded-full cursor-pointer flex items-center transition-colors duration-200 ${
+                        isAutoCreateWorkflow ? 'bg-purple-600' : 'bg-gray-600'
+                      }`}
+                      onClick={() => setIsAutoCreateWorkflow(!isAutoCreateWorkflow)}
+                    >
+                      <div
+                        className={`w-5 h-5 bg-white rounded-full shadow-sm transform transition-transform duration-200 ${
+                          isAutoCreateWorkflow ? 'translate-x-6' : 'translate-x-1'
+                        }`}
+                      />
+                    </div>
+                  </div>
+                )}
 
                 {/* 参数预览区域已移除 */}
               </div>

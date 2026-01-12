@@ -5,6 +5,9 @@ import { NotificationItem, NotificationType, NotificationsResponse } from './typ
 import { formatDistanceToNow } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
 import NotificationDetailModal from './NotificationDetailModal';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import remarkBreaks from 'remark-breaks';
 
 interface NotificationListProps {
   onNotificationRead: () => void;
@@ -216,7 +219,11 @@ export default function NotificationList({ onNotificationRead }: NotificationLis
                     </span>
                   </div>
                   <h4 className="text-sm text-white mb-1 truncate">{notification.title}</h4>
-                  <p className="text-xs text-slate-400 truncate">{notification.content}</p>
+                  <div className="text-xs text-slate-400 line-clamp-2 markdown-content-compact">
+                    <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
+                      {notification.content || ''}
+                    </ReactMarkdown>
+                  </div>
                   {!notification.read && (
                     <span className="block w-2 h-2 rounded-full bg-red-500 absolute top-1/2 -translate-y-1/2 right-3"></span>
                   )}
@@ -257,6 +264,33 @@ export default function NotificationList({ onNotificationRead }: NotificationLis
           .scrollbar-thin {
             scrollbar-width: thin;
             scrollbar-color: #334155 transparent;
+          }
+          /* Markdown 内容样式 - 紧凑版 */
+          .markdown-content-compact :global(p) {
+            margin: 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+          }
+          .markdown-content-compact :global(a) {
+            color: #60a5fa;
+            text-decoration: none;
+          }
+          .markdown-content-compact :global(a:hover) {
+            text-decoration: underline;
+          }
+          .markdown-content-compact :global(code) {
+            background-color: rgba(100, 116, 139, 0.2);
+            padding: 0.125rem 0.25rem;
+            border-radius: 0.25rem;
+            font-size: 0.875em;
+          }
+          .markdown-content-compact :global(strong) {
+            font-weight: 600;
+          }
+          .markdown-content-compact :global(em) {
+            font-style: italic;
           }
         `}</style>
       </div>

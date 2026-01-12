@@ -11,6 +11,7 @@ import Search from './search';
 import Slideshow from './slideshow';
 import Navlist from './navlist';
 import MbvUl from './mbvUl';
+import OpenSourceEcosystem from './openSourceEcosystem';
 import { Github } from 'lucide-react';
 import HomeFoot from '@/components/pc/models/homeFoot';
 export default function PCHomePage() {
@@ -95,6 +96,7 @@ export default function PCHomePage() {
           height={655}
         /> */}
       </div>
+      <OpenSourceEcosystem />
       <HomeFoot />
     </div>
   );

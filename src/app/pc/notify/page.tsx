@@ -14,6 +14,9 @@ import { useNotificationStore } from '@/store/notificationStore';
 import { useRouter, usePathname } from 'next/navigation';
 import Cookies from 'js-cookie';
 import Sidebar from '@/components/pc/models/Sidebar';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import remarkBreaks from 'remark-breaks';
 // 通知页面的Tab类型
 type TabType = 'all' | 'system' | 'favorite' | 'like';
 
@@ -408,7 +411,11 @@ export default function NotifyPage() {
                     </span>
                   </div>
                   <h3 className="text-lg text-white mb-2">{notification.title}</h3>
-                  <p className="text-sm text-slate-400">{notification.content}</p>
+                  <div className="text-sm text-slate-400 markdown-content" style={{ padding: 0 }}>
+                    <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
+                      {notification.content || ''}
+                    </ReactMarkdown>
+                  </div>
                   {!notification.read && (
                     <span className="block w-2 h-2 rounded-full bg-red-500 absolute top-1/2 -translate-y-1/2 right-4"></span>
                   )}

@@ -23,6 +23,21 @@ export interface UserMetadata {
     google?: boolean;
     h5wechat?: boolean;
   };
+  homepages?: Array<{
+    social_icon: 'bilibili' | 'xiaohongshu' | 'douyin' | 'tiktok' | 'weibo' | 'other';
+    social_url: string;
+  }>;
+  space_banner?: string;
+  counter?: {
+    api_called_count: number;
+    model_used_count: number;
+    liked_count: number;
+    forked_count: number;
+    workflow_downloaded_count: number;
+    follower_count: number;
+    following_count: number;
+  };
+  followed?: boolean;
 }
 
 // 钱包信息类型定义
@@ -93,10 +108,26 @@ export const useUserStore = create<UserState>((set, get) => ({
     set({ isLoading: true, isError: false, errorMessage: '' });
 
     const metadataResponse = await clientFetch('/x/v1/user/metadata');
-    // console.log(metadataResponse.data,'metadataResponse.data-----------');
 
     if (metadataResponse && metadataResponse.data) {
-      const userData = metadataResponse.data;
+      let userData = metadataResponse.data;
+      const userId = userData.id;
+
+      // 获取更详细的个人空间数据
+      try {
+        const detailResponse = await clientFetch(`/x/v1/userspace/${userId}/detail`);
+        if (detailResponse && (detailResponse.success || detailResponse.code === 20000)) {
+          userData = {
+            ...userData,
+            ...detailResponse.data.metadata,
+            counter: detailResponse.data.counter,
+            followed: detailResponse.data.followed,
+          };
+        }
+      } catch (error) {
+        console.error('获取个人空间详情失败:', error);
+      }
+
       if (userData.online_tester) {
         Cookies.set('abtest', 'bza-849c108f-3d91-4600-ae04-65e6d0bc1345', {
           domain: '.bizyair.cn',
@@ -210,17 +241,17 @@ export const useUserStore = create<UserState>((set, get) => ({
   updateUserMetadata: async data => {
     set({ isLoading: true, isError: false, errorMessage: '' });
 
-    const response = await clientFetch('/x/v1/user/metadata', {
+    const response = await clientFetch('/x/v1/userspace/update_user', {
       method: 'PUT',
       body: data,
     });
 
-    if (response.success) {
+    if (response && (response.code === 20000 || response.code === 200)) {
       // 更新成功后，重新获取最新的用户数据
       await get().fetchUserMetadata(true);
 
       // 触发用户更新事件，通知其他组件
-      eventManager.emit('user:update');
+      eventManager.emit('user:update', { skipWalletDialog: true });
 
       set({ isLoading: false });
       return true;
@@ -228,7 +259,7 @@ export const useUserStore = create<UserState>((set, get) => ({
       set({
         isLoading: false,
         isError: true,
-        errorMessage: response.error || '更新用户信息失败',
+        errorMessage: (response && response.error) || '更新用户信息失败',
       });
       return false;
     }

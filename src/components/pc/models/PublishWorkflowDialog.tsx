@@ -565,6 +565,7 @@ export default function PublishWorkflowDialog({
             const vConfirmRes = await vConfirm('工作流已修改成功!', {
               confirmText: '前往查看',
               isClickMode: false,
+              showCancel: false,
             });
             if (vConfirmRes) {
               router.replace(`/community/models/my/${modelId}?type=my`);
@@ -572,7 +573,6 @@ export default function PublishWorkflowDialog({
           } else {
             const vConfirmRes = await vConfirm('工作流发布成功!', {
               isClickMode: false,
-              showCancel: false,
               confirmText: '前往查看',
             });
             if (vConfirmRes) {

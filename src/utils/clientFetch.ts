@@ -5,7 +5,13 @@ import { useUiStore } from '@/store/uiStore';
 import { useUserStore } from '@/store/userStore';
 import { vConfirm } from '@/components/vConfirm';
 
-const witeList = ['/x/v1/user/metadata', '/y/v1/wallet', '/x/v1/banner_display'];
+const witeList = [
+  '/x/v1/user/metadata',
+  '/y/v1/wallet',
+  '/x/v1/banner_display',
+  '/x/v1/userspace/',
+  '/x/v1/userspace/{id}/bizy_models',
+];
 // 获取host的函数
 const getHost = () => {
   return `${window.location.origin}/api`;
@@ -63,7 +69,7 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
     } else {
       sessionStorage.setItem('previousPage', window.location.href);
     }
-    if (witeList.includes(url)) {
+    if (witeList.some(item => url.includes(item))) {
       return;
     }
     Cookies.remove('auth_token');
@@ -147,7 +153,7 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
     data = await response.json();
   }
 
-  if (!witeList.includes(url)) {
+  if (!witeList.some(item => url.includes(item))) {
     if (data && data.code == '401') {
       toLogin();
     }
@@ -177,7 +183,7 @@ export async function clientFetch(url: string, options?: Options): Promise<any> 
       }
     }
 
-    if (data.code == '401' && witeList.includes(url)) {
+    if (data.code == '401' && witeList.some(item => url.includes(item))) {
       return;
     }
     debounce(() => {

@@ -325,8 +325,8 @@ export default function Mine() {
   }
 
   return (
-    <>
-      <div className="flex justify-between pr-4 mt-2">
+    <div className="flex flex-col h-full">
+      <div className="flex justify-between pr-4 mt-2 flex-shrink-0">
         <div className="flex border-b border-gray-700/50">
           <button
             onClick={() => setActiveTab('my')}
@@ -399,14 +399,6 @@ export default function Mine() {
               </Button>
             </>
           )}
-
-          {/* <Button
-            onClick={() => router.push('/publish/model')}
-            className="rounded-full text-white bg-[#6E29F6] hover:bg-[#5a21cc] px-6"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            发布模型
-          </Button> */}
         </div>
       </div>
 
@@ -420,8 +412,11 @@ export default function Mine() {
         </div>
       )}
 
-      {activeTab === 'my' && MyModelList('my')}
-      {activeTab === 'my_fork' && MyModelList('my_fork')}
+      <div className="flex-1 min-h-0">
+        {activeTab === 'my' && MyModelList('my')}
+        {activeTab === 'my_fork' && MyModelList('my_fork')}
+      </div>
+
       {showCreateDialog && (
         <div
           onClick={() => setShowCreateDialog(false)}
@@ -445,6 +440,6 @@ export default function Mine() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

@@ -22,7 +22,7 @@ export const useIframeMessage = (
   const { postMessage } = useTaskStore();
 
   // 保存工作流到OSS
-  const alickSaveWorkflow = async (workflow: any) => {
+  const alickSaveWorkflow = async (workflow: any, type: number = 0) => {
     let node_num = 0;
     if (workflow.nodes && workflow.nodes.length) {
       node_num = workflow.nodes.length;
@@ -44,6 +44,7 @@ export const useIframeMessage = (
         content_key: res.ossTokenFile.object_key,
         node_num,
         checksum,
+        type,
       },
     });
     return res;
@@ -62,7 +63,7 @@ export const useIframeMessage = (
     },
 
     getWorkflow: async (data: any) => {
-      await alickSaveWorkflow(data.result);
+      await alickSaveWorkflow(data.result, 0);
       toast({
         title: '保存成功',
         className: 'bg-green-500/60 text-white border-green-600',
@@ -75,7 +76,7 @@ export const useIframeMessage = (
       if (prompt && prompt.error) return;
       if (prompt && prompt.node_errors && Object.keys(prompt.node_errors).length > 0) return;
 
-      await alickSaveWorkflow(data.result.workflow);
+      await alickSaveWorkflow(data.result.workflow, 2);
       const jsonWorkflow = data.result.jsonWorkflow;
 
       const filter_process_transform = Object.entries(jsonWorkflow).filter(
@@ -171,7 +172,7 @@ export const useIframeMessage = (
           cancelText: '再想想',
         });
         if (isConfirm) {
-          await alickSaveWorkflow(data.result);
+          await alickSaveWorkflow(data.result, 2);
           router.push(`/publish?workflowid=${workflowId}`);
         }
       } else {

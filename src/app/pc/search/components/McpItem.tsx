@@ -1,40 +1,51 @@
 'use client';
 
-// import { ReactNode } from 'react';
 import Image from 'next/image';
-// import { ThumbsUp, GitFork, Play } from 'lucide-react';
-// import { formatCoinAmount } from '@/lib/utils';
+import { Checkbox } from '@/components/ui/checkbox';
+import { cn } from '@/lib/utils';
 import mcpIcon from '@/assets/images/MCP.svg';
 import { McpServer } from '@/app/pc/community/types';
 
 interface McpItemProps {
   server: McpServer;
   onClick?: (id: string) => void;
+  showBatch?: boolean;
+  selected?: boolean;
+  onSelect?: (id: string, checked: boolean) => void;
 }
 
-// interface StatItemProps {
-//   icon: ReactNode;
-//   count?: number;
-// }
-
-// const StatItem = ({ icon, count }: StatItemProps) => (
-//   <div className="bg-slate-800 rounded-full py-1 px-2 flex items-center gap-1 min-w-[40px]">
-//     {icon}
-//     <span className="text-xs">{formatCoinAmount(count ?? 0)}</span>
-//   </div>
-// );
-
-export default function McpItem({ server, onClick }: McpItemProps) {
-  const handleClick = () => {
+export default function McpItem({ server, onClick, showBatch, selected, onSelect }: McpItemProps) {
+  const handleClick = (e: React.MouseEvent) => {
+    if (showBatch) {
+      e.stopPropagation();
+      onSelect?.(server.id, !selected);
+      return;
+    }
     if (!onClick) return;
     onClick(server.id);
   };
 
+  const handleCheckboxClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+  };
+
   return (
     <div
-      className="bg-slate-900 rounded-lg p-4 hover:bg-slate-800 transition-colors cursor-pointer border border-slate-700 flex flex-col h-full"
+      className={cn(
+        'bg-slate-900 rounded-lg p-4 hover:bg-slate-800 transition-colors cursor-pointer border border-slate-700 flex flex-col h-full relative',
+        selected && 'border-4 border-purple-500 rounded-lg'
+      )}
       onClick={handleClick}
     >
+      {showBatch && (
+        <div className="absolute top-4 right-4 z-10" onClick={handleCheckboxClick}>
+          <Checkbox
+            className="rounded-full bg-purple-500/30 w-5 h-5 data-[state=checked]:border-purple-600 data-[state=checked]:bg-purple-600 data-[state=checked]:text-white dark:data-[state=checked]:border-purple-700 dark:data-[state=checked]:bg-purple-700"
+            checked={selected}
+            onCheckedChange={checked => onSelect?.(server.id, !!checked)}
+          />
+        </div>
+      )}
       <div className="flex items-center gap-3 mb-3">
         <div className="w-8 h-8 flex-shrink-0 flex items-center justify-center">
           {server.icon && server.icon.startsWith('https') ? (

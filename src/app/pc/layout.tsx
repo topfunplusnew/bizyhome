@@ -4,6 +4,7 @@ import Sidebar from '@/components/pc/models/Sidebar';
 import FloatingHelpButton from '@/components/pc/models/FloatingHelpButton';
 // import type { Metadata } from 'next';
 import { usePathname, useSearchParams } from 'next/navigation';
+import { useEffect } from 'react';
 
 // export const metadata: Metadata = {
 //   title: 'BizyAir: 基于ComfyUI的即开即用的云端AI创作空间',
@@ -15,7 +16,12 @@ const whiteUrlsSidebar: string[] = [
   '/community',
   '/',
   '/workbench',
+  '/user',
+  '/pc/user',
+  '/userspace/{id}',
+  '/pc/userspace/{id}',
   '/community/models/publicity/{id}',
+  '/community/models/detail/{id}',
   '/community/mcp/{id}',
   '/community/models/my/{id}',
   '/search',
@@ -30,6 +36,8 @@ const whiteUrlsSidebar: string[] = [
   '/gift',
   '/publish/mcp',
   '/publish',
+  '/dynamics',
+  '/pc/dynamics',
 ];
 const blackUrlHead: string[] = ['/comfy-ui'];
 // 判端是否在名单内
@@ -58,31 +66,23 @@ export default function PCLayout({
   const searchParams = useSearchParams();
   const pathName = usePathname();
   const currentPath = searchParams?.get('path') || 'app';
-  // const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-  //   // console.log(e.currentTarget.scrollTop);
-  //   if (pathName !== '/') return;
-  //   if (
-  //     e.currentTarget.scrollTop + e.currentTarget.clientHeight >=
-  //     e.currentTarget.scrollHeight - 250
-  //   ) {
-  //     setIsBottom(true);
-  //   } else {
-  //     setIsBottom(false);
-  //   }
-  // };
+  useEffect(() => {
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.documentElement.style.overflow = 'auto';
+    };
+  }, [pathName]);
   return (
-    <div className="pc-layout">
+    <div className="pc-layout fixed inset-0 flex flex-col overflow-hidden bg-slate-950/90">
       {!isInList(pathName, 'head') && <HomeHead />}
-      <div
-        className={`flex w-full ${!isInList(pathName, 'head') ? 'h-[calc(100vh-64px)]' : 'h-screen'} overflow-hidden bg-slate-950/90`}
-      >
+      <div className="flex w-full flex-1 overflow-hidden bg-slate-950/90">
         {isInList(pathName, 'sidebar') && (
           <div className="bg-slate-950/90">
             <Sidebar currentPath={currentPath} />
           </div>
         )}
         <div
-          className={`${isInList(pathName, 'head') ? 'h-screen' : 'h-full'} flex-1 bg-slate-950/90 overflow-hidden bg-slate-950/90`}
+          className={`h-full flex-1 bg-slate-950/90 scrollbar-custom ${isInList(pathName, 'head') ? 'overflow-hidden' : 'overflow-y-auto'}`}
         >
           {children}
         </div>
