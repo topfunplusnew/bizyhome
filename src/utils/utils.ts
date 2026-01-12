@@ -148,8 +148,8 @@ export function isJsonValid(json: string) {
   try {
     JSON.parse(json);
     return true;
-  } catch (e) {
-    console.log('isJsonValid error', e);
+  } catch {
+    // console.log('isJsonValid error', e);
     return false;
   }
 }

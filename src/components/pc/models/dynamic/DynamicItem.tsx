@@ -41,7 +41,7 @@ const DynamicItem = ({
     // 对于视频资源，使用阿里 OSS 的截图接口获取首帧作为缩略图
     const needsSnapshot = isVideoFile(url) || isVideo;
     if (needsSnapshot) {
-      const snapshotParam = 'x-oss-process=video/snapshot,t_000,w_360,f_jpg';
+      const snapshotParam = 'x-oss-process=video/snapshot,t_000,w_720,f_jpg';
       return url.includes('?') ? `${url}&${snapshotParam}` : `${url}?${snapshotParam}`;
     }
 
