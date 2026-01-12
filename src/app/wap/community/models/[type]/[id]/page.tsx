@@ -468,8 +468,9 @@ export default function ModelDetailPage({ params }: PageProps) {
     });
     showSuccessToast('删除成功');
 
+    const userId = useUserStore.getState().metadata?.id;
     setTimeout(() => {
-      router.push('/community?path=my');
+      router.push(`/pc/userspace/${userId}`);
     }, 1000);
   };
 

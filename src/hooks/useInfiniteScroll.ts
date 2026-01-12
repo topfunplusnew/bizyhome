@@ -28,7 +28,7 @@ export function useInfiniteScroll<T>(options: UseInfiniteScrollOptions<T>) {
   const [items, setItems] = useState<T[]>([]);
   const [page, setPage] = useState<number>(initialPage);
   const [hasMore, setHasMore] = useState<boolean>(true);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(autoLoad);
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
   const [total, setTotal] = useState<number | null>(null);
 

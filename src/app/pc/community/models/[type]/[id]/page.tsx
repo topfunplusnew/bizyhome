@@ -395,9 +395,10 @@ export default function ModelDetailPage({ params }: PageProps) {
           className: 'bg-green-500/60 text-white border-green-600',
           duration: 3000,
         });
+        const userId = useUserStore.getState().metadata?.id;
         // 延迟跳转，让用户看到成功提示
         setTimeout(() => {
-          router.push('/community?path=my');
+          router.push(`/pc/userspace/${userId}`);
         }, 1500);
       }
     }
@@ -557,13 +558,14 @@ export default function ModelDetailPage({ params }: PageProps) {
         },
         '*'
       );
+      const userId = useUserStore.getState().metadata?.id;
       if (!window.opener) {
-        router.push('/community?path=my');
+        router.push(`/pc/userspace/${userId}`);
         return;
       }
       window.close();
       setTimeout(() => {
-        router.push('/community?path=my');
+        router.push(`/pc/userspace/${userId}`);
       }, 500);
     }, 2500);
   };

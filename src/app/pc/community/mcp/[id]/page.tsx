@@ -16,6 +16,7 @@ import McpCodeExample from '@/components/pc/community/mcp/McpCodeExample';
 import VTooltip from '@/components/pc/models/vTooltip';
 import { vConfirm } from '@/components/vConfirm';
 import { isLoginPermit } from '@/utils/utils';
+import { useUserStore } from '@/store/userStore';
 
 export default function McpDetailPage() {
   const params = useParams();
@@ -278,8 +279,9 @@ export default function McpDetailPage() {
                                     description: 'MCP已成功删除',
                                     className: 'bg-green-500/60 text-white border-green-600',
                                   });
+                                  const userId = useUserStore.getState().metadata?.id;
                                   setTimeout(() => {
-                                    router.push('/community?path=my');
+                                    router.push(`/pc/userspace/${userId}`);
                                   }, 1000);
                                 }
                               }
