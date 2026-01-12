@@ -94,9 +94,10 @@ export default function OpenSourcePage() {
         <div className="absolute top-0 left-0 w-full h-full flex justify-between items-center">
           <div className="flex-1"></div>
           <div className="w-full flex-1 min-w-0 flex flex-col items-center justify-center text-center mt-8">
-            <h1 className="text-[32px] font-semibold text-slate-50">生态集成</h1>
-            <p className="mt-3 text-base text-slate-400">
-              众多优秀项目已接入BizyAir API，创意落地再提速
+            <h1 className="text-[32px] font-semibold text-slate-50">BizyAir 生态社区</h1>
+            <p className="mt-3 text-base text-slate-400 no-wrap">
+              众多优秀的项目基于 BizyAir API 二次开发，BizyAir 为 AIGC
+              社区提供稳定、强大、快速、智能的底层能力。
             </p>
           </div>
           <aside className="flex-1 w-full rounded-2xl px-8">
