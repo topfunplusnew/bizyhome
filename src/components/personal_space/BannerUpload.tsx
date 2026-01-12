@@ -77,6 +77,41 @@ export default function BannerUpload({ userId, currentBanner, isOwner }: BannerU
     }
   };
 
+  const handleRestoreDefault = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (isUploading) return;
+
+    setIsUploading(true);
+    try {
+      // 获取默认图片作为 Blob
+      const response = await fetch(defaultBanner.src);
+      if (!response.ok) throw new Error('获取默认图片失败');
+      const blob = await response.blob();
+      const file = new File([blob], 'space_background.webp', { type: 'image/webp' });
+
+      // 上传到 OSS
+      const { url } = await imageToOss(file, `user/${userId}`);
+
+      // 更新 Banner
+      const success = await updateBanner(userId, url);
+
+      if (success) {
+        toast({
+          title: '已恢复默认',
+          description: '个人空间背景图已恢复',
+          className: 'bg-green-500/60 text-white border-green-600',
+          duration: 2000,
+        });
+      } else {
+        throw new Error('更新失败');
+      }
+    } catch (error) {
+      console.error('Restore default banner failed:', error);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   const handleClick = () => {
     if (isOwner && !isUploading && fileInputRef.current) {
       fileInputRef.current.click();
@@ -134,7 +169,15 @@ export default function BannerUpload({ userId, currentBanner, isOwner }: BannerU
                 <div className="p-3 rounded-full bg-white/10 backdrop-blur-sm">
                   <Upload className="w-6 h-6" />
                 </div>
-                <span className="text-base font-medium">点击更换背景图</span>
+                <div className="relative">
+                  <span className="text-base font-medium">点击更换背景图</span>
+                  <span
+                    className="absolute left-full ml-3  top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                    onClick={handleRestoreDefault}
+                  >
+                    恢复默认
+                  </span>
+                </div>
                 <span className="text-xs text-gray-300">
                   建议尺寸 3000x420px，支持 JPG/PNG/WebP
                 </span>
