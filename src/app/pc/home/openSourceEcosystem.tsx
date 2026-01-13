@@ -45,7 +45,7 @@ export default function OpenSourceEcosystem() {
           <div>
             <h3 className="text-[28px] font-medium text-slate-50">开源生态集成</h3>
             <p className="text-base mt-2 text-slate-400">
-              众多优秀的开源项目已经集成了 BizyAir API，为开发者和创作者提供强大的AI工作流能力
+              众多优秀项目已接入BizyAir API，AIGC落地再提速
             </p>
           </div>
           <Link

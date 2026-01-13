@@ -112,7 +112,9 @@ const DynamicItem = ({
         {/* 右侧说明区域 */}
         <div className="flex-1 bg-[#1e293b] group-hover:bg-[#334155] px-6 py-4 flex flex-col justify-center transition-colors duration-300">
           <h4 className="text-[#FFFFFF] text-[17px] font-bold mb-2 line-clamp-1">{title}</h4>
-          <p className="text-[#94A3B8] text-[13px] line-clamp-2 leading-relaxed">{description}</p>
+          <p className="text-[#94A3B8] text-[13px] line-clamp-2 leading-relaxed break-all">
+            {description}
+          </p>
         </div>
       </div>
     </div>

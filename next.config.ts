@@ -1,10 +1,14 @@
 // next.config.ts
 import type { NextConfig } from 'next';
+import { getEnvConfig } from './config/env.config.mjs';
+
+// 获取环境配置
+const envConfig = getEnvConfig();
 import withPWA from 'next-pwa';
 
 const nextConfig: NextConfig = {
   output: 'standalone',
-  assetPrefix: process.env.CDN_URL || '',
+  assetPrefix: envConfig.CDN_URL || process.env.CDN_URL || '',
   images: {
     // domains: [
     //   'bizyair-prod.oss-cn-shanghai.aliyuncs.com',
@@ -92,6 +96,7 @@ const nextConfig: NextConfig = {
     return config;
   },
   env: {
+    ...envConfig, // 注入环境配置
     APP_VERSION: process.env.npm_package_version,
     BUILD_TIME: new Date().toISOString(),
   },
@@ -114,7 +119,7 @@ const pwaConfig = withPWA({
         cacheName: 'images',
         expiration: {
           maxEntries: 500,
-          maxAgeSeconds: 7 * 24 * 60 * 60, // 7天
+          maxAgeSeconds: 30 * 24 * 60 * 60, // 30天
           purgeOnQuotaError: true,
         },
         cacheableResponse: { statuses: [0, 200] },

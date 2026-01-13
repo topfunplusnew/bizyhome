@@ -150,7 +150,7 @@ export default function FollowListModal({
                     <div onClick={e => e.stopPropagation()}>
                       <FollowButton
                         targetUserId={targetId}
-                        initialFollowed={type === 'following' || !!item.followed} // 在关注列表中默认是已关注的，粉丝列表则根据接口返回的followed字段判断
+                        initialFollowed={!!item.followed} // 优先根据接口返回的followed字段呈现关注状态
                       />
                     </div>
                   </div>

@@ -1,5 +1,8 @@
 import { create } from 'zustand';
 import { clientFetch } from '@/utils/clientFetch';
+// import { vConfirm } from '@/components/vConfirm';
+import { vConfirmThird } from '@/components/vConfirmThree';
+import { vAlert } from '@/components/vAlert';
 
 export interface QueueSelection {
   queueType: 'share' | 'on_demand';
@@ -41,15 +44,74 @@ const defaultSelection: QueueSelection = {
   autoMode: true,
 };
 
+// 切换队列确认对话框配置
+const SWITCH_QUEUE_CONFIRM_OPTIONS = {
+  showThird: true,
+  thirdText: '直接切换',
+  thirdColor: 'bg-[#6D28D9]/80 hover:bg-[#6D28D9]/60',
+  confirmText: '保存并切换',
+  cancelText: '取消',
+} as const;
+
+// 更新 URL 参数并刷新页面
+const updateUrlAndReload = (selection: QueueSelection) => {
+  const url = new URL(window.location.href);
+  url.searchParams.set('queueType', selection.queueType);
+
+  if (selection.queueType === 'share') {
+    url.searchParams.delete('queueId');
+    url.searchParams.delete('autoMode');
+  } else if (selection.queueType === 'on_demand') {
+    if (selection.autoMode) {
+      url.searchParams.set('autoMode', 'true');
+      url.searchParams.delete('queueId');
+    } else if (selection.queueId) {
+      url.searchParams.set('queueId', String(selection.queueId));
+      url.searchParams.delete('autoMode');
+    }
+  }
+
+  window.location.href = url.toString();
+};
+
+// 处理切换逻辑（直接切换或保存后切换）
+const handleSwitch = async (
+  type: string,
+  newSelection: QueueSelection,
+  shouldSave: boolean,
+  get: any
+) => {
+  if (shouldSave) {
+    // 直接切换
+    get().setSelection(type, newSelection);
+    updateUrlAndReload(newSelection);
+  } else {
+    // 保存并切换
+    const { useTaskStore } = await import('@/store/taskStore');
+    const { postMessage } = useTaskStore.getState();
+    postMessage('getWorkflow', {});
+
+    setTimeout(() => {
+      get().setSelection(type, newSelection);
+      updateUrlAndReload(newSelection);
+    }, 500);
+  }
+};
+
 export const useQueueStore = create<QueueStore>((set, get) => ({
   selections: {},
   queueData: {},
+  // 添加初始化标记，防止重复弹窗
+  _initialized: {} as Record<string, boolean>,
+  // URL 参数是否已加载的标记
+  _urlParamsLoaded: false as boolean,
 
   getSelection: (type: string) => {
     const { selections } = get();
     const cached = selections[type];
     if (cached) return cached;
-    // 懒加载：若内存中无记录，则尝试从 localStorage 恢复一次
+
+    // 尝试从 localStorage 恢复
     if (typeof window !== 'undefined') {
       const storageKey = `queue_selection_${type}`;
       const saved = localStorage.getItem(storageKey);
@@ -80,33 +142,79 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
     get().saveToStorage(type, selection);
   },
 
-  selectShareQueue: (type: string) => {
+  selectShareQueue: async (type: string) => {
     const currentSelection = get().getSelection(type);
-    const newSelection: QueueSelection = {
-      queueType: 'share',
-      queueId: undefined,
-      autoMode: currentSelection.autoMode,
-    };
-    get().setSelection(type, newSelection);
+    if (currentSelection.queueType === 'share') {
+      return;
+    }
+
+    const res = await vConfirmThird(
+      '切换实例会重新加载画布，确认继续？',
+      SWITCH_QUEUE_CONFIRM_OPTIONS
+    );
+
+    if (res == 'confirm' || res == 'third') {
+      const newSelection: QueueSelection = {
+        queueType: 'share',
+        queueId: undefined,
+        autoMode: currentSelection.autoMode,
+      };
+      await handleSwitch(type, newSelection, res === 'third', get);
+    }
   },
 
-  toggleAutoMode: (type: string, autoMode: boolean) => {
+  toggleAutoMode: async (type: string, autoMode: boolean) => {
     const currentSelection = get().getSelection(type);
-    const newSelection: QueueSelection = {
-      queueType: 'on_demand',
-      queueId: autoMode ? 0 : currentSelection.queueId,
-      autoMode,
-    };
-    get().setSelection(type, newSelection);
+
+    // 如果 autoMode=false，说明用户关闭了 Auto 开关，应该切换到共享队列
+    if (!autoMode && currentSelection.queueType === 'on_demand' && currentSelection.autoMode) {
+      await get().selectShareQueue(type);
+      return;
+    }
+
+    // 如果已经在目标状态，不做任何操作
+    if (currentSelection.queueType === 'on_demand' && currentSelection.autoMode === autoMode) {
+      return;
+    }
+
+    const res = await vConfirmThird(
+      '切换实例会重新加载画布，确认继续？',
+      SWITCH_QUEUE_CONFIRM_OPTIONS
+    );
+
+    if (res == 'confirm' || res == 'third') {
+      const newSelection: QueueSelection = {
+        queueType: 'on_demand',
+        queueId: autoMode ? 0 : currentSelection.queueId,
+        autoMode,
+      };
+      await handleSwitch(type, newSelection, res === 'third', get);
+    }
   },
 
-  selectOnDemandQueue: (type: string, queueId: string | number) => {
-    const newSelection: QueueSelection = {
-      queueType: 'on_demand',
-      queueId,
-      autoMode: false,
-    };
-    get().setSelection(type, newSelection);
+  selectOnDemandQueue: async (type: string, queueId: string | number) => {
+    const currentSelection = get().getSelection(type);
+    if (
+      currentSelection.queueType === 'on_demand' &&
+      !currentSelection.autoMode &&
+      currentSelection.queueId === queueId
+    ) {
+      return;
+    }
+
+    const res = await vConfirmThird(
+      '切换实例会重新加载画布，确认继续？',
+      SWITCH_QUEUE_CONFIRM_OPTIONS
+    );
+
+    if (res == 'confirm' || res == 'third') {
+      const newSelection: QueueSelection = {
+        queueType: 'on_demand',
+        queueId,
+        autoMode: false,
+      };
+      await handleSwitch(type, newSelection, res === 'third', get);
+    }
   },
 
   loadFromStorage: (type: string) => {
@@ -227,21 +335,150 @@ export const useQueueStore = create<QueueStore>((set, get) => ({
 
   // 初始化队列数据
   initializeQueue: async (type: string) => {
-    // 从 localStorage 加载选择状态
-    get().loadFromStorage(type);
+    // 防止重复初始化和弹窗
+    const state = get() as any;
+    if (state._initialized[type]) {
+      return;
+    }
 
-    // 获取队列数据
+    // 标记为已初始化
+    (get() as any)._initialized[type] = true;
+
+    // 先获取队列数据（在验证之前需要知道有哪些可用队列）
     await get().fetchQueueData(type);
+    const queueData = get().getQueueData(type);
 
-    // 确保有默认选择
-    const currentSelection = get().getSelection(type);
-    const hasSelection =
-      currentSelection.queueType === 'share' ||
-      (currentSelection.queueType === 'on_demand' &&
-        (currentSelection.autoMode || !!currentSelection.queueId));
+    // 检查是否有 URL 参数
+    let finalSelection: QueueSelection | null = null;
 
-    if (!hasSelection) {
-      get().selectShareQueue(type);
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search);
+      const queueType = urlParams.get('queueType');
+      const queueId = urlParams.get('queueId');
+      const autoMode = urlParams.get('autoMode');
+
+      console.log('初始化队列，URL 参数：', {
+        queueType,
+        queueId,
+        autoMode,
+      });
+
+      // 如果有 URL 参数，验证并决定最终使用什么
+      if (queueType === 'share') {
+        finalSelection = {
+          queueType: 'share',
+          queueId: undefined,
+          autoMode: true,
+        };
+      } else if (queueType === 'on_demand') {
+        if (autoMode === 'true') {
+          // 自动模式：检查是否有可用的专属实例
+          const onDemandList = queueData?.on_demand || [];
+          if (onDemandList.length > 0) {
+            finalSelection = {
+              queueType: 'on_demand',
+              queueId: 0,
+              autoMode: true,
+            };
+          } else {
+            // 没有专属实例，提示并切换到共享队列
+            await vAlert('当前没有可用的专属实例，将为您切换到共享队列');
+            finalSelection = {
+              queueType: 'share',
+              queueId: undefined,
+              autoMode: true,
+            };
+          }
+        } else if (queueId) {
+          // 手动选择专属实例：验证 queueId 是否存在
+          const numQueueId = Number(queueId);
+          const onDemandList = queueData?.on_demand || [];
+          const queueExists = onDemandList.some((queue: any) => queue.id === numQueueId);
+
+          if (queueExists) {
+            // queueId 有效
+            finalSelection = {
+              queueType: 'on_demand',
+              queueId: numQueueId,
+              autoMode: false,
+            };
+          } else {
+            // queueId 无效，提示并切换到共享队列
+            await vAlert('您上次使用的专属实例已过期，将为您切换到共享队列');
+            finalSelection = {
+              queueType: 'share',
+              queueId: undefined,
+              autoMode: true,
+            };
+          }
+        }
+      }
+    }
+
+    // 如果没有 URL 参数，从 localStorage 读取并验证
+    if (!finalSelection) {
+      const storageKey = `queue_selection_${type}`;
+      const saved = typeof window !== 'undefined' ? localStorage.getItem(storageKey) : null;
+
+      if (saved) {
+        const parsed = JSON.parse(saved) as QueueSelection;
+
+        // 验证 localStorage 中的选择是否仍然有效
+        if (parsed.queueType === 'on_demand' && !parsed.autoMode && parsed.queueId) {
+          const onDemandList = queueData?.on_demand || [];
+          const queueExists = onDemandList.some((queue: any) => queue.id === parsed.queueId);
+
+          if (queueExists) {
+            finalSelection = parsed;
+          } else {
+            // localStorage 中的 queueId 已过期
+            await vAlert('您上次使用的专属实例已过期，将为您切换到共享队列');
+            finalSelection = {
+              queueType: 'share',
+              queueId: undefined,
+              autoMode: true,
+            };
+          }
+        } else {
+          // 共享队列或自动模式，直接使用
+          finalSelection = parsed;
+        }
+      }
+    }
+
+    // 如果还是没有有效选择，使用默认值
+    if (!finalSelection) {
+      finalSelection = defaultSelection;
+    }
+
+    // 设置到 store（只设置一次经过验证的数据）
+    set(state => ({
+      selections: {
+        ...state.selections,
+        [type]: finalSelection,
+      },
+    }));
+
+    // 保存到 localStorage
+    get().saveToStorage(type, finalSelection);
+
+    // 如果是从 URL 参数来的且验证失败（切换到了共享队列），需要更新 URL
+    if (typeof window !== 'undefined') {
+      const urlParams = new URLSearchParams(window.location.search);
+      const hasUrlParams = urlParams.has('queueType');
+
+      if (hasUrlParams && finalSelection.queueType === 'share') {
+        // 检查 URL 参数是否和最终选择不一致
+        const urlQueueType = urlParams.get('queueType');
+        if (urlQueueType !== 'share') {
+          // URL 参数验证失败，需要更新 URL
+          const url = new URL(window.location.href);
+          url.searchParams.set('queueType', 'share');
+          url.searchParams.delete('queueId');
+          url.searchParams.delete('autoMode');
+          window.location.href = url.toString();
+        }
+      }
     }
   },
 }));
