@@ -7,6 +7,7 @@ import MaskEditor from '../MaskEditor/MaskEditor';
 import QuickImageEditor from '../MaskEditor/QuickImageEditor';
 import type { EditorState } from '../MaskEditor/types';
 import VTooltip from '@/components/pc/models/vTooltip';
+import SmartImage from '../SmartImage';
 
 type UploadType = 'image' | 'video' | 'both';
 
@@ -107,6 +108,23 @@ const VUploadImage = ({
         resolve(isValid);
       };
       img.onerror = () => resolve(false);
+      img.src = URL.createObjectURL(file);
+    });
+  };
+
+  // 获取图片尺寸
+  const getImageDimensions = (file: File): Promise<{ width: number; height: number } | null> => {
+    return new Promise(resolve => {
+      if (!file.type.startsWith('image/')) {
+        resolve(null);
+        return;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        resolve({ width: img.width, height: img.height });
+      };
+      img.onerror = () => resolve(null);
       img.src = URL.createObjectURL(file);
     });
   };
@@ -242,21 +260,32 @@ const VUploadImage = ({
 
       try {
         if (currentFileType === 'image') {
+          // 获取图片尺寸
+          const dimensions = await getImageDimensions(file);
+
           if (file.type === 'image/gif') {
             const { url } = await imageToOss(file, fileTypeSite || 'img', progress => {
               console.log('GIF上传进度:', progress);
               setUploadProgress(progress * 100);
             });
-            setFileSrc(url);
-            onChange?.(url);
+            // 添加尺寸参数到 URL
+            const finalUrl = dimensions
+              ? `${url}${url.includes('?') ? '&' : '?'}image_size=${dimensions.width}*${dimensions.height}`
+              : url;
+            setFileSrc(finalUrl);
+            onChange?.(finalUrl);
           } else {
             const { file: webpFile } = await formatToWebp(file);
             const { url } = await imageToOss(webpFile, fileTypeSite || 'img', progress => {
               console.log('WebP上传进度:', progress);
               setUploadProgress(progress * 100);
             });
-            setFileSrc(url);
-            onChange?.(url);
+            // 添加尺寸参数到 URL（使用原始文件的尺寸）
+            const finalUrl = dimensions
+              ? `${url}${url.includes('?') ? '&' : '?'}image_size=${dimensions.width}*${dimensions.height}`
+              : url;
+            setFileSrc(finalUrl);
+            onChange?.(finalUrl);
           }
         } else if (currentFileType === 'video') {
           const { url } = await imageToOss(file, fileTypeSite || 'img', progress => {
@@ -431,9 +460,10 @@ const VUploadImage = ({
               playsInline
             />
           ) : (
-            <img
+            <SmartImage
               src={fileSrc}
               alt="上传预览"
+              fill
               className="block object-cover w-full h-full rounded-lg absolute left-0 top-0 z-10 bg-black"
             />
           ))}

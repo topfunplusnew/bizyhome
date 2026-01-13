@@ -32,6 +32,7 @@ import { formatCoinAmount } from '@/lib/utils';
 import { Pencil } from 'lucide-react';
 import Cookies from 'js-cookie';
 import MarkdownEditor from '@/components/common/markdown/Index';
+import SmartImage from '@/components/common/SmartImage';
 // import { useLocalFile } from '@/store/loadingWorkflow';
 import UserInfoCard from '@/components/common/UserInfoCard';
 
@@ -755,7 +756,13 @@ export default function ModelDetailPage({ params }: PageProps) {
           <div className="flex flex-col md:flex-row gap-8 mx-auto max-w-[1200px]">
             {/* 左侧图片和介绍区域 */}
             <section className="md:w-[65%]">
-              {currentVersion?.cover_urls?.[0] &&
+              {loading ? (
+                <div
+                  className="mb-4 animate-pulse bg-slate-800 rounded-lg"
+                  style={{ width: '620px', height: '512px' }}
+                />
+              ) : (
+                currentVersion?.cover_urls?.[0] &&
                 (() => {
                   const mediaUrl = currentVersion.cover_urls[0];
                   const isVideo = /\.(mp4|webm|ogg|mov|avi|mkv)(\?.*)?$/i.test(mediaUrl);
@@ -771,16 +778,17 @@ export default function ModelDetailPage({ params }: PageProps) {
                       poster="" // 可以添加视频封面图
                     />
                   ) : (
-                    <Image
+                    <SmartImage
                       src={mediaUrl}
                       alt={model.name}
                       width={620}
                       height={512}
-                      className="object-contain rounded-lg mb-4"
+                      className="rounded-lg mb-4"
                       unoptimized
                     />
                   );
-                })()}
+                })()
+              )}
 
               {currentVersion?.intro && (
                 <div className="prose prose-invert max-w-none [&_a]:text-blue-500 [&_a:hover]:text-blue-400">

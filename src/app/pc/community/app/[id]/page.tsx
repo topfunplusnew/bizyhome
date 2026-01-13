@@ -46,6 +46,7 @@ import MarkdownEditor from '@/components/common/markdown/Index';
 import { vConfirm } from '@/components/vConfirm';
 import { WebAppDetailData } from '@/types/webapp';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import SmartImage from '@/components/common/SmartImage';
 
 // 任务创建接口返回结构TS定义
 interface CreateTaskResponse {
@@ -630,49 +631,46 @@ export default function AppPage() {
     return `${url}${separator}${ossProcessParam}`;
   };
 
-  // 检查是否为图片格式
-  const isImageFile = (url: string) => {
-    return /\.(png|jpg|jpeg|gif|webp|heic|heif)(\?.*)?$/i.test(url);
-  };
+  const PreviewMedia = ({ mediaUrl }: { mediaUrl: string }) => {
+    const [videoLoaded, setVideoLoaded] = useState(false);
+    const isVideo = /\.(mp4|webm|ogg|mov|avi|mkv)(\?.*)?$/i.test(mediaUrl);
 
-  // 检查是否为视频格式
-  const isVideoFile = (url: string) => {
-    return /\.(mp4|webm|ogg|mov|avi|mkv)(\?.*)?$/i.test(url);
-  };
-
-  // 检查是否为可预览的媒体文件（图片或视频）
-  const isPreviewableMedia = (url: string) => {
-    return isImageFile(url) || isVideoFile(url);
-  };
-
-  const previewCoverUrls = (mediaUrl: string) => {
-    if (!mediaUrl || !isPreviewableMedia(mediaUrl)) {
-      return null;
+    if (isVideo) {
+      return (
+        <div className="w-full h-[calc(100vh-300px)] flex items-center justify-center relative">
+          {!videoLoaded && (
+            <div
+              className="absolute inset-0 m-auto animate-pulse bg-slate-800 rounded-lg"
+              style={{ width: '800px', height: '600px' }}
+            />
+          )}
+          <video
+            src={mediaUrl}
+            className="rounded-lg mx-auto max-h-full max-w-full"
+            controls
+            preload="metadata"
+            poster=""
+            onLoadedData={() => setVideoLoaded(true)}
+            style={{ opacity: videoLoaded ? 1 : 0, transition: 'opacity 0.3s' }}
+          />
+        </div>
+      );
     }
 
     return (
-      <>
-        {isVideoFile(mediaUrl) ? (
-          <div className="w-full h-[calc(100vh-300px)] flex items-center justify-center">
-            <video
-              src={mediaUrl}
-              className="rounded-lg mx-auto max-h-full max-w-full"
-              controls
-              preload="metadata"
-              poster=""
-            />
-          </div>
-        ) : (
-          <div className="w-full h-[calc(100vh-300px)]">
-            <img
-              src={processImageUrl(mediaUrl)}
-              alt={detailData?.name || 'Preview'}
-              className="rounded-lg mx-auto  max-h-full"
-            />
-          </div>
-        )}
-      </>
+      <div className="w-full h-[calc(100vh-300px)] relative flex items-center justify-center">
+        <SmartImage
+          src={processImageUrl(mediaUrl)}
+          alt={detailData?.name || 'Preview'}
+          className="rounded-lg h-full w-full"
+          unoptimized
+        />
+      </div>
     );
+  };
+
+  const previewCoverUrls = (mediaUrl: string) => {
+    return <PreviewMedia mediaUrl={mediaUrl} />;
   };
 
   return (

@@ -2,6 +2,7 @@
 import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import defaultPic from '@/assets/images/default-pic.png';
+import { getImageSizeFromUrl, getImageDisplayStyles } from '@/components/common/SmartImage';
 
 interface ImageProps {
   picUrl?: any;
@@ -153,34 +154,46 @@ const CustomImage: React.FC<ImageProps> = ({
   height,
   className,
 }) => {
-  const [imgLoaded, setImgLoaded] = useState(false); // 保留：用于渐显效果
-  const { canLoad: mainCanLoad } = useImageCanLoad(
-    (() => {
-      if (!picUrl) return '';
-      if (Array.isArray(picUrl) && picUrl.length > 0 && picUrl[0] !== '') {
-        const finalPicUrl = picUrl[0];
-        return typeof finalPicUrl === 'string' && finalPicUrl.startsWith('https')
-          ? finalPicUrl
-          : `https://bizyair-prod.oss-cn-shanghai.aliyuncs.com${finalPicUrl}`;
-      } else if (typeof picUrl === 'string' && picUrl !== '') {
-        return picUrl.startsWith('https')
-          ? picUrl
-          : `https://bizyair-prod.oss-cn-shanghai.aliyuncs.com${picUrl}`;
-      }
-      return '';
-    })()
-  );
+  const [imgLoaded, setImgLoaded] = useState(false);
   const calculatedHeight = height || width * 1.3333; // 使用传入的height或计算3:4比例
 
+  // 统一处理 URL 转换（在 hooks 中）
+  const fullUrl = useMemo(() => {
+    if (!picUrl) return '';
+    if (Array.isArray(picUrl) && picUrl.length > 0 && picUrl[0] !== '') {
+      const finalPicUrl = picUrl[0];
+      return typeof finalPicUrl === 'string' && finalPicUrl.startsWith('https')
+        ? finalPicUrl
+        : `https://bizyair-prod.oss-cn-shanghai.aliyuncs.com${finalPicUrl}`;
+    } else if (typeof picUrl === 'string' && picUrl !== '') {
+      return picUrl.startsWith('https')
+        ? picUrl
+        : `https://bizyair-prod.oss-cn-shanghai.aliyuncs.com${picUrl}`;
+    }
+    return '';
+  }, [picUrl]);
+
+  // 从 URL 中提取 image_size 参数（用于计算图片显示样式）
+  const imageSize = useMemo(() => getImageSizeFromUrl(fullUrl), [fullUrl]);
+  const { imageClassName, containerStyle: smartContainerStyle } = useMemo(
+    () => getImageDisplayStyles(imageSize),
+    [imageSize]
+  );
+
+  // 合并容器样式
+  const finalContainerStyle = useMemo(() => {
+    return {
+      height: calculatedHeight,
+      ...smartContainerStyle,
+    };
+  }, [calculatedHeight, smartContainerStyle]);
+
+  const { canLoad: mainCanLoad } = useImageCanLoad(fullUrl);
+
+  // 条件渲染（在 hooks 之后）
   if (!picUrl) {
     return <DefaultImage width={width} height={height} />;
   } else if (Array.isArray(picUrl) && picUrl.length > 0 && picUrl[0] !== '') {
-    const finalPicUrl = picUrl[0];
-    const fullUrl =
-      typeof finalPicUrl === 'string' && finalPicUrl.startsWith('https')
-        ? finalPicUrl
-        : `https://bizyair-prod.oss-cn-shanghai.aliyuncs.com${finalPicUrl}`;
-
     // 检查是否为视频
     if (isVideoFile(fullUrl)) {
       const thumbnailUrl = `${fullUrl}?x-oss-process=video/snapshot,t_000,w_720,f_jpg`;
@@ -197,20 +210,17 @@ const CustomImage: React.FC<ImageProps> = ({
     }
 
     return (
-      <div
-        className={`relative overflow-hidden w-full ${className}`}
-        style={{ height: calculatedHeight }}
-      >
+      <div className={`relative overflow-hidden w-full ${className}`} style={finalContainerStyle}>
         <DefaultImage width={width} height={height} />
         {mainCanLoad && (
           <Image
             src={fullUrl}
             alt={alt}
             fill
-            className={`object-cover object-center w-full h-full bg-[#101728] transition-opacity ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+            className={`${imageClassName} w-full h-full bg-[#101728] transition-opacity ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
             priority
             unoptimized
-            loading="eager" //
+            loading="eager"
             onLoad={() => {
               setImgLoaded(true);
             }}
@@ -219,11 +229,6 @@ const CustomImage: React.FC<ImageProps> = ({
       </div>
     );
   } else if (typeof picUrl === 'string' && picUrl !== '') {
-    const finalPicUrl = picUrl;
-    const fullUrl = finalPicUrl.startsWith('https')
-      ? finalPicUrl
-      : `https://bizyair-prod.oss-cn-shanghai.aliyuncs.com${finalPicUrl}`;
-
     // 检查是否为视频
     if (isVideoFile(fullUrl)) {
       const thumbnailUrl = `${fullUrl}?x-oss-process=video/snapshot,t_000,w_720,f_jpg`;
@@ -240,17 +245,14 @@ const CustomImage: React.FC<ImageProps> = ({
     }
 
     return (
-      <div
-        className={`relative overflow-hidden w-full ${className}`}
-        style={{ height: calculatedHeight }}
-      >
+      <div className={`relative overflow-hidden w-full ${className}`} style={finalContainerStyle}>
         <DefaultImage width={width} height={height} />
         {mainCanLoad && (
           <Image
             src={fullUrl}
             alt={alt}
             fill
-            className={`object-cover object-center w-full h-full bg-[#101728] transition-opacity ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+            className={`${imageClassName} w-full h-full bg-[#101728] transition-opacity ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
             onLoad={() => {
               setImgLoaded(true);
             }}

@@ -141,7 +141,47 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
         setParamSelectorCollapsed(true);
       },
     }));
+    // 获取图片真实尺寸的工具函数
+    const getImageDimensions = (url: string): Promise<{ width: number; height: number } | null> => {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          resolve({ width: img.naturalWidth, height: img.naturalHeight });
+        };
+        img.onerror = () => {
+          resolve(null);
+        };
+        img.src = url;
+      });
+    };
 
+    // 当 coverImage 改变时，如果是 URL 且没有 image_size 参数，则拼接真实尺寸
+    useEffect(() => {
+      if (coverImage && typeof coverImage === 'string') {
+        // 检查是否是 URL（http/https/blob）
+        const isUrl =
+          coverImage.startsWith('http://') ||
+          coverImage.startsWith('https://') ||
+          coverImage.startsWith('blob:');
+
+        if (isUrl) {
+          // 检查是否已经有 image_size 参数
+          const hasImageSize = coverImage.includes('image_size=');
+
+          if (!hasImageSize) {
+            // 获取图片尺寸并拼接参数
+            getImageDimensions(coverImage).then(dimensions => {
+              if (dimensions) {
+                const { width, height } = dimensions;
+                const separator = coverImage.includes('?') ? '&' : '?';
+                const newUrl = `${coverImage}${separator}image_size=${width}*${height}`;
+                setCoverImage(newUrl);
+              }
+            });
+          }
+        }
+      }
+    }, [coverImage]);
     //编辑时的回显逻辑
     // 当appInfo变化时，使用其数据初始化状态
     useEffect(() => {
