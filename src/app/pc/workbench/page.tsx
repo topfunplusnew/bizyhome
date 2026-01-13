@@ -745,6 +745,18 @@ export default function WorkbenchPage() {
     setSearchKeyword(e.target.value);
   }, []);
 
+  // 如果正在初始加载，显示全屏loading
+  if (loading && workflows.length === 0) {
+    return (
+      <div className="flex justify-center items-center min-h-screen bg-[#020617]">
+        <div className="flex flex-col items-center gap-4">
+          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
+          <p className="text-gray-400">加载中...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="flex-1 flex h-full box-border overflow-hidden">
@@ -805,21 +817,10 @@ export default function WorkbenchPage() {
               </Button>
             </div>
           </div>
-
           <div
             ref={containerRef}
             className="flex-1 grid grid-flow-row auto-rows-max sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6 overflow-y-auto -mr-6 pr-6 scrollbar-custom"
           >
-            {/* 初始加载状态 */}
-            {loading && workflows.length === 0 && (
-              <div className="col-span-full flex justify-center items-center p-12">
-                <div className="flex flex-col items-center gap-4">
-                  <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
-                  <p className="text-gray-400">加载中...</p>
-                </div>
-              </div>
-            )}
-
             {showInner && (
               <>
                 {workflows.map(workflow => (
