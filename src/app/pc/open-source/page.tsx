@@ -94,16 +94,17 @@ export default function OpenSourcePage() {
         <div className="absolute top-0 left-0 w-full h-full flex justify-between items-center">
           <div className="flex-1"></div>
           <div className="w-full flex-1 min-w-0 flex flex-col items-center justify-center text-center mt-8">
-            <h1 className="text-[32px] font-semibold text-slate-50">开源生态集成</h1>
-            <p className="mt-3 text-base text-slate-400">
-              众多开源项目已接入BizyAir API，创意落地再提速
+            <h1 className="text-[32px] font-semibold text-slate-50">BizyAir 生态社区</h1>
+            <p className="mt-3 text-base text-slate-400 no-wrap">
+              众多优秀的项目基于 BizyAir API 二次开发，BizyAir 为 AIGC
+              社区提供稳定、强大、快速、智能的底层能力。
             </p>
           </div>
           <aside className="flex-1 w-full rounded-2xl px-8">
             <div className="h-[82px]  items-end  flex flex-col">
               <h2 className="font-semibold text-slate-50 mt-2">加入我们的项目</h2>
               <p className="text-sm text-slate-400 leading-6 mt-1">
-                您将获得价值1000元的 BZ 币和 300人BZ金币兑换劵
+                您将获得：价值1000元的BZ金币；可供300人使用的金币兑换券
               </p>
               <Link
                 href="https://siliconflow.feishu.cn/share/base/form/shrcnDosnkpl2wZgn1JtllJI7oV"
@@ -121,8 +122,9 @@ export default function OpenSourcePage() {
 
       <section className="mt-10">
         {loading && list.length === 0 ? (
-          <div className="rounded-lg bg-slate-900/30 border border-slate-800/60 py-12 flex items-center justify-center">
-            <p className="text-slate-400 text-base">加载中...</p>
+          <div className="flex flex-col items-center justify-center py-40">
+            <div className="w-10 h-10 border-4 border-slate-800 border-t-purple-600 rounded-full animate-spin mb-4" />
+            <div className="text-slate-400 text-sm font-medium">加载中...</div>
           </div>
         ) : isEmpty ? (
           <div className="flex flex-1 items-center justify-center">
@@ -139,12 +141,6 @@ export default function OpenSourcePage() {
             {loadingMore && (
               <div className="mt-6 text-center py-4">
                 <p className="text-slate-400">加载更多...</p>
-              </div>
-            )}
-
-            {!hasMore && list.length > 0 && (
-              <div className="mt-6 text-center py-4">
-                <p className="text-slate-400">没有更多数据了</p>
               </div>
             )}
           </>

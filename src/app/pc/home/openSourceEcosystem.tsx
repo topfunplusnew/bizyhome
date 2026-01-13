@@ -43,9 +43,10 @@ export default function OpenSourceEcosystem() {
       <div className="rounded-2xl bg-gradient-to-b from-slate-950 to-slate-950/60 px-10 py-10">
         <div className="flex items-start justify-between gap-6">
           <div>
-            <h3 className="text-[28px] font-medium text-slate-50">开源生态集成</h3>
+            <h3 className="text-[28px] font-medium text-slate-50">BizyAir 生态社区</h3>
             <p className="text-base mt-2 text-slate-400">
-              众多优秀项目已接入BizyAir API，AIGC落地再提速
+              众多优秀的项目基于 BizyAir API 二次开发，BizyAir 为 AIGC
+              社区提供稳定、强大、快速、智能的底层能力。
             </p>
           </div>
           <Link

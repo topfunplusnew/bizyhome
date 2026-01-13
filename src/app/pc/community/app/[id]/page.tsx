@@ -256,8 +256,9 @@ export default function AppPage() {
           className: 'bg-green-500/60 text-white border-green-600',
           duration: 3000,
         });
+        const userId = useUserStore.getState().metadata?.id;
         setTimeout(() => {
-          router.push('/community?path=my');
+          router.push(`/pc/userspace/${userId}`);
         }, 1500);
       }
     }
@@ -318,8 +319,9 @@ export default function AppPage() {
       className: 'bg-green-500/60 text-white border-green-600',
     });
 
+    const userId = useUserStore.getState().metadata?.id;
     setTimeout(() => {
-      router.push('/community?path=my');
+      router.push(`/pc/userspace/${userId}`);
     }, 1500);
   };
 
