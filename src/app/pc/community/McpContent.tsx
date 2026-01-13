@@ -155,6 +155,38 @@ export default function McpContent({ mode }: McpContentProps) {
   useEffect(() => {
     fetchMcpServers(1, true);
   }, [mode, keyword, sortBy]);
+  // 如果容器内容不足以出现滚动条，自动加载下一页直到填满或没有更多
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const tryLoadMore = () => {
+      if (!hasMore || loadingRef.current || loading) return;
+      // 内容高度小于或等于容器高度时触发下一页加载
+      if (el.scrollHeight <= el.clientHeight + 1) {
+        loadingRef.current = true;
+        const nextPage = currentPage + 1;
+        setCurrentPage(nextPage);
+        fetchMcpServers(nextPage, false);
+      }
+    };
+
+    // 立即尝试一次，随后监测容器尺寸变化以决定是否继续加载
+    tryLoadMore();
+
+    // 使用 ResizeObserver 在容器尺寸或内容变化时重试
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => {
+        tryLoadMore();
+      });
+      ro.observe(el);
+    }
+
+    return () => {
+      if (ro) ro.disconnect();
+    };
+  }, [mcpServers, hasMore, loading, currentPage]);
 
   const StatItem = ({ icon, count }: { icon: any; count?: number; alt: string }) => (
     <div className="bg-slate-800 rounded-full py-1 px-2 flex items-center gap-1 min-w-[40px]">

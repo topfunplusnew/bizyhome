@@ -443,3 +443,42 @@ export function getProcessedImageUrl(
 
   return `${url}${processParam}`;
 }
+
+/**
+ * 去除字符串中的 Markdown 和 HTML 标签，返回纯文本
+ * @param text - 需要处理的文字
+ * @returns 处理后的纯文本
+ */
+export function stripMarkdownAndHtml(text: string | null | undefined): string {
+  if (!text) return '';
+
+  let result = text;
+
+  // 1. 处理 Markdown 图片 (必须在处理 HTML 标签之前)
+  result = result.replace(/!\[.*?\]\(.*?\)/g, '');
+
+  // 2. 处理 HTML 标签
+  result = result.replace(/<[^>]*>/g, '');
+
+  // 3. 处理 Markdown 链接 (保留链接文字)
+  result = result.replace(/\[(.*?)\]\(.*?\)/g, '$1');
+
+  // 4. 处理 Markdown 格式标记
+  result = result.replace(/(\*\*|__)(.*?)\1/g, '$2');
+  result = result.replace(/(\*|_)(.*?)\1/g, '$2');
+  result = result.replace(/~~(.*?)~~/g, '$1');
+  result = result.replace(/`(.*?)`/g, '$1');
+
+  // 5. 处理常见的 HTML 实体
+  result = result.replace(/&nbsp;/g, ' ');
+  result = result.replace(/&lt;/g, '<');
+  result = result.replace(/&gt;/g, '>');
+  result = result.replace(/&amp;/g, '&');
+  result = result.replace(/&quot;/g, '"');
+  result = result.replace(/&apos;/g, "'");
+
+  // 6. 处理换行符和多余空格
+  result = result.replace(/\s+/g, ' ').trim();
+
+  return result;
+}

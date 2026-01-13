@@ -139,7 +139,12 @@ export default function FollowListModal({
                   >
                     <div className="flex items-center gap-3">
                       <Avatar className="w-10 h-10 border border-gray-700">
-                        <AvatarImage src={item.avatar} />
+                        <AvatarImage
+                          src={
+                            item.avatar ||
+                            'https://storage.bizyair.cn/web/ViKdyI5vrD7XGNCXHuVTW4sPUXNusj3W.webp'
+                          }
+                        />
                         <AvatarFallback>{item.user_name?.slice(0, 2)}</AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col">
