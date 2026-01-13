@@ -40,3 +40,4 @@ CLAUDE.md
 # PWA
 public/sw.js
 public/workbox-*.js
+tsconfig.tsbuildinfo

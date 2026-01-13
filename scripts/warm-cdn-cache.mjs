@@ -9,13 +9,16 @@ import fs from 'fs';
 import path from 'path';
 import https from 'https';
 import http from 'http';
+import { getEnvConfig } from '../config/env.config.mjs';
 
-// 从环境变量获取 CDN URL
-const CDN_URL = process.env.CDN_URL;
+// 从环境变量或配置文件获取 CDN URL
+const envConfig = getEnvConfig();
+const CDN_URL = process.env.CDN_URL || envConfig.CDN_URL;
 
 if (!CDN_URL) {
-  console.error('错误: 未设置 CDN_URL 环境变量');
-  process.exit(1);
+  console.log('⚠️  未设置 CDN_URL，跳过 CDN 缓存预热');
+  console.log('提示: production 环境需要设置 CDN_URL 来预热 CDN 缓存');
+  process.exit(0); // 改为正常退出，不阻塞构建流程
 }
 
 console.log(`开始预热 CDN 缓存: ${CDN_URL}`);
