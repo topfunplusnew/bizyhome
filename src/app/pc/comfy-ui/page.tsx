@@ -656,7 +656,7 @@ export default function ComfyUiPage() {
 
     if (queueSelection.queueType === 'share') {
       // 共享队列
-      newIframeSrc = `https://share.${comfyDomain}/`;
+      newIframeSrc = `https://share-gray.${comfyDomain}/`;
       const shareList = queueData?.share || [];
       if (shareList.length > 0) {
         configUrl = shareList[0].config_url || '';
@@ -672,7 +672,7 @@ export default function ComfyUiPage() {
           configUrl = firstInstance.config_url || '';
         } else {
           // 如果没有专属实例，回退到共享队列
-          newIframeSrc = `https://share.${comfyDomain}/`;
+          newIframeSrc = `https://share-gray.${comfyDomain}/`;
           const shareList = queueData?.share || [];
           if (shareList.length > 0) {
             configUrl = shareList[0].config_url || '';
@@ -689,7 +689,7 @@ export default function ComfyUiPage() {
           configUrl = selectedInstance.config_url || '';
         } else {
           // 如果找不到选中的实例，回退到共享队列
-          newIframeSrc = `https://share.${comfyDomain}/`;
+          newIframeSrc = `https://share-gray.${comfyDomain}/`;
           const shareList = queueData?.share || [];
           if (shareList.length > 0) {
             configUrl = shareList[0].config_url || '';
