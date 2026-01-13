@@ -230,7 +230,7 @@ export async function GET(request: NextRequest, context: any) {
           data: [
             {
               secretKey: callbackResJson.data.token,
-              secret_key_bizyair: callbackResJson.data.secret_key,
+              secret_key_bizyair: secretKey,
             },
           ],
         },
