@@ -668,7 +668,20 @@ export default function AppPage() {
       </div>
     );
   };
+  // 检查是否为图片格式
+  const isImageFile = (url: string) => {
+    return /\.(png|jpg|jpeg|gif|webp|heic|heif)(\?.*)?$/i.test(url);
+  };
 
+  // 检查是否为视频格式
+  const isVideoFile = (url: string) => {
+    return /\.(mp4|webm|ogg|mov|avi|mkv)(\?.*)?$/i.test(url);
+  };
+
+  // 检查是否为可预览的媒体文件（图片或视频）
+  const isPreviewableMedia = (url: string) => {
+    return isImageFile(url) || isVideoFile(url);
+  };
   const previewCoverUrls = (mediaUrl: string) => {
     return <PreviewMedia mediaUrl={mediaUrl} />;
   };
@@ -971,15 +984,17 @@ export default function AppPage() {
               />
             </div>
           )}
-          {previewResult === '' && detailData?.cover_urls?.[0] && (
-            <div className="md:w-[95%] mx-auto mt-40 pt-6">
-              <Carousel className="w-full">
-                <CarouselContent>
-                  <CarouselItem>{previewCoverUrls(detailData.cover_urls[0])}</CarouselItem>
-                </CarouselContent>
-              </Carousel>
-            </div>
-          )}
+          {previewResult === '' &&
+            detailData?.cover_urls?.[0] &&
+            isPreviewableMedia(detailData.cover_urls[0]) && (
+              <div className="md:w-[95%] mx-auto mt-40 pt-6">
+                <Carousel className="w-full">
+                  <CarouselContent>
+                    <CarouselItem>{previewCoverUrls(detailData.cover_urls[0])}</CarouselItem>
+                  </CarouselContent>
+                </Carousel>
+              </div>
+            )}
           {previewResult === 'loading' && (
             <video
               src="/createImageLoading.mp4"
@@ -1012,8 +1027,9 @@ export default function AppPage() {
             previewResult.length > 0 &&
             (() => {
               // 过滤出只包含图片和视频的结果
-              const previewableResults = previewResult.filter((item: any) => item.object_url);
-
+              const previewableResults = previewResult.filter(
+                (item: any) => item.object_url && isPreviewableMedia(item.object_url)
+              );
               return previewableResults.length > 0 ? (
                 <div className="md:w-[95%] mx-auto pt-48 pb-6 box-border ">
                   <div className="relative">
