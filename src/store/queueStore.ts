@@ -54,7 +54,7 @@ const SWITCH_QUEUE_CONFIRM_OPTIONS = {
 } as const;
 
 // 更新 URL 参数并刷新页面
-const updateUrlAndReload = (selection: QueueSelection) => {
+export const updateUrlAndReload = (selection: QueueSelection) => {
   const url = new URL(window.location.href);
   url.searchParams.set('queueType', selection.queueType);
 

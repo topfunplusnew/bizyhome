@@ -21,6 +21,7 @@ import { isLoginPermit, uuid25 } from '@/utils/utils';
 import ExportDialog, { ExportDialogRef } from '@/components/pc/models/ExportDialog';
 import PublishWorkflowDialog from '@/components/pc/models/PublishWorkflowDialog';
 import PublishChoiceDialog from '@/components/pc/models/PublishChoiceDialog';
+import ErrorPage from './ErrorPage';
 
 import { saveWorkflowAndGetOssInfo } from '@/utils/workflow';
 import { possibleWidgetNames } from '@/utils/maps';
@@ -87,6 +88,12 @@ export default function ComfyUiPage() {
   const [showPublishWorkflowDialog, setShowPublishWorkflowDialog] = useState(false);
   const [publishWorkflowDetail, setPublishWorkflowDetail] = useState<any>(null);
   const [isFrozen, setIsFrozen] = useState(false);
+  const [iframeError, setIframeError] = useState(false);
+  const handshakeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const loadTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const LOAD_TIMEOUT_MS = 80000;
+  const HANDSHAKE_TIMEOUT_MS = 80000;
   // 判断编辑状态
   const isEditAppMode = !!webappId; // 编辑应用状态
   const isEditWorkflowMode = editType === 'workflow'; // 编辑工作流状态
@@ -106,6 +113,21 @@ export default function ComfyUiPage() {
     setIframeRef(ref);
   }, [setIframeRef]);
 
+  const clearIframeSafetyTimers = () => {
+    if (handshakeTimeoutRef.current) {
+      clearTimeout(handshakeTimeoutRef.current);
+      handshakeTimeoutRef.current = null;
+    }
+    if (loadTimeoutRef.current) {
+      clearTimeout(loadTimeoutRef.current);
+      loadTimeoutRef.current = null;
+    }
+    if (fallbackTimerRef.current) {
+      clearTimeout(fallbackTimerRef.current);
+      fallbackTimerRef.current = null;
+    }
+  };
+
   const handleMessage = (event: MessageEvent) => {
     // 检查消息是否来自正确的 iframe
     if (event.source !== ref.current?.contentWindow) {
@@ -115,7 +137,16 @@ export default function ComfyUiPage() {
       exportDialogRef.current?.collapseParamSelector();
     }
     if (event.data.type === 'iframeReady') {
+      clearIframeSafetyTimers();
+      setIframeError(false);
       handleIframeLoad();
+
+      // 如果没有需要加载的工作流，直接设置加载完成
+      const loadParam = searchParams?.get('load');
+      const idParam = searchParams?.get('id');
+      if (!loadParam || !idParam) {
+        setIframeLoadedOver(true);
+      }
 
       // TODO : 目前先注释掉，直接掐死新画布的websocket 回显。待后续方案敲定
 
@@ -512,9 +543,8 @@ export default function ComfyUiPage() {
             }
           });
         }
-        setTimeout(() => {
-          setIframeLoadedOver(true); // 临时解决一下
-        }, 2000);
+        // loadWorkflow 完成后设置加载完成状态
+        setIframeLoadedOver(true);
         postMessage('getWorkflowNotSave', {});
       }
       // 处理hookLoadImage完成的消息
@@ -650,6 +680,11 @@ export default function ComfyUiPage() {
 
   // 监听队列选择变化，动态更新 iframe src
   useEffect(() => {
+    // 等待队列数据加载完成后再设置 iframe src
+    if (!queueData) {
+      return;
+    }
+
     let newIframeSrc = '';
     let configUrl = '';
     // 根据环境变量判断域名
@@ -720,7 +755,29 @@ export default function ComfyUiPage() {
   }, [queueSelection, queueData]);
 
   useEffect(() => {
+    iframeReady.current = false;
+    iframeLoaded.current = false;
+    setIframeError(false);
+    clearIframeSafetyTimers();
     setIframeLoadedOver(false);
+    if (iframeSrc) {
+      // 80秒加载超时：检测 iframe 是否能加载
+      loadTimeoutRef.current = setTimeout(() => {
+        if (!iframeLoaded.current && !iframeReady.current) {
+          setIframeError(true);
+          setIframeLoadedOver(true);
+        }
+      }, LOAD_TIMEOUT_MS);
+
+      // 30秒兜底超时：防止 Loading 永远显示
+      fallbackTimerRef.current = setTimeout(() => {
+        if (!iframeReady.current) {
+          setIframeError(true);
+        }
+        setIframeLoadedOver(true);
+      }, 30000);
+    }
+    return () => clearIframeSafetyTimers();
   }, [iframeSrc]);
 
   useEffect(() => {
@@ -764,9 +821,7 @@ export default function ComfyUiPage() {
         }
       };
     });
-    setTimeout(() => {
-      setIframeLoadedOver(true);
-    }, 30000);
+
     return () => {
       if (socket && socket.close) {
         socket.close();
@@ -785,12 +840,26 @@ export default function ComfyUiPage() {
     postMessage('graphToPrompt', { from: 'convertButton', isBizyAir });
   };
 
+  const handleIframeDomLoad = () => {
+    if (loadTimeoutRef.current) {
+      clearTimeout(loadTimeoutRef.current);
+      loadTimeoutRef.current = null;
+    }
+    if (handshakeTimeoutRef.current) {
+      clearTimeout(handshakeTimeoutRef.current);
+    }
+    handshakeTimeoutRef.current = setTimeout(() => {
+      if (!iframeReady.current) {
+        setIframeError(true);
+        setIframeLoadedOver(true);
+      }
+    }, HANDSHAKE_TIMEOUT_MS);
+  };
+
   // iframe加载完成时的处理函数
   const handleIframeLoad = async () => {
     if (!iframeLoaded.current) {
       iframeLoaded.current = true;
-      // 等待iframe内部环境准备好
-      await new Promise(resolve => setTimeout(resolve, 1000));
 
       if (searchParams) {
         const loadParam = searchParams.get('load');
@@ -809,17 +878,12 @@ export default function ComfyUiPage() {
 
             if (workflowJsonData) {
               // 等待iframe准备好再发送消息
-              const waitForIframeReady = async () => {
-                if (iframeReady.current) {
-                  loadWorkflow(workflowJsonData);
-                } else {
-                  await postMessageSafely('clearCanvas', {}, true);
-                  setPendingWorkflow(workflowJsonData);
-                }
-              };
-
-              // 给iframe一点时间来初始化消息监听器
-              setTimeout(waitForIframeReady, 200);
+              if (iframeReady.current) {
+                loadWorkflow(workflowJsonData);
+              } else {
+                await postMessageSafely('clearCanvas', {}, true);
+                setPendingWorkflow(workflowJsonData);
+              }
             } else {
               toast({
                 title: '工作流加载失败',
@@ -827,9 +891,7 @@ export default function ComfyUiPage() {
                 className: 'bg-red-500/60 text-white border-red-600',
                 duration: 3000,
               });
-              setTimeout(() => {
-                postMessage('clearCanvas', {});
-              }, 300);
+              postMessage('clearCanvas', {});
             }
           } catch (error) {
             console.error('[handleIframeLoad] 处理工作流时发生错误:', error);
@@ -843,7 +905,7 @@ export default function ComfyUiPage() {
 
             postMessage('clearCanvas', {});
           }
-          setIframeLoadedOver(true);
+          // 工作流处理完成后会触发 loadWorkflow 消息,在那里设置 iframeLoadedOver
           return;
         }
       }
@@ -959,18 +1021,21 @@ export default function ComfyUiPage() {
         )}
 
         {/* ComfyUI iframe */}
-        <div className="h-full flex-1 transition-all duration-300">
-          {iframeSrc && (
+        <div className="h-full flex-1 transition-all duration-300 relative">
+          {iframeSrc && !iframeError && (
             <iframe
               ref={ref}
               key={iframeSrc}
               width="100%"
               height="100%"
               src={iframeSrc}
+              title="ComfyUI workspace"
+              onLoad={handleIframeDomLoad}
               allow="clipboard-read; clipboard-write"
               sandbox="allow-scripts allow-same-origin allow-forms allow-downloads allow-popups allow-popups-to-escape-sandbox"
             />
           )}
+          {iframeError && <ErrorPage />}
         </div>
         <TaskSidebar
           showRightSidebar={showRightSidebar}
