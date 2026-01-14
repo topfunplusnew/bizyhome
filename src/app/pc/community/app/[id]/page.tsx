@@ -971,17 +971,15 @@ export default function AppPage() {
               />
             </div>
           )}
-          {previewResult === '' &&
-            detailData?.cover_urls?.[0] &&
-            isPreviewableMedia(detailData.cover_urls[0]) && (
-              <div className="md:w-[95%] mx-auto mt-40 pt-6">
-                <Carousel className="w-full">
-                  <CarouselContent>
-                    <CarouselItem>{previewCoverUrls(detailData.cover_urls[0])}</CarouselItem>
-                  </CarouselContent>
-                </Carousel>
-              </div>
-            )}
+          {previewResult === '' && detailData?.cover_urls?.[0] && (
+            <div className="md:w-[95%] mx-auto mt-40 pt-6">
+              <Carousel className="w-full">
+                <CarouselContent>
+                  <CarouselItem>{previewCoverUrls(detailData.cover_urls[0])}</CarouselItem>
+                </CarouselContent>
+              </Carousel>
+            </div>
+          )}
           {previewResult === 'loading' && (
             <video
               src="/createImageLoading.mp4"
@@ -1014,9 +1012,7 @@ export default function AppPage() {
             previewResult.length > 0 &&
             (() => {
               // 过滤出只包含图片和视频的结果
-              const previewableResults = previewResult.filter(
-                (item: any) => item.object_url && isPreviewableMedia(item.object_url)
-              );
+              const previewableResults = previewResult.filter((item: any) => item.object_url);
 
               return previewableResults.length > 0 ? (
                 <div className="md:w-[95%] mx-auto pt-48 pb-6 box-border ">
