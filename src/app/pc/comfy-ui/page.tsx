@@ -26,6 +26,8 @@ import { saveWorkflowAndGetOssInfo } from '@/utils/workflow';
 import { possibleWidgetNames } from '@/utils/maps';
 import { showToast } from '@/utils/toast';
 import { triggerErrorTour } from '@/hooks/useErrorToor';
+import DialogManager from '@/components/pc/dialog/DialogManager';
+import { useDialogState } from '@/store/useDialogStore';
 
 export default function ComfyUiPage() {
   const ref = useRef<HTMLIFrameElement>(null);
@@ -47,8 +49,9 @@ export default function ComfyUiPage() {
   const [showRightSidebar, setShowRightSidebar] = useState(true);
   const [iframeLoadedOver, setIframeLoadedOver] = useState(false);
   const { fetchUserMetadata } = useUserStore();
-  const { getValidBackendId, initializeQueue } = useQueueStore();
 
+  const { getValidBackendId, initializeQueue } = useQueueStore();
+  const { openDialog } = useDialogState();
   // 初始化队列数据
   useEffect(() => {
     initializeQueue('ONLINE_COMFYUI');
@@ -96,7 +99,6 @@ export default function ComfyUiPage() {
     loadWorkflow,
     runWorkflow,
     setWorkflowJsonName,
-    clickCommunity,
     clickAssistant,
   } = useTaskStore();
   // 设置 iframe ref 到 store
@@ -930,7 +932,11 @@ export default function ComfyUiPage() {
         callCustomSocket={callCustomSocket}
         handlePublishBtnClick={handlePublishBtnClick}
         setShowExportDialog={setShowExportDialog}
-        clickCommunity={clickCommunity}
+        clickCommunity={() => {
+          isLoginPermit(() => {
+            openDialog('community', {});
+          });
+        }}
         clickAssistant={clickAssistant}
       />
       <div className="w-full flex-1 flex gap-2 overflow-hidden">
@@ -1009,6 +1015,8 @@ export default function ComfyUiPage() {
         runChecksum={runChecksum}
         iframeRef={ref as React.RefObject<HTMLIFrameElement>}
       />
+      {/* Dialog 管理器 */}
+      <DialogManager />
     </div>
   );
 }

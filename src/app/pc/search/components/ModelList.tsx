@@ -664,7 +664,9 @@ export default function ModelList({ pageName, keyword }: ModelListProps) {
         </div>
       )}
 
-      {!hasMore && <div className="text-center py-4 text-gray-400 pt-72">没有更多数据了</div>}
+      {!hasMore && models.length > 0 && (
+        <div className="text-center py-4 text-gray-400 pt-72">没有更多数据了</div>
+      )}
     </div>
   );
 }

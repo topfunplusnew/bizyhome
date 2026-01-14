@@ -198,11 +198,6 @@ const ExportDialog = React.forwardRef<ExportDialogRef, ExportDialogProps>(
         } else {
           setIsPublic(false);
         }
-        if (typeof appInfo.auto_create_workflow === 'boolean') {
-          setIsAutoCreateWorkflow(appInfo.auto_create_workflow);
-        } else {
-          setIsAutoCreateWorkflow(false);
-        }
         // 处理input_nodes，构建完整的节点数据
         if (appInfo.input_nodes && appInfo.input_nodes.length > 0) {
           // 1. 按节点ID分组

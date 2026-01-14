@@ -71,18 +71,30 @@ export function getPlatform() {
 export function debounce<T extends (...args: any[]) => any>(
   func: T,
   wait: number = 300
-): (...args: Parameters<T>) => void {
+): ((...args: Parameters<T>) => void) & { cancel: () => void } {
   let timeout: NodeJS.Timeout | null = null;
 
-  return function (this: any, ...args: Parameters<T>) {
+  const debounced = function (this: any, ...args: Parameters<T>) {
     if (timeout) {
       clearTimeout(timeout);
+      timeout = null;
     }
 
     timeout = setTimeout(() => {
       func.apply(this, args);
+      timeout = null; // 执行完成后清理引用
     }, wait);
   };
+
+  // 添加取消方法，用于清理未执行的 timeout
+  debounced.cancel = () => {
+    if (timeout) {
+      clearTimeout(timeout);
+      timeout = null;
+    }
+  };
+
+  return debounced;
 }
 
 /**
