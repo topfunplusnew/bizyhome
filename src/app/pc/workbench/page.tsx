@@ -759,7 +759,7 @@ export default function WorkbenchPage() {
 
   return (
     <>
-      <div className="flex-1 flex h-[calc(100vh-64px)] box-border">
+      <div className="flex-1 flex h-[calc(100vh-64px)] box-border overflow-hidden">
         <div className="flex-1 py-4 pr-2 text-white h-full flex flex-col">
           <div className="flex justify-between items-center mb-6 pr-2">
             <h1 className="text-2xl font-bold">我的工作流</h1>
