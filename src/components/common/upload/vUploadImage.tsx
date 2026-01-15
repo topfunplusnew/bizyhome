@@ -356,25 +356,38 @@ const VUploadImage = ({
   useEffect(() => {
     const src = previewPrc || modelValue;
     if (src) {
-      setFileSrc(src);
-      // 只有在不是 blob URL 时才根据文件扩展名判断类型
-      if (!src.startsWith('blob:')) {
-        // 检查是否是 OSS 视频截图（包含 x-oss-process=video/snapshot 参数）
-        const isVideoSnapshot = src.includes('x-oss-process=video/snapshot');
-        // 如果是视频截图，作为图片处理
-        if (isVideoSnapshot) {
-          setFileType('image');
-        } else {
-          // 否则按扩展名判断
-          const isVideo =
-            src.includes('.mp4') ||
-            src.includes('.mov') ||
-            src.includes('.avi') ||
-            src.includes('.webm') ||
-            src.includes('.mkv') ||
-            src.includes('.flv');
-          setFileType(isVideo ? 'video' : 'image');
+      // 验证 URL 是否合法：必须是 http/https、blob 或 base64 格式
+      const isValidUrl =
+        src.startsWith('http://') ||
+        src.startsWith('https://') ||
+        src.startsWith('blob:') ||
+        src.startsWith('data:');
+
+      // 只有合法的 URL 才设置预览图
+      if (isValidUrl) {
+        setFileSrc(src);
+        // 只有在不是 blob URL 时才根据文件扩展名判断类型
+        if (!src.startsWith('blob:')) {
+          // 检查是否是 OSS 视频截图（包含 x-oss-process=video/snapshot 参数）
+          const isVideoSnapshot = src.includes('x-oss-process=video/snapshot');
+          // 如果是视频截图，作为图片处理
+          if (isVideoSnapshot) {
+            setFileType('image');
+          } else {
+            // 否则按扩展名判断
+            const isVideo =
+              src.includes('.mp4') ||
+              src.includes('.mov') ||
+              src.includes('.avi') ||
+              src.includes('.webm') ||
+              src.includes('.mkv') ||
+              src.includes('.flv');
+            setFileType(isVideo ? 'video' : 'image');
+          }
         }
+      } else {
+        // 如果 URL 不合法，清空预览
+        setFileSrc('');
       }
     }
   }, [previewPrc, modelValue]);
