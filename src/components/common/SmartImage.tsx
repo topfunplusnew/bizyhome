@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import defaultPic from '@/assets/images/default-pic.png';
 
 // 从 URL 中提取 image_size 参数的工具函数
@@ -20,8 +20,17 @@ export const getImageSizeFromUrl = (src: string): null | { width: number; height
 };
 
 // 根据 image_size 计算图片显示样式（供外部组件使用）
-export const getImageDisplayStyles = (imageSize: { width: number; height: number } | null) => {
+export const getImageDisplayStyles = (
+  imageSize: { width: number; height: number } | null,
+  contain: boolean
+) => {
   if (!imageSize) {
+    if (contain) {
+      return {
+        imageClassName: 'object-contain object-center',
+        containerStyle: {} as React.CSSProperties,
+      };
+    }
     return {
       imageClassName: 'object-cover object-center',
       containerStyle: {} as React.CSSProperties,
@@ -60,6 +69,7 @@ interface SmartImageProps {
   width?: number;
   height?: number;
   className?: string;
+  contain?: boolean;
   fill?: boolean;
   priority?: boolean;
   unoptimized?: boolean;
@@ -121,10 +131,16 @@ const SmartImage = ({
   height,
   className = '',
   fill = false,
+  contain = false,
   priority = false,
   unoptimized = false,
 }: SmartImageProps) => {
   const [imageLoaded, setImageLoaded] = useState(false);
+
+  // 当 src 变化时，重置加载状态
+  useEffect(() => {
+    setImageLoaded(false);
+  }, [src]);
 
   // 从 URL 字符串中直接提取 image_size 参数（使用正则匹配）
   const imageSize = useMemo(() => getImageSizeFromUrl(src), [src]);
@@ -137,8 +153,8 @@ const SmartImage = ({
 
   // 根据宽高比决定显示方式
   const { imageClassName, containerStyle: baseContainerStyle } = useMemo(
-    () => getImageDisplayStyles(imageSize),
-    [imageSize]
+    () => getImageDisplayStyles(imageSize, contain),
+    [imageSize, contain]
   );
 
   // 如果有 image_size，显示骨架屏
@@ -180,7 +196,7 @@ const SmartImage = ({
           src={src}
           alt={alt}
           fill
-          className={`${imageClassName} transition-opacity ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
+          className={`${imageClassName} transition-opacity  ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
           priority={priority}
           unoptimized={unoptimized}
           onLoad={() => setImageLoaded(true)}
@@ -225,4 +241,4 @@ const SmartImage = ({
   );
 };
 
-export default SmartImage;
+export default React.memo(SmartImage);

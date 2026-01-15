@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import { canParseJson, formatCoinAmount } from '@/lib/utils';
 import TaskSidebar, { TaskSidebarRef } from '@/components/pc/models/TaskSidebar';
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   Play,
@@ -60,6 +60,71 @@ interface CreateTaskResponse {
     client_id: string;
   };
 }
+
+// 处理图片URL，添加OSS处理参数
+const processImageUrl = (url: string): string => {
+  if (!url) return url;
+  const ossProcessParam = 'x-oss-process=image/resize,w_764,m_lfit/format,webp';
+  // 检查URL中是否已包含OSS处理参数
+  const hasOssProcess = /x-oss-process=image\/resize,w_764,m_lfit\/format,webp/.test(url);
+  if (hasOssProcess) {
+    return url;
+  }
+  // 判断URL中是否已有查询参数
+  const separator = url.includes('?') ? '&' : '?';
+  return `${url}${separator}${ossProcessParam}`;
+};
+
+// 预览媒体组件，提取到组件外部避免重复创建
+const PreviewMedia = ({ mediaUrl, alt = 'Preview' }: { mediaUrl: string; alt?: string }) => {
+  const [videoLoaded, setVideoLoaded] = useState(false);
+  const isVideo = useMemo(() => /\.(mp4|webm|ogg|mov|avi|mkv)(\?.*)?$/i.test(mediaUrl), [mediaUrl]);
+
+  // 当 mediaUrl 变化时，重置 videoLoaded 状态
+  useEffect(() => {
+    if (isVideo) {
+      setVideoLoaded(false);
+    }
+  }, [mediaUrl, isVideo]);
+
+  if (isVideo) {
+    return (
+      <div className="w-full h-[calc(100vh-300px)] flex items-center justify-center relative">
+        {!videoLoaded && (
+          <div
+            className="absolute inset-0 m-auto animate-pulse bg-slate-800 rounded-lg"
+            style={{ width: '800px', height: '600px' }}
+          />
+        )}
+        <video
+          key={mediaUrl}
+          src={mediaUrl}
+          className="rounded-lg mx-auto max-h-full max-w-full"
+          controls
+          preload="metadata"
+          poster=""
+          onLoadedData={() => setVideoLoaded(true)}
+          style={{ opacity: videoLoaded ? 1 : 0, transition: 'opacity 0.3s' }}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full h-[calc(100vh-300px)] relative flex items-center justify-center">
+      <SmartImage
+        key={mediaUrl}
+        src={processImageUrl(mediaUrl)}
+        alt={alt}
+        contain={true}
+        className="rounded-lg h-full w-full"
+        unoptimized
+      />
+    </div>
+  );
+};
+
+const MemoizedPreviewMedia = React.memo(PreviewMedia);
 
 export default function AppPage() {
   const { toast } = useToast();
@@ -617,57 +682,6 @@ export default function AppPage() {
       </div>
     );
 
-  // 处理图片URL，添加OSS处理参数
-  const processImageUrl = (url: string): string => {
-    if (!url) return url;
-    const ossProcessParam = 'x-oss-process=image/resize,w_764,m_lfit/format,webp';
-    // 检查URL中是否已包含OSS处理参数
-    const hasOssProcess = /x-oss-process=image\/resize,w_764,m_lfit\/format,webp/.test(url);
-    if (hasOssProcess) {
-      return url;
-    }
-    // 判断URL中是否已有查询参数
-    const separator = url.includes('?') ? '&' : '?';
-    return `${url}${separator}${ossProcessParam}`;
-  };
-
-  const PreviewMedia = ({ mediaUrl }: { mediaUrl: string }) => {
-    const [videoLoaded, setVideoLoaded] = useState(false);
-    const isVideo = /\.(mp4|webm|ogg|mov|avi|mkv)(\?.*)?$/i.test(mediaUrl);
-
-    if (isVideo) {
-      return (
-        <div className="w-full h-[calc(100vh-300px)] flex items-center justify-center relative">
-          {!videoLoaded && (
-            <div
-              className="absolute inset-0 m-auto animate-pulse bg-slate-800 rounded-lg"
-              style={{ width: '800px', height: '600px' }}
-            />
-          )}
-          <video
-            src={mediaUrl}
-            className="rounded-lg mx-auto max-h-full max-w-full"
-            controls
-            preload="metadata"
-            poster=""
-            onLoadedData={() => setVideoLoaded(true)}
-            style={{ opacity: videoLoaded ? 1 : 0, transition: 'opacity 0.3s' }}
-          />
-        </div>
-      );
-    }
-
-    return (
-      <div className="w-full h-[calc(100vh-300px)] relative flex items-center justify-center">
-        <SmartImage
-          src={processImageUrl(mediaUrl)}
-          alt={detailData?.name || 'Preview'}
-          className="rounded-lg h-full w-full"
-          unoptimized
-        />
-      </div>
-    );
-  };
   // 检查是否为图片格式
   const isImageFile = (url: string) => {
     return /\.(png|jpg|jpeg|gif|webp|heic|heif)(\?.*)?$/i.test(url);
@@ -682,10 +696,6 @@ export default function AppPage() {
   const isPreviewableMedia = (url: string) => {
     return isImageFile(url) || isVideoFile(url);
   };
-  const previewCoverUrls = (mediaUrl: string) => {
-    return <PreviewMedia mediaUrl={mediaUrl} />;
-  };
-
   return (
     <>
       <div className="w-full h-[calc(100vh-64px)] overflow-hidden box-border p-4 flex gap-6">
@@ -984,17 +994,20 @@ export default function AppPage() {
               />
             </div>
           )}
-          {previewResult === '' &&
-            detailData?.cover_urls?.[0] &&
-            isPreviewableMedia(detailData.cover_urls[0]) && (
-              <div className="md:w-[95%] mx-auto mt-40 pt-6">
-                <Carousel className="w-full">
-                  <CarouselContent>
-                    <CarouselItem>{previewCoverUrls(detailData.cover_urls[0])}</CarouselItem>
-                  </CarouselContent>
-                </Carousel>
-              </div>
-            )}
+          {previewResult === '' && detailData?.cover_urls?.[0] && (
+            <div className="md:w-[95%] mx-auto mt-40 pt-6">
+              <Carousel className="w-full">
+                <CarouselContent>
+                  <CarouselItem>
+                    <MemoizedPreviewMedia
+                      mediaUrl={detailData.cover_urls[0]}
+                      alt={detailData?.name || 'Preview'}
+                    />
+                  </CarouselItem>
+                </CarouselContent>
+              </Carousel>
+            </div>
+          )}
           {previewResult === 'loading' && (
             <video
               src="/createImageLoading.mp4"
@@ -1037,7 +1050,10 @@ export default function AppPage() {
                       <CarouselContent>
                         {previewableResults.map((item: any, index: number) => (
                           <CarouselItem key={index}>
-                            {previewCoverUrls(item.object_url)}
+                            <MemoizedPreviewMedia
+                              mediaUrl={item.object_url}
+                              alt={detailData?.name || 'Preview'}
+                            />
                           </CarouselItem>
                         ))}
                       </CarouselContent>

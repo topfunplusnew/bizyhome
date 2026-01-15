@@ -2,9 +2,8 @@
 import { useRef, useEffect, useState, useMemo } from 'react';
 import Cookies from 'js-cookie';
 import { clientFetch } from '@/utils/clientFetch';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { useTaskStore } from '@/store/taskStore';
-import { useRouter } from 'next/navigation';
 import { downloadJson } from '@/utils/downloadJson';
 import ComfyUIHeader from './ComfyUIHeader';
 

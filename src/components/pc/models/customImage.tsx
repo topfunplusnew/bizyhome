@@ -176,7 +176,7 @@ const CustomImage: React.FC<ImageProps> = ({
   // 从 URL 中提取 image_size 参数（用于计算图片显示样式）
   const imageSize = useMemo(() => getImageSizeFromUrl(fullUrl), [fullUrl]);
   const { imageClassName, containerStyle: smartContainerStyle } = useMemo(
-    () => getImageDisplayStyles(imageSize),
+    () => getImageDisplayStyles(imageSize, false),
     [imageSize]
   );
 
