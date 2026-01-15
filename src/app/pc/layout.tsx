@@ -68,16 +68,18 @@ export default function PCLayout({
   const currentPath = searchParams?.get('path') || 'app';
   useEffect(() => {
     document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
     return () => {
       document.documentElement.style.overflow = 'auto';
+      document.body.style.overflow = 'auto';
     };
   }, [pathName]);
   return (
-    <div className="pc-layout fixed inset-0 flex flex-col overflow-hidden bg-slate-950/90">
+    <div className="pc-layout w-screen h-screen flex flex-col overflow-hidden bg-slate-950/90 text-white">
       {!isInList(pathName, 'head') && <HomeHead />}
-      <div className="flex w-full flex-1 overflow-hidden bg-slate-950/90">
+      <div className="flex w-full flex-1 min-h-0 overflow-hidden bg-slate-950/90">
         {isInList(pathName, 'sidebar') && (
-          <div className="bg-slate-950/90">
+          <div className="bg-slate-950/90 h-full flex-shrink-0 border-r border-white/5">
             <Sidebar currentPath={currentPath} />
           </div>
         )}
