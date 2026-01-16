@@ -11,6 +11,7 @@ import { debounce } from '@/utils/utils';
 import searchIcon from '@/assets/images/dialog-search-icon.svg';
 import chevronDownIcon from '@/assets/images/dialog-chevron-down.svg';
 import filterIcon from '@/assets/images/dialog-filter-icon.svg';
+import { FilterSubsets, getSubsetsSelectedCount } from '@/components/common/FilterOptions';
 
 interface DialogFilterBarProps {
   filters: FilterConfig[];
@@ -136,7 +137,7 @@ export default function DialogFilterBar({
           {tabsList.map((tab: any) => (
             <div
               key={tab.id}
-              className={`font-medium text-sm text-[#FFFFFF] flex items-center h-9 cursor-pointer border-b-2 border-transparent ${activeTab === tab.id ? '!border-[#6E29F6]' : ''}`}
+              className={`font-medium text-base text-[#FFFFFF] flex items-center h-9 cursor-pointer border-b-2 border-transparent ${activeTab === tab.id ? '!border-[#6E29F6]' : ''}`}
               style={{ minHeight: '2.25rem' }}
               onClick={() => handleTabChange(tab)}
             >
@@ -181,7 +182,7 @@ export default function DialogFilterBar({
               <PopoverTrigger asChild>
                 <Button
                   variant="default"
-                  className="h-9 px-4 bg-[#1E293B] border border-transparent hover:bg-[#1E293B] hover:border hover:border-[#9CA3AF] cursor-pointer group flex items-center text-white"
+                  className="relative h-9 px-4 bg-[#1E293B] border border-transparent hover:bg-[#1E293B] hover:border hover:border-[#9CA3AF] cursor-pointer group flex items-center text-white"
                 >
                   {isSelect ? (
                     <>
@@ -196,6 +197,14 @@ export default function DialogFilterBar({
                       <span className="ml-2 font-['PingFang_SC'] font-medium text-sm leading-5 tracking-normal text-[#F1F5F9]">
                         {filter.label}
                       </span>
+                      {(() => {
+                        const count = getSubsetsSelectedCount(filterValues[filter.key] || {});
+                        return count > 0 ? (
+                          <span className="absolute right-[-8px] top-[-8px] flex items-center justify-center w-[16px] h-[16px] text-[10px] px-1 bg-[#6d28d9] text-[#F9FAFB] font-medium rounded-full">
+                            {count}
+                          </span>
+                        ) : null;
+                      })()}
                     </>
                   )}
                 </Button>
@@ -204,7 +213,7 @@ export default function DialogFilterBar({
                 side="bottom"
                 align="end"
                 className={cn(
-                  'p-0 rounded-lg',
+                  'p-1 rounded-lg',
                   isSelect
                     ? 'w-[155px] bg-[#0F172A] border border-[#64748B]'
                     : 'w-[280px] bg-[#0a0a0a]'
@@ -212,14 +221,14 @@ export default function DialogFilterBar({
                 style={{ zIndex: 10002 }}
               >
                 {isSelect ? (
-                  <div className="gap-[10px] p-[6px] flex flex-col">
+                  <div className="gap-[3px]  flex flex-col">
                     {filter.options?.map(option => {
                       const isSelected = filterValues[filter.key] === option.value;
                       return (
                         <div
                           key={option.value}
                           className={cn(
-                            'px-[10px] py-[8px] h-9 text-[#F9FAFB] cursor-pointer !rounded-lg',
+                            'px-[10px] py-[7px] h-9 text-[#F9FAFB] cursor-pointer !rounded-lg',
                             'hover:bg-[#334155] hover:text-[#F9FAFB] overflow-hidden',
                             isSelected ? '!bg-[#334155] !text-[#F9FAFB]' : ''
                           )}
@@ -234,9 +243,9 @@ export default function DialogFilterBar({
                     })}
                   </div>
                 ) : (
-                  <div className="py-2 ">
-                    {filter.subsets
-                      ?.filter(subset => {
+                  <FilterSubsets
+                    subsets={
+                      filter.subsets?.filter(subset => {
                         if (activeTab && tabsFilter) {
                           const currentTab = tabsList.find((tab: any) => tab.id === activeTab);
                           if (currentTab?.value?.model_filter_subsets) {
@@ -244,49 +253,19 @@ export default function DialogFilterBar({
                           }
                         }
                         return true;
-                      })
-                      .map(subset => {
-                        const currentFilterValue = filterValues[filter.key] || {};
-                        const subsetValues = currentFilterValue[subset.key] || [];
-                        const isSingleSelect = subset.singleSelect === true;
-
-                        return (
-                          <div key={subset.key}>
-                            <div className="p-2 mx-2">
-                              <div className="text-sm font-bold text-[#F9FAFB] mb-2">
-                                {subset.label}
-                              </div>
-                              <div className="flex flex-wrap gap-1">
-                                {subset.options.map(option => {
-                                  const isSelected = subsetValues.includes(option.value);
-                                  return (
-                                    <div
-                                      key={option.value}
-                                      className={cn(
-                                        'px-2 py-1 text-[#F9FAFB] cursor-pointer text-xs',
-                                        'hover:bg-[#6d28d9] hover:text-[#F9FAFB] overflow-hidden',
-                                        isSelected ? '!bg-[#6d28d9] !text-[#F9FAFB]' : ''
-                                      )}
-                                      onClick={e => {
-                                        e.stopPropagation();
-                                        handleSubsetChange(
-                                          filter.key,
-                                          subset.key,
-                                          option.value,
-                                          isSingleSelect
-                                        );
-                                      }}
-                                    >
-                                      {option.label}
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                  </div>
+                      }) || []
+                    }
+                    selectedValues={filterValues[filter.key] || {}}
+                    onSubsetOptionClick={(subsetKey, value) => {
+                      const subset = filter.subsets?.find(s => s.key === subsetKey);
+                      handleSubsetChange(
+                        filter.key,
+                        subsetKey,
+                        value,
+                        subset?.singleSelect === true
+                      );
+                    }}
+                  />
                 )}
               </PopoverContent>
             </Popover>

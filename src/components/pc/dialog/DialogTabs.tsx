@@ -3,20 +3,28 @@
 import React from 'react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import type { TabConfig } from './configs/BaseConfig';
+import { cn } from '@/lib/utils';
 
 interface DialogTabsProps {
   tabs: TabConfig[];
   currentTab: string;
   onTabChange: (tab: string) => void;
   children?: React.ReactNode;
+  className?: string;
 }
 
-export default function DialogTabs({ tabs, currentTab, onTabChange, children }: DialogTabsProps) {
+export default function DialogTabs({
+  tabs,
+  currentTab,
+  onTabChange,
+  children,
+  className = '',
+}: DialogTabsProps) {
   return (
     <Tabs
       value={currentTab}
       onValueChange={onTabChange}
-      className="h-full flex flex-col bg-slate-950"
+      className={cn('h-full flex flex-col', className)}
     >
       <TabsList className="flex mb-[20px] bg-[#1E293B] text-white text-sm shrink-0 border-0 rounded-full p-1 w-fit gap-[10px]">
         {tabs.map(tab => (

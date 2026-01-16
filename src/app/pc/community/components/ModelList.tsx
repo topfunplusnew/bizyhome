@@ -22,6 +22,7 @@ import { Filter } from 'lucide-react';
 import { useVirtualModelGrid } from '../hooks/useVirtualModelGrid';
 import { useSimpleVirtualList } from '../hooks/useSimpleVirtualList';
 import ModelItem from './ModelItem';
+import { FilterOptionsGroup, getSelectedCount } from '@/components/common/FilterOptions';
 
 interface ModelListProps {
   pageName: string;
@@ -517,7 +518,7 @@ export default function ModelList({
         keyword: currentKeyword !== undefined ? currentKeyword : keyword,
         sort: currentSort !== undefined ? currentSort : sort,
         baseModel: currentBaseModel !== undefined ? currentBaseModel : baseModel,
-        selectedModelTypes: filterTypes.length > 0 ? filterTypes : modelTypes,
+        selectedModelTypes: filterTypes,
         selectedBaseModels: filterBaseModels,
         hasDraft: draftValue,
         scrollPosition: scrollPosition !== undefined ? scrollPosition : undefined,
@@ -715,7 +716,7 @@ export default function ModelList({
               newModels,
               page,
               newHasMore,
-              newModelTypes.length > 0 ? newModelTypes : modelTypes,
+              newModelTypes.length > 0 ? newModelTypes : [],
               baseModels,
               hasDraft !== undefined ? hasDraft : '',
               currentKeyword,
@@ -741,7 +742,7 @@ export default function ModelList({
                     keyword: currentKeyword,
                     sort: currentSort,
                     baseModel: currentBaseModel,
-                    selectedModelTypes: newModelTypes.length > 0 ? newModelTypes : modelTypes,
+                    selectedModelTypes: newModelTypes.length > 0 ? newModelTypes : [],
                     selectedBaseModels: baseModels,
                     hasDraft: hasDraft,
                   });
@@ -786,10 +787,20 @@ export default function ModelList({
       // 检查是否有缓存数据
       if (cachedData && cachedData.models && cachedData.models.length > 0) {
         // 检查缓存数据的筛选条件是否与当前实际的筛选条件匹配
-        const cachedSelectedModelTypes =
+        let cachedSelectedModelTypes =
           cachedData.selectedModelTypes !== undefined ? cachedData.selectedModelTypes : [];
         const cachedSelectedBaseModels =
           cachedData.selectedBaseModels !== undefined ? cachedData.selectedBaseModels : [];
+
+        if (
+          Array.isArray(cachedSelectedModelTypes) &&
+          cachedSelectedModelTypes.length === modelTypes.length &&
+          JSON.stringify(cachedSelectedModelTypes.sort()) ===
+            JSON.stringify([...modelTypes].sort()) &&
+          defaultSelectedModelTypes.length === 0
+        ) {
+          cachedSelectedModelTypes = [];
+        }
 
         const cacheFilterMatch =
           JSON.stringify(cachedSelectedModelTypes) === JSON.stringify(selectedModelTypes) &&
@@ -809,6 +820,9 @@ export default function ModelList({
             cachedData.baseModel,
             cachedData.scrollPosition
           );
+          if (cachedSelectedModelTypes.length === 0 && selectedModelTypes.length > 0) {
+            setSelectedModelTypes([]);
+          }
           return;
         } else {
           setModels([]);
@@ -1308,60 +1322,60 @@ export default function ModelList({
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
-                    className="h-9 text-sm bg-slate-900 hover:bg-slate-900 text-slate-100"
+                    className="h-9 text-sm bg-slate-900 hover:bg-slate-900 text-slate-100 relative"
                     disabled={showBatch}
                   >
                     <Filter className="w-4 h-4 mr-2" />
                     筛选
+                    {(() => {
+                      const modelTypeCount = getSelectedCount(selectedModelTypes, false);
+                      const baseModelCount = getSelectedCount(selectedBaseModels, false);
+                      const hasDraftCount = getSelectedCount(hasDraft, true);
+                      const shouldReduce =
+                        selectedModelTypes.includes('Application') ||
+                        selectedModelTypes.includes('Workflow');
+                      const totalCount =
+                        modelTypeCount + baseModelCount + hasDraftCount - (shouldReduce ? 1 : 0);
+                      return totalCount > 0 ? (
+                        <span className="absolute right-[-8px] top-[-8px] flex items-center justify-center w-[16px] h-[16px] px-1 bg-[#6d28d9] text-[#F9FAFB] text-xs font-medium rounded-full">
+                          {totalCount}
+                        </span>
+                      ) : null;
+                    })()}
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-[17.5rem] z-10 text-xs">
+                <PopoverContent className="w-[17.5rem] z-10 text-xs rounded-2xl">
                   {(pageName === 'models' || pageName === 'my' || pageName === 'my_fork') && (
-                    <>
-                      <div className="text-sm font-bold mb-2">模型类型</div>
-                      <div className="flex gap-1 flex-wrap">
-                        {modelTypes.map((modelType, i) => (
-                          <div
-                            key={i}
-                            className={`px-2 py-1 cursor-pointer ${selectedModelTypes.includes(modelType) ? 'bg-[#6D28D9]' : 'hover:bg-[#3A3A3A]'}`}
-                            onClick={() => handleModelTypeClick(modelType)}
-                          >
-                            {modelType}
-                          </div>
-                        ))}
-                      </div>
-                    </>
+                    <FilterOptionsGroup
+                      title="模型类型"
+                      options={modelTypes.map(type => ({ value: type, label: type }))}
+                      selectedValues={selectedModelTypes}
+                      singleSelect={false}
+                      showSearch={false}
+                      onOptionClick={handleModelTypeClick}
+                    />
                   )}
-                  <div className="text-sm font-bold my-4">基础模型</div>
-                  <div className="flex gap-1 flex-wrap">
-                    {baseModels.map((baseModel, i) => (
-                      <div
-                        key={i}
-                        className={`px-2 py-1 cursor-pointer ${selectedBaseModels.includes(baseModel.value) ? 'bg-[#6D28D9]' : 'hover:bg-[#3A3A3A]'}`}
-                        onClick={() => handleBaseModelChange(baseModel.value)}
-                      >
-                        {baseModel.label}
-                      </div>
-                    ))}
-                  </div>
+                  <FilterOptionsGroup
+                    title="基础模型"
+                    options={baseModels.map(model => ({ value: model.value, label: model.label }))}
+                    selectedValues={selectedBaseModels}
+                    singleSelect={false}
+                    showSearch={true}
+                    onOptionClick={handleBaseModelChange}
+                  />
                   {pageName === 'workflows' && (
-                    <>
-                      <div className="text-sm font-bold my-4">可在线运行</div>
-                      <div className="flex gap-1 flex-wrap">
-                        <div
-                          className={`px-2 py-1 cursor-pointer ${hasDraft === true ? 'bg-[#6D28D9]' : 'hover:bg-[#3A3A3A]'}`}
-                          onClick={() => handleHasDraftChange(true)}
-                        >
-                          已验证
-                        </div>
-                        <div
-                          className={`px-2 py-1 cursor-pointer ${hasDraft === false ? 'bg-[#6D28D9]' : 'hover:bg-[#3A3A3A]'}`}
-                          onClick={() => handleHasDraftChange(false)}
-                        >
-                          未验证
-                        </div>
-                      </div>
-                    </>
+                    <FilterOptionsGroup
+                      title="可在线运行"
+                      options={[
+                        { value: 'true', label: '已验证' },
+                        { value: 'false', label: '未验证' },
+                      ]}
+                      selectedValues={
+                        hasDraft === true ? 'true' : hasDraft === false ? 'false' : ''
+                      }
+                      singleSelect={true}
+                      onOptionClick={value => handleHasDraftChange(value === 'true')}
+                    />
                   )}
                 </PopoverContent>
               </Popover>

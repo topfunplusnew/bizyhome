@@ -54,18 +54,16 @@ export default function DialogManager() {
         // eslint-disable-next-line prefer-const
         let { widgetType, payload } = event.data;
         console.log('handleMessage', event.data);
-        if (
-          Array.isArray(payload?.config?.modelType) &&
-          payload.config.modelType.length > 0 &&
-          /bizyair/i.test(payload.config.modelType[0])
-        ) {
+        if (Array.isArray(payload?.config?.modelType) && payload.config.modelType.length > 0) {
           payload = {
             ...payload,
             config: {
               ...payload.config,
-              modelType: payload.config.modelType.map((v: string) =>
-                typeof v === 'string' ? v.replace(/^bizyair[_-]?/i, '') : v
-              ),
+              modelType: payload.config.modelType.map((v: string) => {
+                if (v == 'Lora') v = 'LoRA';
+                console.log('v', v);
+                return typeof v === 'string' ? v.replace(/^bizyair[_-]?/i, '') : v;
+              }),
             },
           };
         }

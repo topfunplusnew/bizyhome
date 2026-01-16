@@ -110,7 +110,7 @@ export default function SelectDialog({
       <div
         data-dialog-content
         className={cn(
-          'relative min-w-[90%] h-[85vh] p-0 overflow-hidden bg-slate-950 pt-4',
+          'relative min-w-[90%] h-[85vh] p-0 overflow-hidden bg-slate-900 pt-4',
           'rounded-[16px] custom-shadow',
           'flex flex-col'
         )}

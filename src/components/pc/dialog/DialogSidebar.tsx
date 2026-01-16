@@ -18,7 +18,7 @@ export default function DialogSidebar({
   onContentChange,
 }: DialogSidebarProps) {
   return (
-    <div className="w-[13rem] bg-[#020617] h-full flex-shrink-0">
+    <div className="w-[13rem] h-full flex-shrink-0">
       <div className="flex flex-col p-2 pl-8 pr-2 h-full">
         <div className="flex-1">
           <h3 className="pt-2 pb-4 text-[#F9FAFB] font-['Inter'] text-[14px] font-medium leading-[14px]"></h3>
@@ -48,9 +48,11 @@ export default function DialogSidebar({
                         </div>
                       )}
                       <div className="flex-1 flex flex-col">
-                        <span className="text-xs">{content.label}</span>
+                        <span className="text-sm font-medium">{content.label}</span>
                         {content.subtitle && (
-                          <div className="text-xs text-[#9CA3AF]">{content.subtitle}</div>
+                          <div className="text-sm font-medium text-[#9CA3AF]">
+                            {content.subtitle}
+                          </div>
                         )}
                       </div>
                     </div>

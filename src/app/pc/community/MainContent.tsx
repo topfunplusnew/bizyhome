@@ -61,7 +61,6 @@ export default function MainContent() {
       uploadButtonText="上传模型"
       searchPlaceholder="搜索内容..."
       modelTypes={modelTypes}
-      defaultSelectedModelTypes={[]}
       onModelClick={modelId => window.open(`/community/models/publicity/${modelId}`, '_blank')}
     />
   );

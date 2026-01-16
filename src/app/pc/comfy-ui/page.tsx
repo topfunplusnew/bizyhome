@@ -689,7 +689,6 @@ export default function ComfyUiPage() {
     // 根据环境变量判断域名
     const isUat = process.env.NEXT_PUBLIC_ENV === 'uat';
     const comfyDomain = isUat ? 'comfy-uat.bizyair.cn' : 'comfy.bizyair.cn';
-
     if (queueSelection.queueType === 'share') {
       // 共享队列
       newIframeSrc = `https://share-gray.${comfyDomain}/`;
@@ -733,7 +732,6 @@ export default function ComfyUiPage() {
         }
       }
     }
-
     // 设置 config_url Cookie（会话 Cookie）
     if (configUrl) {
       if (location.host.search('bizyair') != -1) {

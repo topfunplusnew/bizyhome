@@ -514,7 +514,7 @@ export default function DialogContent({
           })()
         : [];
   return (
-    <div className="flex-1 bg-[#020617] h-full">
+    <div className="flex-1  h-full">
       <div className="flex flex-col h-full px-6 py-10" style={{ position: 'relative', zIndex: 1 }}>
         <div className="p-0 sticky top-0 z-20">
           {tabs.length > 1 && (

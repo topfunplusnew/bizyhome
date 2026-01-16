@@ -307,17 +307,7 @@ export class CommunityConfig extends BaseWidgetSelectConfig {
                 key: 'model_filter',
                 label: '筛选',
                 value: {
-                  model_types: [
-                    'LoRA',
-                    'Controlnet',
-                    'Checkpoint',
-                    'VAE',
-                    'UNet',
-                    'CLIP',
-                    'Upscaler',
-                    'Detection',
-                    'Other',
-                  ],
+                  model_types: [],
                   base_models: [],
                   selected_model_types: [],
                 },
