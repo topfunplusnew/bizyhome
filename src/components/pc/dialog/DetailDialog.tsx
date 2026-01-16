@@ -26,6 +26,7 @@ import shareIcon from '@/assets/images/ri--share-line.svg';
 import { X } from 'lucide-react';
 import { showErrorToast, showSuccessToast } from '@/utils/toast';
 import { toast } from '@/components/ui/use-toast';
+import SmartImage from '@/components/common/SmartImage';
 
 interface DetailDialogProps {
   open: boolean;
@@ -480,23 +481,17 @@ export default function DetailDialog({
                         const isVideo = /\.(mp4|webm|ogg|mov|avi|mkv)(\?.*)?$/i.test(mediaUrl);
 
                         return (
-                          <div className="w-full h-full relative aspect-[3/4]">
+                          <div className="w-full relative">
                             {isVideo ? (
                               <video
                                 src={mediaUrl}
-                                className="object-cover rounded-lg mb-4"
+                                className="object-cover rounded-lg mb-4 w-full h-full"
                                 controls
                                 preload="metadata"
                                 poster=""
                               />
                             ) : (
-                              <Image
-                                src={mediaUrl}
-                                alt={detail.name}
-                                fill={true}
-                                className="object-cover rounded-lg mb-4"
-                                unoptimized
-                              />
+                              <SmartImage src={mediaUrl} alt={detail.name} unoptimized />
                             )}
                           </div>
                         );
