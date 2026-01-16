@@ -476,7 +476,6 @@ const VUploadImage = ({
             <SmartImage
               src={fileSrc}
               alt="上传预览"
-              fill
               className="block object-cover w-full h-full rounded-lg absolute left-0 top-0 z-10 bg-black"
             />
           ))}

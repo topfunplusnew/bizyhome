@@ -161,16 +161,9 @@ const SmartImage = ({
   const showSkeleton = imageSize && !imageLoaded;
 
   // 判断是否应该使用 fill 模式：
-  // 1. fill 为 true
-  // 2. 没有提供 width/height
-  // 3. 没有 image_size 参数（使用 fill 模式）
-  // 4. 有 image_size 且宽高比异常（需要填充容器）
+  // 注意：如果没有 width/height 且没有 imageSize，不使用 fill 模式，让图片自然显示
   const shouldUseFill =
-    fill ||
-    !width ||
-    !height ||
-    !imageSize ||
-    (imageSize && aspectRatio !== null && (aspectRatio > 2 || 1 / aspectRatio > 2));
+    fill || (imageSize && aspectRatio !== null && (aspectRatio > 2 || 1 / aspectRatio > 2));
 
   // 容器样式：如果有 width/height，设置固定尺寸
   const finalContainerStyle = useMemo(() => {
@@ -183,8 +176,25 @@ const SmartImage = ({
         overflow: 'hidden', // 防止图片超出容器
       };
     }
+    // 如果没有设置宽高，但有 imageSize，使用 aspect-ratio 来撑起容器
+    if (!width && !height && imageSize) {
+      const aspectRatio = imageSize.width / imageSize.height;
+      return {
+        ...baseStyle,
+        aspectRatio: `${aspectRatio}`,
+        width: '100%',
+        overflow: 'hidden',
+      };
+    }
+    // 如果既没有 width/height 也没有 imageSize，让容器宽度占满父容器，高度由图片撑起
+    if (!width && !height && !imageSize) {
+      return {
+        ...baseStyle,
+        width: '100%',
+      };
+    }
     return baseStyle;
-  }, [baseContainerStyle, width, height, fill]);
+  }, [baseContainerStyle, width, height, fill, imageSize]);
 
   if (shouldUseFill) {
     return (
@@ -197,6 +207,54 @@ const SmartImage = ({
           alt={alt}
           fill
           className={`${imageClassName} transition-opacity  ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
+          priority={priority}
+          unoptimized={unoptimized}
+          onLoad={() => setImageLoaded(true)}
+          onError={e => {
+            // 加载失败时显示默认图片
+            const target = e.target as HTMLImageElement;
+            target.src = defaultPic.src;
+            setImageLoaded(true);
+          }}
+        />
+      </div>
+    );
+  }
+
+  // 如果没有 width/height 也没有 imageSize，让图片宽度占满父容器，高度等比放大
+  if (!width && !height && !imageSize) {
+    if (contain) {
+      // contain 模式下，使用 fill 模式，让图片填充容器但不超出
+      return (
+        <div className={`relative ${className}`} style={finalContainerStyle}>
+          <Image
+            src={src}
+            alt={alt}
+            fill
+            sizes="100vw"
+            className={`${imageClassName} transition-opacity ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
+            priority={priority}
+            unoptimized={unoptimized}
+            onLoad={() => setImageLoaded(true)}
+            onError={e => {
+              const target = e.target as HTMLImageElement;
+              target.src = defaultPic.src;
+              setImageLoaded(true);
+            }}
+          />
+        </div>
+      );
+    }
+    // 非 contain 模式，使用 w-full h-auto 让图片宽度占满，高度等比
+    return (
+      <div className={`relative ${className}`} style={finalContainerStyle}>
+        <Image
+          src={src}
+          alt={alt}
+          width={0}
+          height={0}
+          sizes="100vw"
+          className={`${imageClassName} transition-opacity w-full h-auto ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
           priority={priority}
           unoptimized={unoptimized}
           onLoad={() => setImageLoaded(true)}

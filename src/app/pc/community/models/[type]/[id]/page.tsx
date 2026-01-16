@@ -781,8 +781,6 @@ export default function ModelDetailPage({ params }: PageProps) {
                     <SmartImage
                       src={mediaUrl}
                       alt={model.name}
-                      width={620}
-                      height={512}
                       className="rounded-lg mb-4"
                       unoptimized
                     />
