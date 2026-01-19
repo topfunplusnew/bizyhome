@@ -1021,7 +1021,7 @@ export default function AppPage() {
           {previewResult && previewResult.type == 'error' && (
             <div className="md:w-[95%] mx-auto mt-40 pt-6 ">
               <div className="text-red-500 w-full absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center whitespace-pre-wrap font-mono text-sm leading-relaxed px-10">
-                {typeof previewResult.message === 'string' ? previewResult.message : '任务执行失败'}
+                {previewResult.message ? previewResult.message : '任务执行失败'}
                 {errorMessage && (
                   <Button
                     variant="outline"
