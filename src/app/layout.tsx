@@ -31,6 +31,9 @@ export const metadata: Metadata = {
     telephone: false,
   },
   manifest: '/api/special/manifest',
+  other: {
+    google: 'notranslate',
+  },
 };
 
 export default async function RootLayout({
