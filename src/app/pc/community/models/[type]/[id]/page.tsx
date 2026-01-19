@@ -480,7 +480,7 @@ export default function ModelDetailPage({ params }: PageProps) {
       },
     });
     if (res.data.code) {
-      const text = `快来看看 【${currentVersion?.user_name}】 的 BizyAir 精彩${model?.type === 'Workflow' ? '工作流' : '模型'}吧 【${location.origin}/community/models/${type}/${id}?share_code=${res.data.code}】`;
+      const text = `快来看看 【${currentVersion?.user_name}】 的 BizyAir 精彩${model?.type === 'Workflow' ? '工作流' : '模型'}吧 【${location.origin}/community/models/${type}/${id}?share_code=${res.data.code}#vId=${currentVersion?.id}】`;
       navigator.clipboard
         .writeText(text)
         .then(() => showSuccessToast('复制成功'))
@@ -847,23 +847,37 @@ export default function ModelDetailPage({ params }: PageProps) {
                     </div>
                   )}
                   <div className="flex gap-2">
-                    <Button
-                      className={`flex-1 text-white rounded-md ${
-                        isForked
-                          ? 'bg-[#6D28D9] hover:bg-[#6D28D9]/80'
-                          : 'bg-slate-900 hover:bg-slate-900/60'
-                      }`}
-                      onClick={handleFork}
-                    >
-                      <Image
-                        src={starIcon}
-                        alt="Fork Icon"
-                        width={20}
-                        height={20}
-                        className="mr-1"
-                      />
-                      {isForked ? '取消收藏' : '收藏'}
-                    </Button>
+                    {model?.source !== 'my' ? (
+                      <Button
+                        className={`flex-1 text-white rounded-md ${
+                          isForked
+                            ? 'bg-[#6D28D9] hover:bg-[#6D28D9]/80'
+                            : 'bg-slate-900 hover:bg-slate-900/60'
+                        }`}
+                        onClick={handleFork}
+                      >
+                        <Image
+                          src={starIcon}
+                          alt="Fork Icon"
+                          width={20}
+                          height={20}
+                          className="mr-1"
+                        />
+                        {isForked ? '取消收藏' : '收藏'}
+                      </Button>
+                    ) : (
+                      <div className="flex gap-2 flex-1">
+                        <VTooltip content="分享">
+                          <Button
+                            className={`flex-1 text-white rounded-md bg-slate-900 hover:bg-slate-900/60`}
+                            onClick={handleShare}
+                          >
+                            <Image src={riShareLine} alt="分享" width={20} height={20} />
+                            分享
+                          </Button>
+                        </VTooltip>
+                      </div>
+                    )}
                     {model?.source === 'my' ? (
                       <div className="flex gap-2 flex-1">
                         <VTooltip content="修改">
