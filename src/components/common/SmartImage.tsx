@@ -58,6 +58,8 @@ export const getImageDisplayStyles = (
       alignItems: 'center',
       justifyContent: 'center',
     };
+  } else {
+    imageClassName = 'object-cover object-top';
   }
 
   return { imageClassName, containerStyle };
@@ -118,12 +120,6 @@ const SmartImage = ({
   // 从 URL 字符串中直接提取 image_size 参数（使用正则匹配）
   const imageSize = useMemo(() => getImageSizeFromUrl(src), [src]);
 
-  // 计算宽高比
-  const aspectRatio = useMemo(() => {
-    if (!imageSize) return null;
-    return imageSize.width / imageSize.height;
-  }, [imageSize]);
-
   // 根据宽高比决定显示方式
   const { imageClassName, containerStyle: baseContainerStyle } = useMemo(
     () => getImageDisplayStyles(imageSize, contain),
@@ -132,8 +128,7 @@ const SmartImage = ({
 
   // 判断是否应该使用 fill 模式：
   // 注意：如果没有 width/height 且没有 imageSize，不使用 fill 模式，让图片自然显示
-  const shouldUseFill =
-    fill || (imageSize && aspectRatio !== null && (aspectRatio > 2 || 1 / aspectRatio > 2));
+  const shouldUseFill = fill || imageSize != null;
 
   // 计算最终的宽高
   const finalWidth = width || imageSize?.width || 600;
@@ -148,21 +143,6 @@ const SmartImage = ({
         width: `${width}px`,
         height: `${height}px`,
         overflow: 'hidden',
-      };
-    }
-    if (!width && !height && imageSize) {
-      const aspectRatio = imageSize.width / imageSize.height;
-      return {
-        ...baseStyle,
-        aspectRatio: `${aspectRatio}`,
-        width: '100%',
-        overflow: 'hidden',
-      };
-    }
-    if (!width && !height && !imageSize) {
-      return {
-        ...baseStyle,
-        width: '100%',
       };
     }
     // 如果没有设置宽高，但有 imageSize，使用 aspect-ratio 来撑起容器
