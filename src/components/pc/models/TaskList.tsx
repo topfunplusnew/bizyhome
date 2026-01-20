@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useCallback, forwardRef, useImperativeHandle, useState } from 'react';
-import { Trash2, X, Pause, LoaderCircle } from 'lucide-react';
+import { Trash2, X, Pause, LoaderCircle, AlertCircle } from 'lucide-react';
 import TaskListImage from './TaskListImage';
 import { vConfirm } from '@/components/vConfirm';
 import { useTaskStore } from '@/store/taskStore';
@@ -36,7 +36,7 @@ const TaskList = forwardRef<
     setCurrentPage,
     setHasMore,
   } = useTaskStore();
-
+  const { postMessage } = useTaskStore();
   const observer = useRef<IntersectionObserver | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
@@ -290,6 +290,16 @@ const TaskList = forwardRef<
     await removeTask(taskId, index);
   };
 
+  const handleErrorMsgClick = async (errorMsgUrl: string) => {
+    try {
+      const response = await fetch(errorMsgUrl);
+      const jsonData = await response.json();
+      postMessage('openCustomErrorUseJsonData', jsonData.data);
+    } catch (error) {
+      console.error('获取错误信息失败:', error);
+    }
+  };
+
   // 渲染任务操作按钮
   const renderActionButton = (status: string, taskId: string, index: number) => {
     if (status === 'Running' || status === 'Preparing') {
@@ -331,6 +341,17 @@ const TaskList = forwardRef<
             <div className="flex items-center gap-2">
               <span className="font-semibold flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
                 {task.draft_name}
+                {task.outputs?.[0]?.error_msg_url && (
+                  <AlertCircle
+                    className="w-4 h-4 text-red-500 cursor-pointer hover:text-red-600 inline-block ml-2 mb-1"
+                    onClick={() => {
+                      const errorUrl = task.outputs?.[0]?.error_msg_url;
+                      if (errorUrl) {
+                        handleErrorMsgClick(errorUrl);
+                      }
+                    }}
+                  />
+                )}
               </span>
               {renderActionButton(task.status, String(task.id), index)}
             </div>

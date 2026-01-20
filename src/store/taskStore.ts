@@ -9,6 +9,7 @@ interface TaskOutput {
   cost_time: number;
   error_type?: string;
   error_msg?: string;
+  error_msg_url?: string;
 }
 
 interface TaskProgressInfo {
