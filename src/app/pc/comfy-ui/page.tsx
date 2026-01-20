@@ -205,6 +205,16 @@ export default function ComfyUiPage() {
       setIsExportMode(event.data.enabled);
     }
 
+    // 处理文件上传相关错误提示
+    if (event.data && event.data.type === 'FILE_UPLOAD_ERROR') {
+      toast({
+        title: '上传失败',
+        description: event.data.error || '文件上传失败',
+        className: 'bg-red-500/60 text-white border-red-600',
+        duration: 3000,
+      });
+    }
+
     // 处理iframe返回的结果
     if (event.data && event.data.type === 'functionResult') {
       if (event.data.method === 'saveWorkflow') {
