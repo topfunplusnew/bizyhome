@@ -5,6 +5,7 @@ import FloatingHelpButton from '@/components/pc/models/FloatingHelpButton';
 // import type { Metadata } from 'next';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
+import { TransitionErrorBoundary } from '@/components/error/TransitionErrorBoundary';
 
 // export const metadata: Metadata = {
 //   title: 'BizyAir: 基于ComfyUI的即开即用的云端AI创作空间',
@@ -75,21 +76,23 @@ export default function PCLayout({
     };
   }, [pathName]);
   return (
-    <div className="pc-layout w-screen h-screen flex flex-col overflow-hidden bg-slate-950/90 text-white">
-      {!isInList(pathName, 'head') && <HomeHead />}
-      <div className="flex w-full flex-1 min-h-0 overflow-hidden bg-slate-950/90">
-        {isInList(pathName, 'sidebar') && (
-          <div className="bg-slate-950/90 h-full flex-shrink-0 border-r border-white/5">
-            <Sidebar currentPath={currentPath} />
+    <TransitionErrorBoundary>
+      <div className="pc-layout w-screen h-screen flex flex-col overflow-hidden bg-slate-950/90 text-white">
+        {!isInList(pathName, 'head') && <HomeHead />}
+        <div className="flex w-full flex-1 min-h-0 overflow-hidden bg-slate-950/90">
+          {isInList(pathName, 'sidebar') && (
+            <div className="bg-slate-950/90 h-full flex-shrink-0 border-r border-white/5">
+              <Sidebar currentPath={currentPath} />
+            </div>
+          )}
+          <div
+            className={`h-full flex-1 bg-slate-950/90 scrollbar-custom ${isInList(pathName, 'head') ? 'overflow-hidden' : 'overflow-y-auto'}`}
+          >
+            {children}
           </div>
-        )}
-        <div
-          className={`h-full flex-1 bg-slate-950/90 scrollbar-custom ${isInList(pathName, 'head') ? 'overflow-hidden' : 'overflow-y-auto'}`}
-        >
-          {children}
         </div>
+        {!isInList(pathName, 'head') && <FloatingHelpButton />}
       </div>
-      {!isInList(pathName, 'head') && <FloatingHelpButton />}
-    </div>
+    </TransitionErrorBoundary>
   );
 }

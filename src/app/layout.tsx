@@ -47,7 +47,7 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="en" className="dark bg-black overflow-x-hidden">
+    <html lang="en" className="dark bg-black overflow-x-hidden" translate="no">
       <head>
         <link rel="apple-touch-icon" href="/icons/icon-512.png" />
       </head>
