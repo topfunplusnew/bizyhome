@@ -523,6 +523,7 @@ const ViewersSection = ({
           output_id={item.id}
           taskId={item.task_id}
           onVideoDeleted={onRefresh}
+          hideActions={true}
         />
       )}
       {isAudioPlayerOpen && (

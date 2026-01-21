@@ -27,6 +27,7 @@ interface VideoPlayerProps {
   isExportMode?: boolean;
   isEditWorkflowMode?: boolean;
   setCoverImageUrl?: (url: string) => void;
+  hideActions?: boolean;
 }
 
 export default function VideoPlayer({
@@ -40,6 +41,7 @@ export default function VideoPlayer({
   isExportMode = false,
   isEditWorkflowMode = false,
   setCoverImageUrl,
+  hideActions = false,
 }: VideoPlayerProps) {
   const [loading, setLoading] = useState(false);
   const searchParams = useSearchParams();
@@ -211,52 +213,54 @@ export default function VideoPlayer({
           </div>
 
           {/* 视频控制按钮 */}
-          <div className="absolute bottom-4 right-4 flex space-x-2 z-10">
-            {(isExportMode || isEditWorkflowMode) &&
-              setCoverImageUrl &&
-              (exportCurrentStep === null || exportCurrentStep === 2) && (
-                <VTooltip content="设为封面">
-                  <Button
-                    className="bg-purple-700/90 hover:bg-purple-500/80"
-                    variant={'secondary'}
-                    onClick={() => {
-                      setCoverImageUrl(videoUrl);
-                      handleClose();
-                    }}
-                  >
-                    <ImageIcon className="h-5 w-5" />
-                  </Button>
-                </VTooltip>
-              )}
-            <VTooltip content="再次生成">
-              <Button
-                className="bg-purple-700/90 hover:bg-purple-500/80"
-                variant={'secondary'}
-                onClick={makeCopyVideo}
-                disabled={loading}
-              >
-                <NextImage src={makeIcon} alt="make" className="w-4 h-4" />
-              </Button>
-            </VTooltip>
-            <VTooltip content="下载">
-              <Button
-                className="bg-purple-700/90 hover:bg-purple-500/80"
-                variant={'secondary'}
-                onClick={downloadVideo}
-              >
-                <ArrowDownToLine className="h-5 w-5" />
-              </Button>
-            </VTooltip>
-            <VTooltip content="删除">
-              <Button
-                className="bg-purple-700/90 hover:bg-purple-500/80"
-                variant={'secondary'}
-                onClick={deleteVideo}
-              >
-                <Trash2 className="h-5 w-5" />
-              </Button>
-            </VTooltip>
-          </div>
+          {!hideActions && (
+            <div className="absolute bottom-4 right-4 flex space-x-2 z-10">
+              {(isExportMode || isEditWorkflowMode) &&
+                setCoverImageUrl &&
+                (exportCurrentStep === null || exportCurrentStep === 2) && (
+                  <VTooltip content="设为封面">
+                    <Button
+                      className="bg-purple-700/90 hover:bg-purple-500/80"
+                      variant={'secondary'}
+                      onClick={() => {
+                        setCoverImageUrl(videoUrl);
+                        handleClose();
+                      }}
+                    >
+                      <ImageIcon className="h-5 w-5" />
+                    </Button>
+                  </VTooltip>
+                )}
+              <VTooltip content="再次生成">
+                <Button
+                  className="bg-purple-700/90 hover:bg-purple-500/80"
+                  variant={'secondary'}
+                  onClick={makeCopyVideo}
+                  disabled={loading}
+                >
+                  <NextImage src={makeIcon} alt="make" className="w-4 h-4" />
+                </Button>
+              </VTooltip>
+              <VTooltip content="下载">
+                <Button
+                  className="bg-purple-700/90 hover:bg-purple-500/80"
+                  variant={'secondary'}
+                  onClick={downloadVideo}
+                >
+                  <ArrowDownToLine className="h-5 w-5" />
+                </Button>
+              </VTooltip>
+              <VTooltip content="删除">
+                <Button
+                  className="bg-purple-700/90 hover:bg-purple-500/80"
+                  variant={'secondary'}
+                  onClick={deleteVideo}
+                >
+                  <Trash2 className="h-5 w-5" />
+                </Button>
+              </VTooltip>
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>
