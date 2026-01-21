@@ -21,8 +21,7 @@ export default function DialogSidebar({
     <div className="w-[13rem] h-full flex-shrink-0">
       <div className="flex flex-col p-2 pl-8 pr-2 h-full">
         <div className="flex-1">
-          <h3 className="pt-2 pb-4 text-[#F9FAFB] font-['Inter'] text-[14px] font-medium leading-[14px]"></h3>
-          <div className="space-y-4">
+          <div className="space-y-4 pt-6">
             {contentGroups.map((group, groupIndex) => (
               <div key={groupIndex}>
                 {groupIndex > 0 && (

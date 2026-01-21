@@ -699,48 +699,40 @@ export default function ComfyUiPage() {
     // 根据环境变量判断域名
     const isUat = process.env.NEXT_PUBLIC_ENV === 'uat';
     const comfyDomain = isUat ? 'comfy-uat.bizyair.cn' : 'comfy.bizyair.cn';
+
+    // 设置实例的辅助函数
+    const setInstance = (instance: any) => {
+      if (instance) {
+        newIframeSrc = `https://${instance.instance_id}.${comfyDomain}/`;
+        configUrl = instance.config_url || '';
+      }
+    };
+
+    // 获取共享队列实例
+    const getShareInstance = () => {
+      const shareList = queueData?.share || [];
+      return shareList.length > 0 ? shareList[0] : null;
+    };
+
     if (queueSelection.queueType === 'share') {
       // 共享队列
-      newIframeSrc = `https://share-gray.${comfyDomain}/`;
-      const shareList = queueData?.share || [];
-      if (shareList.length > 0) {
-        configUrl = shareList[0].config_url || '';
-      }
+      setInstance(getShareInstance());
     } else if (queueSelection.queueType === 'on_demand') {
       // 专属队列
+      const onDemandList = queueData?.on_demand || [];
+      let targetInstance = null;
+
       if (queueSelection.autoMode) {
-        // Auto 模式：使用第一个专属实例的 instance_id
-        const onDemandList = queueData?.on_demand || [];
-        if (onDemandList.length > 0) {
-          const firstInstance = onDemandList[0];
-          newIframeSrc = `https://${firstInstance.instance_id}.${comfyDomain}/`;
-          configUrl = firstInstance.config_url || '';
-        } else {
-          // 如果没有专属实例，回退到共享队列
-          newIframeSrc = `https://share-gray.${comfyDomain}/`;
-          const shareList = queueData?.share || [];
-          if (shareList.length > 0) {
-            configUrl = shareList[0].config_url || '';
-          }
-        }
+        // Auto 模式：使用第一个专属实例
+        targetInstance = onDemandList.length > 0 ? onDemandList[0] : null;
       } else if (queueSelection.queueId) {
         // 手动选择专属实例
-        const onDemandList = queueData?.on_demand || [];
-        const selectedInstance = onDemandList.find(
-          (item: any) => item.id === queueSelection.queueId
-        );
-        if (selectedInstance) {
-          newIframeSrc = `https://${selectedInstance.instance_id}.${comfyDomain}/`;
-          configUrl = selectedInstance.config_url || '';
-        } else {
-          // 如果找不到选中的实例，回退到共享队列
-          newIframeSrc = `https://share-gray.${comfyDomain}/`;
-          const shareList = queueData?.share || [];
-          if (shareList.length > 0) {
-            configUrl = shareList[0].config_url || '';
-          }
-        }
+        targetInstance =
+          onDemandList.find((item: any) => item.id === queueSelection.queueId) || null;
       }
+
+      // 如果没有找到专属实例，回退到共享队列
+      setInstance(targetInstance || getShareInstance());
     }
     // 设置 config_url Cookie（会话 Cookie）
     if (configUrl) {
