@@ -122,16 +122,12 @@ export default function WorkbenchPage() {
     isComponentMounted.current = true;
     document.documentElement.style.overflow = 'hidden';
 
-    safeSetTimeout(() => {
-      safeSetState(() => setShowInner(true));
-    }, 1000);
-
     return () => {
       isComponentMounted.current = false;
       document.documentElement.style.overflowY = 'auto';
       cleanup();
     };
-  }, [cleanup, safeSetTimeout, safeSetState]);
+  }, [cleanup]);
 
   // 监听滚动事件，实现无限滚动加载
   useEffect(() => {
@@ -319,12 +315,13 @@ export default function WorkbenchPage() {
           setPageLoading(false);
         });
         loadingRef.current = false;
-        // 如果是第一页，标记初始加载完成
+        // 如果是第一页，标记初始加载完成并显示内容
         if (page === 1) {
           isInitialLoadingRef.current = false;
           if (!initialLoadCompletedRef.current) {
             initialLoadCompletedRef.current = true;
           }
+          safeSetState(() => setShowInner(true));
         }
       };
 
@@ -367,6 +364,7 @@ export default function WorkbenchPage() {
         if (!initialLoadCompletedRef.current) {
           initialLoadCompletedRef.current = true;
         }
+        safeSetState(() => setShowInner(true));
       }
     } finally {
       // 清理AbortController
